@@ -6,7 +6,13 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>Game Hub</title>
+    <title>Fun Games I Made</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#764ba2">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Fun Games I Made">
+    <link rel="icon" href="icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <style>
         * {
             margin: 0;
@@ -32,7 +38,7 @@
         }
 
         h1 {
-            font-size: 3.5rem;
+            font-size: 2.8rem;
             font-weight: 700;
             margin-bottom: 10px;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
@@ -186,9 +192,36 @@
             }
         }
 
+        .install-button {
+            margin-top: 22px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .install-button:hover,
+        .install-button:focus-visible {
+            background: rgba(255, 255, 255, 0.32);
+            outline: none;
+        }
+
+        .install-tip {
+            margin-top: 12px;
+            max-width: 420px;
+            font-size: 0.95rem;
+            line-height: 1.45;
+            opacity: 0.92;
+        }
+
         @media (max-width: 768px) {
             h1 {
-                font-size: 2.5rem;
+                font-size: 1.85rem;
             }
 
             .games-grid {
@@ -199,8 +232,10 @@
 </head>
 <body>
     <header>
-        <h1>🎮 Game Hub</h1>
+        <h1>Fun Games I Made</h1>
         <p class="subtitle">Choose your adventure</p>
+        <button type="button" class="install-button" id="installBtn">Install App</button>
+        <p class="install-tip" id="installTip" hidden>On iPhone or iPad, tap Share, then Add to Home Screen.</p>
     </header>
 
     <div class="games-grid">
@@ -276,5 +311,46 @@
             <div class="play-button">Coming Soon</div>
         </div>
     </div>
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", function () {
+                navigator.serviceWorker.register("sw.js").catch(function () {});
+            });
+        }
+
+        (function () {
+            var deferredPrompt = null;
+            var button = document.getElementById("installBtn");
+            var tip = document.getElementById("installTip");
+            var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+            window.addEventListener("beforeinstallprompt", function (event) {
+                event.preventDefault();
+                deferredPrompt = event;
+                tip.hidden = true;
+            });
+
+            if (ios) tip.hidden = false;
+
+            button.addEventListener("click", function () {
+                if (!deferredPrompt) {
+                    tip.hidden = false;
+                    return;
+                }
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(function () {
+                    deferredPrompt = null;
+                }).catch(function () {
+                    deferredPrompt = null;
+                });
+            });
+
+            window.addEventListener("appinstalled", function () {
+                deferredPrompt = null;
+                button.textContent = "App installed";
+            });
+        })();
+    </script>
 </body>
 </html>
