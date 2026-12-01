@@ -10,7 +10,7 @@
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 let VW=960,VH=600,SCALE=1,CR=1,DPR=1;
 const chunkCache=new Map();let sprites={};
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(320,Math.floor(innerWidth*DPR));cv.height=Math.max(240,Math.floor(innerHeight*DPR));
+let QUAL=1;function resize(){DPR=Math.min(2,window.devicePixelRatio||1)*QUAL;const iw=Math.max(1,innerWidth),ih=Math.max(1,innerHeight);const maxPx=1700000;if(iw*ih*DPR*DPR>maxPx)DPR=Math.sqrt(maxPx/(iw*ih));DPR=Math.max(.5,DPR);cv.width=Math.max(320,Math.floor(iw*DPR));cv.height=Math.max(240,Math.floor(ih*DPR));
  SCALE=cv.height/600;VW=cv.width/SCALE;VH=600;
  if(VW<700){SCALE=cv.width/700;VW=700;VH=cv.height/SCALE;}
  const ncr=Math.min(2,Math.max(1,Math.ceil(SCALE*2)/2));if(ncr!==CR){CR=ncr;chunkCache.clear();sprites={};}}
@@ -44,24 +44,39 @@ const SFX={swing:()=>tone(520,.08,'triangle',.05,-300),hit:()=>tone(180,.1,'squa
  win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.22,'triangle',.08,0,i*.13))};
 // ---------- input ----------
 const KD={},KP={};const mouse={x:0,y:0};let touchMode=false;let BTN=[];const JOY={active:false,id:null,cx:0,cy:0,x:0,y:0};const PTR={};
-let textInput=null; // {get,set,max}
+let textInput=null;try{if(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&!matchMedia('(any-pointer: fine)').matches)touchMode=true}catch(e){} // {get,set,max}
 const ACT={up:['ArrowUp','KeyW','T_up'],down:['ArrowDown','KeyS','T_down'],left:['ArrowLeft','KeyA','T_left'],right:['ArrowRight','KeyD','T_right'],
  atk:['Space','KeyJ','T_atk'],roll:['KeyK','ShiftLeft','ShiftRight','T_roll'],use:['KeyE','T_use'],orb:['KeyF','T_orb'],menu:['Tab','KeyI','T_menu'],
  ok:['Enter','Space','KeyE','KeyJ','T_atk','T_use'],back:['Escape','Backspace','KeyX','T_roll'],next:['KeyQ','T_swap'],eat:['KeyC'],map:['KeyM'],help:['KeyH'],tabL:['KeyQ','BracketLeft'],tabR:['KeyE','BracketRight']};
 const kd=a=>ACT[a].some(k=>KD[k]),kp=a=>ACT[a].some(k=>KP[k]);
 function clearKP(){for(const k in KP)delete KP[k]}
-addEventListener('keydown',e=>{audioInit();const k=e.code;
+// --- focus / input robustness (iframes, file://, odd keyboards) ---
+let lastInput=0,focusLost=false,hadFocus=false;
+function focusGame(){try{window.focus()}catch(e){}try{cv.focus({preventScroll:true})}catch(e){}}
+cv.tabIndex=0;cv.style.outline='none';
+function keyCode(e){let c=e.code;if(c&&c!=='Unidentified')return c;const k=e.key||'';if(k.length===1){const u=k.toUpperCase();if(u>='A'&&u<='Z')return 'Key'+u;if(u>='0'&&u<='9')return 'Digit'+u;if(k===' ')return 'Space'}
+ const m={ArrowUp:'ArrowUp',ArrowDown:'ArrowDown',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight',Up:'ArrowUp',Down:'ArrowDown',Left:'ArrowLeft',Right:'ArrowRight',Enter:'Enter',Escape:'Escape',Tab:'Tab',Backspace:'Backspace',Shift:'ShiftLeft','[':'BracketLeft',']':'BracketRight'};return m[k]||k}
+function onKeyDown(e){lastInput=performance.now();touchMode=false;audioInit();const k=keyCode(e);
  if(textInput){if(e.key==='Backspace'){textInput.set(textInput.get().slice(0,-1));e.preventDefault();return}
   if(e.key==='Enter'||e.key==='Tab'||e.key==='Escape'){textInput=null;e.preventDefault()}else
-  if(e.key.length===1&&/[A-Za-z0-9 \-']/.test(e.key)){if(textInput.get().length<textInput.max)textInput.set(textInput.get()+e.key);e.preventDefault();return}}
+  if(e.key&&e.key.length===1&&/[A-Za-z0-9 \-']/.test(e.key)){if(textInput.get().length<textInput.max)textInput.set(textInput.get()+e.key);e.preventDefault();return}}
  if(['Tab','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Backspace'].includes(k))e.preventDefault();
- if(!KD[k])KP[k]=true;KD[k]=true});
-addEventListener('keyup',e=>{KD[e.code]=false});
-addEventListener('blur',()=>{for(const k in KD)KD[k]=false;JOY.active=false});
+ if(!KD[k])KP[k]=true;KD[k]=true}
+function onKeyUp(e){lastInput=performance.now();KD[keyCode(e)]=false;if(e.key==='Shift'){KD.ShiftLeft=false;KD.ShiftRight=false}}
+function releaseAll(){for(const k in KD)KD[k]=false;JOY.active=false;JOY.x=JOY.y=0}
+window.addEventListener('keydown',onKeyDown,true);window.addEventListener('keyup',onKeyUp,true);
+document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code))e.preventDefault()});
+window.addEventListener('blur',()=>{releaseAll();focusLost=true});
+window.addEventListener('focus',()=>{focusLost=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
+for(const ev of ['mousedown','pointerdown','touchstart','click'])window.addEventListener(ev,()=>{lastInput=performance.now();focusGame()},true);
+window.addEventListener('load',focusGame);focusGame();
+// true when the game page does not have keyboard focus (e.g. inside an iframe nobody clicked yet)
+function needsClick(){if(performance.now()-lastInput<2500)return false;let f=true;try{f=document.hasFocus()}catch(e){}if(f)hadFocus=true;return !f}
 function toUI(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*(cv.width/r.width)/SCALE,y:(e.clientY-r.top)*(cv.height/r.height)/SCALE}}
 const TBTN=[{k:'T_atk',dx:-85,dy:-95,r:44,l:'⚔'},{k:'T_roll',dx:-185,dy:-55,r:32,l:'⟳'},{k:'T_use',dx:-175,dy:-150,r:30,l:'E'},{k:'T_orb',dx:-80,dy:-200,r:30,l:'◎'},{k:'T_swap',dx:-260,dy:-45,r:26,l:'⇄'},{k:'T_menu',dx:-50,dy:0,r:24,l:'☰',top:true}];
 function tbtnPos(b){return b.top?{x:VW+b.dx,y:215}:{x:VW+b.dx,y:VH+b.dy}}
-cv.addEventListener('pointerdown',e=>{audioInit();e.preventDefault();const p=toUI(e);mouse.x=p.x;mouse.y=p.y;if(e.pointerType==='touch')touchMode=true;
+cv.addEventListener('pointerdown',e=>{audioInit();focusGame();e.preventDefault();const p=toUI(e);mouse.x=p.x;mouse.y=p.y;touchMode=(e.pointerType==='touch'||e.pointerType==='pen');
  // UI buttons first
  for(let i=BTN.length-1;i>=0;i--){const b=BTN[i];if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){try{b.f()}catch(er){logErr(er)}PTR[e.pointerId]={ui:1};return}}
  if(touchMode&&MODE==='play'){
@@ -72,7 +87,7 @@ cv.addEventListener('pointerdown',e=>{audioInit();e.preventDefault();const p=toU
 });
 cv.addEventListener('pointermove',e=>{const p=toUI(e);mouse.x=p.x;mouse.y=p.y;if(JOY.active&&e.pointerId===JOY.id){let dx=p.x-JOY.cx,dy=p.y-JOY.cy;const l=Math.hypot(dx,dy);if(l>55){dx*=55/l;dy*=55/l}JOY.x=dx/55;JOY.y=dy/55}});
 function ptrUp(e){const r=PTR[e.pointerId];if(r){if(r.k)KD[r.k]=false;if(r.joy){JOY.active=false;JOY.x=0;JOY.y=0}delete PTR[e.pointerId]}}
-cv.addEventListener('pointerup',ptrUp);cv.addEventListener('pointercancel',ptrUp);cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerup',e=>{audioInit();ptrUp(e)});cv.addEventListener('pointercancel',ptrUp);cv.addEventListener('contextmenu',e=>e.preventDefault());
 const ERRS=[];function logErr(e){ERRS.push(String(e&&e.stack||e).slice(0,400));if(ERRS.length>50)ERRS.shift();try{console.warn('HQ error',e)}catch(_){}}
 function button(x,y,w,h,f){BTN.push({x,y,w,h,f})}
 // ---------- DATA ----------
@@ -955,7 +970,8 @@ function dlgConfirm(){const L=DLG.seq[DLG.i];if(DLG.shown<L.t.length){DLG.shown=
  if(DLG.i<DLG.seq.length-1){DLG.i++;DLG.shown=0;DLG.ch=0;SFX.talk()}else{const d=DLG.done;DLG=null;if(d)d()}}
 function updDialog(dt){DLG.t+=dt;const L=DLG.seq[DLG.i];const prev=Math.floor(DLG.shown);DLG.shown=Math.min(L.t.length,DLG.shown+dt*55);if(Math.floor(DLG.shown)>prev&&Math.floor(DLG.shown)%3===0)SFX.talk();
  if(L.ch&&DLG.shown>=L.t.length){if(kp('up')){DLG.ch=(DLG.ch+L.ch.length-1)%L.ch.length;SFX.select()}if(kp('down')){DLG.ch=(DLG.ch+1)%L.ch.length;SFX.select()}}
- if(DLG.t>.15&&(kp('ok')||KP['T_tap']))dlgConfirm()}
+ if(DLG.t>.15&&(kp('ok')||KP['T_tap']))dlgConfirm();
+ else if(DLG.t>.3&&(kp('up')||kp('down')||kp('left')||kp('right'))&&!L.ch&&(DLG.nudge||0)<gtime-2.5){DLG.nudge=gtime;toast(touchMode?'Tap the talk box to keep going!':'Press Space or Enter to keep talking, then you can walk!','#ffd84a')}}
 function wrap(c,text,maxW){const words=text.split(' ');const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(c.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
 function panel(x,y,w,h,col,r){ctx.fillStyle=col||'rgba(30,26,60,.97)';rrect(ctx,x,y,w,h,r||14);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='rgba(124,240,200,.5)';ctx.lineWidth=1.5;rrect(ctx,x+5,y+5,w-10,h-10,(r||14)-4);ctx.stroke()}
 function txt(s,x,y,size,col,align,bold){ctx.font=(bold===false?'':'bold ')+size+'px "Trebuchet MS",Verdana,sans-serif';ctx.fillStyle=col||'#fff';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y)}
@@ -965,7 +981,8 @@ function drawDialog(){const L=DLG.seq[DLG.i];const w=Math.min(VW-40,860),x=(VW-w
  ctx.font='bold 19px "Trebuchet MS",sans-serif';const tw=L.ch?w*.58:w-60;const lines=wrap(ctx,L.t.slice(0,Math.floor(DLG.shown)),tw);lines.forEach((ln,i)=>txt(ln,x+30,y+34+i*26,19,'#fff'));
  if(L.ch&&DLG.shown>=L.t.length){L.ch.forEach((c,i)=>{const bx=x+w*.62,by=y+22+i*32,bw=w*.35;ctx.fillStyle=i===DLG.ch?'#7cf0c8':'rgba(255,255,255,.12)';rrect(ctx,bx,by,bw,28,8);ctx.fill();txt((i===DLG.ch?'▶ ':'  ')+c.t,bx+10,by+14,16,i===DLG.ch?'#1a1a3a':'#fff');
    button(bx,by,bw,28,()=>{DLG.ch=i;dlgConfirm()})})}
- else if(DLG.shown>=L.t.length){txt('▼',x+w-30,y+h-22+Math.sin(gtime*6)*3,16,'#7cf0c8');button(x,y,w,h,()=>dlgConfirm())}else button(x,y,w,h,()=>dlgConfirm())}
+ else if(DLG.shown>=L.t.length){txt('▼',x+w-30,y+h-36+Math.sin(gtime*6)*3,16,'#7cf0c8');button(x,y,w,h,()=>dlgConfirm())}else button(x,y,w,h,()=>dlgConfirm());
+ txt(L.ch?(touchMode?'Tap a choice':'Up/Down: choose    Enter or Space: OK'):(touchMode?'Tap to continue':'Space / Enter: continue'),x+w-30,y+h-12,12,'rgba(255,255,255,.6)','right',false)}
 // ---------- MENU ----------
 const SILC={};function silhouette(s){if(SILC[s.id])return SILC[s.id];const c=document.createElement('canvas');c.width=c.height=120;const g=c.getContext('2d');drawCreature(g,s,60,100,0,1.4,1);g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,120,120);return SILC[s.id]=c}
 const TABS=['Quests','Bag','Weapons','Team','Book','Friends','Map','Options'];let MENU={tab:0,sel:0,rows:[],cols:1,scroll:0};
@@ -1278,8 +1295,8 @@ function saveGame(quiet){if(!G||!P)return;try{if(S===WORLD){G.wx=P.x;G.wy=P.y}el
  localStorage.setItem(SAVEKEY,JSON.stringify(G,(k,v)=>k==='stolen'||k==='ready'?undefined:v));if(!quiet)toast('Game saved!','#7cf0c8')}catch(e){logErr(e)}}
 function loadGame(){try{const s=localStorage.getItem(SAVEKEY);if(!s)return false;const g=JSON.parse(s);newGameState(g.av);for(const k in g)G[k]=g[k];for(const f of FORDER)if(!G.friends[f])G.friends[f]={st:'none',hearts:0,gifts:[],traded:false,start:0};
  G.berryDay=-1;if(!G.weapons.length)G.weapons=['twig'];G.cw=clamp(G.cw,0,G.weapons.length-1);if(G.hp<=0)G.hp=G.maxHearts*2;startPlay();toast('Welcome back, '+G.av.name+'!','#7cf0c8');return true}catch(e){logErr(e);return false}}
-function startPlay(){if(!WORLD){WORLD=genWorld();buildMini()}WORLD.ents=[];WORLD.picks=[];WORLD.proj=[];WORLD.rings=[];WORLD.guards=false;P=makePlayer(G.wx,G.wy);S=null;DLG=null;banner=null;TOASTS=[];
- initWorldEnts();enterScene(WORLD,G.wx,G.wy);MODE='play';if(!G.intro)setTimeout(()=>{try{if(!G.intro&&!DLG)introDialog()}catch(e){logErr(e)}},500)}
+function startPlay(){if(!WORLD){WORLD=genWorld();buildMini()}WORLD.ents=[];WORLD.picks=[];WORLD.proj=[];WORLD.rings=[];WORLD.guards=false;if(!isFinite(G.wx)||!isFinite(G.wy)){G.wx=POI.village[0]*T+16;G.wy=(POI.village[1]+3)*T+16}P=makePlayer(G.wx,G.wy);S=null;DLG=null;banner=null;TOASTS=[];
+ initWorldEnts();enterScene(WORLD,G.wx,G.wy);if(!isFinite(P.x)||!isFinite(P.y)){P.x=POI.village[0]*T+16;P.y=(POI.village[1]+3)*T+16;enterScene(WORLD,P.x,P.y)}unstick(P);releaseAll();clearKP();MODE='play';if(!G.intro)setTimeout(()=>{try{if(!G.intro&&!DLG)introDialog()}catch(e){logErr(e)}},500)}
 // ---------- TITLE ----------
 let TITLE={sel:0,t:0};
 function titleOpts(){const o=[{l:'New Adventure',f:()=>{AV.av={name:'Penny',skin:AVO.skin[1],hair:'long',hairCol:AVO.hairCol[1],outfit:'dress',outCol:AVO.outCol[0],acc:'bow'};AV.sel=0;MODE='avatar'}}];if(hasSave())o.unshift({l:'Continue',f:()=>loadGame()});o.push({l:'How to Play',f:()=>{TITLE.help=!TITLE.help}});return o}
@@ -1362,13 +1379,22 @@ function render(){ctx.setTransform(1,0,0,1,0,0);BTN=[];ctx.filter='none';ctx.glo
  if(MODE==='menu')drawMenu();else if(MODE==='shop')drawShop();else if(MODE==='share')drawShare();else if(MODE==='help')drawHelp();
  if(DLG)drawDialog();drawMsgs();if(touchMode&&MODE==='play'&&!DLG)drawTouch()}
 let last=performance.now();
-function frame(ts){requestAnimationFrame(frame);let dt=(ts-last)/1000;last=ts;if(!(dt>0))dt=1/60;dt=Math.min(dt,.05);
- try{update(dt)}catch(e){logErr(e)}
- try{render()}catch(e){logErr(e);try{if(ctx.reset)ctx.reset();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.filter='none';ctx.globalCompositeOperation='source-over'}catch(_){}}
+let slowT=0,slowN=0,fastN=0;
+function frame(ts){requestAnimationFrame(frame);let dt=(ts-last)/1000;last=ts;if(!(dt>0))dt=1/60;
+ // adaptive quality: weak computers get a smaller canvas so the hero keeps moving at full speed
+ if(dt>.028&&dt<.5){slowN++;fastN=0}else{fastN++;if(fastN>30)slowN=Math.max(0,slowN-1)}
+ if(slowN>90&&QUAL>.5){slowN=0;QUAL=Math.max(.5,QUAL*.75);resize()}
+ const wait=needsClick();
+ if(!wait){dt=Math.min(dt,.1);const n=Math.max(1,Math.min(3,Math.ceil(dt/.034)));const sd=dt/n;
+  for(let i=0;i<n;i++){try{update(sd)}catch(e){logErr(e)}if(i<n-1)clearKP()}}
+ try{render();if(wait)drawClickToPlay()}catch(e){logErr(e);try{if(ctx.reset)ctx.reset();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.filter='none';ctx.globalCompositeOperation='source-over'}catch(_){}}
  clearKP()}
+function drawClickToPlay(){ctx.setTransform(SCALE,0,0,SCALE,0,0);ctx.globalAlpha=1;ctx.fillStyle='rgba(20,14,50,.72)';ctx.fillRect(0,0,VW,VH);
+ const w=Math.min(VW-40,520),h=150,x=VW/2-w/2,y=VH/2-h/2;panel(x,y,w,h,'rgb(40,30,90)');txtO('Click to play!',VW/2,y+56,40,'#ffd84a','center');txt('Click here (or press any key) so the game can hear your keyboard',VW/2,y+108,15,'#fff','center',false);
+ BTN=[];button(0,0,VW,VH,()=>{lastInput=performance.now();focusGame()})}
 resize();requestAnimationFrame(frame);
 // ---------- debug / test hooks ----------
-window.HQ={get G(){return G},get P(){return P},get S(){return S},get MODE(){return MODE},get DLG(){return DLG},get errors(){return ERRS},get WORLD(){return WORLD},
+window.HQ={needsClick(){return needsClick()},get QUAL(){return QUAL},get touchMode(){return touchMode},get G(){return G},get P(){return P},get S(){return S},get MODE(){return MODE},get DLG(){return DLG},get errors(){return ERRS},get WORLD(){return WORLD},
  newGame(name){AV.av={name:name||'Penny',skin:AVO.skin[1],hair:'long',hairCol:AVO.hairCol[1],outfit:'dress',outCol:AVO.outCol[0],acc:'bow'};newGameState(AV.av);startPlay()},
  closeDialog(){let n=0;while(DLG&&n++<30){const L=DLG.seq[DLG.i];DLG.shown=L.t.length;if(L.ch)DLG.ch=0;dlgConfirm()}},
  skipIntro(){if(!G.intro){addCreature('fluffin',3,true);G.intro=true}DLG=null},
