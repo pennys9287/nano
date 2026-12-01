@@ -1,6 +1,6 @@
 /* Fun Games I Made — caches the hub and every game so it opens offline.
    Paths are relative to this worker, which lives at /nano/sw.js on GitHub Pages. */
-const CACHE = "fun-games-v1";
+const CACHE = "fun-games-v2";
 
 const APP_FILES = [
   "./",
@@ -18,7 +18,17 @@ const APP_FILES = [
   "icons/icon-maskable-192.png",
   "icons/icon-maskable-512.png",
   "scroller/theme.ogg",
-  "scroller/crash.ogg"
+  "scroller/crash.ogg",
+  "davids-games/rabbid-tactics.html",
+  "davids-games/rabbid-show.html",
+  "davids-games/kitty-hawk.html",
+  "davids-games/choo-choo.html",
+  "davids-games/plunger-invasion.html",
+  "davids-games/flying-boat.html",
+  "davids-games/balloon-bandits.html",
+  "davids-games/plunger-patrol.html",
+  "davids-games/bunny-battle.html",
+  "davids-games/pip-hop.html"
 ];
 
 self.addEventListener("install", (event) => {
