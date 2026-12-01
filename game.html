@@ -56,6 +56,10 @@
             transform: translateX(-5px);
         }
     </style>
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Fun Games I Made">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
     <a href="index.html" class="back-button">← Back to Hub</a>
@@ -420,6 +424,13 @@
         }
 
         gameLoop();
+    </script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", function () {
+                navigator.serviceWorker.register("sw.js").catch(function () {});
+            });
+        }
     </script>
 </body>
 </html>
