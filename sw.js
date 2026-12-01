@@ -1,6 +1,7 @@
-/* Fun Games I Made — caches the hub and every game so it opens offline.
-   Paths are relative to this worker, which lives at /nano/sw.js on GitHub Pages. */
-const CACHE = "fun-games-v2";
+/* Fun Games I Made — offline cache with fresh HTML on each visit.
+   This file is /nano/sw.js on GitHub Pages. Relative paths stay inside that folder.
+   Browsers should revalidate this script (register with updateViaCache: "none"). */
+const CACHE = "fun-games-v3";
 
 const APP_FILES = [
   "./",
@@ -32,18 +33,27 @@ const APP_FILES = [
 ];
 
 self.addEventListener("install", (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(APP_FILES)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) => cache.addAll(APP_FILES))
   );
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))
-    ).then(() => self.clients.claim())
-  );
+  event.waitUntil(activate());
 });
+
+async function activate() {
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
+  await self.clients.claim();
+  const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  // Start the refresh, but do not wait for it. Waiting here deadlocks activation
+  // because the new navigation needs this worker to finish activating.
+  windows.forEach((client) => {
+    client.navigate(client.url).catch(() => {});
+  });
+}
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
@@ -52,14 +62,22 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith("/sw.js")) return;
 
-  event.respondWith(fromCacheOrNetwork(event.request));
+  if (isHtmlRequest(event.request, url)) {
+    event.respondWith(networkFirst(event.request));
+    return;
+  }
+
+  event.respondWith(staleWhileRevalidate(event.request));
 });
 
-async function fromCacheOrNetwork(request) {
-  const cache = await caches.open(CACHE);
-  const cached = await cache.match(request, { ignoreSearch: true });
-  if (cached) return cached;
+function isHtmlRequest(request, url) {
+  if (request.mode === "navigate" || request.destination === "document") return true;
+  const path = url.pathname;
+  return path.endsWith(".html") || path.endsWith("/");
+}
 
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE);
   try {
     const response = await fetch(request);
     if (response && response.ok && response.type === "basic") {
@@ -67,10 +85,30 @@ async function fromCacheOrNetwork(request) {
     }
     return response;
   } catch (err) {
+    const cached = await cache.match(request, { ignoreSearch: true });
+    if (cached) return cached;
     if (request.mode === "navigate") {
       const home = await cache.match("index.html");
       if (home) return home;
     }
     throw err;
   }
+}
+
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(request, { ignoreSearch: true });
+  const refreshing = fetch(request)
+    .then((response) => {
+      if (response && response.ok && response.type === "basic") {
+        cache.put(request, response.clone());
+      }
+      return response;
+    })
+    .catch(() => null);
+
+  if (cached) return cached;
+  const response = await refreshing;
+  if (response) return response;
+  throw new Error("offline and not cached");
 }
