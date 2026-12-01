@@ -59,6 +59,20 @@
             animation: fadeInUp 0.8s ease-out;
         }
 
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 70px 0 24px;
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .davids-grid {
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+
         .game-card {
             background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(10px);
@@ -224,8 +238,14 @@
                 font-size: 1.85rem;
             }
 
-            .games-grid {
+            .games-grid,
+            .davids-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 1.6rem;
+                margin-top: 48px;
             }
         }
     </style>
@@ -310,6 +330,99 @@
             </p>
             <div class="play-button">Coming Soon</div>
         </div>
+    </div>
+
+    <h2 class="section-title">David's Games</h2>
+    <div class="games-grid davids-grid">
+        <a href="davids-games/rabbid-tactics.html" class="game-card">
+            <div class="game-icon">🏅</div>
+            <h3 class="game-title">Rabbid Tactics</h3>
+            <p class="game-description">
+                A turn-based grid battle where 3 rabbids fight bully and wig rabbids to win kingdom medals.
+            </p>
+            <div class="play-button">Play Now</div>
+        </a>
+
+        <a href="davids-games/rabbid-show.html" class="game-card">
+            <div class="game-icon">📺</div>
+            <h3 class="game-title">My Shows</h3>
+            <p class="game-description">
+                A rabbid cartoon app with 5 episodes.
+            </p>
+            <div class="play-button">Play Now</div>
+        </a>
+
+        <a href="davids-games/kitty-hawk.html" class="game-card">
+            <div class="game-icon">⛰️</div>
+            <h3 class="game-title">Kitty Hawk Land</h3>
+            <p class="game-description">
+                An army rabbid rides a blue jelly ball and finds mountain treasure with kitty buddies.
+            </p>
+            <div class="play-button">Play Now</div>
+        </a>
+
+        <a href="davids-games/choo-choo.html" class="game-card">
+            <div class="game-icon">🚂</div>
+            <h3 class="game-title">Choo-Choo</h3>
+            <p class="game-description">
+                A rabbid on a jelly ball dodges rocks and fire bats.
+            </p>
+            <div class="play-button">Play Now</div>
+        </a>
+
+        <a href="davids-games/plunger-invasion.html" class="game-card">
+            <div class="game-icon">🚀</div>
+            <h3 class="game-title">Rabbid Plunger Invasion</h3>
+            <p class="game-description">
+                Fly a rabbid-face ship, then hop out with a plunger.
+            </p>
+            <div class="play-button">Play Now</div>
+        </a>
+
+        <a href="davids-games/flying-boat.html" class="game-card">
+            <div class="game-icon">⛵</div>
+            <h3 class="game-title">Sky Boat</h3>
+            <p class="game-description">
+                A flying boat full of rabbids.
+            </p>
+            <div class="play-button">Play Now</div>
+        </a>
+
+        <a href="davids-games/balloon-bandits.html" class="game-card">
+            <div class="game-icon">🎈</div>
+            <h3 class="game-title">Balloon Bandits</h3>
+            <p class="game-description">
+                Float around with the balloon bandit rabbids.
+            </p>
+            <div class="play-button">Play Now</div>
+        </a>
+
+        <a href="davids-games/plunger-patrol.html" class="game-card">
+            <div class="game-icon">🪠</div>
+            <h3 class="game-title">Plunger Patrol</h3>
+            <p class="game-description">
+                Go on patrol with a plunger.
+            </p>
+            <div class="play-button">Play Now</div>
+        </a>
+
+        <a href="davids-games/bunny-battle.html" class="game-card">
+            <div class="game-icon">🐰</div>
+            <h3 class="game-title">Bunny Battle</h3>
+            <p class="game-description">
+                A noisy, silly bunny scrap.
+            </p>
+            <div class="play-button">Play Now</div>
+        </a>
+
+        <a href="davids-games/pip-hop.html" class="game-card">
+            <div class="game-icon">🐣</div>
+            <h3 class="game-title">Pip Hop</h3>
+            <p class="game-description">
+                Hop along with Pip.
+            </p>
+            <div class="play-button">Play Now</div>
+        </a>
     </div>
     <script>
         if ("serviceWorker" in navigator) {
