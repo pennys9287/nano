@@ -75,7 +75,7 @@ window.addEventListener('blur', function () { var n; for (n in keys) keys[n] = 0
 var SAVE = 'breath-of-a-rabbid-v1';
 var TILE = 32, MAPW = 80, MAPH = 64;
 var map, regionOf, player, ents, beasts, mode, room, started = 0;
-var camX = 0, camY = 0, speech = '', speechT = 0, atkCd = 0, shotCd = 0, ifr = 0, freezeT = 0, magnetT = 0, saveAcc = 0;
+var swingT = 0, camX = 0, camY = 0, speech = '', speechT = 0, atkCd = 0, shotCd = 0, ifr = 0, freezeT = 0, magnetT = 0, saveAcc = 0;
 var balls = [], arrows = [], lasers = [], eWas = 0, mWas = 0, uWas = 0, qWas = 0, rWas = 0, pWas = 0, nWas = [0,0,0];
 var ac = null, race = null, canvas, ctx, clockPrev = 0;
 var CATALOG = {
@@ -335,6 +335,8 @@ function spawnBall(from, target) {
 }
 function attack() {
   if (atkCd > 0) return;
+  if (mode !== 'over' && !room) return;
+  swingT = 0.25; beep(520, 0.06);
   var w = weapon();
   var sp = specOf(w);
   atkCd = 0.34;
@@ -358,7 +360,7 @@ function attack() {
   for (i = 0; i < list.length; i++) {
     var e = list[i];
     if (e.dead) continue;
-    if (Math.hypot(e.x - player.x, e.y - player.y) < sp.range) {
+    if (Math.hypot(e.x - player.x, e.y - player.y) < sp.range + 18) {
       if (e.t === 'guardian' || e.t === 'boss' || e.t === 'king') { e.hp -= sp.dmg; hit = 1; beep(160, 0.05); }
       if (e.t === 'point') { e.hp -= sp.dmg; hit = 1; beep(180, 0.05); }
     }
@@ -371,7 +373,7 @@ function attack() {
       for (p = 0; p < b.pts.length; p++) {
         var pt = b.pts[p];
         if (pt.hp <= 0) continue;
-        if (Math.hypot(b.x + pt.dx - player.x, b.y + pt.dy - player.y) < sp.range) {
+        if (Math.hypot(b.x + pt.dx - player.x, b.y + pt.dy - player.y) < sp.range + 18) {
           pt.hp -= sp.dmg; hit = 1; beep(200, 0.05);
         }
       }
@@ -746,7 +748,7 @@ function quests() {
 function beastDone(id) { var b = beasts.filter(function (x) { return x.id === id; })[0]; return b && b.done; }
 function updateGame(dt) {
   if (!started || !player) return;
-  speechT -= dt; atkCd -= dt; shotCd -= dt; ifr -= dt;
+  speechT -= dt; atkCd -= dt; swingT -= dt; shotCd -= dt; ifr -= dt;
   if (freezeT > 0) freezeT -= dt;
   if (magnetT > 0) magnetT -= dt;
   if (speechT <= 0) document.getElementById('speech').style.display = 'none';
@@ -966,6 +968,19 @@ function draw() {
     beasts.forEach(drawBeast);
   } else drawRoom();
   drawRabbid(ctx, player.x - camX, player.y - camY, {eyeL:'#2563eb', eyeR:'#2563eb', walk:player.walk, plunger:1, mount:player.mount});
+  if (swingT > 0) {
+    var sf = player.face || 0, prog = 1 - swingT / 0.25, sa = sf - 1.3 + prog * 2.6;
+    var px0 = player.x - camX, py0 = player.y - camY;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 8; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(px0, py0, 40, sf - 1.3, sa); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 5;
+    var tx = px0 + Math.cos(sa) * 40, ty = py0 + Math.sin(sa) * 40;
+    ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(tx, ty, 9, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.fillText('SWOOSH!', px0 - 32, py0 - 44);
+    ctx.restore();
+  }
   if (keys.k || hold.shield) {
     ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(player.x - camX, player.y - camY, 18, (player.face || 0) - 1, (player.face || 0) + 1); ctx.stroke();
