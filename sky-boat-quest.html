@@ -100,7 +100,7 @@ const PRINCESSES=[
   quest:'Find 5 Sky Gems',
   intro:["Mmm... hello, little starlight. I'm Princess Luna of Moonbeam Castle.","5 of my Sky Gems tumbled down from the night sky. They twinkle blue on islands near my castle.","Bring them home, and I'll whisper you a secret... about the hidden Golden Berry.","QUEST STARTED: Find 5 Sky Gems. Follow the yellow arrow!"],
   remind:["{n} of 5 Sky Gems found... the stars are counting on you."],
-  reward:["The gems are home... the sky is happy again.","Here is my secret: the Golden Berry hides where the sky makes a WATERFALL... far, far to the north-east, inside a cloud.","Fly right INTO the waterfall cloud and look closely. I put a '?' on your map.","REWARD: Golden Berry clue + 1 extra heart + 30 Sky Coins!"],
+  reward:["The gems are home... the sky is happy again.","Here is my secret: the Golden Berry hides in a different place every time a new adventure starts. Look for twinkly sparkles.","Fly into the sparkles and look closely. I put a '?' on your map.","REWARD: Golden Berry clue + 1 extra heart + 30 Sky Coins!"],
   done:["Sweet dreams, sky sailor. Your boat is all fixed."]},
 ];
 const PBY={};PRINCESSES.forEach(P=>PBY[P.id]=P);
@@ -164,7 +164,38 @@ function makeCloud(g,x,y,s){const parts=[];const n=4+Math.floor(g()*4);for(let i
 buildWorld();
 // ================= STATE =================
 const SAVE_KEY='skyBoatGoldenQuest_v1';
-function newState(color){return{v:1,x:HARBOR.x,y:HARBOR.y-160,vx:0,vy:0,ang:-Math.PI/2,hp:10,maxHp:10,coins:15,pies:2,weapons:['pea'],wpn:'pea',speedLv:0,armorLv:0,gold:{},quests:{marigold:'none',coralie:'none',zephyra:'none',ember:'none',luna:'none'},flowers:[],gems:[],kitten:0,emberKills:0,raceWon:false,bosses:{},berryClue:false,color:color||'#ff5d8f',time:0,kills:0,won:false,track:null,inv:0,typeKills:{}};}
+let lastBerry=null;
+function spotClear(x,y){
+ if(x<160||y<160||x>WORLD_W-160||y>WORLD_H-160)return false;
+ if(dist(x,y,HARBOR.x,HARBOR.y-160)<650)return false;
+ const blocked=[[2600,6600,220],[2775,4360,260],[VAULT.x,VAULT.y,240],[KITTEN_SPOT[0],KITTEN_SPOT[1],190]];
+ for(const p of FLOWER_SPOTS)blocked.push([p[0],p[1],160]);
+ for(const p of GEM_SPOTS)blocked.push([p[0],p[1],160]);
+ for(const B of BOSSES)blocked.push([B.x,B.y,B.r+150]);
+ for(const P of PRINCESSES)blocked.push([P.x,P.y,300]);
+ for(const b of blocked)if(dist(x,y,b[0],b[1])<b[2])return false;
+ for(const I of islands){
+  if(I.kind==='grotto'&&dist(x,y,I.x,I.y)<40)continue;
+  if(dist(x,y,I.x,I.y)<I.r+70)return false;
+ }
+ return true;
+}
+function pickBerrySpot(){
+ const catalog=[[8500,610],[5200,2700],[3600,5100],[2100,3600],[6200,4500],[3300,700],[7400,1600],[1100,2500],[7600,4500],[3900,1400],[2000,4700],[5600,6000],[6800,2800],[2500,1100],[4800,5000],[800,5200],[6400,1200],[3000,6400]];
+ const avoid=lastBerry;
+ const far=p=>!avoid||dist(p[0],p[1],avoid.x,avoid.y)>700;
+ let choices=catalog.filter(p=>spotClear(p[0],p[1])&&far(p));
+ if(!choices.length)choices=catalog.filter(p=>spotClear(p[0],p[1]));
+ let spot=null;
+ if(choices.length){const p=choices[Math.floor(Math.random()*choices.length)];spot={x:p[0],y:p[1]};}
+ else{
+  for(let i=0;i<160;i++){const x=220+Math.random()*(WORLD_W-440),y=220+Math.random()*(WORLD_H-440);
+   if(!spotClear(x,y))continue;if(avoid&&dist(x,y,avoid.x,avoid.y)<700)continue;spot={x,y};break;}
+  if(!spot)spot={x:5200,y:2700};
+ }
+ lastBerry=spot;return spot;
+}
+function newState(color){const b=pickBerrySpot();return{v:1,x:HARBOR.x,y:HARBOR.y-160,vx:0,vy:0,ang:-Math.PI/2,hp:10,maxHp:10,coins:15,pies:2,weapons:['pea'],wpn:'pea',speedLv:0,armorLv:0,gold:{},quests:{marigold:'none',coralie:'none',zephyra:'none',ember:'none',luna:'none'},flowers:[],gems:[],kitten:0,emberKills:0,raceWon:false,bosses:{},berryClue:false,berryX:b.x,berryY:b.y,color:color||'#ff5d8f',time:0,kills:0,won:false,track:null,inv:0,typeKills:{}};}
 let S=newState();
 let mode='title',overlay=null,dialog=null,paused=false;
 let pendingDefeat=false,errCount=0,hasSave=false,lastErrMsg='';
@@ -176,7 +207,7 @@ const BOAT_COLORS=['#ff5d8f','#ffb627','#4cc9f0','#7bd389','#b388ff','#ff6b4a'];
 let titleColor=0,newConfirm=false;
 
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));hasSave=true;}catch(e){}}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v===1)return Object.assign(newState(),s);}catch(e){}return null;}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v===1){const st=Object.assign(newState(),s);if(typeof s.berryX!=='number'||typeof s.berryY!=='number'){st.berryX=GROTTO.x;st.berryY=GROTTO.y+10;}lastBerry={x:st.berryX,y:st.berryY};return st;}}catch(e){}return null;}
 hasSave=!!loadSave();
 function goldCount(){return GOLD_LIST.filter(g=>S.gold[g[0]]).length;}
 
@@ -196,7 +227,7 @@ function countType(t){return enemies.filter(e=>e.type===t&&!e.boss).length;}
 
 function buildPickups(){
  pickups=[];const add=o=>pickups.push(Object.assign({t:Math.random()*100},o));
- [['shell',2600,6600],['acorn',2775,4360],['berry',GROTTO.x,GROTTO.y+10]].forEach(([g,x,y])=>{if(!S.gold[g])add({kind:'gold',gold:g,x,y});});
+ [['shell',2600,6600],['acorn',2775,4360],['berry',S.berryX,S.berryY]].forEach(([g,x,y])=>{if(!S.gold[g])add({kind:'gold',gold:g,x,y});});
  BOSSES.forEach(B=>{if(S.bosses[B.id]&&!S.gold[B.gold])add({kind:'gold',gold:B.gold,x:B.x,y:B.y});});
  FLOWER_SPOTS.forEach((p,i)=>{if(!S.flowers.includes(i))add({kind:'flower',idx:i,x:p[0],y:p[1]});});
  GEM_SPOTS.forEach((p,i)=>{if(!S.gems.includes(i))add({kind:'gem',idx:i,x:p[0],y:p[1]});});
@@ -449,7 +480,7 @@ function updateFx(){
  if(shake>0)shake*=0.85;if(shake<0.3)shake=0;
  if(goldFlash&&--goldFlash.t<=0)goldFlash=null;
  // secret sparkles near the waterfall cloud
- if(!S.gold.berry&&parts.length<300&&dist(S.x,S.y,GROTTO.x,GROTTO.y)<1500&&Math.random()<0.25){const a=rnd(0,TAU),r=rnd(150,330);parts.push({x:GROTTO.x+Math.cos(a)*r,y:GROTTO.y+Math.sin(a)*r*0.8,vx:0,vy:-0.3,life:40,max:40,c:'#fff3a0',sz:rnd(2,4),tw:1});}
+ if(!S.gold.berry&&parts.length<300&&dist(S.x,S.y,S.berryX,S.berryY)<1500&&Math.random()<0.25){const a=rnd(0,TAU),r=rnd(150,330);parts.push({x:S.berryX+Math.cos(a)*r,y:S.berryY+Math.sin(a)*r*0.8,vx:0,vy:-0.3,life:40,max:40,c:'#fff3a0',sz:rnd(2,4),tw:1});}
 }
 function update(){
  frame++;
@@ -777,7 +808,7 @@ function drawMinimap(){
  ctx.drawImage(mmBase.c,x0-4,y0-4);
  for(const B of BOSSES)if(!S.bosses[B.id]){circle(x0+B.x*sc,y0+B.y*sc,5,'#d62828');txt('!',x0+B.x*sc,y0+B.y*sc,9,'#fff');}
  for(const p of pickups)if(p.kind==='gold'&&S.bosses&&BOSSES.some(B=>B.gold===p.gold)){ctx.fillStyle='#ffd700';starPath(x0+p.x*sc,y0+p.y*sc,5,2,5,0);ctx.fill();}
- if(S.berryClue&&!S.gold.berry){txt('?',x0+(GROTTO.x-150)*sc,y0+(GROTTO.y+120)*sc,16,'#ffd700','center','#7a3d00');}
+ if(S.berryClue&&!S.gold.berry){const qx=clamp(S.berryX-150,80,WORLD_W-80),qy=clamp(S.berryY+110,80,WORLD_H-80);txt('?',x0+qx*sc,y0+qy*sc,16,'#ffd700','center','#7a3d00');}
  const T=currentTarget();if(T&&frame%30<20)circle(x0+T.x*sc,y0+T.y*sc,4,'#ffe066');
  ctx.save();ctx.translate(x0+S.x*sc,y0+S.y*sc);ctx.rotate(S.ang);ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-5,-5);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
  return{x0,y0,mw,mh};
@@ -843,7 +874,7 @@ function drawQuestLog(){
   yy+=h<480?44:52;});
  txt('Bosses',x+30,yy+4,fs+2,'#7a3d00','left');yy+=26;
  BOSSES.forEach(B=>{txt((S.bosses[B.id]?'[X] ':'[ ] ')+B.name+' - '+B.where+(S.bosses[B.id]?' - beaten!':''),x+30,yy,fs,S.bosses[B.id]?'#2a8a3a':'#444','left');yy+=h<480?20:24;});
- if(S.berryClue&&!S.gold.berry)txt("Luna's clue: the Golden Berry hides in the WATERFALL CLOUD, far north-east!",x+30,yy+6,fs,'#8a2be2','left');
+ if(S.berryClue&&!S.gold.berry)txt("Luna's clue: follow the twinkly sparkles. A '?' on your map marks the Golden Berry!",x+30,yy+6,fs,'#8a2be2','left');
 }
 function progressText(id){if(id==='marigold')return S.flowers.length+'/5';if(id==='luna')return S.gems.length+'/5';if(id==='ember')return Math.min(12,S.emberKills)+'/12';if(id==='coralie')return S.kitten?'found!':'lost';if(id==='zephyra')return race?'racing!':'talk to try';return'';}
 function drawInventory(){
