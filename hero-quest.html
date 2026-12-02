@@ -1411,4 +1411,5 @@ window.HQ={needsClick(){return needsClick()},get QUAL(){return QUAL},get touchMo
  hurtBoss(n){const b=S.boss;if(!b)return;if(b.id==='snatchers'&&!b.mech){for(const m of b.members)if(!m.dizzy)thiefHit(m,999,'p');this.closeDialog();return}b.inv=0;bossHit(b,n,null,'p')},
  befriend(id){const st=G.friends[id];st.st='friend';st.hearts=1},
  state(){return{mode:MODE,scene:S&&(S.kind+':'+(S.id||'')),x:Math.round(P.x),y:Math.round(P.y),hp:G.hp,max:G.maxHearts,coins:G.coins,weapons:G.weapons.slice(),team:G.team.map(m=>m.sp+':'+m.lvl),box:G.box.length,caught:Object.keys(G.caught).length,ents:S.ents.length,proj:S.proj.length,part:PART.length,dlg:!!DLG,errors:ERRS.length}}};
-</script></body></html>
+</script><script src="all-games-nav.js" data-corner="right" data-top="34%"></script>
+</body></html>
