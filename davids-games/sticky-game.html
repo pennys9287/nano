@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticky Game</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#8fd3ff;font-family:Trebuchet MS,sans-serif;color:#1e293b;touch-action:none}
+canvas{position:fixed;inset:0;z-index:0;touch-action:none}
+#start{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#7dd3fc;text-align:center;padding:18px}
+h1{margin:0 0 6px;font-size:58px;letter-spacing:0.5px}
+#start p{font-size:24px;font-weight:800;margin:6px 0}
+#start .sub{font-size:18px;max-width:640px}
+#hud{position:fixed;left:10px;top:62px;z-index:3;background:rgba(255,255,255,.94);padding:8px 12px;border-radius:14px;font-weight:800;min-width:210px}
+#stats{font-size:18px;margin-bottom:4px}
+.lbl{font-size:14px;margin-top:4px}
+.bar{height:16px;background:#e5e7eb;border-radius:8px;overflow:hidden;width:220px}
+.bar i{display:block;height:100%;width:100%}
+#goal{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:4;background:#fff7c2;border:3px solid #f59e0b;padding:8px 14px;border-radius:14px;font-weight:900;font-size:20px;text-align:center;max-width:92vw}
+#boss{position:fixed;right:10px;top:62px;z-index:4;background:rgba(15,23,42,.9);color:#fff;padding:8px 12px;border-radius:14px;font-weight:900;display:none}
+#boss .bar{width:240px;background:#334155}
+#speech{position:fixed;left:50%;bottom:108px;transform:translateX(-50%);background:#fff;padding:10px 14px;border-radius:14px;font-weight:800;display:none;z-index:4;max-width:560px;text-align:center;font-size:18px}
+#hints{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;background:rgba(15,23,42,.88);color:#fff;padding:8px 12px;border-radius:12px;font-size:16px;font-weight:700;text-align:center;max-width:96vw}
+#bar{position:fixed;left:10px;bottom:72px;z-index:4;display:flex;gap:6px;flex-wrap:wrap;max-width:70vw}
+#bar button{font:800 15px inherit;padding:8px 10px;border:0;border-radius:12px;background:#fff;cursor:pointer}
+#win{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;pointer-events:none}
+#winText{background:#fff;border:6px solid #facc15;border-radius:22px;padding:18px 16px;font-size:36px;font-weight:900;text-align:center;max-width:90vw;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+#bits{position:absolute;inset:0;overflow:hidden}
+#bits i{position:absolute;top:-16px;width:12px;height:18px;border-radius:2px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(105vh) rotate(240deg)}}
+</style>
+</head>
+<body>
+<div id="start">
+  <h1>Sticky Game</h1>
+  <p>press any key to start</p>
+  <p class="sub">Brickland is a land of toy bricks. Walk, swim, fly, and make a Rabbid Army.</p>
+</div>
+<div id="goal">Goal: walk up to brick friends and press E. They join your Rabbid Army.</div>
+<div id="hud">
+  <div id="stats">Berries 0 · Army 0/6 · Hearts 5</div>
+  <div class="lbl" id="swimLbl">Swim 3:00</div>
+  <div class="bar"><i id="swim" style="width:100%;background:#38bdf8"></i></div>
+  <div class="lbl">Fly power</div>
+  <div class="bar"><i id="fuel" style="width:100%;background:#a3e635"></i></div>
+</div>
+<div id="boss">Lord Darkbrick<div class="bar"><i id="bhp" style="width:100%;background:#ef4444"></i></div></div>
+<div id="speech"></div>
+<div id="hints">Arrows or WASD walk. Drag the mouse to look. E talks, picks berries, and drinks apple soda. Hold Space or F to fly. Swim to the islands and watch the swim bar. Press F to throw plungers. Get all 6 friends, then beat Lord Darkbrick.</div>
+<div id="bar">
+  <button type="button" id="bF">Forward</button>
+  <button type="button" id="bB">Back</button>
+  <button type="button" id="bL">Left</button>
+  <button type="button" id="bRgt">Right</button>
+  <button type="button" id="bE">Talk / Grab</button>
+  <button type="button" id="bFly">Fly</button>
+  <button type="button" id="bP">Plunger</button>
+</div>
+<div id="win"><div id="bits"></div><div id="winText">You beat Lord Darkbrick! Brickland is saved!</div></div>
+<script>
+var keys={w:0,a:0,s:0,d:0,up:0,down:0,left:0,right:0,e:0,f:0,space:0};
+var hold={f:0,b:0,l:0,r:0,fly:0};
+var started=0,ready=0,eWas=0,yaw=0.35,drag=0,lx=0,ly=0;
+var THREE,scene,camera,renderer,studGeo,mats={},clockPrev=0;
+var player={x:0,y:0,z:1,mesh:null};
+var berries=0,hearts=5,swimLeft=180,fuel=3.2,FUEL=3.2,boostT=0,hitCd=0,shotCool=0,won=0,gateTold=0,waitTold=0;
+var flying=0,bossHp=420,bossMax=420,armyTick=1.2,lordCd=0;
+var pads=[],walls=[],friends=[],bushes=[],sodas=[],minions=[],shots=[],fizz=[],conf=[];
+var gate,lord,playerMesh,speechT=0;
+function setKey(ev,down){
+  var k=(ev.key||'').toLowerCase(),c=ev.code||'';
+  if(k==='w'||c==='KeyW')keys.w=down;
+  if(k==='a'||c==='KeyA')keys.a=down;
+  if(k==='s'||c==='KeyS')keys.s=down;
+  if(k==='d'||c==='KeyD')keys.d=down;
+  if(c==='ArrowUp'||k==='arrowup'){keys.up=down;ev.preventDefault();}
+  if(c==='ArrowDown'||k==='arrowdown'){keys.down=down;ev.preventDefault();}
+  if(c==='ArrowLeft'||k==='arrowleft'){keys.left=down;ev.preventDefault();}
+  if(c==='ArrowRight'||k==='arrowright'){keys.right=down;ev.preventDefault();}
+  if(k==='e'||c==='KeyE')keys.e=down;
+  if(k==='f'||c==='KeyF')keys.f=down;
+  if(k===' '||c==='Space'){keys.space=down;ev.preventDefault();}
+}
+window.addEventListener('keydown',function(e){
+  if(e.code==='Space'||e.key===' '||(e.code&&e.code.indexOf('Arrow')===0))e.preventDefault();
+  if(e.repeat)return;
+  setKey(e,1);
+  begin();
+  if((e.code==='KeyF'||(e.key||'').toLowerCase()==='f')&&ready)throwPlunger();
+},true);
+window.addEventListener('keyup',function(e){setKey(e,0);},true);
+window.addEventListener('blur',function(){var n;for(n in keys)keys[n]=0;hold.f=hold.b=hold.l=hold.r=hold.fly=0;});
+function showErr(){var el=document.getElementById('start');el.style.display='flex';el.innerHTML='<h1>Sticky Game</h1><p>The 3D library did not load. Check the network, then reload.</p>';}
+function loadThree(urls,i){if(i>=urls.length){showErr();return;}import(urls[i]).then(function(m){boot(m);}).catch(function(){loadThree(urls,i+1);});}
+function begin(){
+  if(started)return;
+  started=1;
+  var s=document.getElementById('start');
+  s.style.display='none';s.style.pointerEvents='none';
+  try{window.focus();}catch(err){}
+  if(renderer&&renderer.domElement){renderer.domElement.tabIndex=0;renderer.domElement.focus();}
+}
+function say(t){var el=document.getElementById('speech');el.style.display='block';el.textContent=t;speechT=3.4;}
+function blip(freq,dur){
+  try{
+    var Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    if(!blip.ac)blip.ac=new Ctx();
+    var o=blip.ac.createOscillator(),g=blip.ac.createGain();
+    o.type='square';o.frequency.value=freq;g.gain.value=0.04;
+    o.connect(g);g.connect(blip.ac.destination);o.start();o.stop(blip.ac.currentTime+(dur||0.08));
+  }catch(err){}
+}
+function mat(c){
+  var k=String(c);
+  if(!mats[k])mats[k]=new THREE.MeshStandardMaterial({color:c,roughness:0.22,metalness:0.1});
+  return mats[k];
+}
+function addBrick(parent,w,h,d,color,x,y,z,withStuds){
+  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
+  m.position.set(x,y,z);
+  if(withStuds){
+    var nx=Math.max(1,Math.round(w/0.9)),nz=Math.max(1,Math.round(d/0.9));
+    if(nx>4)nx=4;if(nz>4)nz=4;
+    var ix,iz;
+    for(ix=0;ix<nx;ix++)for(iz=0;iz<nz;iz++){
+      var s=new THREE.Mesh(studGeo,mat(color));
+      s.position.set((ix-(nx-1)/2)*(w/(nx+0.2)),h/2+0.07,(iz-(nz-1)/2)*(d/(nz+0.2)));
+      m.add(s);
+    }
+  }
+  parent.add(m);
+  return m;
+}
+function studField(x,z,w,d,color,y){
+  var nx=Math.max(1,Math.floor(w/1.15)),nz=Math.max(1,Math.floor(d/1.15)),ix,iz;
+  for(ix=0;ix<nx;ix++)for(iz=0;iz<nz;iz++){
+    var s=new THREE.Mesh(studGeo,mat(color));
+    s.position.set(x-w/2+(ix+0.5)*(w/nx),y,z-d/2+(iz+0.5)*(d/nz));
+    scene.add(s);
+  }
+}
+function plate(x,z,color){
+  var m=addBrick(scene,3,0.46,3,color,x,-0.23,z,false);
+  var o=0.72,a,b;
+  for(a=-1;a<=1;a+=2)for(b=-1;b<=1;b+=2){
+    var s=new THREE.Mesh(studGeo,mat(color));
+    s.position.set(a*o,0.3,b*o);
+    m.add(s);
+  }
+}
+function makeRabbid(torso,legs){
+  var g=new THREE.Group();
+  addBrick(g,0.26,0.46,0.3,legs,-0.16,0.23,0,false);
+  addBrick(g,0.26,0.46,0.3,legs,0.16,0.23,0,false);
+  addBrick(g,0.72,0.58,0.4,torso,0,0.74,0,true);
+  addBrick(g,0.46,0.4,0.4,0xf6d365,0,1.22,0,true);
+  addBrick(g,0.18,1.05,0.16,0xf6d365,-0.36,1.9,0,true);
+  addBrick(g,0.18,1.05,0.16,0xf6d365,0.36,1.9,0,true);
+  addBrick(g,0.1,0.55,0.06,0xf9a8d4,-0.36,1.95,0.06,false);
+  addBrick(g,0.1,0.55,0.06,0xf9a8d4,0.36,1.95,0.06,false);
+  addBrick(g,0.09,0.09,0.06,0x111827,-0.1,1.28,0.2,false);
+  addBrick(g,0.09,0.09,0.06,0x111827,0.1,1.28,0.2,false);
+  addBrick(g,0.18,0.07,0.05,0x111827,0,1.1,0.2,false);
+  addBrick(g,0.16,0.42,0.16,torso,-0.48,0.74,0,false);
+  addBrick(g,0.16,0.42,0.16,torso,0.48,0.74,0,false);
+  return g;
+}
+function addJetpack(g){
+  addBrick(g,0.46,0.5,0.24,0xef4444,0,0.85,-0.32,true);
+  var prop=new THREE.Group();
+  prop.add(new THREE.Mesh(new THREE.BoxGeometry(0.95,0.06,0.14),mat(0xf8fafc)));
+  prop.add(new THREE.Mesh(new THREE.BoxGeometry(0.14,0.06,0.95),mat(0xf8fafc)));
+  prop.position.set(0,1.85,-0.32);
+  g.add(prop);
+  g.userData.prop=prop;
+}
+function makeLord(){
+  var g=new THREE.Group();
+  addBrick(g,0.34,0.7,0.34,0x0a0a0a,-0.2,0.35,0,false);
+  addBrick(g,0.34,0.7,0.34,0x0a0a0a,0.2,0.35,0,false);
+  addBrick(g,0.9,0.95,0.5,0x111111,0,1.05,0,true);
+  addBrick(g,0.2,0.7,0.2,0x111111,-0.58,1.05,0,false);
+  addBrick(g,0.2,0.7,0.2,0x111111,0.58,1.05,0,false);
+  addBrick(g,0.62,0.5,0.55,0x0a0a0a,0,1.75,0,true);
+  var eyeMat=new THREE.MeshStandardMaterial({color:0xff2244,emissive:0xff1133,emissiveIntensity:1,roughness:0.25});
+  var e1=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.08,0.08),eyeMat);
+  e1.position.set(-0.14,1.75,0.28);g.add(e1);
+  var e2=e1.clone();e2.position.x=0.14;g.add(e2);
+  var cape=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.45),new THREE.MeshStandardMaterial({color:0x070707,side:THREE.DoubleSide,roughness:0.4}));
+  cape.position.set(0,1.15,-0.36);g.add(cape);g.userData.cape=cape;
+  var sword=new THREE.Mesh(new THREE.BoxGeometry(0.1,1.15,0.1),new THREE.MeshStandardMaterial({color:0xff2a2a,emissive:0xff0000,emissiveIntensity:0.9,roughness:0.22}));
+  sword.position.set(0.85,1.25,0.2);sword.rotation.z=-0.55;g.add(sword);g.userData.sword=sword;
+  g.scale.setScalar(1.35);
+  return g;
+}
+function makeMinion(){
+  var g=makeRabbid(0x334155,0x1f2937);
+  addBrick(g,0.52,0.22,0.46,0x0f172a,0,1.48,0,true);
+  var vis=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.08,0.06),new THREE.MeshStandardMaterial({color:0xff3344,emissive:0xcc2233,emissiveIntensity:0.75,roughness:0.3}));
+  vis.position.set(0,1.32,0.22);g.add(vis);
+  var sw=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.55,0.07),new THREE.MeshStandardMaterial({color:0xb91c1c,emissive:0x7f1d1d,emissiveIntensity:0.45,roughness:0.3}));
+  sw.position.set(0.62,0.75,0.12);sw.rotation.z=-0.6;g.add(sw);
+  return g;
+}
+function makePlungerMesh(){
+  var g=new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(0.08,0.08,0.55),mat(0xd6d3d1)));
+  var cup=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.2,0.14,10),mat(0xef4444));
+  cup.rotation.x=Math.PI/2;cup.position.z=0.32;g.add(cup);
+  return g;
+}
+function nameTag(text){
+  var c=document.createElement('canvas');c.width=320;c.height=64;
+  var ctx=c.getContext('2d');
+  ctx.fillStyle='rgba(255,255,255,0.94)';ctx.fillRect(0,0,320,64);
+  ctx.fillStyle='#111827';ctx.font='bold 28px Trebuchet MS, sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,160,34);
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));
+  sp.scale.set(2.6,0.52,1);sp.position.y=2.55;return sp;
+}
+function signPlane(text,x,y,z,w){
+  var c=document.createElement('canvas');c.width=512;c.height=128;
+  var ctx=c.getContext('2d');
+  ctx.fillStyle='#fde047';ctx.fillRect(0,0,512,128);
+  ctx.strokeStyle='#1f2937';ctx.lineWidth=10;ctx.strokeRect(6,6,500,116);
+  ctx.fillStyle='#1f2937';ctx.font='bold 58px Trebuchet MS, sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,68);
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*0.25),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));
+  m.position.set(x,y,z);scene.add(m);return m;
+}
+function whereAmI(x,z){
+  var i,p;
+  for(i=0;i<pads.length;i++){
+    p=pads[i];
+    if(Math.abs(x-p.x)<p.hw&&Math.abs(z-p.z)<p.hd)return p.kind;
+  }
+  return 'water';
+}
+function armyCount(){var n=0,i;for(i=0;i<friends.length;i++)if(friends[i].joined)n++;return n;}
+function pushOut(x,z){
+  var n,i,r,dl,dr,dt,db,m,open=armyCount()>=6;
+  for(n=0;n<3;n++){
+    for(i=0;i<walls.length;i++){
+      r=walls[i];
+      if(r.gate&&open&&gate&&gate.position.y>4.2)continue;
+      if(x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1){
+        dl=x-r.x0;dr=r.x1-x;dt=z-r.z0;db=r.z1-z;m=Math.min(dl,dr,dt,db);
+        if(m===dl)x=r.x0-0.08;else if(m===dr)x=r.x1+0.08;else if(m===dt)z=r.z0-0.08;else z=r.z1+0.08;
+      }
+    }
+  }
+  return [x,z];
+}
+function makeBush(x,z){
+  var g=new THREE.Group();
+  addBrick(g,0.8,0.45,0.8,0x15803d,0,0.28,0,true);
+  addBrick(g,0.5,0.35,0.5,0x16a34a,0.2,0.55,0.05,true);
+  var parts=[],cols=[0xef4444,0x3b82f6,0xf472b6],i;
+  for(i=0;i<3;i++){
+    var b=new THREE.Mesh(new THREE.SphereGeometry(0.12,8,8),mat(cols[i]));
+    b.position.set(-0.22+i*0.22,0.72,0.22);g.add(b);parts.push(b);
+  }
+  g.position.set(x,0,z);scene.add(g);
+  bushes.push({x:x,z:z,n:3,parts:parts});
+}
+function makeStand(x,z){
+  var g=new THREE.Group();
+  addBrick(g,1.3,0.7,0.7,0xf59e0b,0,0.35,0,true);
+  addBrick(g,0.14,1.15,0.14,0xef4444,-0.55,1.2,0,false);
+  addBrick(g,0.14,1.15,0.14,0xef4444,0.55,1.2,0,false);
+  addBrick(g,1.45,0.14,0.9,0xfacc15,0,1.8,0,true);
+  var can=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.4,12),mat(0x22c55e));
+  can.position.set(0.28,0.95,0.36);g.add(can);
+  var top=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.07,12),mat(0xf8fafc));
+  top.position.set(0.28,1.16,0.36);g.add(top);
+  var band=new THREE.Mesh(new THREE.CylinderGeometry(0.165,0.165,0.08,12),mat(0xef4444));
+  band.position.set(0.28,0.95,0.36);g.add(band);
+  g.position.set(x,0,z);scene.add(g);
+  sodas.push({x:x+0.28,z:z+0.36,can:can,top:top,band:band,cool:0});
+}
+function makeHouse(x,z,wall,roof){
+  var g=new THREE.Group();
+  addBrick(g,2.3,1.25,1.8,wall,0,0.62,0,true);
+  addBrick(g,2.6,0.4,2.15,roof,0,1.4,0,true);
+  addBrick(g,0.42,0.7,0.08,0x7c2d12,0,0.4,0.92,false);
+  addBrick(g,0.38,0.32,0.08,0xbfdbfe,-0.55,0.85,0.94,false);
+  addBrick(g,0.38,0.32,0.08,0xbfdbfe,0.55,0.85,0.94,false);
+  g.position.set(x,0,z);scene.add(g);
+}
+function makeTree(x,z){
+  var g=new THREE.Group();
+  addBrick(g,0.42,1.05,0.42,0x92400e,0,0.52,0,true);
+  addBrick(g,1.35,0.7,1.35,0x16a34a,0,1.25,0,true);
+  addBrick(g,0.85,0.45,0.85,0x4ade80,0,1.78,0,true);
+  g.position.set(x,0,z);scene.add(g);
+}
+function addFriend(name,line,color,x,z){
+  var g=makeRabbid(color,0x1d4ed8);
+  g.add(nameTag(name));
+  g.position.set(x,0,z);scene.add(g);
+  friends.push({name:name,line:line,x:x,z:z,joined:0,mesh:g});
+}
+function boot(mod){
+  THREE=mod;
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x8fd3ff);
+  scene.fog=new THREE.Fog(0x9ad7ff,60,140);
+  camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,240);
+  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer.domElement.tabIndex=0;
+  document.body.appendChild(renderer.domElement);
+  renderer.domElement.addEventListener('pointerdown',function(e){drag=1;lx=e.clientX;ly=e.clientY;renderer.domElement.focus();});
+  window.addEventListener('pointerup',function(){drag=0;});
+  window.addEventListener('pointermove',function(e){if(!drag)return;yaw-=(e.clientX-lx)*0.005;lx=e.clientX;});
+  window.addEventListener('resize',function(){if(!camera)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+  studGeo=new THREE.CylinderGeometry(0.16,0.18,0.14,10);
+  scene.add(new THREE.HemisphereLight(0xfff7ed,0x4ade80,0.95));
+  var sun=new THREE.DirectionalLight(0xffffff,1.05);sun.position.set(-12,20,8);scene.add(sun);
+  var water=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x1d8bff,roughness:0.12,metalness:0.12,transparent:true,opacity:0.94}));
+  water.rotation.x=-Math.PI/2;water.position.y=-0.58;scene.add(water);
+  var gx,gz,cols=11,rows=9,step=3.15;
+  for(gx=0;gx<cols;gx++)for(gz=0;gz<rows;gz++){
+    plate((gx-(cols-1)/2)*step,(gz-(rows-1)/2)*step-1,((gx+gz)%2)?0x3ddc4a:0x2fbe3c);
+  }
+  pads.push({x:0,z:-1,hw:17.6,hd:14.6,kind:'land'});
+  function island(x,z,w,d,kind){
+    addBrick(scene,w,0.55,d,kind==='fort'?0x374151:0x34d349,x,-0.28,z,false);
+    studField(x,z,w-0.6,d-0.6,kind==='fort'?0x4b5563:0x4ade80,0.08);
+    pads.push({x:x,z:z,hw:w/2-0.15,hd:d/2-0.15,kind:kind||'island'});
+  }
+  island(30,2,9,9,'island');
+  island(-32,-1,9,9,'island');
+  island(26,28,8,8,'island');
+  island(-28,30,8,8,'island');
+  island(0,22,7.2,7.2,'island');
+  island(0,33,7.2,7.2,'island');
+  island(0,44,8,8,'island');
+  island(0,56,18,16,'fort');
+  addBrick(scene,1.5,3.3,16.4,0x1f2937,-8.5,1.55,56,true);
+  addBrick(scene,1.5,3.3,16.4,0x1f2937,8.5,1.55,56,true);
+  addBrick(scene,18,3.3,1.6,0x111827,0,1.55,63.3,true);
+  addBrick(scene,5.5,3.0,0.95,0x1f2937,-4.65,1.5,49.7,true);
+  addBrick(scene,5.5,3.0,0.95,0x1f2937,4.65,1.5,49.7,true);
+  gate=addBrick(scene,3.5,3.05,0.95,0x0b0b0b,0,1.52,49.7,true);
+  addBrick(scene,1.8,4.4,1.8,0x111827,-8,2.2,49.2,true);
+  addBrick(scene,1.8,4.4,1.8,0x111827,8,2.2,49.2,true);
+  addBrick(scene,1.8,4.2,1.8,0x111827,-8,2.1,63,true);
+  addBrick(scene,1.8,4.2,1.8,0x111827,8,2.1,63,true);
+  walls=[
+    {x0:-9.4,x1:-7.5,z0:47.6,z1:64.4},
+    {x0:7.5,x1:9.4,z0:47.6,z1:64.4},
+    {x0:-9.4,x1:9.4,z0:62.5,z1:64.6},
+    {x0:-7.6,x1:-1.75,z0:49.15,z1:50.35},
+    {x0:1.75,x1:7.6,z0:49.15,z1:50.35},
+    {x0:-1.8,x1:1.8,z0:49.15,z1:50.4,gate:1}
+  ];
+  makeHouse(-11,-8,0xef4444,0xb91c1c);
+  makeHouse(9,-9,0x3b82f6,0xfacc15);
+  makeHouse(12,5,0xf97316,0xdc2626);
+  makeHouse(-13,4,0xf472b6,0xa855f7);
+  var trees=[[2,-8],[7,6],[-4,7],[14,-2],[-6,2],[0,-12],[8,8],[-14,-4]];
+  for(gx=0;gx<trees.length;gx++)makeTree(trees[gx][0],trees[gx][1]);
+  var berrySpots=[[3,6],[-2,4],[8,1],[11,-4],[30,5],[-32,2],[26,31],[-28,27],[0,22],[0,35]];
+  for(gx=0;gx<berrySpots.length;gx++)makeBush(berrySpots[gx][0],berrySpots[gx][1]);
+  var stands=[[0,7],[12,-5],[0,33],[-30,2],[28,26]];
+  for(gx=0;gx<stands.length;gx++)makeStand(stands[gx][0],stands[gx][1]);
+  addFriend('Bop Bramble','Bop Bramble: Berries are my favorite bricks. I will join your Rabbid Army!',0xf97316,5,3);
+  addFriend('Tilly Stud','Tilly Stud: My brick ears are extra tall. Let us adventure!',0xec4899,-8,-6);
+  addFriend('Nib Nubbin','Nib Nubbin: This island is sunny. I will follow you!',0x4ade80,30,2);
+  addFriend('Zippy Brickle','Zippy Brickle: Zoom! Save me some apple soda. I am in!',0xfacc15,-32,-1);
+  addFriend('Momo Pop','Momo Pop: I saved you a giggle. Army time!',0xc084fc,26,28);
+  addFriend('Captain Pebble','Captain Pebble: The dark fort is past the stepping stones. I am with you!',0x60a5fa,-28,30);
+  var miPos=[[0,44],[0,22],[14,6],[4,54],[-4,56],[2,60],[-5,52]];
+  for(gx=0;gx<miPos.length;gx++){
+    var mm=makeMinion();
+    mm.position.set(miPos[gx][0],0,miPos[gx][1]);scene.add(mm);
+    minions.push({x:miPos[gx][0],z:miPos[gx][1],hx:miPos[gx][0],hz:miPos[gx][1],stun:0,mesh:mm});
+  }
+  lord=makeLord();lord.position.set(0,0,58);lord.add(nameTag('Lord Darkbrick'));scene.add(lord);
+  playerMesh=makeRabbid(0x2563eb,0x1e3a8a);addJetpack(playerMesh);scene.add(playerMesh);player.mesh=playerMesh;
+  signPlane('Brickland',0,2.5,-8,5.2);
+  signPlane('Swim to islands',0,1.7,11,4.4);
+  var i,cols=[0xf8fafc,0xbbf7d0,0x86efac];
+  for(i=0;i<14;i++){
+    var bub=new THREE.Mesh(new THREE.SphereGeometry(0.08,6,6),mat(cols[i%3]));
+    bub.visible=false;scene.add(bub);fizz.push(bub);
+  }
+  var cc=[0xef4444,0xfacc15,0x3b82f6,0x4ade80,0xe879f9,0xfb923c];
+  for(i=0;i<70;i++){
+    var bit=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.28,0.08),mat(cc[i%cc.length]));
+    bit.visible=false;scene.add(bit);conf.push(bit);
+  }
+  addBrick(scene,1.6,0.7,1.1,0xf8fafc,-6,4.2,-18,true);
+  addBrick(scene,1.8,0.6,1.2,0xe0f2fe,8,5,-16,true);
+  addBrick(scene,1.4,0.55,1,0xffffff,16,4.4,-8,true);
+  ready=1;
+}
+function puff(){
+  var i;for(i=0;i<fizz.length;i++){
+    fizz[i].visible=true;fizz[i].userData.life=0.7+Math.random()*0.5;
+    fizz[i].position.set(player.x+(Math.random()-0.5)*0.7,player.y+1.1,player.z+(Math.random()-0.5)*0.7);
+    fizz[i].userData.vy=1.4+Math.random()*2;
+  }
+}
+function burst(){
+  var i;for(i=0;i<conf.length;i++){
+    conf[i].visible=true;
+    conf[i].position.set(player.x+(Math.random()-0.5)*6,player.y+2+Math.random()*2,player.z+(Math.random()-0.5)*6);
+    conf[i].userData.vx=(Math.random()-0.5)*7;
+    conf[i].userData.vy=4+Math.random()*6;
+    conf[i].userData.vz=(Math.random()-0.5)*7;
+  }
+  var box=document.getElementById('bits');
+  if(box.dataset.on)return;
+  box.dataset.on='1';
+  var colors=['#ff3b3b','#ffd84a','#3b82f6','#4ade80','#e879f9','#fb923c','#22d3ee'];
+  for(i=0;i<50;i++){
+    var s=document.createElement('i');
+    s.style.left=(Math.random()*100)+'%';
+    s.style.background=colors[i%colors.length];
+    s.style.animationDelay=(Math.random()*0.5)+'s';
+    s.style.animationDuration=(1.6+Math.random()*1.8)+'s';
+    box.appendChild(s);
+  }
+}
+function washUp(){
+  player.x=0;player.y=0;player.z=10;swimLeft=180;flying=0;
+  say('Whoosh! The water slides you back to the Brickland shore. Your swim time is full again.');
+  blip(180,0.12);
+}
+function hurt(msg){
+  if(hitCd>0||won)return;
+  hearts-=1;hitCd=1.35;
+  if(hearts<=0){
+    hearts=5;player.x=0;player.y=0;player.z=1;flying=0;
+    say('You rest at home. Hearts are full again. Brickland still needs you!');
+  }else say(msg||'Bonk! A dark brick guard bumped you.');
+  blip(90,0.1);
+}
+function interact(){
+  if(!ready)return;
+  var i,best=null,bd=1.85,d;
+  for(i=0;i<friends.length;i++){
+    if(friends[i].joined)continue;
+    d=Math.hypot(friends[i].x-player.x,friends[i].z-player.z);
+    if(d<bd){bd=d;best=friends[i];}
+  }
+  if(best){
+    best.joined=1;
+    blip(520,0.1);
+    if(armyCount()>=6){gateTold=1;say(best.line+' All six friends are here. The fortress gate is opening!');}
+    else say(best.line+' Army '+armyCount()+'/6.');
+    return;
+  }
+  for(i=0;i<sodas.length;i++){
+    if(sodas[i].cool>0)continue;
+    if(Math.hypot(sodas[i].x-player.x,sodas[i].z-player.z)<1.45){
+      sodas[i].cool=12;sodas[i].can.visible=false;sodas[i].top.visible=false;sodas[i].band.visible=false;
+      boostT=6;if(hearts<5)hearts+=1;puff();
+      say('Fizz! Apple soda! Your bricks feel zippy.');
+      blip(700,0.08);
+      return;
+    }
+  }
+  for(i=0;i<bushes.length;i++){
+    if(bushes[i].n<=0)continue;
+    if(Math.hypot(bushes[i].x-player.x,bushes[i].z-player.z)<1.45){
+      bushes[i].n-=1;berries+=1;
+      if(bushes[i].parts[bushes[i].n])bushes[i].parts[bushes[i].n].visible=false;
+      say('Berry grabbed! Berries: '+berries+'.');
+      blip(440,0.06);
+      return;
+    }
+  }
+  say('Walk up to a friend, a berry bush, or an apple soda can, then press E.');
+}
+function throwPlunger(){
+  if(!ready||shotCool>0||won)return;
+  shotCool=0.48;
+  var s=null,i;
+  for(i=0;i<shots.length;i++)if(!shots[i].live){s=shots[i];break;}
+  if(!s){
+    var mesh=makePlungerMesh();scene.add(mesh);
+    s={mesh:mesh,live:0};shots.push(s);
+  }
+  var fx=-Math.sin(yaw),fz=-Math.cos(yaw);
+  s.live=1;s.life=1.15;s.x=player.x+fx*0.6;s.y=player.y+1.05;s.z=player.z+fz*0.6;
+  s.vx=fx*16;s.vz=fz*16;s.mesh.visible=true;
+  blip(240,0.05);
+}
+function celebrate(){
+  if(won)return;
+  won=1;
+  document.getElementById('win').style.display='flex';
+  say('You beat Lord Darkbrick! Brickland is saved!');
+  burst();
+  blip(523,0.12);setTimeout(function(){blip(659,0.12);},120);setTimeout(function(){blip(784,0.18);},240);
+}
+function update(dt){
+  if(speechT>0){speechT-=dt;if(speechT<=0)document.getElementById('speech').style.display='none';}
+  var fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+  var mx=0,mz=0;
+  if(keys.w||keys.up||hold.f){mx+=fx;mz+=fz;}
+  if(keys.s||keys.down||hold.b){mx-=fx;mz-=fz;}
+  if(keys.a||keys.left||hold.l){mx-=rx;mz-=rz;}
+  if(keys.d||keys.right||hold.r){mx+=rx;mz+=rz;}
+  var zone=whereAmI(player.x,player.z);
+  var wantFly=(keys.space||keys.f||hold.fly)&&fuel>0&&!won;
+  flying=wantFly?1:0;
+  var spd=6.4;
+  if(flying)spd=9.2;else if(zone==='water')spd=3.7;
+  if(boostT>0){boostT-=dt;spd*=1.45;}
+  if(mx||mz){var len=Math.hypot(mx,mz)||1;player.x+=mx/len*spd*dt;player.z+=mz/len*spd*dt;}
+  if(player.x<-52)player.x=-52;if(player.x>52)player.x=52;if(player.z<-28)player.z=-28;if(player.z>72)player.z=72;
+  var pushed=pushOut(player.x,player.z);player.x=pushed[0];player.z=pushed[1];
+  zone=whereAmI(player.x,player.z);
+  if(flying){fuel-=dt;player.y+=dt*5.2;if(player.y>4.3)player.y=4.3;}
+  else if(zone==='water'){player.y+=(-0.38-player.y)*Math.min(1,dt*7);}
+  else if(player.y>0){player.y-=dt*9;if(player.y<0)player.y=0;}
+  else player.y=0;
+  if(!flying&&zone==='water'){swimLeft-=dt;if(swimLeft<=0)washUp();}
+  if(zone!=='water'&&player.y<=0.05)fuel=Math.min(FUEL,fuel+dt*1.35);
+  if(keys.e&&!eWas)interact();
+  eWas=keys.e;
+  if(shotCool>0)shotCool-=dt;
+  if(hitCd>0)hitCd-=dt;
+  var i,f,d,ac=armyCount();
+  if(ac>=6){
+    if(gate.position.y<7.6)gate.position.y+=dt*2.4;
+    if(!gateTold){gateTold=1;say('The fortress gate slides open. Lord Darkbrick is waiting inside.');}
+  }
+  var fighting=ac>=6&&player.z>50.6&&bossHp>0&&!won;
+  for(i=0;i<friends.length;i++){
+    f=friends[i];
+    if(f.joined){
+      var dist=1.35+i*0.8;
+      var tx=player.x+Math.sin(yaw)*dist,tz=player.z+Math.cos(yaw)*dist;
+      f.x+=(tx-f.x)*Math.min(1,dt*3.2);
+      f.z+=(tz-f.z)*Math.min(1,dt*3.2);
+    }
+    var fy=whereAmI(f.x,f.z)==='water'?-0.25:0;
+    f.mesh.position.set(f.x,fy+Math.sin(clockPrev*0.008+i)*0.04,f.z);
+    f.mesh.lookAt(player.x,fy,player.z);
+  }
+  if(!won){
+    for(i=0;i<minions.length;i++){
+      var m=minions[i];
+      if(m.stun>0)m.stun-=dt;
+      else{
+        var dx=player.x-m.x,dz=player.z-m.z,md=Math.hypot(dx,dz);
+        var leash=Math.hypot(m.x-m.hx,m.z-m.hz);
+        if(md<13&&leash<16){m.x+=dx/(md||1)*3.3*dt;m.z+=dz/(md||1)*3.3*dt;}
+        else{m.x+=(m.hx-m.x)*dt;m.z+=(m.hz-m.z)*dt;}
+        var mp=pushOut(m.x,m.z);m.x=mp[0];m.z=mp[1];
+        if(md<1.15){
+          hurt('Bonk! A dark brick guard bumped you.');
+          var k=Math.hypot(player.x-m.x,player.z-m.z)||1;
+          player.x+=(player.x-m.x)/k*2.4;player.z+=(player.z-m.z)/k*2.4;
+        }
+      }
+      m.mesh.position.set(m.x,Math.sin(clockPrev*0.01+i)*0.04,m.z);
+      m.mesh.lookAt(player.x,0,player.z);
+    }
+  }
+  if(lord){
+    lord.lookAt(player.x,0,player.z);
+    if(lord.userData.cape)lord.userData.cape.rotation.x=Math.sin(clockPrev*0.003)*0.12;
+    if(lord.userData.sword){
+      lord.userData.sword.material.emissiveIntensity=0.7+Math.sin(clockPrev*0.01)*0.3;
+      lord.userData.sword.rotation.z=-0.55+Math.sin(clockPrev*0.006)*0.25;
+    }
+    var ld=Math.hypot(player.x-lord.position.x,player.z-lord.position.z);
+    if(fighting&&ld>2.2&&ld<9){lord.position.x+=(player.x-lord.position.x)*dt*0.55;lord.position.z+=(player.z-lord.position.z)*dt*0.55;}
+    if(lordCd>0)lordCd-=dt;
+    if(!won&&fighting&&ld<1.7&&lordCd<=0){lordCd=1.25;hurt('Lord Darkbrick swings his red sword!');}
+    if(!fighting&&ac<6&&ld<6&&!waitTold){waitTold=1;say('Lord Darkbrick: The gate stays shut until all six friends join your army.');}
+  }
+  for(i=0;i<shots.length;i++){
+    var sh=shots[i];if(!sh.live)continue;
+    sh.life-=dt;sh.x+=sh.vx*dt;sh.z+=sh.vz*dt;sh.y+=dt*0.4;
+    sh.mesh.position.set(sh.x,sh.y,sh.z);
+    sh.mesh.lookAt(sh.x+sh.vx,sh.y,sh.z+sh.vz);
+    if(sh.life<=0){sh.live=0;sh.mesh.visible=false;continue;}
+    if(fighting&&Math.hypot(sh.x-lord.position.x,sh.z-lord.position.z)<1.8){
+      bossHp-=12;if(bossHp<0)bossHp=0;sh.live=0;sh.mesh.visible=false;blip(160,0.05);
+      if(bossHp<=0)celebrate();
+    }
+    var j;for(j=0;j<minions.length;j++){
+      if(!sh.live)break;
+      if(minions[j].stun<=0&&Math.hypot(sh.x-minions[j].x,sh.z-minions[j].z)<1.05){
+        minions[j].stun=2.4;
+        var kk=Math.hypot(minions[j].x-player.x,minions[j].z-player.z)||1;
+        minions[j].x+= (minions[j].x-player.x)/kk*1.5;
+        minions[j].z+= (minions[j].z-player.z)/kk*1.5;
+        sh.live=0;sh.mesh.visible=false;
+      }
+    }
+  }
+  if(fighting){
+    armyTick-=dt;
+    if(armyTick<=0){
+      armyTick=1.25;var near=0;
+      for(i=0;i<friends.length;i++)if(friends[i].joined&&Math.hypot(friends[i].x-lord.position.x,friends[i].z-lord.position.z)<12)near++;
+      if(near>0){bossHp-=near*3;if(bossHp<0)bossHp=0;if(bossHp<=0)celebrate();}
+    }
+  }
+  for(i=0;i<sodas.length;i++)if(sodas[i].cool>0){
+    sodas[i].cool-=dt;
+    if(sodas[i].cool<=0){sodas[i].can.visible=true;sodas[i].top.visible=true;sodas[i].band.visible=true;}
+  }
+  for(i=0;i<fizz.length;i++)if(fizz[i].visible){
+    fizz[i].userData.life-=dt;fizz[i].position.y+=fizz[i].userData.vy*dt;
+    if(fizz[i].userData.life<=0)fizz[i].visible=false;
+  }
+  if(won){
+    for(i=0;i<conf.length;i++)if(conf[i].visible){
+      conf[i].userData.vy-=dt*8;
+      conf[i].position.x+=conf[i].userData.vx*dt;
+      conf[i].position.y+=conf[i].userData.vy*dt;
+      conf[i].position.z+=conf[i].userData.vz*dt;
+      conf[i].rotation.x+=dt*3;conf[i].rotation.y+=dt*2;
+      if(conf[i].position.y<0.2){conf[i].position.y=0.2;conf[i].userData.vy=Math.abs(conf[i].userData.vy)*0.45;conf[i].userData.vx*=0.8;}
+    }
+  }
+  playerMesh.position.set(player.x,player.y,player.z);
+  if(mx||mz)playerMesh.rotation.y=Math.atan2(mx,mz);
+  if(playerMesh.userData.prop)playerMesh.userData.prop.rotation.y+=dt*(flying?28:2);
+  camera.position.set(player.x+Math.sin(yaw)*8,player.y+4.1,player.z+Math.cos(yaw)*8);
+  camera.lookAt(player.x,player.y+1.1,player.z);
+  var sec=Math.max(0,Math.ceil(swimLeft)),mm=Math.floor(sec/60),ss=sec%60;
+  document.getElementById('swimLbl').textContent='Swim '+mm+':'+(ss<10?'0':'')+ss;
+  document.getElementById('swim').style.width=(swimLeft/180*100)+'%';
+  document.getElementById('swim').style.background=swimLeft<30?'#ef4444':'#38bdf8';
+  document.getElementById('fuel').style.width=(fuel/FUEL*100)+'%';
+  var heartTxt='';for(i=0;i<5;i++)heartTxt+=i<hearts?'♥':'♡';
+  document.getElementById('stats').textContent='Berries '+berries+' · Army '+ac+'/6 · '+heartTxt+(boostT>0?' · Zippy!':'');
+  var goal;
+  if(won)goal='Brickland is saved! Dance around if you want.';
+  else if(ac<6)goal='Goal: find friends and press E. Rabbid Army '+ac+'/6. Swim to islands. Berries and apple soda are snacks.';
+  else if(bossHp>0&&gate.position.y<4)goal='Goal: the fortress gate is opening. Then press F to throw plungers.';
+  else if(bossHp>0)goal='Goal: go inside. Press F to throw plungers. Your army helps!';
+  else goal='You beat Lord Darkbrick! Brickland is saved!';
+  document.getElementById('goal').textContent=goal;
+  var bossEl=document.getElementById('boss');
+  if(ac>=6&&player.z>46&&!won){bossEl.style.display='block';document.getElementById('bhp').style.width=(bossHp/bossMax*100)+'%';}
+  else if(won){bossEl.style.display='block';document.getElementById('bhp').style.width='0%';}
+  renderer.render(scene,camera);
+}
+function frame(ts){
+  try{
+    var dt=(ts-clockPrev)/1000;clockPrev=ts;
+    if(!(dt>0)||dt!==dt)dt=1/60;if(dt>0.05)dt=0.05;
+    if(started&&ready)update(dt);
+  }catch(err){window.__lastErr=String(err&&err.stack||err);}
+  requestAnimationFrame(frame);
+}
+function bindHold(id,flag){
+  var el=document.getElementById(id);
+  function down(ev){ev.preventDefault();hold[flag]=1;begin();}
+  function up(){hold[flag]=0;}
+  el.addEventListener('pointerdown',down);
+  el.addEventListener('pointerup',up);
+  el.addEventListener('pointerleave',up);
+  el.addEventListener('pointercancel',up);
+}
+document.getElementById('start').addEventListener('pointerdown',begin);
+document.getElementById('bE').addEventListener('pointerdown',function(ev){ev.preventDefault();begin();if(ready)interact();});
+document.getElementById('bP').addEventListener('pointerdown',function(ev){ev.preventDefault();begin();if(ready)throwPlunger();});
+bindHold('bF','f');bindHold('bB','b');bindHold('bL','l');bindHold('bRgt','r');bindHold('bFly','fly');
+requestAnimationFrame(frame);
+loadThree(['https://unpkg.com/three@0.160.0/build/three.module.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'],0);
+</script>
+<script src="../all-games-nav.js" data-corner="right" data-top="10"></script>
+</body>
+</html>
