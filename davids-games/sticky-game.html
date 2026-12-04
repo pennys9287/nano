@@ -46,7 +46,7 @@ h1{margin:0 0 6px;font-size:58px;letter-spacing:0.5px}
 </div>
 <div id="boss">Lord Darkbrick<div class="bar"><i id="bhp" style="width:100%;background:#ef4444"></i></div></div>
 <div id="speech"></div>
-<div id="hints">Arrows or WASD walk. Drag the mouse to look. E talks, picks berries, and drinks apple soda. Hold Space or F to fly. Swim to the islands and watch the swim bar. Press F to throw plungers. Get all 6 friends, then beat Lord Darkbrick.</div>
+<div id="hints">Arrows or WASD walk. Drag the mouse to look. E talks, picks berries, and drinks apple soda. Hold Space to fly up, let go to glide down. Swim to the islands and watch the swim bar. Press F to throw plungers (they aim at bad guys for you). Your army friends throw plungers too! Hold Shift or C to sneak past guards. Get all 6 friends, then beat Lord Darkbrick.</div>
 <div id="bar">
   <button type="button" id="bF">Forward</button>
   <button type="button" id="bB">Back</button>
@@ -58,12 +58,12 @@ h1{margin:0 0 6px;font-size:58px;letter-spacing:0.5px}
 </div>
 <div id="win"><div id="bits"></div><div id="winText">You beat Lord Darkbrick! Brickland is saved!</div></div>
 <script>
-var keys={w:0,a:0,s:0,d:0,up:0,down:0,left:0,right:0,e:0,f:0,space:0};
+var keys={w:0,a:0,s:0,d:0,up:0,down:0,left:0,right:0,e:0,f:0,space:0,sneak:0};var sneakTold=0;
 var hold={f:0,b:0,l:0,r:0,fly:0};
 var started=0,ready=0,eWas=0,yaw=0.35,drag=0,lx=0,ly=0;
 var THREE,scene,camera,renderer,studGeo,mats={},clockPrev=0;
 var player={x:0,y:0,z:1,mesh:null};
-var berries=0,hearts=5,swimLeft=180,fuel=3.2,FUEL=3.2,boostT=0,hitCd=0,shotCool=0,won=0,gateTold=0,waitTold=0;
+var berries=0,hearts=5,swimLeft=180,fuel=60,FUEL=60,boostT=0,hitCd=0,shotCool=0,won=0,gateTold=0,waitTold=0;
 var flying=0,bossHp=420,bossMax=420,armyTick=1.2,lordCd=0;
 var pads=[],walls=[],friends=[],bushes=[],sodas=[],minions=[],shots=[],fizz=[],conf=[];
 var gate,lord,playerMesh,speechT=0;
@@ -78,6 +78,7 @@ function setKey(ev,down){
   if(c==='ArrowLeft'||k==='arrowleft'){keys.left=down;ev.preventDefault();}
   if(c==='ArrowRight'||k==='arrowright'){keys.right=down;ev.preventDefault();}
   if(k==='e'||c==='KeyE')keys.e=down;
+  if(k==='c'||c==='KeyC'||k==='shift'||c==='ShiftLeft'||c==='ShiftRight')keys.sneak=down;
   if(k==='f'||c==='KeyF')keys.f=down;
   if(k===' '||c==='Space'){keys.space=down;ev.preventDefault();}
 }
@@ -86,7 +87,7 @@ window.addEventListener('keydown',function(e){
   if(e.repeat)return;
   setKey(e,1);
   begin();
-  if((e.code==='KeyF'||(e.key||'').toLowerCase()==='f')&&ready)throwPlunger();
+  var kk2=(e.key||'').toLowerCase();if((e.code==='KeyF'||kk2==='f'||e.code==='KeyJ'||kk2==='j'||e.code==='Enter')&&ready)throwPlunger();
 },true);
 window.addEventListener('keyup',function(e){setKey(e,0);},true);
 window.addEventListener('blur',function(){var n;for(n in keys)keys[n]=0;hold.f=hold.b=hold.l=hold.r=hold.fly=0;});
@@ -476,6 +477,12 @@ function interact(){
   }
   say('Walk up to a friend, a berry bush, or an apple soda can, then press E.');
 }
+function spawnShot(ox,oz,tx,tz,oy){
+  var s=null,i;for(i=0;i<shots.length;i++)if(!shots[i].live){s=shots[i];break;}
+  if(!s){var mesh=makePlungerMesh();scene.add(mesh);s={mesh:mesh,live:0};shots.push(s);}
+  var ax=tx-ox,az=tz-oz,al=Math.hypot(ax,az)||1;
+  s.live=1;s.life=1.6;s.x=ox+ax/al*0.6;s.y=(oy||0)+1.05;s.z=oz+az/al*0.6;s.vx=ax/al*16;s.vz=az/al*16;s.mesh.visible=true;
+}
 function throwPlunger(){
   if(!ready||shotCool>0||won)return;
   shotCool=0.48;
@@ -486,7 +493,10 @@ function throwPlunger(){
     s={mesh:mesh,live:0};shots.push(s);
   }
   var fx=-Math.sin(yaw),fz=-Math.cos(yaw);
-  s.live=1;s.life=1.15;s.x=player.x+fx*0.6;s.y=player.y+1.05;s.z=player.z+fz*0.6;
+  var bt=null,bd=22,q;for(q=0;q<minions.length;q++){var mq=minions[q];if(mq.stun>0)continue;var dq=Math.hypot(mq.x-player.x,mq.z-player.z);if(dq<bd){bd=dq;bt=mq;}}
+  if(lord&&armyCount()>=6&&bossHp>0){var dl=Math.hypot(lord.position.x-player.x,lord.position.z-player.z);if(dl<bd+6){bt={x:lord.position.x,z:lord.position.z};}}
+  if(bt){var ax=bt.x-player.x,az=bt.z-player.z,al=Math.hypot(ax,az)||1;fx=ax/al;fz=az/al;}
+  s.live=1;s.life=1.6;s.x=player.x+fx*0.6;s.y=Math.min(player.y,1.5)+1.05;s.z=player.z+fz*0.6;
   s.vx=fx*16;s.vz=fz*16;s.mesh.visible=true;
   blip(240,0.05);
 }
@@ -507,20 +517,22 @@ function update(dt){
   if(keys.a||keys.left||hold.l){mx-=rx;mz-=rz;}
   if(keys.d||keys.right||hold.r){mx+=rx;mz+=rz;}
   var zone=whereAmI(player.x,player.z);
-  var wantFly=(keys.space||keys.f||hold.fly)&&fuel>0&&!won;
+  var wantFly=(keys.space||hold.fly)&&fuel>0&&!won;
   flying=wantFly?1:0;
   var spd=6.4;
   if(flying)spd=9.2;else if(zone==='water')spd=3.7;
   if(boostT>0){boostT-=dt;spd*=1.45;}
+  if(keys.sneak&&!flying){spd*=0.5;if(!sneakTold){sneakTold=1;say('Sneaking! Dark guards can not see you unless you are really close.');}}
   if(mx||mz){var len=Math.hypot(mx,mz)||1;player.x+=mx/len*spd*dt;player.z+=mz/len*spd*dt;}
   if(player.x<-52)player.x=-52;if(player.x>52)player.x=52;if(player.z<-28)player.z=-28;if(player.z>72)player.z=72;
-  var pushed=pushOut(player.x,player.z);player.x=pushed[0];player.z=pushed[1];
+  if(player.y<2.5){var pushed=pushOut(player.x,player.z);player.x=pushed[0];player.z=pushed[1];}
   zone=whereAmI(player.x,player.z);
-  if(flying){fuel-=dt;player.y+=dt*5.2;if(player.y>4.3)player.y=4.3;}
+  if(flying){fuel-=dt*0.5;player.y+=dt*6;if(player.y>14)player.y=14;}
+  else if(player.y>0.6){player.y-=dt*2.6;if(player.y<0)player.y=0;}
   else if(zone==='water'){player.y+=(-0.38-player.y)*Math.min(1,dt*7);}
   else if(player.y>0){player.y-=dt*9;if(player.y<0)player.y=0;}
   else player.y=0;
-  if(!flying&&zone==='water'){swimLeft-=dt;if(swimLeft<=0)washUp();}
+  if(!flying&&player.y<0.6&&zone==='water'){swimLeft-=dt;if(swimLeft<=0)washUp();}
   if(zone!=='water'&&player.y<=0.05)fuel=Math.min(FUEL,fuel+dt*1.35);
   if(keys.e&&!eWas)interact();
   eWas=keys.e;
@@ -539,6 +551,13 @@ function update(dt){
       var tx=player.x+Math.sin(yaw)*dist,tz=player.z+Math.cos(yaw)*dist;
       f.x+=(tx-f.x)*Math.min(1,dt*3.2);
       f.z+=(tz-f.z)*Math.min(1,dt*3.2);
+      f.cd=(f.cd||0)-dt;
+      if(f.cd<=0&&!won){
+        var tgt=null,td=12,q;
+        for(q=0;q<minions.length;q++){var mq=minions[q];if(mq.stun>0)continue;var dq=Math.hypot(mq.x-f.x,mq.z-f.z);if(dq<td){td=dq;tgt=mq;}}
+        if(!tgt&&fighting&&Math.hypot(lord.position.x-f.x,lord.position.z-f.z)<16)tgt={x:lord.position.x,z:lord.position.z};
+        if(tgt){spawnShot(f.x,f.z,tgt.x,tgt.z,0);f.cd=1.1+i*0.15;}else f.cd=0.3;
+      }
     }
     var fy=whereAmI(f.x,f.z)==='water'?-0.25:0;
     f.mesh.position.set(f.x,fy+Math.sin(clockPrev*0.008+i)*0.04,f.z);
@@ -551,13 +570,13 @@ function update(dt){
       else{
         var dx=player.x-m.x,dz=player.z-m.z,md=Math.hypot(dx,dz);
         var leash=Math.hypot(m.x-m.hx,m.z-m.hz);
-        if(md<13&&leash<16){m.x+=dx/(md||1)*3.3*dt;m.z+=dz/(md||1)*3.3*dt;}
+        if(md<(keys.sneak&&!flying?3:13)&&leash<16){m.x+=dx/(md||1)*3.3*dt;m.z+=dz/(md||1)*3.3*dt;}
         else{m.x+=(m.hx-m.x)*dt;m.z+=(m.hz-m.z)*dt;}
         var mp=pushOut(m.x,m.z);m.x=mp[0];m.z=mp[1];
         if(md<1.15){
           hurt('Bonk! A dark brick guard bumped you.');
           var k=Math.hypot(player.x-m.x,player.z-m.z)||1;
-          player.x+=(player.x-m.x)/k*2.4;player.z+=(player.z-m.z)/k*2.4;
+          player.x+=(player.x-m.x)/k*1.4;player.z+=(player.z-m.z)/k*1.4;
         }
       }
       m.mesh.position.set(m.x,Math.sin(clockPrev*0.01+i)*0.04,m.z);
@@ -579,7 +598,7 @@ function update(dt){
   }
   for(i=0;i<shots.length;i++){
     var sh=shots[i];if(!sh.live)continue;
-    sh.life-=dt;sh.x+=sh.vx*dt;sh.z+=sh.vz*dt;sh.y+=dt*0.4;
+    sh.life-=dt;sh.x+=sh.vx*dt;sh.z+=sh.vz*dt;sh.y+=(1.2-sh.y)*Math.min(1,dt*4);
     sh.mesh.position.set(sh.x,sh.y,sh.z);
     sh.mesh.lookAt(sh.x+sh.vx,sh.y,sh.z+sh.vz);
     if(sh.life<=0){sh.live=0;sh.mesh.visible=false;continue;}
@@ -627,7 +646,7 @@ function update(dt){
   playerMesh.position.set(player.x,player.y,player.z);
   if(mx||mz)playerMesh.rotation.y=Math.atan2(mx,mz);
   if(playerMesh.userData.prop)playerMesh.userData.prop.rotation.y+=dt*(flying?28:2);
-  camera.position.set(player.x+Math.sin(yaw)*8,player.y+4.1,player.z+Math.cos(yaw)*8);
+  var cdist=8+player.y*0.4,ct=Math.min(1,dt*8);camera.position.x+=(player.x+Math.sin(yaw)*cdist-camera.position.x)*ct;camera.position.y+=(player.y+4.1-camera.position.y)*ct;camera.position.z+=(player.z+Math.cos(yaw)*cdist-camera.position.z)*ct;
   camera.lookAt(player.x,player.y+1.1,player.z);
   var sec=Math.max(0,Math.ceil(swimLeft)),mm=Math.floor(sec/60),ss=sec%60;
   document.getElementById('swimLbl').textContent='Swim '+mm+':'+(ss<10?'0':'')+ss;
