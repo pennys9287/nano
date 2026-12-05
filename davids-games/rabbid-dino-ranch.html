@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rabbid Dino Ranch</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#86efac;font-family:Trebuchet MS,sans-serif;color:#1e293b;touch-action:none}
+canvas{position:fixed;inset:0;z-index:0;touch-action:none}
+#start{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#bbf7d0;text-align:center;padding:18px}
+h1{margin:0 0 6px;font-size:44px}
+#start p{font-size:22px;font-weight:800;margin:6px 0}
+#start .sub{font-size:18px;max-width:680px}
+#hud{position:fixed;left:10px;top:58px;z-index:3;background:rgba(255,255,255,.95);padding:8px 12px;border-radius:14px;font-weight:800;max-width:320px}
+#stats{font-size:17px}
+#goals{margin-top:6px;font-size:15px;line-height:1.45}
+#goals div.done{color:#15803d}
+#shop{position:fixed;right:10px;top:58px;z-index:4;display:flex;flex-direction:column;gap:6px}
+#shop button,#bar button{font:800 14px inherit;padding:8px 10px;border:0;border-radius:12px;background:#fff;cursor:pointer}
+#goal{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:4;background:#fff7c2;border:3px solid #f59e0b;padding:8px 14px;border-radius:14px;font-weight:900;font-size:18px;text-align:center;max-width:92vw}
+#speech{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);background:#fff;padding:10px 14px;border-radius:14px;font-weight:800;display:none;z-index:4;max-width:560px;text-align:center;font-size:18px}
+#hints{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;background:rgba(15,23,42,.88);color:#fff;padding:8px 12px;border-radius:12px;font-size:15px;font-weight:700;text-align:center;max-width:96vw}
+#bar{position:fixed;left:10px;bottom:78px;z-index:4;display:flex;gap:6px;flex-wrap:wrap;max-width:78vw}
+#win{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;pointer-events:none}
+#winText{background:#fff;border:6px solid #facc15;border-radius:22px;padding:18px 16px;font-size:32px;font-weight:900;text-align:center;max-width:90vw}
+#bits{position:absolute;inset:0;overflow:hidden}
+#bits i{position:absolute;top:-16px;width:12px;height:16px;border-radius:3px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(200deg)}}
+</style>
+</head>
+<body>
+<div id="start">
+  <h1>Rabbid Dino Ranch</h1>
+  <p>press any key to start</p>
+  <p class="sub">Find dino eggs, warm them in the nest, and raise friendly plant-eating dinos.</p>
+</div>
+<div id="goal">Follow the arrow. Press E to pick up a dino egg.</div>
+<div id="hud">
+  <div id="stats">Coins 0 · Berries 0 · Leaves 0 · Nest 0/2</div>
+  <div id="goals">
+    <div id="g3">○ Hatch 3 dinos</div>
+    <div id="gBig">○ Grow one dino big</div>
+    <div id="gRide">○ Ride a dino</div>
+    <div id="g6">○ Hatch all 6 dinos</div>
+  </div>
+</div>
+<div id="shop">
+  <button type="button" id="bPen">Pen (8)</button>
+  <button type="button" id="bNest">Bigger nest (10)</button>
+  <button type="button" id="bSlide">Dino slide (12)</button>
+  <button type="button" id="bHat">Dino hats (6)</button>
+  <button type="button" id="bSaddle">Saddle (15)</button>
+</div>
+<div id="speech"></div>
+<div id="hints">Arrows or WASD walk. Drag the mouse to look. Space jumps. E picks up eggs, puts them in the warm nest, and picks berries and leaves. Feed, Pet, Play, and Water care for your dinos. F shoos Grabby Crow. R rides a big dino after you buy a saddle.</div>
+<div id="bar">
+  <button type="button" id="bF">Forward</button>
+  <button type="button" id="bB">Back</button>
+  <button type="button" id="bL">Left</button>
+  <button type="button" id="bRgt">Right</button>
+  <button type="button" id="bJ">Jump</button>
+  <button type="button" id="bE">Grab</button>
+  <button type="button" id="bFeed">Feed</button>
+  <button type="button" id="bPet">Pet</button>
+  <button type="button" id="bPlay">Play</button>
+  <button type="button" id="bWater">Water</button>
+  <button type="button" id="bRide">Ride</button>
+  <button type="button" id="bShoo">Shoo</button>
+</div>
+<div id="win"><div id="bits"></div><div id="winText">Your dino ranch is the happiest place around!</div></div>
+<script>
+var keys={w:0,a:0,s:0,d:0,up:0,down:0,left:0,right:0,e:0,space:0,f:0};
+var hold={f:0,b:0,l:0,r:0};
+var started=0,ready=0,eWas=0,spaceWas=0,yaw=Math.PI,drag=0,lx=0,hinted=0,speechT=0;
+var THREE,scene,camera,renderer,clockPrev=0,mats={};
+var player={x:0,y:0,z:7},vy=0,onGround=1;
+var snacks={berry:0,leaf:0},coins=0,coinT=2,coinTold=0;
+var nestSlots=2,hasPen=0,hasSlide=0,hasHats=0,hasSaddle=0;
+var eggs=[],dinos=[],plants=[],pads=[],conf=[];
+var carrying=null,riding=null,riddenOnce=0,goalsDone=0,failCrow=0;
+var playerMesh,arrow,ballMesh,crow,penGroup,slideGroup,nestGlow;
+var HATCH=5;
+var STAGE_WORD=['Baby','Teen','Big'];
+var STAGE_SCALE=[0.55,0.9,1.25];
+function setKey(ev,down){
+  var k=(ev.key||'').toLowerCase(),c=ev.code||'';
+  if(k==='w'||c==='KeyW')keys.w=down;
+  if(k==='a'||c==='KeyA')keys.a=down;
+  if(k==='s'||c==='KeyS')keys.s=down;
+  if(k==='d'||c==='KeyD')keys.d=down;
+  if(c==='ArrowUp'||k==='arrowup'){keys.up=down;ev.preventDefault();}
+  if(c==='ArrowDown'||k==='arrowdown'){keys.down=down;ev.preventDefault();}
+  if(c==='ArrowLeft'||k==='arrowleft'){keys.left=down;ev.preventDefault();}
+  if(c==='ArrowRight'||k==='arrowright'){keys.right=down;ev.preventDefault();}
+  if(k==='e'||c==='KeyE')keys.e=down;
+  if(k===' '||c==='Space'){keys.space=down;ev.preventDefault();}
+}
+window.addEventListener('keydown',function(e){
+  if(e.code==='Space'||e.key===' '||(e.code&&e.code.indexOf('Arrow')===0))e.preventDefault();
+  if(e.repeat)return;
+  setKey(e,1);
+  begin();
+  var k=(e.key||'').toLowerCase();
+  if(!ready)return;
+  if(e.code==='KeyF'||k==='f')shoo();
+  if(e.code==='KeyR'||k==='r')ride();
+  if(e.code==='KeyP'||k==='p')pet();
+  if(e.code==='KeyQ'||k==='q')playBall();
+  if(e.code==='KeyT'||k==='t')giveWater();
+},true);
+window.addEventListener('keyup',function(e){setKey(e,0);},true);
+window.addEventListener('blur',function(){var n;for(n in keys)keys[n]=0;hold.f=hold.b=hold.l=hold.r=0;});
+function showErr(){var el=document.getElementById('start');el.style.display='flex';el.innerHTML='<h1>Rabbid Dino Ranch</h1><p>The 3D library did not load. Check the network, then reload.</p>';}
+function loadThree(urls,i){if(i>=urls.length){showErr();return;}import(urls[i]).then(function(m){boot(m);}).catch(function(){loadThree(urls,i+1);});}
+function begin(){
+  if(started)return;
+  started=1;
+  var s=document.getElementById('start');
+  s.style.display='none';s.style.pointerEvents='none';
+  try{window.focus();}catch(err){}
+  if(renderer&&renderer.domElement){renderer.domElement.tabIndex=0;renderer.domElement.focus();}
+}
+function say(t){var el=document.getElementById('speech');if(!el)return;el.style.display='block';el.textContent=t;speechT=3.5;}
+function blip(freq,dur){
+  try{
+    var Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    if(!blip.ac)blip.ac=new Ctx();
+    var o=blip.ac.createOscillator(),g=blip.ac.createGain();
+    o.type='square';o.frequency.value=freq;g.gain.value=0.03;
+    o.connect(g);g.connect(blip.ac.destination);o.start();o.stop(blip.ac.currentTime+(dur||0.07));
+  }catch(err){}
+}
+function mat(c){
+  var k=String(c);
+  if(!mats[k])mats[k]=new THREE.MeshStandardMaterial({color:c,roughness:0.42,metalness:0.04});
+  return mats[k];
+}
+function addMesh(parent,geo,material,x,y,z){
+  var m=new THREE.Mesh(geo,material);m.position.set(x,y,z);parent.add(m);return m;
+}
+function labelSprite(line1,line2){
+  var c=document.createElement('canvas');c.width=360;c.height=line2?100:64;
+  var g=c.getContext('2d');
+  g.fillStyle='rgba(255,255,255,0.94)';g.fillRect(0,0,c.width,c.height);
+  g.fillStyle='#1f2937';g.textAlign='center';g.textBaseline='middle';
+  g.font='bold 26px Trebuchet MS, sans-serif';g.fillText(line1,180,line2?32:32);
+  if(line2){g.font='bold 22px Trebuchet MS, sans-serif';g.fillStyle='#b45309';g.fillText(line2,180,70);}
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));
+  sp.scale.set(2.1,line2?0.58:0.42,1);sp.position.y=1.7;return sp;
+}
+function signPlane(text,x,y,z){
+  var c=document.createElement('canvas');c.width=512;c.height=128;
+  var g=c.getContext('2d');
+  g.fillStyle='#fef3c7';g.fillRect(0,0,512,128);
+  g.strokeStyle='#b45309';g.lineWidth=10;g.strokeRect(6,6,500,116);
+  g.fillStyle='#7c2d12';g.font='bold 46px Trebuchet MS, sans-serif';
+  g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,68);
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(3.8,0.95),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));
+  m.position.set(x,y,z);scene.add(m);return m;
+}
+function makePlayer(){
+  var g=new THREE.Group();
+  addMesh(g,new THREE.SphereGeometry(0.38,14,12),mat(0xfff7ed),0,0.62,0);
+  addMesh(g,new THREE.BoxGeometry(0.46,0.14,0.22),mat(0xef4444),0,0.78,0.12);
+  addMesh(g,new THREE.SphereGeometry(0.28,12,10),mat(0xfff7ed),0,1.16,0);
+  addMesh(g,new THREE.BoxGeometry(0.12,0.78,0.1),mat(0xfff7ed),-0.24,1.62,0);
+  addMesh(g,new THREE.BoxGeometry(0.12,0.78,0.1),mat(0xfff7ed),0.24,1.62,0);
+  addMesh(g,new THREE.SphereGeometry(0.05,8,6),mat(0x111827),-0.08,1.2,0.22);
+  addMesh(g,new THREE.SphereGeometry(0.05,8,6),mat(0x111827),0.08,1.2,0.22);
+  addMesh(g,new THREE.CylinderGeometry(0.34,0.2,0.16,10),mat(0xd6a36a),0,1.46,0);
+  addMesh(g,new THREE.CylinderGeometry(0.08,0.1,0.22,8),mat(0xb45309),0,1.58,0);
+  return g;
+}
+function makeDino(kind,color){
+  var g=new THREE.Group();
+  var body=mat(color);
+  if(kind==='longneck'){
+    addMesh(g,new THREE.SphereGeometry(0.42,12,10),body,0,0.45,0);
+    addMesh(g,new THREE.BoxGeometry(0.16,0.7,0.16),body,0.15,1.05,0.1);
+    addMesh(g,new THREE.SphereGeometry(0.2,10,8),body,0.2,1.45,0.15);
+    addMesh(g,new THREE.BoxGeometry(0.5,0.08,0.1),body,-0.4,0.4,0);
+  }else if(kind==='leaf'){
+    addMesh(g,new THREE.SphereGeometry(0.36,12,10),body,0,0.4,0);
+    addMesh(g,new THREE.SphereGeometry(0.2,10,8),body,0.28,0.62,0);
+    addMesh(g,new THREE.ConeGeometry(0.16,0.32,6),mat(0x166534),0,0.85,0);
+  }else if(kind==='zip'){
+    addMesh(g,new THREE.SphereGeometry(0.32,12,10),body,0,0.38,0).scale.set(1.4,0.7,0.8);
+    addMesh(g,new THREE.SphereGeometry(0.18,10,8),body,0.4,0.5,0);
+    addMesh(g,new THREE.BoxGeometry(0.45,0.08,0.1),body,-0.45,0.35,0);
+  }else if(kind==='puff'){
+    addMesh(g,new THREE.SphereGeometry(0.4,12,10),body,0,0.45,0);
+    var i;for(i=0;i<5;i++)addMesh(g,new THREE.SphereGeometry(0.14,8,6),mat(0xfbcfe8),Math.cos(i)*0.28,0.55,Math.sin(i)*0.28);
+  }else if(kind==='spike'){
+    addMesh(g,new THREE.SphereGeometry(0.36,12,10),body,0,0.4,0).scale.set(1.3,0.75,0.8);
+    addMesh(g,new THREE.ConeGeometry(0.08,0.28,5),mat(0xf97316),-0.1,0.75,0);
+    addMesh(g,new THREE.ConeGeometry(0.08,0.28,5),mat(0xf97316),0.12,0.78,0);
+    addMesh(g,new THREE.ConeGeometry(0.08,0.24,5),mat(0xea580c),0.3,0.7,0);
+  }else{
+    addMesh(g,new THREE.SphereGeometry(0.38,12,10),body,0,0.42,0);
+    addMesh(g,new THREE.SphereGeometry(0.1,8,6),mat(0xe0f2fe),0.2,0.7,0.1);
+    addMesh(g,new THREE.SphereGeometry(0.08,8,6),mat(0xbae6fd),-0.15,0.62,0.12);
+  }
+  addMesh(g,new THREE.SphereGeometry(0.05,6,6),mat(0x111827),0.12,0.55,0.28);
+  addMesh(g,new THREE.SphereGeometry(0.05,6,6),mat(0x111827),0.22,0.55,0.22);
+  return g;
+}
+function makeBars(){
+  var g=new THREE.Group();
+  var bg=new THREE.MeshBasicMaterial({color:0x334155});
+  var hug=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.12,0.02),bg);
+  var hap=hug.clone();
+  hug.position.y=0.18;hap.position.y=0;
+  g.add(hug);g.add(hap);
+  var hf=new THREE.Mesh(new THREE.BoxGeometry(1.05,0.08,0.03),new THREE.MeshBasicMaterial({color:0xfb923c}));
+  var pf=new THREE.Mesh(new THREE.BoxGeometry(1.05,0.08,0.03),new THREE.MeshBasicMaterial({color:0xf472b6}));
+  hf.position.set(0,0.18,0.02);pf.position.set(0,0,0.02);
+  g.add(hf);g.add(pf);
+  g.userData.hunger=hf;g.userData.happy=pf;
+  return g;
+}
+function slotPos(i){
+  var a=i/6*Math.PI*2;
+  return {x:Math.cos(a)*1.35,z:Math.sin(a)*1.35};
+}
+function boot(mod){
+  THREE=mod;
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x7dd3fc);
+  scene.fog=new THREE.Fog(0xbbf7d0,45,120);
+  camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,200);
+  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer.domElement.tabIndex=0;
+  document.body.appendChild(renderer.domElement);
+  renderer.domElement.addEventListener('pointerdown',function(e){drag=1;lx=e.clientX;begin();renderer.domElement.focus();});
+  window.addEventListener('pointerup',function(){drag=0;});
+  window.addEventListener('pointermove',function(e){if(!drag)return;yaw-=(e.clientX-lx)*0.005;lx=e.clientX;});
+  window.addEventListener('resize',function(){if(!camera)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+  scene.add(new THREE.HemisphereLight(0xfff7ed,0x86efac,1));
+  var sun=new THREE.DirectionalLight(0xffffff,0.9);sun.position.set(-8,18,8);scene.add(sun);
+  var warm=new THREE.PointLight(0xffb703,1.4,10);warm.position.set(0,1.4,0);scene.add(warm);
+  var ground=new THREE.Mesh(new THREE.CircleGeometry(42,36),mat(0x4ade80));
+  ground.rotation.x=-Math.PI/2;scene.add(ground);
+  var yard=new THREE.Mesh(new THREE.CircleGeometry(8,24),mat(0x86efac));
+  yard.rotation.x=-Math.PI/2;yard.position.y=0.02;scene.add(yard);
+  nestGlow=addMesh(scene,new THREE.TorusGeometry(1.7,0.18,8,20),mat(0xd6a36a),0,0.08,0);
+  nestGlow.rotation.x=Math.PI/2;
+  addMesh(scene,new THREE.SphereGeometry(0.35,10,8),new THREE.MeshStandardMaterial({color:0xfbbf24,emissive:0xf59e0b,emissiveIntensity:0.7,roughness:0.4}),0,0.4,0);
+  signPlane('Warm nest',0,1.8,-2.6);
+  var i;
+  for(i=0;i<6;i++){
+    var sp=slotPos(i);
+    var pad=addMesh(scene,new THREE.CylinderGeometry(0.38,0.42,0.08,10),mat(0xfde68a),sp.x,0.06,sp.z);
+    pad.visible=i<nestSlots;pads.push(pad);
+  }
+  var kinds=[
+    {name:'Stompy',kind:'longneck',color:0x4ade80,food:'leaf',x:8,z:6},
+    {name:'Leafy',kind:'leaf',color:0x16a34a,food:'leaf',x:-8,z:5},
+    {name:'Zippy',kind:'zip',color:0xfacc15,food:'berry',x:6,z:-7},
+    {name:'Puff-Puff',kind:'puff',color:0xf9a8d4,food:'berry',x:-7,z:-6},
+    {name:'Spike',kind:'spike',color:0xfb923c,food:'leaf',x:12,z:-1},
+    {name:'Bubbles',kind:'bubble',color:0x38bdf8,food:'berry',x:-12,z:1}
+  ];
+  for(i=0;i<kinds.length;i++){
+    var spec=kinds[i];
+    var eg=new THREE.Group();
+    var shell=addMesh(eg,new THREE.SphereGeometry(0.34,12,10),mat(spec.color),0,0.36,0);
+    shell.scale.set(0.85,1.15,0.85);
+    addMesh(eg,new THREE.SphereGeometry(0.08,6,6),mat(0xfef9c7),0.12,0.55,0.18);
+    var ring=new THREE.Mesh(new THREE.RingGeometry(0.42,0.58,16),new THREE.MeshBasicMaterial({color:0xfde047,side:THREE.DoubleSide}));
+    ring.rotation.x=-Math.PI/2;ring.position.y=0.05;eg.add(ring);
+    var tag=labelSprite(spec.name+' egg','press E');eg.add(tag);
+    eg.position.set(spec.x,0,spec.z);scene.add(eg);
+    eggs.push({name:spec.name,kind:spec.kind,color:spec.color,food:spec.food,x:spec.x,z:spec.z,state:'ground',slot:-1,warm:0,mesh:eg,ring:ring,tag:tag});
+  }
+  function plant(kind,x,z,tree){
+    var g=new THREE.Group();
+    if(tree){
+      addMesh(g,new THREE.CylinderGeometry(0.16,0.22,1.1,6),mat(0x92400e),0,0.55,0);
+      addMesh(g,new THREE.SphereGeometry(0.7,10,8),mat(0x166534),0,1.35,0);
+    }else addMesh(g,new THREE.SphereGeometry(0.45,10,8),mat(0x15803d),0,0.4,0);
+    var bits=[],n,col=kind==='berry'?0xef4444:0x4ade80;
+    for(n=0;n<4;n++){
+      var b=addMesh(g,new THREE.SphereGeometry(0.1,6,6),mat(col),-0.25+ (n%2)*0.4,tree?1.15:0.7, (n<2?-0.15:0.2));
+      bits.push(b);
+    }
+    g.position.set(x,0,z);scene.add(g);
+    plants.push({kind:kind,x:x,z:z,n:4,timer:0,bits:bits});
+  }
+  plant('berry',4,8,0);plant('berry',-5,9,0);plant('berry',10,5,0);plant('berry',-3,-9,0);
+  plant('leaf',-11,8,1);plant('leaf',3,-11,1);plant('leaf',11,-8,1);
+  var trough=new THREE.Group();
+  addMesh(trough,new THREE.BoxGeometry(1.2,0.35,0.6),mat(0x0284c7),0,0.25,0);
+  addMesh(trough,new THREE.BoxGeometry(1,0.12,0.4),mat(0x7dd3fc),0,0.4,0);
+  trough.position.set(8,0,-4);scene.add(trough);
+  signPlane('Water',8,1.3,-4);
+  ballMesh=new THREE.Mesh(new THREE.SphereGeometry(0.28,10,8),mat(0xf97316));
+  ballMesh.position.set(-3,0.28,3);scene.add(ballMesh);
+  penGroup=new THREE.Group();penGroup.visible=false;
+  for(i=0;i<8;i++){
+    var ang=i/8*Math.PI*2;
+    addMesh(penGroup,new THREE.BoxGeometry(0.15,0.7,0.15),mat(0xd6a36a),Math.cos(ang)*6.2,0.35,Math.sin(ang)*6.2);
+  }
+  scene.add(penGroup);
+  slideGroup=new THREE.Group();slideGroup.visible=false;
+  var ramp=addMesh(slideGroup,new THREE.BoxGeometry(1.2,0.12,2.4),mat(0xf472b6),0,0.35,0);
+  ramp.rotation.x=-0.35;
+  addMesh(slideGroup,new THREE.BoxGeometry(1.3,0.4,0.4),mat(0xfbcfe8),0,0.2,-1);
+  slideGroup.position.set(5,0,6);scene.add(slideGroup);
+  var barn=new THREE.Group();
+  addMesh(barn,new THREE.BoxGeometry(3.2,1.8,2.4),mat(0xf87171),0,0.9,0);
+  addMesh(barn,new THREE.ConeGeometry(2.3,1.1,4),mat(0xb91c1c),0,2.1,0);
+  barn.position.set(-16,0,-8);scene.add(barn);
+  playerMesh=makePlayer();scene.add(playerMesh);
+  var cg=new THREE.Group();
+  addMesh(cg,new THREE.SphereGeometry(0.28,10,8),mat(0x1f2937),0,0.4,0);
+  addMesh(cg,new THREE.ConeGeometry(0.12,0.35,5),mat(0xf59e0b),0.25,0.45,0.1).rotation.z=-Math.PI/2;
+  addMesh(cg,new THREE.SphereGeometry(0.07,6,6),mat(0xfef08a),0.08,0.5,0.2);
+  addMesh(cg,new THREE.BoxGeometry(0.7,0.05,0.28),mat(0x111827),0,0.55,0);
+  cg.add(labelSprite('Grabby Crow',''));
+  scene.add(cg);
+  crow={x:14,z:12,state:'fly',timer:4,egg:null,mesh:cg,ang:0};
+  arrow=new THREE.Mesh(new THREE.ConeGeometry(0.3,0.55,8),mat(0xfacc15));
+  arrow.rotation.x=Math.PI;scene.add(arrow);
+  var cols=[0xfacc15,0x4ade80,0xf9a8d4,0x38bdf8,0xfb923c,0xfef9c7],ci,bit;
+  for(ci=0;ci<48;ci++){
+    bit=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.22,0.06),mat(cols[ci%cols.length]));
+    bit.visible=false;scene.add(bit);conf.push(bit);
+  }
+  ready=1;refreshShop();
+}
+function refreshShop(){
+  document.getElementById('bPen').textContent=hasPen?'Pen ready':'Pen (8)';
+  document.getElementById('bNest').textContent=nestSlots>=6?'Nest is big':'Bigger nest (10)';
+  document.getElementById('bSlide').textContent=hasSlide?'Slide ready':'Dino slide (12)';
+  document.getElementById('bHat').textContent=hasHats?'Hats on':'Dino hats (6)';
+  document.getElementById('bSaddle').textContent=hasSaddle?'Saddle ready':'Saddle (15)';
+}
+function refreshPads(){var i;for(i=0;i<pads.length;i++)pads[i].visible=i<nestSlots;}
+function hatchedCount(){var n=0,i;for(i=0;i<eggs.length;i++)if(eggs[i].state==='hatched')n++;return n;}
+function nestCount(){var n=0,i;for(i=0;i<eggs.length;i++)if(eggs[i].state==='nest')n++;return n;}
+function grownBig(){var i;for(i=0;i<dinos.length;i++)if(dinos[i].stage===2)return true;return false;}
+function nearDino(rad){
+  var i,d,best=null,bd=rad;
+  for(i=0;i<dinos.length;i++){
+    d=Math.hypot(dinos[i].x-player.x,dinos[i].z-player.z);
+    if(d<bd){bd=d;best=dinos[i];}
+  }
+  return best;
+}
+function jump(){if(!ready||!onGround||riding)return;vy=9;onGround=0;blip(420,0.04);}
+function buy(cost,owned,apply,msg){
+  if(owned){say(msg||'You already have that.');return false;}
+  if(coins<cost){say('That costs '+cost+' ranch coins. Happy dinos earn coins.');return false;}
+  coins-=cost;apply();say(msg);blip(620,0.08);refreshShop();return true;
+}
+function buyPen(){buy(8,hasPen,function(){hasPen=1;penGroup.visible=true;},'A cozy pen! Dinos like staying near home.');}
+function buyNest(){buy(10,nestSlots>=6,function(){nestSlots=6;refreshPads();},'The nest is bigger. It can warm every egg!');}
+function buySlide(){buy(12,hasSlide,function(){hasSlide=1;slideGroup.visible=true;},'A little dino slide! Playing is extra fun.');}
+function buyHat(){buy(6,hasHats,function(){hasHats=1;var i;for(i=0;i<dinos.length;i++)addHat(dinos[i]);},'Silly hats for every dino!');}
+function buySaddle(){buy(15,hasSaddle,function(){hasSaddle=1;},'Saddle ready! Grow a dino big, walk up, and press R.');}
+function addHat(d){
+  if(d.hatted)return;
+  var h=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.28,6),mat(0xf472b6));
+  h.position.set(0,1.05,0);d.mesh.add(h);d.hatted=1;
+}
+function freeSlot(){
+  var used={},i;
+  for(i=0;i<eggs.length;i++)if(eggs[i].state==='nest'&&eggs[i].slot>=0)used[eggs[i].slot]=1;
+  for(i=0;i<nestSlots;i++)if(!used[i])return i;
+  return -1;
+}
+function interact(){
+  if(!ready)return;
+  if(carrying&&Math.hypot(player.x,player.z)<3.6){
+    var slot=freeSlot();
+    if(slot<0){say('The nest is full ('+nestCount()+'/'+nestSlots+'). Wait for a hatch, or buy a bigger nest.');return;}
+    carrying.state='nest';carrying.slot=slot;carrying.warm=HATCH;
+    var p=slotPos(slot);carrying.x=p.x;carrying.z=p.z;
+    say(carrying.name+'\'s egg is in the warm nest. A baby is on the way!');
+    carrying=null;blip(520,0.08);return;
+  }
+  var i,e,d,best=null,bd=2.6;
+  for(i=0;i<eggs.length;i++){
+    e=eggs[i];if(e.state!=='ground')continue;
+    d=Math.hypot(e.x-player.x,e.z-player.z);
+    if(d<bd){bd=d;best=e;}
+  }
+  if(best&&!carrying){
+    if(crow.egg===best){crow.egg=null;crow.state='flee';crow.timer=2;}
+    best.state='carried';carrying=best;
+    say('You found '+best.name+'\'s egg! Carry it to the warm nest and press E.');
+    blip(480,0.06);return;
+  }
+  var plant=null,pd=1.8;
+  for(i=0;i<plants.length;i++){
+    if(plants[i].n<=0)continue;
+    d=Math.hypot(plants[i].x-player.x,plants[i].z-player.z);
+    if(d<pd){pd=d;plant=plants[i];}
+  }
+  if(plant){harvest(plant);return;}
+  if(nearDino(4.2)){feed();return;}
+  say(carrying?'Walk to the glowing warm nest and press E.':'Follow the arrow to a dino egg and press E.');
+}
+function harvest(p){
+  if(!p||p.n<=0||p.lock>0)return;
+  p.lock=0.9;
+  p.n--;if(p.bits[p.n])p.bits[p.n].visible=false;p.timer=6;
+  snacks[p.kind]++;
+  say(p.kind==='berry'?'Sweet berries! Dinos love them.':'Crunchy leaves! No meat on this ranch.');
+  blip(560,0.05);
+}
+function feed(){
+  var d=nearDino(4.5);
+  if(!d){say('Walk up to a dino, then press Feed.');return;}
+  var use=snacks[d.food]>0?d.food:(snacks.berry>0?'berry':(snacks.leaf>0?'leaf':''));
+  if(!use){say('Pick berries from bushes or leaves from trees first.');return;}
+  snacks[use]--;
+  d.hunger=Math.min(100,d.hunger+55);
+  d.happy=Math.min(100,d.happy+(use===d.food?30:16));
+  d.growth=Math.min(100,d.growth+16);
+  say(d.name+' munches '+(use==='berry'?'berries':'leaves')+'! Yum.');
+  blip(600,0.06);
+}
+function pet(){
+  var d=nearDino(4.5);
+  if(!d){say('Walk close to a dino to pet them.');return;}
+  d.happy=Math.min(100,d.happy+26);
+  d.growth=Math.min(100,d.growth+6);
+  say('You pet '+d.name+'. They wiggle happily.');blip(700,0.05);
+}
+function playBall(){
+  var d=nearDino(6);
+  if(!d){say('Walk up to a dino to play ball.');return;}
+  d.happy=Math.min(100,d.happy+32);
+  d.growth=Math.min(100,d.growth+8);
+  ballMesh.userData.tx=d.x;ballMesh.userData.tz=d.z;ballMesh.userData.play=1;
+  say(d.name+' noses the ball. What a game!');blip(520,0.06);
+}
+function giveWater(){
+  var d=nearDino(4.5);
+  if(!d){say('Walk up to a dino to share water.');return;}
+  d.hunger=Math.min(100,d.hunger+20);
+  d.happy=Math.min(100,d.happy+22);
+  d.growth=Math.min(100,d.growth+6);
+  say(d.name+' sips cool water. Ahh.');blip(640,0.05);
+}
+function shoo(){
+  if(!ready||!crow)return;
+  if(crow.state==='carry'||crow.state==='dive'){
+    if(crow.egg&&crow.egg.state==='stolen'){crow.egg.state='ground';}
+    crow.egg=null;crow.state='flee';crow.timer=2.2;
+    say('Shoo! Grabby Crow drops the egg and flaps away.');blip(200,0.08);return;
+  }
+  crow.state='flee';crow.timer=2;
+  say('Shoo! Grabby Crow flaps off. Your eggs are safe.');
+}
+function ride(){
+  if(!ready)return;
+  if(riding){say('You hop off '+riding.name+'.');riding=null;return;}
+  if(!hasSaddle){say('Buy a saddle in the shop. Then grow a dino big and press R.');return;}
+  var d=nearDino(4.8);
+  if(!d){say('Walk up to a big dino to ride.');return;}
+  if(d.stage<2){say(d.name+' is still a '+STAGE_WORD[d.stage].toLowerCase()+'. Keep them happy and they will grow.');return;}
+  riding=d;riddenOnce=1;
+  say('You ride '+d.name+'! Press R to hop off.');blip(480,0.08);
+}
+function hatchEgg(egg){
+  egg.state='hatched';egg.mesh.visible=false;
+  var dino=makeDino(egg.kind,egg.color);
+  dino.scale.setScalar(STAGE_SCALE[0]);
+  var tag=labelSprite(egg.name,'Baby');dino.add(tag);
+  var bars=makeBars();scene.add(bars);
+  dino.position.set(egg.x,0,egg.z);scene.add(dino);
+  var d={name:egg.name,kind:egg.kind,food:egg.food,x:egg.x,z:egg.z,growth:0,stage:0,hunger:82,happy:74,mesh:dino,tag:tag,bars:bars,hatted:0,wander:2,wx:egg.x,wz:egg.z};
+  if(hasHats)addHat(d);
+  dinos.push(d);
+  say(egg.name+' hatched! Say hello to your baby dino.');blip(740,0.1);
+}
+function setStage(d){
+  var ns=d.growth>=70?2:d.growth>=35?1:0;
+  if(ns===d.stage)return;
+  d.stage=ns;
+  d.mesh.scale.setScalar(STAGE_SCALE[ns]);
+  if(d.tag)d.mesh.remove(d.tag);
+  d.tag=labelSprite(d.name,STAGE_WORD[ns]);d.mesh.add(d.tag);
+  say(ns===2?(d.name+' grew BIG! You can ride them if you have a saddle.'):(d.name+' is a teen now. They are getting strong!'));
+}
+function markGoals(){
+  var h=hatchedCount(),big=grownBig();
+  function mark(id,on){var el=document.getElementById(id);if(!el)return;el.className=on?'done':'';if(on&&el.textContent.charAt(0)==='○')el.textContent='✓ '+el.textContent.slice(2);}
+  mark('g3',h>=3);mark('gBig',big);mark('gRide',!!riddenOnce);mark('g6',h>=6);
+  if(!goalsDone&&h>=3&&big&&riddenOnce&&h>=6){goalsDone=1;celebrate();}
+}
+function goalPoint(){
+  var i,e;
+  if(carrying)return {x:0,y:1.6,z:0};
+  if(crow&&(crow.state==='dive'||crow.state==='carry'))return {x:crow.x,y:1.8,z:crow.z};
+  if(hatchedCount()<6){
+    for(i=0;i<eggs.length;i++)if(eggs[i].state==='ground')return {x:eggs[i].x,y:1.3,z:eggs[i].z};
+    for(i=0;i<eggs.length;i++)if(eggs[i].state==='nest'||eggs[i].state==='stolen')return {x:eggs[i].x,y:1.3,z:eggs[i].z};
+  }
+  if(!grownBig()){for(i=0;i<dinos.length;i++)if(dinos[i].stage<2)return {x:dinos[i].x,y:1.8,z:dinos[i].z};}
+  if(!riddenOnce){for(i=0;i<dinos.length;i++)if(dinos[i].stage===2)return {x:dinos[i].x,y:2,z:dinos[i].z};}
+  return null;
+}
+function burst(){
+  var i,box=document.getElementById('bits'),colors=['#facc15','#4ade80','#f9a8d4','#38bdf8','#fb923c','#fef9c7'];
+  for(i=0;i<conf.length;i++){
+    conf[i].visible=true;
+    conf[i].position.set(player.x+(Math.random()-0.5)*6,2,player.z+(Math.random()-0.5)*6);
+    conf[i].userData.vx=(Math.random()-0.5)*5;
+    conf[i].userData.vy=3+Math.random()*4;
+    conf[i].userData.vz=(Math.random()-0.5)*5;
+  }
+  if(!box||box.dataset.on)return;
+  box.dataset.on='1';
+  for(i=0;i<42;i++){
+    var el=document.createElement('i');
+    el.style.left=(Math.random()*100)+'%';
+    el.style.background=colors[i%colors.length];
+    el.style.animationDelay=(Math.random()*0.25)+'s';
+    box.appendChild(el);
+  }
+}
+function celebrate(){
+  document.getElementById('win').style.display='flex';
+  say('Your dino ranch is the happiest place around!');
+  burst();blip(523,0.1);
+}
+function update(dt){
+  if(speechT>0){speechT-=dt;if(speechT<=0)document.getElementById('speech').style.display='none';}
+  if(!hinted){hinted=1;say('Follow the yellow arrow. Press E on a colorful egg, then E again at the warm nest.');}
+  var fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+  var mx=0,mz=0;
+  if(keys.w||keys.up||hold.f){mx+=fx;mz+=fz;}
+  if(keys.s||keys.down||hold.b){mx-=fx;mz-=fz;}
+  if(keys.a||keys.left||hold.l){mx-=rx;mz-=rz;}
+  if(keys.d||keys.right||hold.r){mx+=rx;mz+=rz;}
+  var spd=riding?9:6.6;
+  if(mx||mz){var len=Math.hypot(mx,mz)||1;player.x+=mx/len*spd*dt;player.z+=mz/len*spd*dt;}
+  if(player.x<-20)player.x=-20;if(player.x>20)player.x=20;if(player.z<-16)player.z=-16;if(player.z>18)player.z=18;
+  if(keys.space&&!spaceWas)jump();
+  spaceWas=keys.space?1:0;
+  if(!riding){vy-=22*dt;player.y+=vy*dt;if(vy<=0&&player.y<=0){player.y=0;vy=0;onGround=1;}else onGround=0;}
+  else{player.y=0;vy=0;onGround=1;}
+  if(keys.e&&!eWas)interact();
+  eWas=keys.e?1:0;
+  var i,p,d,dx,dz;
+  for(i=0;i<plants.length;i++){
+    p=plants[i];
+    if(p.lock>0)p.lock-=dt;
+    if(p.n<4){p.timer-=dt;if(p.timer<=0){if(p.bits[p.n])p.bits[p.n].visible=true;p.n++;p.timer=6;}}
+    if(p.n>0&&Math.hypot(p.x-player.x,p.z-player.z)<1.7)harvest(p);
+  }
+  if(crow){
+    if(crow.state==='fly'){
+      crow.ang+=dt*0.4;crow.x=Math.cos(crow.ang)*14;crow.z=Math.sin(crow.ang)*12;
+      crow.timer-=dt;
+      if(crow.timer<=0){
+        var tgt=null,bd=999;
+        for(i=0;i<eggs.length;i++)if(eggs[i].state==='ground'){d=Math.hypot(eggs[i].x-crow.x,eggs[i].z-crow.z);if(d<bd){bd=d;tgt=eggs[i];}}
+        if(tgt){crow.state='dive';crow.egg=tgt;crow.timer=8;}else crow.timer=4;
+      }
+    }else if(crow.state==='dive'){
+      if(!crow.egg||crow.egg.state!=='ground'){crow.state='fly';crow.timer=4;crow.egg=null;}
+      else{
+        dx=crow.egg.x-crow.x;dz=crow.egg.z-crow.z;d=Math.hypot(dx,dz)||1;
+        crow.x+=dx/d*4*dt;crow.z+=dz/d*4*dt;
+        if(d<0.8&&Math.hypot(player.x-crow.egg.x,player.z-crow.egg.z)>2){crow.egg.state='stolen';crow.state='carry';crow.timer=7;say('Grabby Crow grabbed an egg! Press F to shoo them.');}
+        else if(d<0.8){crow.state='fly';crow.timer=3;crow.egg=null;}
+      }
+    }else if(crow.state==='carry'){
+      crow.z+=dt*3.2;crow.timer-=dt;
+      if(crow.egg){crow.egg.x=crow.x;crow.egg.z=crow.z;}
+      if(crow.timer<=0||crow.z>16){
+        if(crow.egg){crow.egg.state='ground';}
+        crow.egg=null;crow.state='flee';crow.timer=2;
+        say('Grabby Crow got bored and dropped the egg. It is safe.');
+      }
+    }else if(crow.state==='flee'){
+      crow.x+=dt*6;crow.timer-=dt;
+      if(crow.timer<=0){crow.state='fly';crow.timer=7;crow.ang=0;}
+    }
+    crow.mesh.position.set(crow.x,crow.state==='carry'||crow.state==='dive'?1.3:2.2,crow.z);
+    if(Math.hypot(crow.x-player.x,crow.z-player.z)>0.4)crow.mesh.lookAt(player.x,1,player.z);
+  }
+  for(i=0;i<eggs.length;i++){
+    var egg=eggs[i];
+    if(egg.state==='hatched')continue;
+    if(egg.state==='carried'&&carrying===egg){egg.x=player.x;egg.z=player.z;egg.mesh.position.set(player.x,player.y+2.05,player.z);}
+    else if(egg.state==='nest'){
+      egg.warm-=dt;
+      var sp=slotPos(egg.slot);egg.x=sp.x;egg.z=sp.z;
+      egg.mesh.position.set(sp.x,0.4+Math.sin(clockPrev*0.006+i)*0.06,sp.z);
+      if(egg.warm<=0)hatchEgg(egg);
+    }else{
+      var yy=egg.state==='stolen'?1.25:0.0;
+      egg.mesh.position.set(egg.x,yy+Math.sin(clockPrev*0.004+i)*0.05,egg.z);
+    }
+    if(egg.ring)egg.ring.visible=egg.state==='ground';
+    if(egg.tag)egg.tag.visible=egg.state==='ground';
+  }
+  if(ballMesh.userData.play){
+    dx=(ballMesh.userData.tx||0)-ballMesh.position.x;dz=(ballMesh.userData.tz||0)-ballMesh.position.z;
+    d=Math.hypot(dx,dz);
+    if(d<0.3)ballMesh.userData.play=0;
+    else{ballMesh.position.x+=dx/d*6*dt;ballMesh.position.z+=dz/d*6*dt;}
+  }
+  for(i=0;i<dinos.length;i++){
+    d=dinos[i];
+    d.hunger=Math.max(0,d.hunger-2.2*dt);
+    d.happy=Math.max(0,d.happy-1.6*dt);
+    if(hasSlide)d.happy=Math.min(100,d.happy+0.8*dt);
+    if(d.hunger>40&&d.happy>40)d.growth=Math.min(100,d.growth+2.4*dt);
+    if(d.hunger<35&&!d.hungryTold){d.hungryTold=1;say(d.name+' is getting hungry. Share berries or leaves!');}
+    if(d.hunger>55)d.hungryTold=0;
+    setStage(d);
+    if(riding===d){d.x=player.x;d.z=player.z;}
+    else{
+      d.wander-=dt;
+      if(d.wander<=0){
+        d.wander=2+Math.random()*2;
+        if(hasPen){d.wx=(Math.random()*10-5);d.wz=(Math.random()*10-5);}
+        else{d.wx=(Math.random()*8-4);d.wz=(Math.random()*8-4);}
+      }
+      dx=d.wx-d.x;dz=d.wz-d.z;var dist=Math.hypot(dx,dz)||1;
+      d.x+=dx/dist*1.4*dt;d.z+=dz/dist*1.4*dt;
+      if(dist>0.4)d.mesh.lookAt(d.x+dx,0,d.z+dz);
+    }
+    if(d.x<-18)d.x=-18;if(d.x>18)d.x=18;if(d.z<-14)d.z=-14;if(d.z>16)d.z=16;
+    d.mesh.position.set(d.x,0,d.z);
+    var lift=1.5*STAGE_SCALE[d.stage]+0.4;
+    d.bars.position.set(d.x,lift,d.z);
+    d.bars.userData.hunger.scale.x=Math.max(0.05,d.hunger/100);
+    d.bars.userData.happy.scale.x=Math.max(0.05,d.happy/100);
+  }
+  coinT-=dt;
+  if(coinT<=0){
+    coinT=2;var gain=0;
+    for(i=0;i<dinos.length;i++)if(dinos[i].hunger>30&&dinos[i].happy>50)gain++;
+    if(gain>0){coins+=gain;if(!coinTold){coinTold=1;say('Happy dinos are earning ranch coins!');}}
+  }
+  if(goalsDone){
+    for(i=0;i<conf.length;i++)if(conf[i].visible){
+      conf[i].userData.vy-=dt*6;
+      conf[i].position.x+=conf[i].userData.vx*dt;
+      conf[i].position.y+=conf[i].userData.vy*dt;
+      conf[i].position.z+=conf[i].userData.vz*dt;
+      if(conf[i].position.y<0.2){conf[i].position.y=0.2;conf[i].userData.vy*=-0.3;}
+    }
+  }
+  var obj=goalPoint();
+  if(obj){arrow.visible=true;arrow.position.set(obj.x,obj.y+Math.sin(clockPrev*0.006)*0.12,obj.z);}
+  else arrow.visible=false;
+  var sit=riding?1.15*STAGE_SCALE[riding.stage]:player.y;
+  playerMesh.position.set(player.x,sit,player.z);
+  playerMesh.visible=true;
+  if(mx||mz)playerMesh.rotation.y=Math.atan2(mx,mz);
+  camera.position.set(player.x+Math.sin(yaw)*8,player.y+4.3,player.z+Math.cos(yaw)*8);
+  camera.lookAt(player.x,player.y+1,player.z);
+  var near=nearDino(5);
+  var line='Coins '+coins+' · Berries '+snacks.berry+' · Leaves '+snacks.leaf+' · Nest '+nestCount()+'/'+nestSlots;
+  if(near)line+=' · '+near.name+' '+STAGE_WORD[near.stage];
+  document.getElementById('stats').textContent=line;
+  var goal;
+  if(goalsDone)goal='All ranch goals are done! Keep feeding, petting, and playing.';
+  else if(carrying)goal='Carry '+carrying.name+'\'s egg to the warm nest and press E.';
+  else if(crow&&(crow.state==='dive'||crow.state==='carry'))goal='Grabby Crow wants an egg! Press F to shoo them.';
+  else if(hatchedCount()<3)goal='Goal: hatch 3 dinos. Pick up eggs with E and warm them in the nest.';
+  else if(!grownBig())goal='Goal: keep a dino happy and full until they grow big.';
+  else if(!riddenOnce)goal=hasSaddle?'Goal: walk up to a big dino and press R to ride.':'Goal: buy a saddle, then ride a big dino.';
+  else goal='Goal: hatch all 6 dinos. Follow the arrow to the next egg.';
+  document.getElementById('goal').textContent=goal;
+  markGoals();
+  renderer.render(scene,camera);
+}
+function frame(ts){
+  try{
+    var dt=(ts-clockPrev)/1000;clockPrev=ts;
+    if(!(dt>0)||dt!==dt)dt=1/60;if(dt>0.05)dt=0.05;
+    if(started&&ready)update(dt);
+  }catch(err){window.__lastErr=String(err&&err.stack||err);}
+  requestAnimationFrame(frame);
+}
+function bindHold(id,flag){
+  var el=document.getElementById(id);
+  function down(ev){ev.preventDefault();hold[flag]=1;begin();}
+  function up(){hold[flag]=0;}
+  el.addEventListener('pointerdown',down);
+  el.addEventListener('pointerup',up);
+  el.addEventListener('pointerleave',up);
+  el.addEventListener('pointercancel',up);
+}
+function tap(id,fn){
+  document.getElementById(id).addEventListener('pointerdown',function(ev){ev.preventDefault();begin();if(ready)fn();});
+}
+document.getElementById('start').addEventListener('pointerdown',begin);
+tap('bJ',jump);tap('bE',interact);tap('bFeed',feed);tap('bPet',pet);tap('bPlay',playBall);tap('bWater',giveWater);tap('bRide',ride);tap('bShoo',shoo);
+tap('bPen',buyPen);tap('bNest',buyNest);tap('bSlide',buySlide);tap('bHat',buyHat);tap('bSaddle',buySaddle);
+bindHold('bF','f');bindHold('bB','b');bindHold('bL','l');bindHold('bRgt','r');
+requestAnimationFrame(frame);
+loadThree(['https://unpkg.com/three@0.160.0/build/three.module.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'],0);
+</script>
+<script src="../all-games-nav.js" data-corner="right" data-top="10"></script>
+</body>
+</html>
