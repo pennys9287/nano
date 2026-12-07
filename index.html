@@ -111,6 +111,10 @@
             opacity: 1;
         }
 
+        .game-card.is-out-of-season {
+            display: none;
+        }
+
         .game-icon {
             font-size: 4rem;
             margin-bottom: 20px;
@@ -481,6 +485,16 @@
             <div class="play-button">Play Now</div>
         </a>
 
+        <a href="tinsel-and-toolbelts.html" class="game-card" data-season="12-01..01-02">
+            <span class="badge">NEW</span>
+            <img class="game-art" src="images/tinsel-and-toolbelts.jpg" alt="">
+            <h2 class="game-title">Tinsel &amp; Toolbelts 🎄</h2>
+            <p class="game-description">
+                Be an elf in Santa's workshop and build toys for Christmas!
+            </p>
+            <div class="play-button">Play Now</div>
+        </a>
+
         <div class="game-card coming-soon">
             <span class="badge">SOON</span>
             <div class="game-icon">🎲</div>
@@ -665,6 +679,26 @@
         </a>
     </div>
     <script>
+        (function () {
+            function monthDay(token) {
+                var parts = token.split("-");
+                return Number(parts[0]) * 100 + Number(parts[1]);
+            }
+            function inSeason(range, date) {
+                var bits = range.split("..");
+                var start = monthDay(bits[0]);
+                var end = monthDay(bits[1]);
+                var today = (date.getMonth() + 1) * 100 + date.getDate();
+                if (start <= end) return today >= start && today <= end;
+                return today >= start || today <= end;
+            }
+            document.querySelectorAll("[data-season]").forEach(function (card) {
+                if (!inSeason(card.getAttribute("data-season"), new Date())) {
+                    card.classList.add("is-out-of-season");
+                }
+            });
+        })();
+
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.addEventListener("controllerchange", function () {
                 var last = Number(sessionStorage.getItem("sw-reload-at") || 0);
