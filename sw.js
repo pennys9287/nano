@@ -1,7 +1,7 @@
 /* Fun Games I Made — offline cache with fresh HTML on each visit.
    This file is /nano/sw.js on GitHub Pages. Relative paths stay inside that folder.
    Browsers should revalidate this script (register with updateViaCache: "none"). */
-const CACHE = "fun-games-v38";
+const CACHE = "fun-games-v39";
 
 const APP_FILES = [
   "./",
@@ -93,6 +93,9 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
+  // PeerJS is bundled in Rabbid City. Its broker, STUN, and TURN calls go to
+  // other sites (0.peerjs.com, stun.l.google.com, turn.peerjs.com). Leave those
+  // to the browser so Play Together is not cached or rewritten.
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith("/sw.js")) return;
 
