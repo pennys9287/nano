@@ -6,6 +6,18 @@ This document outlines the AI agents and automation systems that support the dev
 
 ---
 
+## Adding a game to the home page
+
+The home page (`index.html`) is a search box and two lists of game names. It does not use picture cards.
+
+- Penny's games: add a new `<a class="game-name" href="your-game.html">` as the **last** link inside `#pennyGames`.
+- David's games: add a new link as the **first** link inside `#davidGames`.
+- Put the name people will search in `<span class="name">`. Add `<span class="badge">NEW</span>` when the game is new.
+- A seasonal game also gets `data-season="12-01..01-02"` (start month-day through end month-day). The check uses the viewer's local date in any year. Out of season, that name stays off the list and out of "Did you mean...?" suggestions.
+- Add the new page to `sw.js` `APP_FILES` and bump `CACHE` by one version (`fun-games-v36` is the current name).
+
+---
+
 ## Current Agents
 
 ### 1. Deployment Agent (GitHub Actions)
