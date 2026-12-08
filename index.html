@@ -33,7 +33,7 @@
 
         header {
             text-align: center;
-            margin-bottom: 60px;
+            margin-bottom: 28px;
             animation: fadeInDown 0.8s ease-out;
         }
 
@@ -50,174 +50,123 @@
             font-weight: 300;
         }
 
-        .games-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-            max-width: 1200px;
+        .finder {
             width: 100%;
+            max-width: 720px;
             animation: fadeInUp 0.8s ease-out;
         }
 
-        .section-title {
-            font-size: 2rem;
-            font-weight: 700;
-            margin: 70px 0 24px;
-            max-width: 1200px;
+        .search-form {
+            margin-bottom: 8px;
+        }
+
+        .search-bar {
             width: 100%;
-            text-align: center;
+            font: inherit;
+            font-size: 1.35rem;
+            font-weight: 600;
+            padding: 18px 22px;
+            border-radius: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            background: rgba(255, 255, 255, 0.28);
+            color: #fff;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-bar::placeholder {
+            color: rgba(255, 255, 255, 0.78);
+        }
+
+        .search-bar:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.28);
+            border-color: #fff;
+        }
+
+        .section-title {
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin: 28px 0 12px;
+            text-align: left;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
         }
 
-        .davids-grid {
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        }
-
-        .game-card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 30px;
-            transition: all 0.3s ease;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            cursor: pointer;
-            text-decoration: none;
-            color: #fff;
+        .game-list {
             display: flex;
             flex-direction: column;
-            position: relative;
-            overflow: hidden;
+            gap: 10px;
         }
 
-        .game-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .game-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-            border-color: rgba(255, 255, 255, 0.4);
-        }
-
-        .game-card:hover::before {
-            opacity: 1;
-        }
-
-        .game-card.is-out-of-season {
-            display: none;
-        }
-
-        .game-icon {
-            font-size: 4rem;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .game-art {
-            width: 100%;
-            height: 170px;
-            object-fit: cover;
-            object-position: center 42%;
-            border-radius: 14px;
-            margin-bottom: 20px;
-            display: block;
-        }
-
-        .game-title {
-            font-size: 1.8rem;
-            font-weight: 600;
-            margin-bottom: 10px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .game-description {
-            font-size: 1rem;
-            opacity: 0.85;
-            line-height: 1.6;
-            margin-bottom: 20px;
-            flex-grow: 1;
-            position: relative;
-            z-index: 1;
-        }
-
-        .play-button {
+        .game-name {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-decoration: none;
+            color: #fff;
             background: rgba(255, 255, 255, 0.2);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            padding: 12px 24px;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            text-align: center;
-            position: relative;
-            z-index: 1;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 14px;
+            padding: 14px 18px;
+            min-height: 56px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
         }
 
-        .game-card:hover .play-button {
-            background: rgba(255, 255, 255, 0.3);
-            border-color: rgba(255, 255, 255, 0.5);
-            transform: scale(1.05);
+        .game-name:hover,
+        .game-name:focus-visible {
+            background: rgba(255, 255, 255, 0.28);
+            outline: none;
         }
 
-        .coming-soon {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .coming-soon:hover {
-            transform: none;
-            box-shadow: none;
-        }
-
-        .coming-soon .play-button {
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .coming-soon:hover .play-button {
-            transform: none;
+        .name {
+            flex: 1;
         }
 
         .badge {
-            position: absolute;
-            top: 20px;
-            right: 20px;
+            flex: none;
+            background: rgba(255, 255, 255, 0.22);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+        }
+
+        .no-games,
+        .suggest-line {
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .no-games {
+            margin-top: 22px;
             background: rgba(255, 255, 255, 0.2);
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            z-index: 1;
+            border-radius: 16px;
+            padding: 18px 16px;
+        }
+
+        .suggest-line {
+            margin: 18px 0 12px;
+        }
+
+        .game-name[hidden],
+        .game-section[hidden],
+        .no-games[hidden],
+        .did-you-mean[hidden] {
+            display: none !important;
         }
 
         @keyframes fadeInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .install-button {
@@ -248,19 +197,11 @@
         }
 
         @media (max-width: 768px) {
-            h1 {
-                font-size: 1.85rem;
-            }
-
-            .games-grid,
-            .davids-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .section-title {
-                font-size: 1.6rem;
-                margin-top: 48px;
-            }
+            body { padding: 24px 14px; }
+            h1 { font-size: 1.85rem; }
+            .search-bar { font-size: 1.05rem; padding: 16px 16px; }
+            .section-title { font-size: 1.35rem; }
+            .game-name { font-size: 1.05rem; padding: 14px 14px; }
         }
     </style>
 </head>
@@ -272,431 +213,72 @@
         <p class="install-tip" id="installTip" hidden>On iPhone or iPad, tap Share, then Add to Home Screen.</p>
     </header>
 
-    <div class="games-grid">
-        <a href="scroller.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🎢</div>
-            <h2 class="game-title">Scroller</h2>
-            <p class="game-description">
-                A Python-powered scrolling adventure! Navigate through challenges
-                in this Pygame-based browser game.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
+    <div class="finder">
+        <form class="search-form" id="searchForm" role="search">
+            <input id="gameSearch" class="search-bar" type="search" placeholder="Search for a game..." aria-label="Search for a game" autocomplete="off" enterkeyhint="go">
+        </form>
 
-        <a href="ring-runner.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🔵</div>
-            <h2 class="game-title">Ring Runner</h2>
-            <p class="game-description">
-                Hop between two lanes as a ball races around a ring, dodging blocks.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
+        <section class="game-section" id="pennyGames">
+            <h2 class="section-title">Penny's Games</h2>
+            <div class="game-list">
+            <!-- Add a new Penny game as the last link in this list. -->
+            <a class="game-name" href="scroller.html"><span class="name">Scroller</span></a>
+            <a class="game-name" href="ring-runner.html"><span class="name">Ring Runner</span></a>
+            <a class="game-name" href="pachirisu-snake.html"><span class="name">Pachirisu Snake</span></a>
+            <a class="game-name" href="game.html"><span class="name">Platformer</span></a>
+            <a class="game-name" href="rhythm-tapper.html"><span class="name">Rhythm Tapper</span></a>
+            <a class="game-name" href="tile-slide.html"><span class="name">Tile Slide</span></a>
+            <a class="game-name" href="critter-quest.html"><span class="name">Critter Quest</span></a>
+            <a class="game-name" href="sky-boat-quest.html"><span class="name">Sky Boat: The Golden Treasure Quest</span></a>
+            <a class="game-name" href="hero-quest.html"><span class="name">Hero Quest: The Seven Lands</span></a>
+            <a class="game-name" href="foodie-cafe.html"><span class="name">Foodie Cafe: Showdown with the Food-Hater</span></a>
+            <a class="game-name" href="runway-stars.html"><span class="name">Runway Stars: The Big Fashion Show</span></a>
+            <a class="game-name" href="snazzy-threads.html"><span class="name">Snazzy Threads: My Clothes Shop</span></a>
+            <a class="game-name" href="dragon-egg-island.html"><span class="name">Dragon Egg Island</span></a>
+            <a class="game-name" href="potion-academy.html"><span class="name">Magic Potion Academy</span></a>
+            <a class="game-name" href="unicorn-ranch.html"><span class="name">Unicorn Ranch Rescue</span></a>
+            <a class="game-name" href="pop-star-tour.html"><span class="name">Pop Star World Tour</span></a>
+            <a class="game-name" href="underwater-vet.html"><span class="name">Underwater Pet Vet</span></a>
+            <a class="game-name" href="waterpark-builder.html"><span class="name">Waterpark Builder</span></a>
+            <a class="game-name" href="crystal-cave.html"><span class="name">Crystal Cave Miners</span></a>
+            <a class="game-name" href="doorbell-dreams.html"><span class="name">Doorbell Dreams</span><span class="badge">NEW</span></a>
+            <a class="game-name" href="shop-hop-stars.html"><span class="name">Shop Hop Stars</span><span class="badge">NEW</span></a>
+            <a class="game-name" href="tinsel-and-toolbelts.html" data-season="12-01..01-02"><span class="name">Tinsel &amp; Toolbelts 🎄</span><span class="badge">NEW</span></a>
+            <a class="game-name" href="fuzzlympics.html"><span class="name">Fuzzlympics 🏅</span><span class="badge">NEW</span></a>
+            </div>
+        </section>
 
-        <a href="pachirisu-snake.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🐿️</div>
-            <h2 class="game-title">Pachirisu Snake</h2>
-            <p class="game-description">
-                Steer a fluffy squirrel, gather acorns, and keep that tail clear of the hedge!
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
+        <section class="game-section" id="davidGames">
+            <h2 class="section-title">David's Games</h2>
+            <div class="game-list">
+            <!-- Add a new David's game as the first link in this list. -->
+            <a class="game-name" href="davids-games/rabbid-city.html"><span class="name">Rabbid City</span><span class="badge">NEW</span></a>
+            <a class="game-name" href="davids-games/rabbid-battle-online.html"><span class="name">Rabbid Battle Online</span><span class="badge">NEW</span></a>
+            <a class="game-name" href="davids-games/rabbid-movie-studio.html"><span class="name">Rabbid Movie Studio</span><span class="badge">NEW</span></a>
+            <a class="game-name" href="davids-games/rabbid-skeleton-cave.html"><span class="name">Rabbid Skeleton Cave</span><span class="badge">NEW</span></a>
+            <a class="game-name" href="davids-games/secret-code.html"><span class="name">Secret Code Maker</span><span class="badge">NEW</span></a>
+            <a class="game-name" href="davids-games/rabbid-dino-ranch.html"><span class="name">Rabbid Dino Ranch</span><span class="badge">NEW</span></a>
+            <a class="game-name" href="davids-games/sticky-game.html"><span class="name">Sticky Game</span><span class="badge">NEW</span></a>
+            <a class="game-name" href="davids-games/palupa.html"><span class="name">Palupa</span><span class="badge">NEW</span></a>
+            <a class="game-name" href="davids-games/breath-of-a-rabbid.html"><span class="name">Breath of a Rabbid</span><span class="badge">NEW</span></a>
+            <a class="game-name" href="davids-games/rabbid-tactics.html"><span class="name">Rabbid Tactics</span></a>
+            <a class="game-name" href="davids-games/rabbid-show.html"><span class="name">My Shows</span></a>
+            <a class="game-name" href="davids-games/kitty-hawk.html"><span class="name">Kitty Hawk Land</span></a>
+            <a class="game-name" href="davids-games/choo-choo.html"><span class="name">Choo-Choo</span></a>
+            <a class="game-name" href="davids-games/plunger-invasion.html"><span class="name">Rabbid Plunger Invasion</span></a>
+            <a class="game-name" href="davids-games/flying-boat.html"><span class="name">Sky Boat</span></a>
+            <a class="game-name" href="davids-games/balloon-bandits.html"><span class="name">Balloon Bandits</span></a>
+            <a class="game-name" href="davids-games/plunger-patrol.html"><span class="name">Plunger Patrol</span></a>
+            <a class="game-name" href="davids-games/bunny-battle.html"><span class="name">Bunny Battle</span></a>
+            <a class="game-name" href="davids-games/pip-hop.html"><span class="name">Pip Hop</span></a>
+            </div>
+        </section>
 
-        <a href="game.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🏃</div>
-            <h2 class="game-title">Platformer</h2>
-            <p class="game-description">
-                Run, jump, and defeat enemies in this endless platformer!
-                Navigate through procedurally generated platforms and see how far you can go.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="rhythm-tapper.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🎵</div>
-            <h2 class="game-title">Rhythm Tapper</h2>
-            <p class="game-description">
-                Tap 1 2 3 4 as the notes hit the line, in time with the beat.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="tile-slide.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🧩</div>
-            <h2 class="game-title">Tile Slide</h2>
-            <p class="game-description">
-                Slide the board and merge matching tiles to reach 2048.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="critter-quest.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🐾</div>
-            <h2 class="game-title">Critter Quest</h2>
-            <p class="game-description">
-                Create your own critter, explore the world, and build your team.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="sky-boat-quest.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">⛵</div>
-            <h2 class="game-title">Sky Boat: The Golden Treasure Quest</h2>
-            <p class="game-description">
-                Fly your sky boat, help the princesses, and find all 11 golden treasures.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="hero-quest.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🗺️</div>
-            <h2 class="game-title">Hero Quest: The Seven Lands</h2>
-            <p class="game-description">
-                Explore the Seven Lands, befriend creatures, and stop the Gloom King.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="foodie-cafe.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🍰</div>
-            <h2 class="game-title">Foodie Cafe: Showdown with the Food-Hater</h2>
-            <p class="game-description">
-                Run your cafe, earn foodies, and win over the Food-Hater.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="runway-stars.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">👗</div>
-            <h2 class="game-title">Runway Stars: The Big Fashion Show</h2>
-            <p class="game-description">
-                Dress up, walk the runway, and wow the judges at the big fashion show.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="snazzy-threads.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🛍️</div>
-            <h2 class="game-title">Snazzy Threads: My Clothes Shop</h2>
-            <p class="game-description">
-                Open your clothes shop, help customers look amazing, and win over grumpy Grumbella.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="dragon-egg-island.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🐉</div>
-            <h2 class="game-title">Dragon Egg Island</h2>
-            <p class="game-description">
-                Hatch a baby dragon, find food and water to help it grow, then fly to find treasure and hidden eggs.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="potion-academy.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🧪</div>
-            <h2 class="game-title">Magic Potion Academy</h2>
-            <p class="game-description">
-                Mix magic potions at wizard school, help the village, and stop Grix from stealing the magic.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="unicorn-ranch.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🦄</div>
-            <h2 class="game-title">Unicorn Ranch Rescue</h2>
-            <p class="game-description">
-                Rescue lost unicorns on a ranch, care for them, and stop the sneaky hunter.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="pop-star-tour.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🎤</div>
-            <h2 class="game-title">Pop Star World Tour</h2>
-            <p class="game-description">
-                Dance to the beat, sing along, and take your show on a world tour.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="underwater-vet.html" class="game-card">
-            <span class="badge">NEW</span>
-            <img class="game-art" src="images/underwater-vet.jpg" alt="">
-            <h2 class="game-title">Underwater Pet Vet</h2>
-            <p class="game-description">
-                Swim around Coral Cove and heal sea animals at your own underwater animal hospital!
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="waterpark-builder.html" class="game-card">
-            <span class="badge">NEW</span>
-            <img class="game-art" src="images/waterpark-builder.jpg" alt="">
-            <h2 class="game-title">Waterpark Builder</h2>
-            <p class="game-description">
-                Build your own waterpark, design wild slides, and ride them yourself!
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="crystal-cave.html" class="game-card">
-            <span class="badge">NEW</span>
-            <img class="game-art" src="images/crystal-cave.jpg" alt="">
-            <h2 class="game-title">Crystal Cave Miners</h2>
-            <p class="game-description">
-                Dig through glowing caves, find rare gems, and run your own sparkly gem shop!
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="doorbell-dreams.html" class="game-card">
-            <span class="badge">NEW</span>
-            <img class="game-art" src="images/doorbell-dreams.jpg" alt="">
-            <h2 class="game-title">Doorbell Dreams</h2>
-            <p class="game-description">
-                Design dream houses, then watch buyers tour them and move in!
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="shop-hop-stars.html" class="game-card">
-            <span class="badge">NEW</span>
-            <img class="game-art" src="images/shop-hop-stars.jpg" alt="">
-            <h2 class="game-title">Shop Hop Stars</h2>
-            <p class="game-description">
-                Pick your own shop, serve customers, and win the big shop showdown!
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="tinsel-and-toolbelts.html" class="game-card" data-season="12-01..01-02">
-            <span class="badge">NEW</span>
-            <img class="game-art" src="images/tinsel-and-toolbelts.jpg" alt="">
-            <h2 class="game-title">Tinsel &amp; Toolbelts 🎄</h2>
-            <p class="game-description">
-                Be an elf in Santa's workshop and build toys for Christmas!
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="fuzzlympics.html" class="game-card">
-            <span class="badge">NEW</span>
-            <img class="game-art" src="images/fuzzlympics.jpg" alt="">
-            <h2 class="game-title">Fuzzlympics 🏅</h2>
-            <p class="game-description">
-                Be a fuzzball in a big sports contest, then visit the carnival and the groomer!
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <div class="game-card coming-soon">
-            <span class="badge">SOON</span>
-            <div class="game-icon">🎲</div>
-            <h2 class="game-title">Coming Soon</h2>
-            <p class="game-description">
-                More exciting games are on the way! Stay tuned for new adventures.
-            </p>
-            <div class="play-button">Coming Soon</div>
+        <p class="no-games" id="noGames" hidden>No games found</p>
+        <div class="did-you-mean" id="didYouMean" hidden>
+            <p class="suggest-line">Did you mean...?</p>
+            <div class="game-list" id="suggestList"></div>
         </div>
-    </div>
-
-    <h2 class="section-title">David's Games</h2>
-    <div class="games-grid davids-grid">
-        <a href="davids-games/rabbid-city.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🏙️</div>
-            <h3 class="game-title">Rabbid City</h3>
-            <p class="game-description">
-                A 3D Rabbid city builder with battles, battle bots, a Bubble Bath Shooter, moles in the burrow, and holiday visitors. By David.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/rabbid-battle-online.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">💥</div>
-            <h3 class="game-title">Rabbid Battle Online</h3>
-            <p class="game-description">
-                The Rabbid colony battles the human colony in the desert: upgrade your gun and armor, buy shooting vehicles, and steal burgers to heal. By David.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/rabbid-movie-studio.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🎬</div>
-            <h3 class="game-title">Rabbid Movie Studio</h3>
-            <p class="game-description">
-                Pick a set, actors and props, act out a movie, and get stars from a theater full of Rabbids. By David.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/rabbid-skeleton-cave.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">💀</div>
-            <h3 class="game-title">Rabbid Skeleton Cave</h3>
-            <p class="game-description">
-                Fight skeletons for rubies and spears, mine diamonds and giant crystals, and live in a cozy cabin. By David.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/secret-code.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🔐</div>
-            <h3 class="game-title">Secret Code Maker</h3>
-            <p class="game-description">
-                Make secret codes, spin a decoder ring, go on spy missions, and join The Secret Rabbid Club. By David.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/rabbid-dino-ranch.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🦕</div>
-            <h3 class="game-title">Rabbid Dino Ranch</h3>
-            <p class="game-description">
-                Find dino eggs, hatch 6 baby dinos, feed and play with them, earn coins, and ride a grown dino. Arrows or WASD move, Space jumps, E picks up, F shoos the Grabby Crow, R rides.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/sticky-game.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🧱</div>
-            <h3 class="game-title">Sticky Game</h3>
-            <p class="game-description">
-                Be a toy-brick rabbid in Brickland, team up with 6 brick rabbid friends, fly, swim to islands, and beat Lord Darkbrick. WASD or arrows move, E talks, Space flies high and you glide down when you let go, F or J throws plungers that aim at the closest bad guy, Shift or C sneaks, and army friends throw plungers too.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/palupa.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🍞</div>
-            <h3 class="game-title">Palupa</h3>
-            <p class="game-description">
-                Play a bread rabbid who picks berries, sells food, stops blue ninjas, and does quests. Arrows move, Space talks, Enter sings.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/breath-of-a-rabbid.html" class="game-card">
-            <span class="badge">NEW</span>
-            <div class="game-icon">🪠</div>
-            <h3 class="game-title">Breath of a Rabbid</h3>
-            <p class="game-description">
-                A silly rabbid and Buddy Binky plant plungers on towers and settle the Smoke King's beasts.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/rabbid-tactics.html" class="game-card">
-            <div class="game-icon">🏅</div>
-            <h3 class="game-title">Rabbid Tactics</h3>
-            <p class="game-description">
-                A turn-based grid battle where 3 rabbids fight bully and wig rabbids to win kingdom medals.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/rabbid-show.html" class="game-card">
-            <div class="game-icon">📺</div>
-            <h3 class="game-title">My Shows</h3>
-            <p class="game-description">
-                A rabbid cartoon app with 5 episodes.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/kitty-hawk.html" class="game-card">
-            <div class="game-icon">⛰️</div>
-            <h3 class="game-title">Kitty Hawk Land</h3>
-            <p class="game-description">
-                An army rabbid rides a blue jelly ball and finds mountain treasure with kitty buddies.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/choo-choo.html" class="game-card">
-            <div class="game-icon">🚂</div>
-            <h3 class="game-title">Choo-Choo</h3>
-            <p class="game-description">
-                A rabbid on a jelly ball dodges rocks and fire bats.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/plunger-invasion.html" class="game-card">
-            <div class="game-icon">🚀</div>
-            <h3 class="game-title">Rabbid Plunger Invasion</h3>
-            <p class="game-description">
-                Fly a rabbid-face ship, then hop out with a plunger.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/flying-boat.html" class="game-card">
-            <div class="game-icon">⛵</div>
-            <h3 class="game-title">Sky Boat</h3>
-            <p class="game-description">
-                A flying boat full of rabbids.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/balloon-bandits.html" class="game-card">
-            <div class="game-icon">🎈</div>
-            <h3 class="game-title">Balloon Bandits</h3>
-            <p class="game-description">
-                Float around with the balloon bandit rabbids.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/plunger-patrol.html" class="game-card">
-            <div class="game-icon">🪠</div>
-            <h3 class="game-title">Plunger Patrol</h3>
-            <p class="game-description">
-                Go on patrol with a plunger.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/bunny-battle.html" class="game-card">
-            <div class="game-icon">🐰</div>
-            <h3 class="game-title">Bunny Battle</h3>
-            <p class="game-description">
-                A noisy, silly bunny scrap.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
-
-        <a href="davids-games/pip-hop.html" class="game-card">
-            <div class="game-icon">🐣</div>
-            <h3 class="game-title">Pip Hop</h3>
-            <p class="game-description">
-                Hop along with Pip.
-            </p>
-            <div class="play-button">Play Now</div>
-        </a>
     </div>
     <script>
         (function () {
@@ -712,11 +294,124 @@
                 if (start <= end) return today >= start && today <= end;
                 return today >= start || today <= end;
             }
-            document.querySelectorAll("[data-season]").forEach(function (card) {
-                if (!inSeason(card.getAttribute("data-season"), new Date())) {
-                    card.classList.add("is-out-of-season");
+            document.querySelectorAll("[data-season]").forEach(function (link) {
+                if (!inSeason(link.getAttribute("data-season"), new Date())) {
+                    link.classList.add("is-out-of-season");
                 }
             });
+        })();
+
+        (function () {
+            var input = document.getElementById("gameSearch");
+            var form = document.getElementById("searchForm");
+            var empty = document.getElementById("noGames");
+            var suggestBox = document.getElementById("didYouMean");
+            var suggestList = document.getElementById("suggestList");
+
+            function norm(s) {
+                return String(s).toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+            }
+            function levenshtein(a, b) {
+                if (a === b) return 0;
+                if (!a.length) return b.length;
+                if (!b.length) return a.length;
+                var prev = [];
+                var i, j;
+                for (j = 0; j <= b.length; j++) prev[j] = j;
+                for (i = 1; i <= a.length; i++) {
+                    var cur = [i];
+                    for (j = 1; j <= b.length; j++) {
+                        var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+                        cur[j] = Math.min(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+                    }
+                    prev = cur;
+                }
+                return prev[b.length];
+            }
+            function closeness(query, name) {
+                var nq = norm(query);
+                var nn = norm(name);
+                var full = levenshtein(nq, nn);
+                var best = full;
+                var words = nn.split(" ");
+                var w;
+                for (w = 0; w < words.length; w++) {
+                    var d = levenshtein(nq, words[w]);
+                    if (d < best) best = d;
+                }
+                var overlap = 0;
+                var qWords = nq.split(" ");
+                for (w = 0; w < qWords.length; w++) {
+                    if (qWords[w] && nn.indexOf(qWords[w]) !== -1) overlap += 3;
+                }
+                return best * 10 + full - overlap * 5;
+            }
+            function nameOf(link) {
+                return link.querySelector(".name").textContent;
+            }
+            function playable(link) {
+                return !link.classList.contains("is-out-of-season");
+            }
+            function apply() {
+                var q = input.value.trim().toLowerCase();
+                var exact = 0;
+                document.querySelectorAll(".game-section").forEach(function (section) {
+                    var n = 0;
+                    section.querySelectorAll(".game-name").forEach(function (link) {
+                        if (!playable(link)) {
+                            link.hidden = true;
+                            return;
+                        }
+                        var match = !q || nameOf(link).toLowerCase().indexOf(q) !== -1;
+                        link.hidden = !match;
+                        if (match) n++;
+                    });
+                    section.hidden = n === 0;
+                    exact += n;
+                });
+                suggestList.innerHTML = "";
+                suggestBox._top = "";
+                var suggestions = [];
+                if (q && exact === 0) {
+                    var pool = [];
+                    document.querySelectorAll(".game-section .game-name").forEach(function (link) {
+                        if (playable(link)) pool.push(link);
+                    });
+                    pool.sort(function (a, b) {
+                        var diff = closeness(q, nameOf(a)) - closeness(q, nameOf(b));
+                        if (diff) return diff;
+                        return nameOf(a).localeCompare(nameOf(b));
+                    });
+                    suggestions = pool.slice(0, 3);
+                    suggestions.forEach(function (link) {
+                        var a = document.createElement("a");
+                        a.className = "game-name";
+                        a.href = link.getAttribute("href");
+                        a.innerHTML = link.innerHTML;
+                        suggestList.appendChild(a);
+                    });
+                    if (suggestions.length) suggestBox._top = suggestions[0].getAttribute("href");
+                }
+                suggestBox.hidden = suggestions.length === 0;
+                empty.hidden = !(q && exact === 0);
+            }
+            input.addEventListener("input", apply);
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+                var q = input.value.trim().toLowerCase();
+                var visible = [];
+                document.querySelectorAll(".game-section .game-name").forEach(function (link) {
+                    if (playable(link) && !link.hidden) visible.push(link);
+                });
+                if (q && visible.length === 1) {
+                    window.location.href = visible[0].href;
+                    return;
+                }
+                if (q && visible.length === 0 && suggestBox._top) {
+                    window.location.href = suggestBox._top;
+                }
+            });
+            apply();
         })();
 
         if ("serviceWorker" in navigator) {

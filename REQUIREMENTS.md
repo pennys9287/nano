@@ -13,11 +13,23 @@ A modern web-based gaming platform that hosts multiple browser games with a cent
 
 #### Landing Page (index.html)
 - Modern gradient UI design (purple/blue theme)
-- Glass-morphism card design with hover effects
-- Responsive grid layout for game selection
-- Smooth animations on page load
-- Badge system for game status (NEW, SOON)
-- Placeholder cards for upcoming games
+- Search bar that filters game names as you type (ignores case)
+- Name list for Penny's Games and David's Games, in place of picture cards
+- "No games found" plus up to three clickable "Did you mean...?" suggestions when nothing matches
+- Enter opens the only exact match, or the top suggestion when there is no exact match
+- NEW badge on names that are new
+- Seasonal names (for example Tinsel & Toolbelts, December 1 through January 2) stay hidden out of season
+- Install App button
+
+### Adding a game
+
+Add one name link in `index.html`. Do not add a picture card.
+
+- Penny's game: last link inside `#pennyGames`.
+- David's game: first link inside `#davidGames`.
+- Name goes in `<span class="name">`. A new game also gets `<span class="badge">NEW</span>`.
+- Seasonal games use `data-season="12-01..01-02"` (local date, any year).
+- Add the page to the service worker precache list and bump the cache name by one.
 
 #### Platformer Game (game.html)
 - Player movement with arrow keys
@@ -60,7 +72,7 @@ A modern web-based gaming platform that hosts multiple browser games with a cent
 - [ ] Add achievement system
 - [ ] Create user profiles (local storage)
 - [ ] Add game categories/tags
-- [ ] Implement search/filter functionality
+- [x] Implement search/filter functionality
 
 ---
 
