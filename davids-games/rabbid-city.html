@@ -40,7 +40,14 @@ button{font-family:inherit;cursor:pointer}
 #tabs{display:flex;gap:6px;padding:8px 10px;flex-wrap:wrap;background:#fff1c2}
 .tab{border:3px solid #f59e0b;background:#fff;border-radius:14px;padding:6px 12px;font-size:17px;font-weight:900}
 .tab.on{background:#f59e0b;color:#fff}
-#shBody{overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+#shWrap{display:flex;flex:1 1 auto;min-height:0;overflow:hidden}
+#shBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px;display:flex;flex-direction:column;gap:8px;scrollbar-width:auto;scrollbar-color:#f59e0b #fff1c2}
+#shBody::-webkit-scrollbar{width:22px}#shBody::-webkit-scrollbar-track{background:#fff1c2;border-radius:11px}
+#shBody::-webkit-scrollbar-thumb{background:#f59e0b;border-radius:11px;border:4px solid #fff1c2}
+#shSide{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:8px;background:#fff1c2;border-left:3px solid #fcd34d}
+.sb{border:3px solid #d97706;background:#ffd84a;border-radius:16px;font-size:26px;font-weight:900;width:64px;height:64px;cursor:pointer;box-shadow:0 4px 0 #b45309;user-select:none;touch-action:none}
+.sb:active{transform:translateY(3px);box-shadow:0 1px 0 #b45309}
+#shHint{font-size:12px;font-weight:900;color:#92400e;text-align:center;width:64px;line-height:1.2}
 .it{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #fcd34d;border-radius:16px;padding:7px 10px}
 .it.info{background:#eef6ff;border-color:#93c5fd}
 .it .ic{font-size:34px;width:46px;text-align:center}
@@ -65,10 +72,10 @@ button{font-family:inherit;cursor:pointer}
 </div>
 <div id="msg"></div><div id="big"></div><div id="prompt"></div><div id="flash"></div>
 <div id="bar"><button class="b" id="bBattle">⚔️ Start Battle (B)</button><button class="b" id="bShop">🛒 Shop (P)</button><button class="b" id="bEat">🍔 Eat (H)</button><button class="b" id="bSound">🔊</button></div>
-<div id="shop"><div id="shopIn"><div id="shopHead"><span>🛒 Rabbid Shop</span><span id="shopCoins"></span><button class="b" id="shClose" style="background:#e0234e">✖ Close</button></div><div id="tabs"></div><div id="shBody"></div></div></div>
+<div id="shop"><div id="shopIn"><div id="shopHead"><span>🛒 Rabbid Shop</span><span id="shopCoins"></span><button class="b" id="shClose" style="background:#e0234e">✖ Close</button></div><div id="tabs"></div><div id="shWrap"><div id="shBody"></div><div id="shSide"><button class="sb" id="shUp" title="Scroll up">▲</button><div id="shHint">⬆⬇ or W/S to scroll</div><button class="sb" id="shDown" title="Scroll down">▼</button></div></div></div></div>
 <div id="start"><h1>🐰 RABBID CITY 🏰</h1><div class="sub">Build your rabbid city, battle the humans, and grow the BIGGEST castle!</div>
 <div class="go" id="goBtn">Loading...</div>
-<div class="how">🏃 <b>W A S D</b> or <b>Arrow keys</b>: walk and turn &nbsp; 🦘 <b>Space</b>: jump<br>🪠 <b>Click</b> (hold) or <b>F</b>: shoot your plunger gun. It aims for you!<br>👉 <b>E</b>: hop in vehicles, go in the burrow, steal burgers, catch moles, open Super Boxes<br>⚔️ <b>B</b>: start a battle &nbsp; 🛒 <b>P</b>: shop &nbsp; 🍔 <b>H</b>: eat food &nbsp; 🍬 <b>C</b>: Candy Attack (in a Kitty Robot)<br>🖱️ Drag the mouse to look around. Your game saves all by itself!</div></div>
+<div class="how">🏃 <b>W A S D</b> or <b>Arrow keys</b>: walk! ⬆ forward, ⬇ back, ⬅➡ sideways (you face the way you go) &nbsp; 🦘 <b>Space</b>: jump<br>🪠 <b>Click</b> (hold) or <b>F</b>: shoot your plunger gun. It aims for you!<br>👉 <b>E</b>: hop in vehicles, go in the burrow, steal burgers, catch moles, open Super Boxes<br>⚔️ <b>B</b>: start a battle &nbsp; 🛒 <b>P</b>: shop &nbsp; 🍔 <b>H</b>: eat food &nbsp; 🍬 <b>C</b>: Candy Attack (in a Kitty Robot)<br>🖱️ Drag the mouse to look around. In the Shop, ⬆⬇ / W S scroll and ⬅➡ switch tabs. Your game saves all by itself!</div></div>
 <div id="err">😿 The 3D game could not start here.<br>Please open this file in Chrome or Firefox!</div>
 <script type="text/plain" id="three-src">
 /**
@@ -564,15 +571,17 @@ function updatePlayer(dt){
  var ax=inputAxes();
  if(pl.inVeh){driveVehicle(pl.inVeh,ax,dt);pl.x=pl.inVeh.x;pl.z=pl.inVeh.z;pl.yaw=pl.inVeh.yaw;animWalk(rab,0,0);}
  else{
-  pl.yaw+=ax.t*2.7*dt;var sp=ax.f>0?9.5:6;
-  pl.x+=Math.sin(pl.yaw)*ax.f*sp*dt;pl.z+=Math.cos(pl.yaw)*ax.f*sp*dt;
+  /* camera-relative walking: up/W = away from camera, left/right = strafe */
+  var fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=-fz,rz=fx;/* forward, screen-right */
+  var mvx=fx*ax.f-rx*ax.t,mvz=fz*ax.f-rz*ax.t;var ml=Math.hypot(mvx,mvz);var sp=ax.f>0?9.5:(ax.f<0?6:9.5);
+  if(ml>0.01){if(ml>1){mvx/=ml;mvz/=ml;}pl.x+=mvx*sp*dt;pl.z+=mvz*sp*dt;pl.yaw=turnTo(pl.yaw,Math.atan2(mvx,mvz),dt*12);}
   pl.vy-=30*dt;pl.y+=pl.vy*dt;if(pl.y<=0){pl.y=0;pl.vy=0;pl.onGround=true;}
   if(!pl.inBurrow)pushOut(pl,0.7);clampPl(pl);
-  if(ax.f!==0||ax.t!==0)pl.walk+=dt*11;animWalk(rab,pl.walk,ax.f!==0?0.7:(ax.t!==0?0.3:0));rab.armR.rotation.x=-1.3;
+  if(ml>0.01)pl.walk+=dt*11;animWalk(rab,pl.walk,ml>0.01?0.7:0);rab.armR.rotation.x=-1.3;
   plG.position.set(pl.x,pl.y,pl.z);plG.rotation.y=pl.yaw;
   if(!pl.inBurrow&&pl.onGround)for(var i=0;i<CITY.bounces.length;i++){var b=CITY.bounces[i];if(Math.abs(pl.x-b.x)<3&&Math.abs(pl.z-b.z)<3){pl.vy=24;pl.onGround=false;SFX.boing();break;}}
  }
- if(performance.now()-dragT>1400){var want=pl.yaw+PI;cam.tYaw+=angDiff(cam.tYaw,want)*Math.min(1,dt*2.5);}
+ if(performance.now()-dragT>1400&&!(!pl.inVeh&&(ax.t!==0||ax.f<0))){var want=pl.yaw+PI;cam.tYaw+=angDiff(cam.tYaw,want)*Math.min(1,dt*(pl.inVeh?2.5:1.3));}
  if(mouseShoot||keys.KeyF||keys.KeyJ)fire();
  var reg=W.active?1.5:8;pl.hp=Math.min(pl.maxHp,pl.hp+reg*dt);
  if(!pl.inBurrow)for(var j=0;j<CITY.fountains.length;j++){var f=CITY.fountains[j];if(Math.hypot(pl.x-f.x,pl.z-f.z)<6)pl.hp=Math.min(pl.maxHp,pl.hp+14*dt);}
@@ -711,10 +720,60 @@ function updateShip(a,dt,time){var ships=S.m.ship||1;var c={x:0,z:-5};if(W.activ
  var dx=gx-a.x,dz=gz-a.z;var k=Math.min(1,dt*1.5);a.x+=dx*k;a.z+=dz*k;a.y+=(gy-a.y)*k;if(Math.abs(dx)+Math.abs(dz)>0.1)a.yaw=turnTo(a.yaw,Math.atan2(dx,dz),dt*3);
  a.g.position.set(a.x,a.y,a.z);a.g.rotation.y=a.yaw;a.rig.prop.rotation.z+=dt*15;
  a.cd-=dt;if(a.cd<=0){var tg=nearestEnemy(a.x,a.z,9);if(tg){a.cd=2.2;spawnProj({x:a.x,y:a.y-0.5,z:a.z,vx:(tg.x-a.x)*0.5,vy:-2,vz:(tg.z-a.z)*0.5,grav:25,team:'r',dmg:allyDmg('ship'),kind:'bomb',splash:3.5,life:3});}else a.cd=0.3;}}
+/* --- machine self-driving: patrol when idle, march out & fight during a battle --- */
+var AUTO_MACH={bot:1,car:1,mega:1,kitty:1};
+function blockedAt(x,z,r){for(var i=0;i<COL.length;i++){var c=COL[i];if(c.off)continue;var nx=clamp(x,c.x0,c.x1),nz=clamp(z,c.z0,c.z1);var dx=x-nx,dz=z-nz;if(dx*dx+dz*dz<r*r)return true;}return false;}
+function clearSpot(x,z,r){if(x<BOUNDS.x0+3||x>BOUNDS.x1-3||z<BOUNDS.z0+3||z>BOUNDS.z1-3)return false;return !blockedAt(x,z,r+0.8);}
+var PATROL=[[0,26],[0,16],[0,6],[-16,24],[16,24],[-16,34],[16,34],[-19,48],[19,48],[-16,60],[16,60],[0,72],[0,58],[-32,24],[32,24],[-32,48],[32,48],[-7,8],[7,8],[-44,20],[44,20],[-30,70],[30,70]];
+function pickPatrol(a){a.pf=0;a.age=0;
+ for(var n=0;n<20;n++){var p=PATROL[Math.floor(Math.random()*PATROL.length)];var x=p[0]+frnd(-5,5),z=p[1]+frnd(-4,4);
+  if(n<14&&Math.hypot(x-a.x,z-a.z)<14)continue;if(clearSpot(x,z,a.r)){a.px=x;a.pz=z;return;}}
+ a.px=frnd(-12,12);a.pz=frnd(4,18);}
+/* find a way around a building: a point to the side (and a bit forward) that is clear */
+function findDetour(a,gx,gz){var bx=gx-a.x,bz=gz-a.z,bl=Math.hypot(bx,bz)||1;bx/=bl;bz/=bl;
+ var side=(a.drs=-(a.drs||(Math.random()<0.5?1:-1)));
+ for(var k=0;k<2;k++){var sd=k===0?side:-side;var rx=-bz*sd,rz=bx*sd;
+  for(var j=0;j<3;j++){var lat=[9,15,22][j];var x=a.x+rx*lat+bx*4,z=a.z+rz*lat+bz*4;if(clearSpot(x,z,a.r)){a.dx2=x;a.dz2=z;a.dt2=3.5;return;}}}
+ a.dt2=0;}
+function updateMachine(a,dt){
+ var cf=ALLY[a.kind];var tg=W.active?nearestEnemy(a.x,a.z,1e9):null;
+ var gx=null,gz=null,moving=false,patrol=false,arrive=1.5;
+ if(tg){var d=Math.hypot(tg.x-a.x,tg.z-a.z);if(d>cf.range*0.85){gx=tg.x;gz=tg.z;arrive=2;}a.pause=0;}
+ else if(W.active){/* no enemy right now: keep marching to the front of the human castle */
+  var lane=((a.i*3+a.kind.length)%5-2)*6;gx=HCP.x+lane;gz=HCP.z+HC.hd+10;arrive=4;a.pause=0;}
+ else{patrol=true;
+  if(a.px===undefined)pickPatrol(a);
+  a.age=(a.age||0)+dt;
+  if(a.pause>0){a.pause-=dt;if(a.pause<=0)pickPatrol(a);}
+  else{var pd=Math.hypot(a.px-a.x,a.pz-a.z);
+   if(pd<3){a.pause=frnd(0.15,0.7);a.dt2=0;}
+   else if(a.age>18)pickPatrol(a);
+   else{gx=a.px;gz=a.pz;arrive=2.5;}}}
+ var wantMove=gx!==null;
+ if(wantMove&&a.dt2>0){a.dt2-=dt;if(a.dt2<=0||Math.hypot(a.dx2-a.x,a.dz2-a.z)<2.5)a.dt2=0;else{gx=a.dx2;gz=a.dz2;arrive=2;}}
+ var hx=null;
+ if(gx!==null){var dx=gx-a.x,dz=gz-a.z,dd=Math.hypot(dx,dz);
+  if(dd>arrive){var st=Math.min(dd,cf.spd*dt);a.x+=dx/dd*st;a.z+=dz/dd*st;hx=Math.atan2(dx,dz);moving=true;}}
+ if(hx!==null)a.yaw=turnTo(a.yaw,hx,dt*5);
+ if(tg){a.yaw=turnTo(a.yaw,Math.atan2(tg.x-a.x,tg.z-a.z),dt*5);a.cd-=dt;var d2=Math.hypot(tg.x-a.x,tg.z-a.z);if(a.cd<=0&&d2<=cf.range){a.cd=cf.rate;allyShoot(a,tg);}
+  if(a.kind==='kitty'&&S.candy){a.candyCd-=dt;if(a.candyCd<=0&&d2<=cf.range){a.candyCd=7;candyAttack(a,tg);}}}
+ pushOut(a,a.r);clampOut(a);
+ /* stuck check: wanted to move but barely moved for ~1.4s */
+ a.chk=(a.chk||0)+dt;if(a.sx===undefined){a.sx=a.x;a.sz=a.z;a.stk=0;}
+ if(a.chk>=0.7){var mv=Math.hypot(a.x-a.sx,a.z-a.sz);if(wantMove&&mv<Math.min(0.8,cf.spd*0.3))a.stk++;else a.stk=0;a.chk=0;a.sx=a.x;a.sz=a.z;}
+ if(a.stk>=2){a.stk=0;
+  if(patrol){if(a.dt2>0){a.dt2=0;pickPatrol(a);}else{findDetour(a,a.px,a.pz);if(!(a.dt2>0))pickPatrol(a);}}
+  else if(gx!==null||wantMove){if(a.dt2>0)a.dt2=0;else if(gx!==null)findDetour(a,gx,gz);}}
+ a.walk+=moving?dt*(a.kind==='car'?12:8):0;a.g.position.set(a.x,a.y,a.z);a.g.rotation.y=a.yaw;
+ if(a.kind==='car'){a.rig.wh.forEach(function(w){w.rotation.x+=moving?dt*10:0;});}
+ else if(a.kind==='bot'){a.g.position.y=moving?Math.abs(Math.sin(a.walk))*0.15:0;}
+ else{a.g.position.y=moving?Math.abs(Math.sin(a.walk*0.6))*0.25:0;a.g.rotation.z=moving?Math.sin(a.walk*0.6)*0.04:0;}
+}
 function updateAlly(a,dt,time){
  if(a.kind==='ship'){updateShip(a,dt,time);return;}
  if(a===pl.inVeh)return;
  if(a.kind==='tub'){tubFriendShoot(a,dt);a.g.position.set(a.x,0,a.z);a.g.rotation.y=a.yaw;a.g.rotation.z=0;return;}
+ if(AUTO_MACH[a.kind]){updateMachine(a,dt);return;}
  var cf=ALLY[a.kind];var tg=nearestEnemy(a.x,a.z,a.kind==='friend'?28:45);if(tg&&tg.z<-78)tg=null;
  var gx=null,gz=null,moving=false;
  if(tg){var d=Math.hypot(tg.x-a.x,tg.z-a.z);if(d>cf.range*0.85){gx=tg.x;gz=tg.z;}}
@@ -928,7 +987,7 @@ function startGame(){if(started||!ready)return;started=true;$('start').style.dis
  msg(holNow&&sbox?HOL[holNow].em+' '+HOL[holNow].who+' is here with a SUPER BOX! 🎁 Walk to it by your castle and press E!':'Welcome to Rabbid City! 🐰 Press B to start a battle, or explore your city!');}
 window.addEventListener('keydown',function(e){var k=e.code;if(k==='Space'||k.indexOf('Arrow')===0||k==='Tab')e.preventDefault();if(!started){if(ready)startGame();return;}
  if(e.repeat)return;keys[k]=true;
- if(k==='Escape'){closeShop();return;}if(k==='KeyP'){if(shopOpen)closeShop();else openShop();return;}if(shopOpen)return;
+ if(k==='Escape'){closeShop();return;}if(k==='KeyP'){if(shopOpen)closeShop();else openShop();return;}if(shopOpen){if(k==='ArrowLeft')shopTabStep(-1);else if(k==='ArrowRight')shopTabStep(1);return;}
  if(k==='Space')jump();if(k==='KeyE')useAction();if(k==='KeyF'){var it=nearestInteract();if(it&&it.kind==='mole')useAction();}
  if(k==='KeyB'||k==='Enter')startWave();if(k==='KeyH')eat();if(k==='KeyC')pilotCandy();if(k==='KeyM')toggleSound();});
 window.addEventListener('keyup',function(e){keys[e.code]=false;});
@@ -947,6 +1006,17 @@ $('bSound').addEventListener('click',function(){toggleSound();canvas.focus();});
 $('shClose').addEventListener('click',closeShop);
 $('shBody').addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(b&&!b.disabled)buy(b.getAttribute('data-act'));});
 $('tabs').addEventListener('click',function(e){var t=e.target.closest('[data-tab]');if(t)setShopTab(t.getAttribute('data-tab'));});
+/* shop scrolling: arrows / W S (held = smooth), mouse wheel, side buttons (hold), Left/Right = switch tabs */
+var shopScrollV=0,shopBtnDir=0,shopTabLock=0;
+function shopTabStep(d){var i=0;for(var j=0;j<TABS.length;j++)if(TABS[j][0]===shopTab)i=j;i=(i+d+TABS.length)%TABS.length;setShopTab(TABS[i][0]);$('shBody').scrollTop=0;}
+function updateShopScroll(dt){if(!shopOpen){shopScrollV=0;shopBtnDir=0;return;}var b=$('shBody');
+ var dir=0;if(keys.ArrowDown||keys.KeyS)dir+=1;if(keys.ArrowUp||keys.KeyW)dir-=1;dir+=shopBtnDir;dir=clamp(dir,-1,1);
+ var want=dir*900;shopScrollV=lerp(shopScrollV,want,Math.min(1,dt*14));if(Math.abs(shopScrollV)<2&&dir===0)shopScrollV=0;
+ if(shopScrollV!==0)b.scrollTop+=shopScrollV*dt;}
+function holdBtn(id,d){var el=$(id);el.addEventListener('pointerdown',function(e){e.preventDefault();shopBtnDir=d;try{el.setPointerCapture(e.pointerId);}catch(x){}});
+ ['pointerup','pointercancel'].forEach(function(ev){el.addEventListener(ev,function(){if(shopBtnDir===d)shopBtnDir=0;});});}
+holdBtn('shUp',-1);holdBtn('shDown',1);
+$('shop').addEventListener('wheel',function(e){if(e.target.closest&&e.target.closest('#shBody'))return;e.preventDefault();var d=e.deltaY;if(e.deltaMode===1)d*=30;else if(e.deltaMode===2)d*=400;$('shBody').scrollTop+=d;},{passive:false});
 $('start').addEventListener('click',function(){startGame();});
 window.addEventListener('beforeunload',save);
 
@@ -965,7 +1035,7 @@ function step(dt){time+=dt;
  if(bigT>0){bigT-=dt;if(bigT<=0)$('big').style.display='none';}
  hudT-=dt;if(hudT<=0){hudT=0.1;updateHUD();var it=started&&!shopOpen?nearestInteract():null;var pr=$('prompt');if(it){pr.textContent=it.text;pr.style.display='block';}else pr.style.display='none';}
  miniT-=dt;if(miniT<=0){miniT=0.16;drawMini();}}
-function frame(now){requestAnimationFrame(frame);var dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;
+function frame(now){requestAnimationFrame(frame);if(shopOpen)updateShopScroll(Math.min(0.05,Math.max(0,(now-last)/1000)));var dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;
  try{step(dt);}catch(err){window.__cityErr=String(err&&err.stack||err);}
  renderer.render(scene,camera);}
 
