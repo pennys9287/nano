@@ -68,9 +68,9 @@ input#nm{font:bold 20px inherit;font-family:inherit;padding:6px 12px;border-radi
 .dlg .txt{font-size:21px;font-weight:bold;line-height:1.3;flex:1}
 .dlg .btns{display:flex;flex-direction:column;gap:6px;flex:none}
 .meter{height:18px;border-radius:10px;background:#e3eef3;overflow:hidden;margin:4px auto;width:220px}.meter>i{display:block;height:100%;background:linear-gradient(90deg,#6fe0ff,#2fc47a)}
-#buildbar{left:50%;bottom:8px;transform:translateX(-50%);background:rgba(255,253,244,.97);border-radius:22px;padding:6px 10px;box-shadow:0 5px 0 rgba(0,0,0,.18),0 0 0 4px #ffd34d;z-index:8;width:min(1000px,98vw);max-height:40vh;overflow:auto;text-align:center;color:#1e4a6e}
+#buildbar{left:50%;bottom:8px;transform:translateX(-50%);background:rgba(255,253,244,.97);border-radius:22px;padding:6px 10px;box-shadow:0 5px 0 rgba(0,0,0,.18),0 0 0 4px #ffd34d;z-index:8;width:min(1240px,99vw);max-height:30vh;overflow:auto;text-align:center;color:#1e4a6e}
 #buildbar .sub{font-size:14px;margin:2px 0}#buildbar .bbot{margin-top:4px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}#buildbar .tab{font-size:14px;padding:5px 9px}
-#buildbar .items{display:flex;gap:6px;overflow-x:auto;padding:4px 2px;justify-content:center;flex-wrap:wrap}
+#buildbar .items{display:flex;gap:6px;overflow-x:auto;padding:4px 2px;justify-content:safe center;flex-wrap:nowrap}
 .bi{border:3px solid transparent;background:#fff;border-radius:14px;padding:4px 8px;cursor:pointer;font:bold 13px inherit;font-family:inherit;color:#1e4a6e;box-shadow:0 3px 0 rgba(0,0,0,.12);min-width:70px}
 .bi .ic{font-size:24px;display:block;line-height:1.1}.bi.sm2{min-width:0;font-size:12px;padding:4px 7px}#buildbar .sw{width:28px;height:28px;border-width:3px}
 #tourhud{top:56px;left:10px;background:rgba(255,255,255,.95);border-radius:16px;padding:6px 12px;font-size:15px;color:#1e4a6e;box-shadow:0 4px 0 rgba(0,0,0,.15);max-width:300px;z-index:6}#tourhud .wish{display:block;font-size:14px}
@@ -319,10 +319,10 @@ const RIVAL={name:'Monty Marbleton',who:'Monty Marbleton (fancy rival designer)'
 const AWARD='Golden Doorknob Awards';
 const CELL=1.5,WALLH=2.8,FLH=3;
 const HOODS=[
- {id:'maple',name:'Maplecrumb Lane',icon:'🍁',W:7,D:6,lot:120,mult:1,ch:1,ground:'#8fd06a',road:'#6d7a88',side:'#e8dcc4',sky:'#bfe6ff',tune:'street',tree:'maple'},
- {id:'shell',name:'Seashell Shores',icon:'🏖️',W:8,D:7,lot:260,mult:1.4,ch:3,ground:'#f2dca0',road:'#7a8898',side:'#fff2d0',sky:'#a8e4ff',tune:'beach',tree:'palm'},
- {id:'frost',name:'Frostpine Peaks',icon:'🏔️',W:9,D:7,lot:420,mult:1.8,ch:4,ground:'#f4f8ff',road:'#8a96a6',side:'#dde8f4',sky:'#d0e4f8',tune:'snow',tree:'pine'},
- {id:'glim',name:'Glimmer Hills',icon:'✨',W:10,D:8,lot:650,mult:2.4,ch:5,ground:'#a8e090',road:'#9a8ab0',side:'#f4e8ff',sky:'#ffd8f0',tune:'hills',tree:'round'}];
+ {id:'maple',name:'Maplecrumb Lane',icon:'🍁',W:9,D:8,lot:120,mult:1,ch:1,ground:'#8fd06a',road:'#6d7a88',side:'#e8dcc4',sky:'#bfe6ff',tune:'street',tree:'maple'},
+ {id:'shell',name:'Seashell Shores',icon:'🏖️',W:10,D:8,lot:260,mult:1.4,ch:3,ground:'#f2dca0',road:'#7a8898',side:'#fff2d0',sky:'#a8e4ff',tune:'beach',tree:'palm'},
+ {id:'frost',name:'Frostpine Peaks',icon:'🏔️',W:10,D:8,lot:420,mult:1.8,ch:4,ground:'#f4f8ff',road:'#8a96a6',side:'#dde8f4',sky:'#d0e4f8',tune:'snow',tree:'pine'},
+ {id:'glim',name:'Glimmer Hills',icon:'✨',W:10,D:9,lot:650,mult:2.4,ch:5,ground:'#a8e090',road:'#9a8ab0',side:'#f4e8ff',sky:'#ffd8f0',tune:'hills',tree:'round'}];
 const LOT_X=[-19,0,19],LOT_ZF=-1.2; // lot front edge z; lots go back (negative z)
 const B_HOOD=[-31,31,-15.5,8.5];
 const OFFICE={x:-25,z:6.4},TROLLEY={x:25,z:6.2},STAGE={x:0,z:6.6};
@@ -818,8 +818,8 @@ function tplHouse(kind,W,D){const hs=newHouse();const fill=(i0,j0,i1,j1,r,f)=>{f
 function rivalHouse(h){const H=HOODS[h];return tplHouse('manor',H.W,H.D)}
 // ----- placing things -----
 function canPlace(hs,W,D,id,i,j,f,rot,ignoreCh){const d=IT[id];if(!d)return 'Unknown item';if(!ignoreCh&&!unlocked(d))return '🔒 Unlocks in chapter '+d.ch;const it={id,i,j,f,rot};const cells=itemCells(it);
- for(const [a,b] of cells)if(a<0||b<0||a>=W||b>=D)return 'It doesn\'t fit on the lot there';
- if(d.room==='yard'){if(f)return 'Yard things go on the ground floor';for(const [a,b] of cells)if(roomAt(hs,a,b,0))return 'Yard things go outside the house'}
+ for(const [a,b] of cells)if(a<0||b<0||a>=W||b>=D)return d.w*d.d>1?d.icon+' The '+d.name.toLowerCase()+' is too big for that spot. Try closer to the middle of the yard!':'It doesn\'t fit on the lot there';
+ if(d.room==='yard'){if(f)return 'Yard things go on the ground floor';for(const [a,b] of cells)if(roomAt(hs,a,b,0))return d.w*d.d>1?d.icon+' The '+d.name.toLowerCase()+' needs '+(rot%2?d.d+'×'+d.w:d.w+'×'+d.d)+' open yard squares. Try a bigger grassy spot, or press R to turn it!':'Yard things go outside the house'}
  else{for(const [a,b] of cells){const r=roomAt(hs,a,b,f);if(!r)return 'Furniture goes inside a room';if(d.room!=='any'&&r!==d.room)return d.icon+' '+d.name+' goes in the '+ROOMS[d.room].name}}
  if(d.stairs){if(f)return 'Stairs go on the ground floor';if(hasStairs(hs))return 'You already have stairs'}
  const lay=itemLayer(id);for(const [a,b] of cells)if(itemAt(hs,a,b,f,lay))return 'Something is already there';
@@ -858,26 +858,29 @@ function setRoof(s,c){curLot().house.roof={s,c};sfx('paint');changed()}
 function enterBuild(k){const lot=S.hoods[R.hood].lots[k];if(!lot.own||lot.st!=='home'&&lot.st!=='empty'){sfx('no');return}if(!lot.house)lot.house=newHouse();if(lot.st==='empty')lot.st='home';
  UI.close();R.build={k,f:0,tool:'room',room:'living',item:'sofa',rot:0,drag:null,hover:null,tab:'rooms'};R.player.fl=0;R.snapCam=true;sfx('click');playTune('build');buildLot3D(R.hood,k);drawGrid();UI.buildbar();save()}
 function exitBuild(){if(!R.build)return;const k=R.build.k;R.build=null;W3.grid.visible=false;W3.ghost.visible=false;$('buildbar').classList.add('hide');const L=lotGeo(R.hood,k);const p=R.player;p.x=L.x0-.3;p.z=L.zf+1.4;p.fl=0;R.snapCam=true;playTune(HOODS[R.hood].tune);save();UI.hud();sfx('click');R.lotVer++;
- const hs=S.hoods[R.hood].lots[k].house;if(hs&&Object.keys(hs.cells).length&&!S.flags.tipSale){S.flags.tipSale=1;setTimeout(()=>{if(!R.dlg&&R.scene==='play')say([tilly('Looking good! 🏡 When you\'re happy with it, go to the lot sign and choose 🪧 Put up For Sale. Buyers will come and tour it!')])},500)}}
+ const hs=S.hoods[R.hood].lots[k].house;if(hs&&Object.keys(hs.cells).length&&!S.flags.tipSale){S.flags.tipSale=1;const tipSale=()=>{if(R.build||R.dlg){setTimeout(tipSale,700);return}if(R.scene==='play')say([tilly('Looking good! 🏡 When you\'re happy with it, go to the lot sign and choose 🪧 Put up For Sale. Buyers will come and tour it!')])};setTimeout(tipSale,500)}}
 function drawGrid(){const g=W3.grid;while(g.children.length){disposeTree(g.children[0]);g.remove(g.children[0])}const b=R.build;if(!b){g.visible=false;return}g.visible=true;const L=curGeo();const y=b.f*FLH+.12;const pts=[];
  for(let i=0;i<=L.W;i++)pts.push(L.x0+i*CELL,y,L.zb,L.x0+i*CELL,y,L.zf);for(let j=0;j<=L.D;j++)pts.push(L.x0,y,L.zb+j*CELL,L.x1,y,L.zb+j*CELL);const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));
  g.add(new T.LineSegments(geo,new T.LineBasicMaterial({color:b.f?'#ff7a8a':'#ffffff',transparent:true,opacity:.7})))}
 function buildCell(sx,sy){const b=R.build,L=curGeo();const gp=groundPoint(sx,sy,b.f*FLH+.05);if(!gp)return null;const [i,j]=toCell(L,gp.x,gp.z);return {i,j,gx:gp.x,gz:gp.z,inside:i>=0&&j>=0&&i<L.W&&j<L.D}}
+// multi-cell items are centred on the square you click/hover (then nudged back onto the lot), so a 3x2 pool goes where you point
+function itemAnchor(id,i,j,rot,W,D){const d=IT[id];if(!d)return [i,j];const odd=(rot||0)%2===1;const w=odd?d.d:d.w,dd=odd?d.w:d.d;let a=i-Math.floor((w-1)/2),b=j-Math.floor((dd-1)/2);
+ if(W){a=clamp(a,Math.min(0,W-w),Math.max(0,W-w));b=clamp(b,Math.min(0,D-dd),Math.max(0,D-dd))}return [a,b]}
 function buildPointer(type,sx,sy){const b=R.build;if(!b||UI.open||R.dlg)return;const c=buildCell(sx,sy);if(!c)return;const L=curGeo();b.hover=c;
  if(b.tool==='room'){if(type==='down'&&c.inside)b.drag={i0:c.i,j0:c.j,i1:c.i,j1:c.j};else if(type==='move'&&b.drag){b.drag.i1=clamp(c.i,0,L.W-1);b.drag.j1=clamp(c.j,0,L.D-1)}else if(type==='up'&&b.drag){const d=b.drag;b.drag=null;paintRect(d.i0,d.j0,d.i1,d.j1,b.room,b.f)}}
- else if(type==='down'&&c.inside){if(b.tool==='erase')eraseAt(c.i,c.j,b.f);else if(b.tool==='door'||b.tool==='win')toggleEdge(b.tool,edgeAt(c.gx,c.gz,b.f));else if(b.tool==='item')placeItem(b.item,c.i,c.j,b.f,b.rot);else if(b.tool==='paint'){const r=roomAt(curLot().house,c.i,c.j,b.f);if(r){b.room=r;UI.buildbar();sfx('click')}}}
+ else if(type==='down'&&c.inside){if(b.tool==='erase')eraseAt(c.i,c.j,b.f);else if(b.tool==='door'||b.tool==='win')toggleEdge(b.tool,edgeAt(c.gx,c.gz,b.f));else if(b.tool==='item'){const [ai,aj]=itemAnchor(b.item,c.i,c.j,b.rot,L.W,L.D);placeItem(b.item,ai,aj,b.f,b.rot)}else if(b.tool==='paint'){const r=roomAt(curLot().house,c.i,c.j,b.f);if(r){b.room=r;UI.buildbar();sfx('click')}}}
  updGhost()}
 function updGhost(){const b=R.build,gh=W3.ghost;if(!b||!b.hover||!b.hover.inside&&!b.drag){gh.visible=false;return}const L=curGeo(),c=b.hover;gh.visible=true;const y=b.f*FLH;W3.ghostEdge.visible=false;W3.ghostBox.visible=true;
  if(b.tool==='room'){const d=b.drag||{i0:c.i,j0:c.j,i1:c.i,j1:c.j};const a0=Math.min(d.i0,d.i1),a1=Math.max(d.i0,d.i1),b0=Math.min(d.j0,d.j1),b1=Math.max(d.j0,d.j1);W3.ghostBox.scale.set((a1-a0+1)*CELL,.3,(b1-b0+1)*CELL);W3.ghostBox.position.set(L.x0+(a0+a1+1)/2*CELL,y+.2,L.zb+(b0+b1+1)/2*CELL);W3.ghostBox.material.color.set(ROOMS[b.room].col)}
  else if(b.tool==='door'||b.tool==='win'){W3.ghostBox.visible=false;const w=edgeAt(c.gx,c.gz,b.f);if(w){W3.ghostEdge.visible=true;if(w.o==='h'){W3.ghostEdge.scale.set(CELL,WALLH*.4,.3);W3.ghostEdge.position.set(L.x0+(w.i+.5)*CELL,y+WALLH*.2,L.zb+w.j*CELL)}else{W3.ghostEdge.scale.set(.3,WALLH*.4,CELL);W3.ghostEdge.position.set(L.x0+w.i*CELL,y+WALLH*.2,L.zb+(w.j+.5)*CELL)}}}
- else if(b.tool==='item'){const it={id:b.item,i:c.i,j:c.j,f:b.f,rot:b.rot};const cs=itemCells(it);const ok=!canPlace(curLot().house,L.W,L.D,b.item,c.i,c.j,b.f,b.rot);let i1=-1,j1=-1;for(const q of cs){i1=Math.max(i1,q[0]);j1=Math.max(j1,q[1])}W3.ghostBox.scale.set((i1-c.i+1)*CELL,1,(j1-c.j+1)*CELL);W3.ghostBox.position.set(L.x0+(c.i+i1+1)/2*CELL,y+.5,L.zb+(c.j+j1+1)/2*CELL);W3.ghostBox.material.color.set(ok?'#40ff80':'#ff4060')}
+ else if(b.tool==='item'){const [ai,aj]=itemAnchor(b.item,c.i,c.j,b.rot,L.W,L.D);const it={id:b.item,i:ai,j:aj,f:b.f,rot:b.rot};const cs=itemCells(it);const ok=!canPlace(curLot().house,L.W,L.D,b.item,ai,aj,b.f,b.rot);let i1=-1,j1=-1;for(const q of cs){i1=Math.max(i1,q[0]);j1=Math.max(j1,q[1])}W3.ghostBox.scale.set((i1-ai+1)*CELL,1,(j1-aj+1)*CELL);W3.ghostBox.position.set(L.x0+(ai+i1+1)/2*CELL,y+.5,L.zb+(aj+j1+1)/2*CELL);W3.ghostBox.material.color.set(ok?'#40ff80':'#ff4060')}
  else{W3.ghostBox.scale.set(CELL,.3,CELL);W3.ghostBox.position.set(L.x0+(c.i+.5)*CELL,y+.2,L.zb+(c.j+.5)*CELL);W3.ghostBox.material.color.set(b.tool==='erase'?'#ff4060':'#ffd34d')}}
 function buildKeys(){const b=R.build;if(!b||UI.open||R.dlg)return;if(tap('KeyR')){used('KeyR');b.rot=(b.rot+1)%4;sfx('rotate');updGhost();UI.buildbar()}
  const L=curGeo();let mv=0;if(tap('ArrowLeft','KeyA'))mv=1;// keyboard: move hover cell, Space/E = click
  if(!b.hover)b.hover={i:Math.floor(L.W/2),j:Math.floor(L.D/2),inside:true};const c=b.hover;
  if(tap('ArrowLeft','KeyA')){used('ArrowLeft','KeyA');c.i=clamp(c.i-1,0,L.W-1)}if(tap('ArrowRight','KeyD')){used('ArrowRight','KeyD');c.i=clamp(c.i+1,0,L.W-1)}if(tap('ArrowUp','KeyW')){used('ArrowUp','KeyW');c.j=clamp(c.j-1,0,L.D-1)}if(tap('ArrowDown','KeyS')){used('ArrowDown','KeyS');c.j=clamp(c.j+1,0,L.D-1)}
  c.inside=true;c.gx=L.x0+(c.i+.5)*CELL;c.gz=L.zb+(c.j+.5)*CELL;
- if(tap('Space','Enter','KeyE')){used('Space','Enter','KeyE');if(b.tool==='room')paintRect(c.i,c.j,c.i,c.j,b.room,b.f);else if(b.tool==='erase')eraseAt(c.i,c.j,b.f);else if(b.tool==='item')placeItem(b.item,c.i,c.j,b.f,b.rot);else if(b.tool==='door'||b.tool==='win'){const w=edgeAt(c.gx,c.gz+CELL/2,b.f)||edgeAt(c.gx,c.gz-CELL/2,b.f);toggleEdge(b.tool,w)}}
+ if(tap('Space','Enter','KeyE')){used('Space','Enter','KeyE');if(b.tool==='room')paintRect(c.i,c.j,c.i,c.j,b.room,b.f);else if(b.tool==='erase')eraseAt(c.i,c.j,b.f);else if(b.tool==='item'){const [ai,aj]=itemAnchor(b.item,c.i,c.j,b.rot,L.W,L.D);placeItem(b.item,ai,aj,b.f,b.rot)}else if(b.tool==='door'||b.tool==='win'){const w=edgeAt(c.gx,c.gz+CELL/2,b.f)||edgeAt(c.gx,c.gz-CELL/2,b.f);toggleEdge(b.tool,w)}}
  updGhost()}
 // ----- lots -----
 function buyLot(k){const lot=S.hoods[R.hood].lots[k];if(lot.own||lot.rival)return;const c=HOODS[R.hood].lot;if(!pay(c))return;lot.own=true;lot.st='empty';sfx('buy');sfx('fanfare');const L=lotGeo(R.hood,k);confetti(L.cx,L.cz,30);banner('🏷️ Lot bought!','Press E at the sign to design a house');R.lotVer++;buildLot3D(R.hood,k);save();UI.hud()}
@@ -1018,7 +1021,7 @@ function finWin(){S.won=true;cp('award');S.chapter=6;S.coins+=CHAPTERS[4].reward
 function camUpdate(dt){const p=R.player;let pos,tgt,fov=50,k=1-Math.pow(.02,dt);
  if(R.scene==='title'){const t=R.t*.06;tgt=[0,1.5,-5];pos=[Math.sin(t)*22,13,Math.cos(t)*12+8]}
  else if(R.scene==='create'){tgt=[p.x+.9,1.05,p.z];pos=[p.x+.9,1.6,p.z+4.4];fov=45}
- else if(R.build){const L=curGeo();const y=R.build.f*FLH;const sz=Math.max(L.W,L.D)*CELL;tgt=[L.cx,y,L.cz+.8];pos=[L.cx,y+sz*1.05+3,L.cz+sz*.75+3]}
+ else if(R.build){const L=curGeo();const y=R.build.f*FLH;const sz=Math.max(L.W,L.D)*CELL;const bb=R.build&&$('buildbar');const bh=bb&&!bb.classList.contains('hide')?bb.getBoundingClientRect().height+8:0;const zo=bh/(CAM.H||600)*sz*.55;tgt=[L.cx,y,L.cz+.8+zo];pos=[L.cx,y+sz*1.05+3,L.cz+sz*.75+3+zo]}
  else if(R.fin&&R.fin.state==='show'){tgt=[STAGE.x,1.4,STAGE.z];pos=[STAGE.x,5,STAGE.z-10];fov=48}
  else{const py=(p.fl||0)*FLH;const inside=cutawayLot()>=0;tgt=[p.x,py+.8,p.z];pos=inside?[p.x,py+10.5,p.z+7.5]:[p.x,py+12.5,p.z+13]}
  if(R.snapCam)k=1;R.snapCam=false;for(let i=0;i<3;i++){CAM.pos[i]=lerp(CAM.pos[i],pos[i],k);CAM.tgt[i]=lerp(CAM.tgt[i],tgt[i],k)}CAM.fov=fov;prjSetup()}
