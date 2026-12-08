@@ -48,7 +48,7 @@ button{font-family:inherit}
 #hints{position:fixed;right:10px;bottom:12px;z-index:4;color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 3px #000;max-width:260px;text-align:right;line-height:1.4}
 #banner{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(.6);z-index:20;text-align:center;color:#fff;opacity:0;transition:all .3s;pointer-events:none}
 #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#banner .t{font-size:72px;font-weight:900;text-shadow:0 0 16px #ff7a00,0 6px 0 #7a2400;white-space:nowrap}
+#banner{width:60vw}#banner .t{font-size:72px;font-weight:900;text-shadow:0 0 16px #ff7a00,0 6px 0 #7a2400}
 #banner .s{font-size:26px;font-weight:900;text-shadow:0 2px 4px #000;margin-top:6px}
 #hurt{position:fixed;inset:0;z-index:12;pointer-events:none;box-shadow:inset 0 0 120px 40px rgba(255,0,0,.7);opacity:0;transition:opacity .25s}
 #fls{position:fixed;inset:0;z-index:9;pointer-events:none}
@@ -65,7 +65,7 @@ button{font-family:inherit}
 .ab{border:none;border-radius:14px;padding:10px 16px;font-size:19px;font-weight:900;cursor:pointer;background:#3ad16b;color:#053b18;box-shadow:0 4px 0 #0b6b2c;margin-top:4px}
 .ab.no{background:#ccc;color:#555;box-shadow:0 4px 0 #888}
 .ab.max{background:#ffd84a;color:#6b3a00;box-shadow:0 4px 0 #b88a00;cursor:default}
-.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px;margin-top:6px}
 .vc{border:3px solid #f1d39a;border-radius:14px;padding:6px;text-align:center;font-weight:900}
 .vc .em{font-size:40px}
 .vc .lv{font-size:14px;color:#a0521a}
@@ -74,6 +74,14 @@ button{font-family:inherit}
 #win h1{font-size:64px;margin:0;text-shadow:0 5px 0 #7a2400}
 #win p{font-size:24px;font-weight:900;max-width:700px}
 #err{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#300;color:#fff;font-size:24px;font-weight:900;text-align:center;padding:20px}
+#burrowBar i{background:linear-gradient(#8df58a,#1f9e3a)}
+.tabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.vc .st{font-size:12px;font-weight:800;color:#2a6b3a;margin:2px 0}
+.vc .st.nx{color:#b8551c}
+.vc.on{border-color:#3ad16b;background:#effff3}
+.tab{flex:1 1 auto;border:3px solid #f1d39a;border-radius:14px;padding:8px 6px;font-size:17px;font-weight:900;cursor:pointer;background:#fff;color:#7a4a10}
+.tab.on{background:#ff9a1f;color:#fff;border-color:#b8551c}
+.vc .ds{font-size:13px;font-weight:700;color:#555;margin:3px 0}
 </style>
 </head>
 <body>
@@ -87,7 +95,9 @@ button{font-family:inherit}
   <b>Drag the mouse</b> to turn · <b>Scroll</b> to zoom · <b>Q / R</b> turn too<br>
   🍔 Steal burgers at the <b>Burger Shop</b> to heal and get Burger Power!<br>
   ⛺ Upgrade your gun and armor, and buy shooting vehicles at the <b>Upgrade Tent</b>.<br>
-  ⚔️ Press <b>START WAVE</b> when you're ready. Win 5 waves, then smash the Human Fort!
+  ⚔️ Press <b>START WAVE</b> when you're ready. Waves never end and get harder!
+  🏠 Humans attack your <b>Rabbid Burrow</b>! Protect it and upgrade it in the shop's <b>Burrow Fort</b> tab — upgrades never run out!<br>
+  🛠️ Build <b>Fort Add-ons</b>, get <b>Super Vehicles</b>, and dress up in the <b>Style</b> tab!
  </div>
 </div>
 <div id="tl">
@@ -102,11 +112,13 @@ button{font-family:inherit}
   <small id="armorT"></small>
   <div class="bar" id="enBar"><i></i></div>
   <small id="enLbl">🍔 Burger Power</small>
+  <div class="bar" id="burrowBar"><i></i></div>
+  <small id="burrowT">🏠 Burrow</small>
  </div>
  <div id="goals"></div>
 </div>
 <div id="msg">Loading...</div>
-<div id="fortBox">🏰 Human Fort<div class="bar" id="fortBar"><i></i></div></div>
+<div id="fortBox" style="display:none"></div>
 <canvas id="mini" width="170" height="180"></canvas>
 <div id="gunCard"></div>
 <div id="pad">
@@ -131,7 +143,6 @@ button{font-family:inherit}
  <div class="sh"><span>⛺ Upgrade Tent</span><span id="shCoins">🪙 0</span><button class="b" id="shClose">✖ Close</button></div>
  <div id="shBody"></div>
 </div></div>
-<div id="win"><h1>🎉 YOU WON! 🎉</h1><p id="winP"></p><button class="b wave" id="bAgain">Keep Playing ▶️</button></div>
 <div id="err">Oops! The 3D game could not start on this computer. Try opening it in Chrome or Firefox.</div>
 <script type="text/plain" id="three-src">
 /**
@@ -144,7 +155,28 @@ const t="159",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 <script>
 (function(){
 'use strict';
-var SAVE_KEY='rabbidBattleOnline_v1';
+var SAVE_KEY='rabbidBattleOnline_v2',OLD_SAVE_KEY='rabbidBattleOnline_v1';
+var FORT_UPS=[
+ {id:'walls',sec:'core',name:'Carrot Walls',em:'\u{1F955}',base:30,desc:'Giant carrot walls soak up hits.'},
+ {id:'lookout',sec:'core',name:'Lookout Tower',em:'\u{1F5FC}',base:40,desc:'Tall tower that zaps humans from far away!'},
+ {id:'cannon',sec:'core',name:'Burrow Cannon',em:'\u{1F4A5}',base:50,desc:'Big carrot cannon that blasts humans!'},
+ {id:'shield',sec:'core',name:'Carrot Shield',em:'\u{1F6E1}\uFE0F',base:45,desc:'Magic carrot bubble that soaks up hits. Refills after each wave.'},
+ {id:'big',sec:'core',name:'Bigger Burrow',em:'\u{1F3D4}\uFE0F',base:35,desc:'A bigger, tougher Burrow with more health!'},
+ {id:'plunger',sec:'shoot',name:'Plunger Turret',em:'\u{1FAA0}',base:70,desc:'Sticky plungers go thwack!'},
+ {id:'catapult',sec:'shoot',name:'Carrot Catapult',em:'\u2604\uFE0F',base:90,desc:'Flings giant carrots that go BOOM!'},
+ {id:'tp',sec:'shoot',name:'Toilet-Paper Launcher',em:'\u{1F9FB}',base:100,desc:'Shoots soft rolls that slow humans down!'},
+ {id:'antenna',sec:'shoot',name:'Laser Antenna',em:'\u{1F4E1}',base:130,desc:'Zaps lots of humans at the same time!'},
+ {id:'rod',sec:'shoot',name:'Lightning Rod',em:'\u26A1',base:160,desc:'Calls down lightning on the strongest humans!'},
+ {id:'silo',sec:'shoot',name:'Rocket Silo',em:'\u{1F680}',base:200,desc:'Launches rockets all the way to the humans!'},
+ {id:'tramp',sec:'help',name:'Spring Trampoline Pad',em:'\u{1F938}',base:60,desc:'Bounce super high and get Burger Power!'},
+ {id:'garden',sec:'help',name:'Healing Carrot Garden',em:'\u{1F331}',base:80,desc:'Heals the Burrow and heals you when you stand nearby.'},
+ {id:'burger',sec:'help',name:'Burger Shop Expansion',em:'\u{1F354}',base:90,desc:'A 2nd burger stand! Burgers heal more, and you can steal them faster.'},
+ {id:'moat',sec:'help',name:'Honey Moat',em:'\u{1F36F}',base:110,desc:'Sticky honey slows humans and hurts them a little!'},
+ {id:'dome',sec:'help',name:'Bubble Shield Dome',em:'\u{1FAE7}',base:120,desc:'A big bubble over the Burrow with a shield that refills fast.'},
+ {id:'farm',sec:'help',name:'Golden Carrot Farm',em:'\u{1FA99}',base:140,desc:'Golden carrots give you MORE coins from every human!'},
+ {id:'statue',sec:'help',name:'Giant Rabbid Statue',em:'\u{1F5FF}',base:150,desc:'A giant hero statue! Makes ALL your shooting stronger.'}
+];
+function fortUpById(id){for(var i=0;i<FORT_UPS.length;i++)if(FORT_UPS[i].id===id)return FORT_UPS[i];return null;}
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function lerp(a,b,t){return a+(b-a)*t;}
@@ -178,7 +210,12 @@ var VEH=[
  {id:'car',name:'Gun Car',em:'\u{1F699}',cost:80,hp:130,dmg:10,rate:2.5,range:22,spd:10,r:1.6,desc:'Zooms around and blasts humans!'},
  {id:'ship',name:'Flying Ship',em:'\u{1F680}',cost:120,hp:180,dmg:22,rate:0.9,range:24,spd:5,r:2.6,desc:'Big pink sky ship with boom balls!'},
  {id:'heli',name:'Helicopter',em:'\u{1F681}',cost:160,hp:140,dmg:9,rate:5,range:24,spd:9,r:1.9,desc:'Spins around and zaps fast!'},
- {id:'plane',name:'Airplane',em:'\u2708\uFE0F',cost:220,hp:150,dmg:16,rate:3,range:30,spd:20,r:1.9,desc:'Super fast flying shooter!'}
+ {id:'plane',name:'Airplane',em:'\u2708\uFE0F',cost:220,hp:150,dmg:16,rate:3,range:30,spd:20,r:1.9,desc:'Super fast flying shooter!'},
+ {id:'ptank',sup:1,name:'Plunger Tank',em:'\u{1F69C}',cost:300,hp:320,dmg:14,rate:1.8,range:24,spd:6,r:2.4,desc:'A tough tank that fires sticky plungers!'},
+ {id:'tub',sup:1,name:'Bathtub Boat',em:'\u{1F6C1}',cost:340,hp:260,dmg:11,rate:4,range:22,spd:8,r:2.2,desc:'Sails on bubbles and pops humans with soap!'},
+ {id:'jet',sup:1,name:'Jet Pack Squad',em:'\u{1F392}',cost:400,hp:200,dmg:9,rate:6,range:26,spd:16,r:2.2,desc:'Three flying rabbids with jet packs!'},
+ {id:'mech',sup:1,name:'Mega Mech Rabbid',em:'\u{1F916}',cost:520,hp:700,dmg:30,rate:1.5,range:28,spd:4,r:3,desc:'A GIANT stompy robot with a big gun!'},
+ {id:'blimp',sup:1,name:'Laser Blimp',em:'\u{1F388}',cost:650,hp:500,dmg:40,rate:1.2,range:40,spd:3.5,r:3.5,desc:'Floats high and fires giant lasers!'}
 ];
 function vehById(id){for(var i=0;i<VEH.length;i++)if(VEH[i].id===id)return VEH[i];return VEH[0];}
 function vehStats(v,lvl){return {hp:Math.round(v.hp*(1+0.3*(lvl-1))),dmg:v.dmg*(1+0.35*(lvl-1)),rate:v.rate*(1+0.08*(lvl-1)),range:v.range+lvl};}
@@ -194,11 +231,20 @@ var ETYPES={
 
 /* ---------- save ---------- */
 var S={coins:0,gun:0,armor:0,veh:{},wave:0,round:1,done:{},won:0,sound:true,burgers:0,kills:0};
-try{var raw=localStorage.getItem(SAVE_KEY);if(raw){var o=JSON.parse(raw);for(var k in o){if(o.hasOwnProperty(k))S[k]=o[k];}}}catch(e){}
+var raw=null;try{raw=localStorage.getItem(SAVE_KEY);if(raw){if(!localStorage.getItem(SAVE_KEY+'_pre_v3'))localStorage.setItem(SAVE_KEY+'_pre_v3',raw);var o=JSON.parse(raw);for(var k in o){if(o.hasOwnProperty(k))S[k]=o[k];}}}catch(e){}
+// migrate old v1 saves (keeps coins, guns, armor, vehicles, goals)
+if(!raw){try{var old=localStorage.getItem(OLD_SAVE_KEY);if(old){var oo=JSON.parse(old);for(var k2 in oo){if(oo.hasOwnProperty(k2))S[k2]=oo[k2];}if((S.round|0)>1)S.wave=(S.wave|0)+5*(S.round-1);}}catch(e){}}
 if(!S.veh||typeof S.veh!=='object')S.veh={};
+if(!S.bfort||typeof S.bfort!=='object'||Array.isArray(S.bfort))S.bfort={};
+FORT_UPS.forEach(function(u){S.bfort[u.id]=clamp(+S.bfort[u.id]||0,0,100000)|0;});
+VEH.forEach(function(v){if(S.veh[v.id])S.veh[v.id]=clamp(+S.veh[v.id]||0,0,10)|0;});
+if(!S.cos||typeof S.cos!=='object'||Array.isArray(S.cos))S.cos={};
+if(!S.cos.own||typeof S.cos.own!=='object')S.cos.own={};
+['paint:sand','flag:none','hat:none'].forEach(function(x){var p=x.split(':');if(typeof S.cos[p[0]]!=='string')S.cos[p[0]]=p[1];});
+S.hfort=clamp(S.hfort|0,0,60);S.ver=3;
 if(!S.done||typeof S.done!=='object')S.done={};
 S.gun=clamp(S.gun|0,0,GUNS.length-1);S.armor=clamp(S.armor|0,0,ARMORS.length-1);
-S.wave=clamp(S.wave|0,0,5);S.round=Math.max(1,S.round|0);S.coins=Math.max(0,S.coins|0);
+S.wave=Math.max(0,S.wave|0);S.round=Math.max(1,S.round|0);S.coins=Math.max(0,S.coins|0);
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 
 /* ---------- audio ---------- */
@@ -293,15 +339,18 @@ var TUMBLE=[];
 function updateTumble(dt,time){for(var i=0;i<TUMBLE.length;i++){var t=TUMBLE[i];t.m.position.x+=t.v*dt;t.m.position.y=0.8+Math.abs(Math.sin(time*3+i))*0.6;t.m.rotation.z-=t.v*dt/0.8;if(t.m.position.x>90)t.m.position.x=-90;if(t.m.position.x<-90)t.m.position.x=90;}}
 
 // Rabbid Burrow (home base)
-(function(){var g=new THREE.Group();g.position.set(0,0,55);
- mk(g,G.hemi,M(0xa86b3c),0,0,0,9,5.5,8);
- mkR(g,G.cyl,MB(0x2a1608),0,1.8,-7.4,2.4,0.3,2.2,PI/2-0.35,0,0);
- var car=new THREE.Group();car.position.set(0,5.2,0);g.add(car);mkR(car,G.cone,M(0xff8a1f),0,2.6,0,1.4,5.5,1.4,PI,0,0);
+var BURROW={x:0,z:55,g:null,hill:null,col:null,up:null,hp:300,maxHp:300,shield:0,shieldMax:0,shieldM:null,shake:0,label:null};
+(function(){var g=new THREE.Group();g.position.set(0,0,55);BURROW.g=g;
+ var hill=new THREE.Group();g.add(hill);BURROW.hill=hill;
+ mk(hill,G.hemi,M(0xa86b3c),0,0,0,9,5.5,8);
+ mkR(hill,G.cyl,MB(0x2a1608),0,1.8,-7.4,2.4,0.3,2.2,PI/2-0.35,0,0);
+ var car=new THREE.Group();car.position.set(0,5.2,0);hill.add(car);mkR(car,G.cone,M(0xff8a1f),0,2.6,0,1.4,5.5,1.4,PI,0,0);
  for(var i=0;i<3;i++)mkR(car,G.cone,M(0x3cb043),(i-1)*0.5,5.8,0,0.35,2,0.35,0,0,(i-1)*0.4);
  mk(g,G.cyl,M(0x8a6a4a),5,6,0,0.12,7,0.12);var fl=mk(g,G.box,M(0xff6fa5),6.3,8.6,0,2.6,1.6,0.1);
  mk(g,G.sph,M(0xffffff),6.3,8.6,0.08,0.45,0.45,0.1);
  sign(g,'RABBID BURROW','#ff6fa5','#ffffff',0,4.5,-8.2,7,1.4,PI);
- shadowAll(g);scene.add(g);addCol(0,55,7.5,6.5);
+ BURROW.up=new THREE.Group();g.add(BURROW.up);
+ shadowAll(g);scene.add(g);BURROW.col={x0:-7.5,x1:7.5,z0:55-6.5,z1:55+6.5};COL.push(BURROW.col);
 })();
 // Upgrade Tent
 (function(){var g=new THREE.Group();g.position.set(TENT.x,0,TENT.z);
@@ -404,6 +453,30 @@ function makeAlly(id){var g=new THREE.Group();var rig={g:g};var O=M(0xff9a2e),Wt
  else if(id==='plane'){mkR(g,G.cap,Wt,0,0,0,0.6,1.6,0.6,PI/2,0,0);mk(g,G.box,O,0,0,0.2,6.4,0.15,1.2);mk(g,G.box,O,0,0.1,-1.9,2.4,0.12,0.7);mk(g,G.box,O,0,0.55,-1.9,0.1,0.9,0.7);mk(g,G.sph,MB(0x9fd0ff,0.75),0,0.45,0.6,0.4,0.35,0.6);addEars(g,0,0.45,0.1,0.9);
   mkR(g,G.cyl,M(0x333333),-2,-0.15,0.6,0.08,0.8,0.08,PI/2,0,0);mkR(g,G.cyl,M(0x333333),2,-0.15,0.6,0.08,0.8,0.08,PI/2,0,0);
   var p3=new THREE.Group();p3.position.set(0,0,2.25);g.add(p3);mk(p3,G.box,M(0x555555),0,0,0,1.8,0.18,0.06);mk(p3,G.sph,P2,0,0,0,0.22);rig.prop=p3;}
+
+ else if(id==='ptank'){var tk=M(0x6bbf4a);mk(g,G.box,M(0x2a2a2a),-1.5,0.6,0,0.8,1.0,3.6);mk(g,G.box,M(0x2a2a2a),1.5,0.6,0,0.8,1.0,3.6);mk(g,G.box,tk,0,1.1,0,2.4,0.9,3.2);
+  var tu=new THREE.Group();tu.position.set(0,1.8,0);g.add(tu);mk(tu,G.sph,Wt,0,0.3,0,1.0,0.8,1.0);mkR(tu,G.cyl,M(0x333333),0,0.4,1.5,0.28,1.8,0.28,PI/2,0,0);mkR(tu,G.cone,M(0xd23a3a),0,0.4,2.5,0.6,0.5,0.6,-PI/2,0,0);eyes(tu,0.55,0.8,1.3);addEars(tu,0,0.95,0,1.2);
+  [-1.5,1.5].forEach(function(x){for(var w=0;w<4;w++)mkR(g,G.cyl,M(0x555555),x,0.45,-1.3+w*0.9,0.4,0.9,0.4,0,0,PI/2);});}
+ else if(id==='tub'){mk(g,G.sph,Wt,0,0.9,0,1.4,0.8,2.2);mk(g,G.sph,M(0xdfeaf2),0,1.3,0,1.2,0.55,2.0);mk(g,G.sph,MB(0x8fd8ff,0.85),0,1.45,0,1.05,0.4,1.85);
+  [[-1.1,-1.6],[1.1,-1.6],[-1.1,1.6],[1.1,1.6]].forEach(function(p){mk(g,G.cyl,M(0xc9a85a),p[0]*0.8,0.3,p[1]*0.8,0.18,0.5,0.18);});
+  mk(g,G.sph,M(0xffd23a),0,1.9,1.3,0.45,0.4,0.45);mk(g,G.cone,M(0xff8a1f),0,1.9,1.75,0.18,0.3,0.18).rotation.x=PI/2;
+  var th=new THREE.Group();th.position.set(0,1.9,-0.4);g.add(th);mk(th,G.sph,Wt,0,0.2,0,0.55);eyes(th,0.3,0.45,1.1);addEars(th,0,0.6,0,1.1);
+  for(var bu=0;bu<6;bu++)mk(g,G.sph,MB(0xffffff,0.55),Math.sin(bu*1.3)*1.7,0.25+0.15*(bu%3),Math.cos(bu*1.3)*2.0,0.3+0.12*(bu%3));}
+ else if(id==='jet'){rig.flames=[];for(var q=0;q<3;q++){var px=(q-1)*1.6,pz=q===1?0.8:-0.4;var rb=makeRabbid();rb.g.scale.setScalar(0.62);rb.g.position.set(px,0,pz);g.add(rb.g);rb.armR.rotation.x=-1.4;rb.armL.rotation.x=-1.2;wearHat(rb.head);
+   var jp=new THREE.Group();jp.position.set(px,0.85,pz-0.45);g.add(jp);mk(jp,G.cyl,M(0xb0b8c2),-0.18,0,0,0.13,0.6,0.13);mk(jp,G.cyl,M(0xb0b8c2),0.18,0,0,0.13,0.6,0.13);
+   [-0.18,0.18].forEach(function(xx){var fl=mkR(jp,G.cone,MB(0xff8a1f),xx,-0.6,0,0.13,0.55,0.13,PI,0,0);rig.flames.push(fl);mkR(jp,G.cone,MB(0xffe066),xx,-0.45,0,0.07,0.35,0.07,PI,0,0);});
+   mkR(rb.armR,G.cyl,M(0x333333),0,-0.55,0.1,0.05,0.4,0.05,PI/2,0,0);}}
+ else if(id==='mech'){var gm=M(0x8a95a1),rd=M(0xe53935);
+  [-1.2,1.2].forEach(function(x){mk(g,G.box,gm,x,1.3,0,0.9,2.0,1.0);mk(g,G.box,rd,x,0.25,0.3,1.2,0.5,1.8);});
+  mk(g,G.box,rd,0,3.2,0,3.4,2.0,2.2);mk(g,G.box,gm,0,2.2,0,2.6,0.6,1.6);
+  var mh=new THREE.Group();mh.position.set(0,4.9,0);g.add(mh);mk(mh,G.sph,Wt,0,0,0,0.95);eyes(mh,0.15,0.75,2);addEars(mh,0,0.9,0,2.0);mk(mh,G.hemi,MB(0x9fd0ff,0.45),0,0,0,1.15,1.15,1.15);wearHat(mh);
+  mk(g,G.box,gm,-2.2,3.4,0,0.7,1.6,0.8);mk(g,G.box,gm,2.2,3.4,0.2,0.8,1.0,0.8);mkR(g,G.cyl,M(0x222222),2.3,3.4,1.5,0.35,2.4,0.35,PI/2,0,0);mkR(g,G.tor,M(0xffd23a),2.3,3.4,2.7,0.45,0.45,0.45,0,0,0);
+  mk(g,G.cyl,gm,-1.2,4.6,-1.4,0.18,1.4,0.18);mk(g,G.cyl,gm,1.2,4.6,-1.4,0.18,1.4,0.18);}
+ else if(id==='blimp'){mk(g,G.sph,M(0xff6fa5),0,0,0,2.6,2.2,5.2);mk(g,G.sph,M(0xffffff),0,0.05,0,2.62,0.3,5.22);
+  [0,PI/2,PI,PI*1.5].forEach(function(a){mkR(g,G.box,M(0x3ab0ff),Math.sin(a)*1.4,Math.cos(a)*1.4,-4.6,0.12,1.7,1.4,0,0,a);});
+  mk(g,G.box,M(0xf4f4ee),0,-2.6,0.2,1.6,0.9,3.0);mk(g,G.cyl,M(0x555555),-0.9,-2.0,0.8,0.08,1.0,0.08);mk(g,G.cyl,M(0x555555),0.9,-2.0,-0.4,0.08,1.0,0.08);
+  mkR(g,G.cyl,M(0x222222),0,-2.8,2.4,0.3,2.2,0.3,PI/2,0,0);mk(g,G.sph,MB(0xff4bd8),0,-2.8,3.6,0.4);eyes(g,0.3,4.9,2.2);addEars(g,0,2.1,1.2,2.2);
+  var pr=new THREE.Group();pr.position.set(0,0,-5.3);g.add(pr);mk(pr,G.box,M(0x555555),0,0,0,2.2,0.2,0.08);rig.prop=pr;}
  return rig;}
 function makeGunMesh(t){var g=new THREE.Group();
  if(t===0){mkR(g,G.cyl,M(0x5cbf3a),0,0,0.3,0.07,0.6,0.07,PI/2,0,0);mk(g,G.sph,M(0x2e7d32),0,0,0,0.13);}
@@ -470,7 +543,6 @@ function jump(){if(pl.dead>0||shopOpen)return;if(pl.onGround){pl.vy=pl.energy>0?
 function autoAim(fx,fz){var best=null,bs=1e9;var ox=pl.x,oz=pl.z;
  for(var i=0;i<E.length;i++){var e=E[i];if(e.dead)continue;var dx=e.x-ox,dz=e.z-oz;var d=Math.hypot(dx,dz);if(d>42)continue;var dot=(dx*fx+dz*fz)/(d||1);
   if(dot<0.25&&d>14)continue;var s=d*(1.6-dot);if(s<bs){bs=s;best={x:e.x,y:e.y+e.t.h,z:e.z};}}
- if(!best&&!fort.shield&&fort.sink<=0){var fp=fortPoint(ox,oz);var dfx=fp.x-ox,dfz=fp.z-oz,df=Math.hypot(dfx,dfz);if(df<45)best=fp;}
  return best;}
 function fire(){if(pl.dead>0||shopOpen||!started)return;if(pl.cd>0)return;var gn=GUNS[S.gun];var power=pl.energy>0?1.6:1;pl.cd=1/(gn.rate*power);
  var fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw);var tg=autoAim(fx,fz);var ox=pl.x,oy=pl.y+1.3,oz=pl.z,dx,dy,dz;
@@ -479,7 +551,7 @@ function fire(){if(pl.dead>0||shopOpen||!started)return;if(pl.cd>0)return;var gn
  pl.aimYaw=Math.atan2(dx,dz);pl.aimT=0.6;pl.yaw=pl.aimYaw;pl.recoil=0.35;
  ox+=dx*0.9;oz+=dz*0.9;
  for(var i=0;i<gn.count;i++){var a=(i-(gn.count-1)/2)*gn.spread;var cx=dx*Math.cos(a)+dz*Math.sin(a),cz=-dx*Math.sin(a)+dz*Math.cos(a);
-  spawnProj({team:'r',shape:gn.shape,col:gn.col,size:gn.size,x:ox,y:oy,z:oz,vx:cx*gn.speed,vy:dy*gn.speed,vz:cz*gn.speed,dmg:gn.dmg,splash:gn.splash,life:1.4,r:gn.size+0.25});}
+  spawnProj({team:'r',shape:gn.shape,col:gn.col,size:gn.size,x:ox,y:oy,z:oz,vx:cx*gn.speed,vy:dy*gn.speed,vz:cz*gn.speed,dmg:gn.dmg*dmgMult(),splash:gn.splash,life:1.4,r:gn.size+0.25});}
  puff(ox+dx*0.4,oy,oz+dz*0.4,gn.col,3,2,0.12,0.2);
  sfx.shoot(S.gun);}
 
@@ -496,6 +568,7 @@ function projMesh(o){var m;
   case 'ebul':m=mk(null,PG.ebul,MB(o.col||0xff4422));break;
   case 'rocket':m=new THREE.Group();mk(m,PG.ebul,MB(0x888888),0,0,0,2.2,2.2,1.5);mk(m,G.lsph,MB(0xff7a00),0,0,-0.7,0.22);break;
   case 'shell':m=mk(null,G.lsph,MB(0x222222),0,0,0,0.32);break;
+  case 'roll':m=new THREE.Group();mkR(m,G.cyl,MB(0xffffff),0,0,0,0.32,0.3,0.32,PI/2,0,0);mkR(m,G.cyl,MB(0xcfcfc4),0,0,0,0.13,0.32,0.13,PI/2,0,0);break;
   default:m=mk(null,G.lsph,MB(o.col||0x7ad94a),0,0,0,o.size||0.22);}
  scene.add(m);return m;}
 function spawnProj(o){o.m=projMesh(o);o.m.position.set(o.x,o.y,o.z);o.m.lookAt(o.x+o.vx,o.y+o.vy,o.z+o.vz);o.age=0;P.push(o);return o;}
@@ -505,19 +578,20 @@ var shieldMsgT=0;
 function updateProj(dt){
  for(var i=P.length-1;i>=0;i--){var p=P[i];if(!p)continue;var ox=p.x,oy=p.y,oz=p.z;if(p.grav)p.vy-=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.life-=dt;p.age+=dt;var hit=false;
   if(p.team==='r'){
-   for(var j=0;j<E.length;j++){var e=E[j];if(e.dead)continue;var R=e.t.r+p.r;if(segD2(ox,oy,oz,p.x,p.y,p.z,e.x,e.y+e.t.h,e.z)<R*R){hitEnemy(e,p.dmg);hit=true;break;}}
-   if(!hit&&fortHit(p.x,p.y,p.z)&&fort.sink<=0){hit=true;if(fort.shield){puff(p.x,p.y,p.z,0x66ccff,4,3,0.2,0.3);sfx.shield();fort.shieldM.material.opacity=0.45;if(shieldMsgT<=0){shieldMsgT=6;say('The Human Fort has a magic shield! \u{1F6E1}\uFE0F Win 5 waves to break it!',4);}}else{damageFort(p.dmg);}}
+   for(var j=0;j<E.length;j++){var e=E[j];if(e.dead)continue;var R=e.t.r+p.r;if(segD2(ox,oy,oz,p.x,p.y,p.z,e.x,e.y+e.t.h,e.z)<R*R){hitEnemy(e,p.dmg);if(p.slow)e.slowT=3;hit=true;break;}}
+   if(!hit&&fortHit(p.x,p.y,p.z)&&fort.sink<=0){hit=true;if(fort.shield){puff(p.x,p.y,p.z,0x66ccff,4,3,0.2,0.3);sfx.shield();fort.shieldM.material.opacity=0.45;if(shieldMsgT<=0){shieldMsgT=8;say('The Human Fort has a magic shield! \u{1F6E1}\uFE0F It can never be broken \u2014 protect your Burrow and beat every wave!',4);}}}
   }else{
    if(pl.dead<=0){var Rp=0.85+p.r;if(segD2(ox,oy,oz,p.x,p.y,p.z,pl.x,pl.y+1.1,pl.z)<Rp*Rp){damagePlayer(p.dmg);hit=true;}}
    if(!hit)for(var k=0;k<A.length;k++){var a=A[k];if(a.dead)continue;var Ra=a.v.r+p.r;if(segD2(ox,oy,oz,p.x,p.y,p.z,a.x,a.y+0.4,a.z)<Ra*Ra){damageAlly(a,p.dmg);hit=true;break;}}
+   if(!hit&&W.active&&burrowHit(p.x,p.y,p.z)){hit=true;damageBurrow(p.dmg);}
   }
   if(!hit&&p.y<0.05){hit=true;p.y=0.1;}
   if(hit||p.life<=0){if(hit){if(p.splash)explodeAt(p.x,Math.max(0.4,p.y),p.z,p.splash,p.dmg*0.6,p.team);else puff(p.x,p.y,p.z,p.team==='r'?(p.col||0xffffff):0xffaa33,4,3,0.12,0.25);}if(P[i]===p)removeProj(i);else scene.remove(p.m);continue;}
-  p.m.position.set(p.x,p.y,p.z);if(p.shape==='bubble')p.m.scale.setScalar(1+Math.sin(p.age*20)*0.12);if(p.shape==='plunger'||p.shape==='carrot')p.m.rotateZ(dt*12);
+  p.m.position.set(p.x,p.y,p.z);if(p.shape==='bubble')p.m.scale.setScalar(1+Math.sin(p.age*20)*0.12);if(p.shape==='plunger'||p.shape==='carrot'||p.shape==='roll')p.m.rotateZ(dt*12);
  }}
 function explodeAt(x,y,z,rad,dmg,team){puff(x,y,z,0xffa500,10,6,0.35,0.5);puff(x,y,z,0x666666,6,3,0.5,0.8);sfx.boom();
- if(team==='r'){for(var i=0;i<E.length;i++){var e=E[i];if(e.dead)continue;var d=Math.hypot(e.x-x,e.y+e.t.h-y,e.z-z);if(d<rad+e.t.r)hitEnemy(e,dmg*(1-d/(rad+e.t.r+1)));}if(!fort.shield&&fort.sink<=0&&fortHit(x,y,z))damageFort(dmg*0.5);}
- else if(team==='h'){if(pl.dead<=0&&Math.hypot(pl.x-x,pl.y+1-y,pl.z-z)<rad+0.6)damagePlayer(dmg);for(var k=0;k<A.length;k++){var a=A[k];if(!a.dead&&Math.hypot(a.x-x,a.y-y,a.z-z)<rad+a.v.r)damageAlly(a,dmg);}}}
+ if(team==='r'){for(var i=0;i<E.length;i++){var e=E[i];if(e.dead)continue;var d=Math.hypot(e.x-x,e.y+e.t.h-y,e.z-z);if(d<rad+e.t.r)hitEnemy(e,dmg*(1-d/(rad+e.t.r+1)));}}
+ else if(team==='h'){if(pl.dead<=0&&Math.hypot(pl.x-x,pl.y+1-y,pl.z-z)<rad+0.6)damagePlayer(dmg);if(W.active&&burrowHit(x,y,z))damageBurrow(dmg*0.7);for(var k=0;k<A.length;k++){var a=A[k];if(!a.dead&&Math.hypot(a.x-x,a.y-y,a.z-z)<rad+a.v.r)damageAlly(a,dmg);}}}
 
 /* ---------- particles & floaters ---------- */
 var PART=[];
@@ -560,12 +634,12 @@ var E=[];
 var hbGeo=new THREE.PlaneGeometry(1,0.18);
 function makeHpBar(w){var g=new THREE.Group();var bg=new THREE.Mesh(hbGeo,new THREE.MeshBasicMaterial({color:0x220000,depthTest:false}));bg.scale.x=w+0.08;bg.scale.y=1.4;bg.renderOrder=10;g.add(bg);var fg=new THREE.Mesh(hbGeo,new THREE.MeshBasicMaterial({color:0xff3344,depthTest:false}));fg.scale.x=w;fg.renderOrder=11;fg.position.z=0.001;g.add(fg);g.userData={fg:fg,w:w};scene.add(g);return g;}
 function makeEnemyRig(type){if(type==='jeep')return makeJeep();if(type==='heli')return makeEHeli();if(type==='tank')return makeTank();if(type==='general'){var h=makeHuman('general');h.g.scale.setScalar(1.8);return h;}return makeHuman(type);}
-function spawnEnemy(type){var t=ETYPES[type];var rig=makeEnemyRig(type);shadowAll(rig.g);scene.add(rig.g);var mult=1+0.45*(S.round-1);
- var e={type:type,t:t,rig:rig,g:rig.g,hp:t.hp*mult,maxHp:t.hp*mult,dmgM:1+0.2*(S.round-1),x:frnd(-9,9),z:FORTZ+12+frnd(0,3),y:t.fly||0,cd:frnd(0.8,2),yaw:0,walkT:Math.random()*6,dead:false,deadT:0,strafe:Math.random()<0.5?1:-1,hb:makeHpBar(t.boss?3:(t.r>1.5?2:1.3)),pop:0};
+function spawnEnemy(type,raid){var t=ETYPES[type];var rig=makeEnemyRig(type);shadowAll(rig.g);scene.add(rig.g);var mult=waveScale();
+ var e={type:type,t:t,rig:rig,g:rig.g,hp:t.hp*mult,maxHp:t.hp*mult,dmgM:1+0.06*Math.min(25,Math.max(0,W.n-1))+0.03*Math.max(0,W.n-26),x:frnd(-9,9),z:FORTZ+12+frnd(0,3),y:t.fly||0,cd:frnd(0.8,2),yaw:0,walkT:Math.random()*6,dead:false,deadT:0,strafe:Math.random()<0.5?1:-1,hb:makeHpBar(t.boss?3:(t.r>1.5?2:1.3)),pop:0,raid:!!raid,atkCd:0};
  E.push(e);if(t.boss){banner('GENERAL GRUMBLE!','The big boss of the humans is here! \u{1F620}');}return e;}
 function removeEnemy(e){scene.remove(e.g);scene.remove(e.hb);}
 function hitEnemy(e,dmg){if(e.dead)return;e.hp-=dmg;e.pop=0.12;sfx.hit();if(e.hp<=0)killEnemy(e);}
-function killEnemy(e){e.dead=true;e.deadT=1.3;e.vy=0;scene.remove(e.hb);var c=Math.round(e.t.coin*(1+0.25*(S.round-1)));S.coins+=c;S.kills++;floater('+'+c+' \u{1FA99}',e.x,e.y+e.t.barY,e.z,'#ffd84a',true);sfx.coin();bump('cCoin');
+function killEnemy(e){e.dead=true;e.deadT=1.3;e.vy=0;scene.remove(e.hb);var c=Math.round(e.t.coin*(1+0.08*Math.min(30,Math.max(0,W.n-1))+0.04*Math.max(0,W.n-31))*farmMult());S.coins+=c;S.kills++;floater('+'+c+' \u{1FA99}',e.x,e.y+e.t.barY,e.z,'#ffd84a',true);sfx.coin();bump('cCoin');
  if(e.t.r>1.5||e.t.boss){puff(e.x,e.y+1,e.z,0xffa500,16,7,0.4,0.7);puff(e.x,e.y+1,e.z,0x555555,10,4,0.6,1);sfx.boom();}else puff(e.x,e.y+1.2,e.z,0xffffff,8,4,0.25,0.5);
  checkGoals();}
 function nearestEnemy(x,y,z,maxd){var best=null,bd=maxd||1e9;for(var i=0;i<E.length;i++){var e=E[i];if(e.dead)continue;var d=Math.hypot(e.x-x,e.z-z,(e.y-y)*0.5);if(d<bd){bd=d;best=e;}}return best;}
@@ -579,16 +653,21 @@ function updateEnemies(dt,time){
   if(e.dead){e.deadT-=dt;if(e.t.fly){e.vy-=20*dt;e.y=Math.max(0,e.y+e.vy*dt);e.g.rotation.z+=dt*3;if(Math.random()<0.3)puff(e.x,e.y,e.z,0x444444,1,1,0.4,0.6);}else if(e.rig.legL){e.g.rotation.x=Math.max(-PI/2,e.g.rotation.x-dt*6);}else{e.g.scale.multiplyScalar(1-dt*0.6);}
    e.g.position.set(e.x,e.y,e.z);if(e.deadT<=0){removeEnemy(e);E.splice(i,1);}continue;}
   var tg=null,td=1e9;
-  if(pl.dead<=0){td=Math.hypot(pl.x-e.x,pl.z-e.z);tg={x:pl.x,y:pl.y+1.1,z:pl.z};}
+  if(e.raid&&!e.t.fly){
+   tg={x:BURROW.x,y:3,z:BURROW.z-6,burrow:true};td=Math.hypot(BURROW.x-e.x,BURROW.z-6-e.z);
+   if(pl.dead<=0){var dp=Math.hypot(pl.x-e.x,pl.z-e.z);if(dp<9){td=dp;tg={x:pl.x,y:pl.y+1.1,z:pl.z};}}
+  }else if(pl.dead<=0){td=Math.hypot(pl.x-e.x,pl.z-e.z);tg={x:pl.x,y:pl.y+1.1,z:pl.z};}
   for(var k=0;k<A.length;k++){var a=A[k];if(a.dead)continue;var da=Math.hypot(a.x-e.x,a.z-e.z)+5;if(da<td){td=da;tg={x:a.x,y:a.y+0.4,z:a.z};}}
   var gx,gz;if(tg){gx=tg.x;gz=tg.z;}else{gx=BASE.x;gz=BASE.z;}
-  var dx=gx-e.x,dz=gz-e.z,d=Math.hypot(dx,dz)||1;var mv=0;var want=e.t.range*0.7;
-  if(d>want){e.x+=dx/d*e.t.spd*dt;e.z+=dz/d*e.t.spd*dt;mv=1;}else{e.x+=-dz/d*e.strafe*e.t.spd*0.4*dt;e.z+=dx/d*e.strafe*e.t.spd*0.4*dt;mv=0.5;if(Math.random()<dt*0.3)e.strafe*=-1;}
+  var dx=gx-e.x,dz=gz-e.z,d=Math.hypot(dx,dz)||1;var mv=0;var want=e.t.range*0.7;var sm=enemySlow(e,dt);
+  if(tg&&tg.burrow)want=e.t.range*0.6+(1+0.12*BV())*7;
+  if(d>want){e.x+=dx/d*e.t.spd*sm*dt;e.z+=dz/d*e.t.spd*sm*dt;mv=1;}else{e.x+=-dz/d*e.strafe*e.t.spd*sm*0.4*dt;e.z+=dx/d*e.strafe*e.t.spd*sm*0.4*dt;mv=0.5;if(Math.random()<dt*0.3)e.strafe*=-1;}
   for(var j=0;j<E.length;j++){var o=E[j];if(o===e||o.dead||!!o.t.fly!==!!e.t.fly)continue;var sx=e.x-o.x,sz=e.z-o.z,sd=Math.hypot(sx,sz),mn=e.t.r+o.t.r;if(sd<mn&&sd>0.001){var pu=(mn-sd)*0.5;e.x+=sx/sd*pu;e.z+=sz/sd*pu;}}
   if(!e.t.fly)pushOut(e,e.t.r*0.8);
   e.x=clamp(e.x,BOUND.x0,BOUND.x1);e.z=clamp(e.z,BOUND.z0,BOUND.z1);
   e.yaw+=angDiff(e.yaw,Math.atan2(dx,dz))*Math.min(1,dt*6);
-  e.cd-=dt;if(tg&&d<e.t.range&&e.cd<=0){e.cd=(1/e.t.rate)*frnd(0.8,1.3);enemyFire(e,tg);}
+  e.cd-=dt;if(tg&&e.cd<=0){if(tg.burrow){if(d<e.t.range+10){e.cd=(1/e.t.rate)*frnd(1.0,1.6);damageBurrow(e.t.dmg*e.dmgM*(e.t.r>1.5?1.4:0.8));puff(e.x+Math.sin(e.yaw)*2,e.y+1.4,e.z+Math.cos(e.yaw)*2,0xffcc66,2,2,0.15,0.2);if(Math.random()<0.5)enemyFire(e,tg);}}
+   else if(d<e.t.range){e.cd=(1/e.t.rate)*frnd(0.8,1.3);enemyFire(e,tg);}}
   e.walkT+=dt*8*mv;e.pop=Math.max(0,e.pop-dt);
   var bob=e.t.fly?Math.sin(time*2+e.walkT*0.1)*0.4:0;
   e.g.position.set(e.x,e.y+bob,e.z);e.g.rotation.y=e.yaw;
@@ -601,76 +680,85 @@ function updateEnemies(dt,time){
 
 /* ---------- allies (your vehicles) ---------- */
 var A=[];
-var PARK={turret:{x:2.5,z:42,y:3},car:{x:-7,z:33,y:0},ship:{x:12,z:62,y:12},heli:{x:-10,z:60,y:8},plane:{x:0,z:60,y:16}};
+var PARK={turret:{x:2.5,z:42,y:3},car:{x:-7,z:33,y:0},ship:{x:12,z:62,y:12},heli:{x:-10,z:60,y:8},plane:{x:0,z:60,y:16},ptank:{x:6,z:36,y:0},tub:{x:-5,z:40,y:0.7},jet:{x:-18,z:36,y:7},mech:{x:13,z:31,y:0},blimp:{x:0,z:67,y:20}};
 function rebuildAllies(){A.forEach(function(a){scene.remove(a.g);});A=[];
  VEH.forEach(function(v){var lvl=S.veh[v.id]|0;if(!lvl)return;var rig=makeAlly(v.id);shadowAll(rig.g);rig.g.scale.setScalar(1+0.07*(lvl-1));scene.add(rig.g);var st=vehStats(v,lvl);var pk=PARK[v.id];
   var a={id:v.id,v:v,lvl:lvl,rig:rig,g:rig.g,hp:st.hp,maxHp:st.hp,st:st,x:pk.x,y:pk.y,z:pk.z,vy:0,cd:Math.random(),dead:false,ang:Math.random()*6,yaw:PI};
   if(v.id==='turret'){a.x=pl.x+1.8;a.z=pl.z+1.2;}A.push(a);});}
 function damageAlly(a,d){if(a.dead)return;a.hp-=d;if(a.hp<=0){a.dead=true;a.vy=0;puff(a.x,a.y,a.z,0xffa500,12,6,0.35,0.6);sfx.boom();say('Oh no! Your '+a.v.name+' crashed! It comes back next wave. \u{1F527}',4);}}
-function allyFire(a,tp){var sx=a.x,sy=a.y+(a.id==='ship'?-2:0),sz=a.z;var dx=tp.x-sx,dy=tp.y-sy,dz=tp.z-sz,L=Math.hypot(dx,dy,dz)||1;var spd=46;
- var o={team:'r',x:sx+dx/L*1.2,y:sy+dy/L*1.2,z:sz+dz/L*1.2,vx:dx/L*spd,vy:dy/L*spd,vz:dz/L*spd,dmg:a.st.dmg,life:1.6,r:0.4,splash:0};
- if(a.id==='turret'){o.shape='ball';o.col=0x3af0ff;o.size=0.22;}else if(a.id==='car'){o.shape='ball';o.col=0xff9a2e;o.size=0.25;}else if(a.id==='ship'){o.shape='mega';o.col=0xff6fa5;o.size=0.45;o.splash=3.5;o.r=0.6;}else if(a.id==='heli'){o.shape='laser';o.col=0xffd84a;}else{o.shape='carrot';}
+function allyFire(a,tp){var sx=a.x,sy=a.y+(a.id==='ship'?-2:(a.id==='blimp'?-2.8:0)),sz=a.z;var dx=tp.x-sx,dy=tp.y-sy,dz=tp.z-sz,L=Math.hypot(dx,dy,dz)||1;var spd=46;
+ var o={team:'r',x:sx+dx/L*1.2,y:sy+dy/L*1.2,z:sz+dz/L*1.2,vx:dx/L*spd,vy:dy/L*spd,vz:dz/L*spd,dmg:a.st.dmg*dmgMult(),life:1.6,r:0.4,splash:0};
+ if(a.id==='turret'){o.shape='ball';o.col=0x3af0ff;o.size=0.22;}else if(a.id==='car'){o.shape='ball';o.col=0xff9a2e;o.size=0.25;}else if(a.id==='ship'){o.shape='mega';o.col=0xff6fa5;o.size=0.45;o.splash=3.5;o.r=0.6;}else if(a.id==='heli'){o.shape='laser';o.col=0xffd84a;}else if(a.id==='ptank'){o.shape='plunger';o.r=0.5;o.splash=2;}else if(a.id==='tub'){o.shape='bubble';o.col=0xbfe8ff;o.r=0.55;}else if(a.id==='jet'){o.shape='laser';o.col=0xff9a2e;}else if(a.id==='mech'){o.shape='mega';o.col=0xffd23a;o.size=0.5;o.splash=4;o.r=0.7;}else if(a.id==='blimp'){o.shape='laser';o.col=0xff4bd8;o.splash=3.5;o.r=0.7;o.life=2.2;}else{o.shape='carrot';}
  spawnProj(o);sfx.ashoot();}
 function updateAllies(dt,time){
  for(var i=0;i<A.length;i++){var a=A[i];var rig=a.rig;
-  if(rig.rotor)rig.rotor.rotation.y+=dt*(a.dead?3:25);if(rig.prop)rig.prop.rotation.z+=dt*(a.dead?2:30);
+  if(rig.rotor)rig.rotor.rotation.y+=dt*(a.dead?3:25);if(rig.prop)rig.prop.rotation.z+=dt*(a.dead?2:30);if(rig.flames&&!a.dead)for(var fi=0;fi<rig.flames.length;fi++)rig.flames[fi].scale.y=0.45+Math.random()*0.25;
   if(a.dead){if(a.y>0){a.vy-=20*dt;a.y=Math.max(0,a.y+a.vy*dt);a.g.rotation.z+=dt*2;}if(Math.random()<dt*4)puff(a.x,a.y+0.5,a.z,0x444444,1,1,0.4,0.8);a.g.position.set(a.x,a.y,a.z);continue;}
   var pk=PARK[a.id];var tgt=W.active?nearestEnemy(a.x,a.y,a.z,a.id==='turret'?a.st.range+4:999):null;var tx,tz,ty=pk.y;
   if(a.id==='turret'){tx=pl.x+Math.cos(pl.yaw)*1.8;tz=pl.z-Math.sin(pl.yaw)*1.8;ty=pl.y+3;}
   else if(!tgt){if(a.id==='plane'){a.ang+=dt*0.5;tx=Math.cos(a.ang)*22;tz=45+Math.sin(a.ang)*16;}else{tx=pk.x;tz=pk.z;}}
   else if(a.id==='car'){var dc=Math.hypot(tgt.x-a.x,tgt.z-a.z);if(dc>15){tx=tgt.x;tz=tgt.z;}else{a.ang+=dt*0.8;tx=tgt.x+Math.cos(a.ang)*12;tz=tgt.z+Math.sin(a.ang)*12;}}
+  else if(a.id==='ptank'||a.id==='mech'||a.id==='tub'){var dg=Math.hypot(tgt.x-a.x,tgt.z-a.z);if(dg>a.st.range*0.7){tx=tgt.x;tz=tgt.z;}else{tx=a.x;tz=a.z;}}
+  else if(a.id==='blimp'){tx=tgt.x;tz=tgt.z+22;}
+  else if(a.id==='jet'){a.ang+=dt*1.2;tx=tgt.x+Math.cos(a.ang)*14;tz=tgt.z+Math.sin(a.ang)*14;}
   else if(a.id==='ship'){tx=tgt.x;tz=tgt.z+10;}
   else if(a.id==='heli'){a.ang+=dt*0.5;tx=tgt.x+Math.cos(a.ang)*12;tz=tgt.z+Math.sin(a.ang)*12;}
   else{a.ang+=dt*1.1;tx=tgt.x+Math.cos(a.ang)*22;tz=tgt.z+Math.sin(a.ang)*22;}
   var dx=tx-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);var spd=a.v.spd;if(a.id==='turret')spd=Math.max(14,d*4);
   var step=Math.min(d,spd*dt);if(d>0.01){a.x+=dx/d*step;a.z+=dz/d*step;}
-  if(a.id==='car'){pushOut(a,1.4);a.x=clamp(a.x,BOUND.x0,BOUND.x1);a.z=clamp(a.z,BOUND.z0,BOUND.z1);}
-  a.y=lerp(a.y,ty+(a.id==='car'?0:Math.sin(time*2+i)*0.3),Math.min(1,dt*3));
-  var fy=null;if(tgt&&(a.id==='turret'||a.id==='heli'||a.id==='ship'||d<0.3))fy=Math.atan2(tgt.x-a.x,tgt.z-a.z);else if(d>0.3)fy=Math.atan2(dx,dz);
+  if(a.id==='car'||a.id==='ptank'||a.id==='mech'||a.id==='tub'){pushOut(a,1.4);a.x=clamp(a.x,BOUND.x0,BOUND.x1);a.z=clamp(a.z,BOUND.z0,BOUND.z1);}
+  a.y=lerp(a.y,ty+(a.id==='car'||a.id==='ptank'||a.id==='mech'?0:Math.sin(time*2+i)*0.3),Math.min(1,dt*3));
+  var fy=null;if(tgt&&(a.id==='turret'||a.id==='heli'||a.id==='ship'||a.id==='blimp'||a.id==='jet'||a.id==='tub'||a.id==='mech'||a.id==='ptank'||d<0.3))fy=Math.atan2(tgt.x-a.x,tgt.z-a.z);else if(d>0.3)fy=Math.atan2(dx,dz);
   if(fy!==null)a.yaw+=angDiff(a.yaw,fy)*Math.min(1,dt*5);
   a.g.position.set(a.x,a.y,a.z);a.g.rotation.y=a.yaw;if(a.id==='plane')a.g.rotation.z=-0.4;else a.g.rotation.z=0;
   a.cd-=dt;
   var aimP=null;if(tgt&&Math.hypot(tgt.x-a.x,tgt.y-a.y,tgt.z-a.z)<a.st.range)aimP={x:tgt.x,y:tgt.y+tgt.t.h,z:tgt.z};
-  else if(W.final&&!fort.shield&&fort.sink<=0){var fp=fortPoint(a.x,a.z);if(Math.hypot(fp.x-a.x,fp.z-a.z)<a.st.range+6)aimP=fp;}
   if(aimP&&a.cd<=0){a.cd=1/a.st.rate;allyFire(a,aimP);}
  }}
 
-/* ---------- waves ---------- */
+function waveScale(){return 1+0.1*Math.min(40,Math.max(0,W.n-1))+0.05*Math.max(0,W.n-41);}
+/* ---------- waves (endless) ---------- */
 var W={active:false,n:0,queue:[],spawnT:0,final:false,finalT:0};
-function waveList(n){var L=[],r=S.round-1;function add(t,c){for(var i=0;i<c;i++)L.push(t);}
- if(n===1)add('soldier',5+r);else if(n===2){add('soldier',6+r);add('sharp',2+r);}else if(n===3){add('soldier',6+r);add('sharp',3);add('jeep',1+r);}else if(n===4){add('soldier',6+r);add('sharp',3+r);add('jeep',2);add('heli',1+r);}else{add('soldier',7+r);add('sharp',3+r);add('jeep',2);add('heli',2);add('tank',1+r);}
- for(var i=L.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=L[i];L[i]=L[j];L[j]=tmp;}return L;}
-function startWave(){if(!started)return;if(W.active){say('The wave is already going! Blast those humans! \u{1F4A5}',2.5);return;}if(pl.dead>0)return;if(fort.sink>0)return;closeShop();
- var n=S.wave+1;W.active=true;W.n=n;W.final=n>=6;W.spawnT=0.8;W.finalT=6;W.queue=W.final?['general','soldier','soldier','sharp','soldier','jeep','sharp']:waveList(n);rebuildAllies();
- if(W.final){fort.shield=false;fort.hp=fort.max;banner('FINAL BATTLE!','The fort shield is DOWN! Go blast the Human Fort! \u{1F3F0}');}else banner('WAVE '+n+'!','Here come the humans! \u{1F9D1}\u200D\u{1F91D}\u200D\u{1F9D1}');
+function waveList(n){var L=[];function add(t,c){for(var i=0;i<c;i++)L.push(t);}
+ var sol=Math.min(16+Math.floor(Math.max(0,n-18)/3),26),shp=n>=2?Math.min(9+Math.floor(Math.max(0,n-20)/4),12):0;
+ var jeep=n>=3?Math.min(6+Math.floor(Math.max(0,n-20)/5),8):0,heli=n>=4?Math.min(5+Math.floor(Math.max(0,n-20)/5),6):0,tank=n>=5?Math.min(4+Math.floor(Math.max(0,n-21)/6),6):0;
+ add('soldier',sol);add('sharp',shp);add('jeep',jeep);add('heli',heli);add('tank',tank);
+ if(n%5===0){L.unshift('general');if(n>=15)L.push('general');if(n>=35)L.push('general');}
+ for(var i=L.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=L[i];L[i]=L[j];L[j]=tmp;}
+ if(n%5===0){var gi=L.indexOf('general');L.splice(gi,1);L.unshift('general');}
+ // some humans go straight for the Rabbid Burrow
+ var raid=n<2?0.25:Math.min(0.65,0.4+n*0.015);L=L.map(function(t){return {t:t,raid:t!=='general'&&Math.random()<raid};});
+ return L;}
+function startWave(){if(!started)return;if(W.active){say('The wave is already going! Blast those humans! \u{1F4A5}',2.5);return;}if(pl.dead>0)return;closeShop();
+ var n=S.wave+1;W.active=true;W.n=n;W.final=false;W.spawnT=0.8;W.queue=waveList(n);rebuildAllies();
+ var boss=n%5===0;
+ banner('WAVE '+n+'!'+(boss?' \u{1F620}':''),boss?'BOSS WAVE! General Grumble is coming! \u{1F3F0} Protect the Burrow!':'Here come the humans! Some will try to smash the Burrow! \u{1F3E0}');
  sfx.horn();updateHud();}
 function updateWaves(dt){if(!W.active)return;W.spawnT-=dt;
- if(W.queue.length&&W.spawnT<=0){spawnEnemy(W.queue.shift());W.spawnT=W.final?1.5:1.3;}
- if(W.final){W.finalT-=dt;if(W.finalT<=0&&!W.queue.length&&aliveCount()<8){W.queue.push(pickR(['soldier','soldier','sharp','sharp','jeep','heli','tank']));W.finalT=4.5;}}
- else if(!W.queue.length&&aliveCount()===0)waveCleared();}
-function waveCleared(){W.active=false;S.wave=W.n;var bonus=20+10*W.n;S.coins+=bonus;bump('cCoin');banner('WAVE '+W.n+' WON! \u{1F389}','+'+bonus+' bonus coins! Visit the shop, then START WAVE again.');sfx.win();checkGoals();save();
- if(S.wave>=5)say('Win one more and the fort shield breaks! Press START WAVE for the FINAL BATTLE! \u{1F3F0}',7);else say('Great job! \u{1F354} Get burgers to heal, \u26FA upgrade, then START WAVE!',6);
+ if(W.queue.length&&W.spawnT<=0){var q=W.queue.shift();spawnEnemy(q.t,q.raid);W.spawnT=Math.max(0.55,1.3-0.012*W.n);}
+ if(!W.queue.length&&aliveCount()===0)waveCleared();}
+function waveCleared(){W.active=false;S.wave=W.n;var bonus=Math.round((20+10*Math.min(W.n,20)+4*Math.max(0,W.n-20))*farmMult());S.coins+=bonus;bump('cCoin');
+ banner('WAVE '+W.n+' WON! \u{1F389}','+'+bonus+' bonus coins! Visit the shop, then START WAVE '+(W.n+1)+'!');sfx.win();
+ resetBurrowHp(false);BURROW.hp=BURROW.maxHp;BURROW.shield=BURROW.shieldMax;
+ syncHumanFort(true);checkGoals();save();
+ if(!((humanFortLevel())>S.hfort))say('Great job! \u{1F354} Get burgers to heal, \u26FA upgrade your gear and Burrow, then START WAVE!',6);
  rebuildAllies();}
-function clearEnemies(){E.forEach(function(e){removeEnemy(e);});E=[];for(var i=P.length-1;i>=0;i--)if(P[i].team==='h')removeProj(i);}
-function loseWave(){var was=W.active;W.active=false;W.queue=[];W.final=false;clearEnemies();fort.shield=true;fort.hp=fort.max;
- banner('BONKED! \u{1F635}',was?'The humans won this time. Get burgers \u{1F354}, upgrade \u26FA, and try again!':'Back to the burrow!');save();rebuildAllies();}
-function damageFort(d){if(fort.shield||fort.sink>0)return;fort.hp-=d;fort.shake=0.15;if(fort.hp<=0){fort.hp=0;victory();}}
-function victory(){W.active=false;W.final=false;W.queue=[];E.forEach(function(e){if(!e.dead)puff(e.x,e.y+1,e.z,0xffffff,6,4,0.3,0.5);});clearEnemies();
- fort.sink=4;S.won++;S.coins+=300;S.round++;S.wave=0;sfx.win();banner('FORT DESTROYED!','The Rabbid Colony WINS! \u{1F430}\u{1F389}');checkGoals();save();
- for(var i=0;i<6;i++)setTimeout(function(){explodeAt(frnd(-10,10),frnd(2,8),FORTZ+frnd(-6,6),0,0,'none');},i*350);
- setTimeout(function(){$('winP').textContent='You beat the Human Colony and smashed their fort! +300 coins! The humans are building a brand new, tougher fort for Round '+S.round+'...';$('win').style.display='flex';},3200);}
-function updateFort(dt,time){var sm=fort.shieldM;sm.visible=fort.shield&&fort.sink<=0;sm.material.opacity=lerp(sm.material.opacity,0.18+Math.sin(time*3)*0.04,Math.min(1,dt*3));sm.rotation.y+=dt*0.2;
- if(fort.sink>0){fort.sink=Math.max(0.0001,fort.sink-dt);fort.g.scale.y=Math.max(0.15,fort.g.scale.y-dt*0.4);fort.g.position.x=Math.sin(time*40)*0.3;}
- else{if(fort.shake>0){fort.shake-=dt;fort.g.position.x=Math.sin(time*60)*0.25;}else fort.g.position.x=0;}}
-function rebuildFort(){fort.sink=0;fort.g.scale.y=1;fort.g.position.x=0;fort.max=1500*(1+0.4*(S.round-1));fort.hp=fort.max;fort.shield=true;}
-fort.max=1500*(1+0.4*(S.round-1));fort.hp=fort.max;
+function clearEnemies(){E.forEach(function(e){removeEnemy(e);});E=[];for(var i=P.length-1;i>=0;i--)if(P[i]&&P[i].team==='h')removeProj(i);}
+function loseWave(){var was=W.active;W.active=false;W.queue=[];W.final=false;clearEnemies();
+ resetBurrowHp(true);
+ banner('BONKED! \u{1F635}',was?'You got bonked! Get burgers \u{1F354}, upgrade \u26FA, and try Wave '+W.n+' again!':'Back to the burrow!');save();rebuildAllies();}
+
+/* ---------- human fort (never destroyed) ---------- */
+function updateFort(dt,time){var sm=fort.shieldM;sm.visible=true;sm.material.opacity=lerp(sm.material.opacity,0.16+Math.min(S.hfort,8)*0.02+Math.sin(time*3)*0.04,Math.min(1,dt*3));sm.rotation.y+=dt*0.2;
+ if(fort.shake>0){fort.shake-=dt;fort.g.position.x=Math.sin(time*60)*0.25;}else fort.g.position.x=0;}
+function rebuildFort(){fort.g.scale.y=1;fort.g.position.x=0;fort.shield=true;}
 
 /* ---------- burger shop ---------- */
 var burgerFly=[];var cookT=0,cookLine='';
 function nearBurger(){return Math.hypot(pl.x-BURGER.x,pl.z-BURGER.z)<5.5;}
 function nearTent(){return Math.hypot(pl.x-TENT.x,pl.z-TENT.z)<6.5;}
 function useAction(){if(!started||pl.dead>0||shopOpen)return;if(nearBurger())stealBurger();else if(nearTent())openShop();else say('Walk to the \u{1F354} Burger Shop or the \u26FA Upgrade Tent, then press E!',3);}
-function stealBurger(){if(pl.burgerCd>0){say('The cook is watching! Wait a second... \u{1F440}',1.5);return;}pl.burgerCd=2;var heal=Math.min(pl.maxHp-pl.hp,45);pl.hp+=heal;pl.energy=100;S.burgers++;sfx.chomp();
+function stealBurger(){if(pl.burgerCd>0){say('The cook is watching! Wait a second... \u{1F440}',1.5);return;}pl.burgerCd=FX.burgerCd(BL('burger'));var heal=Math.min(pl.maxHp-pl.hp,FX.burgerHeal(BL('burger')));pl.hp+=heal;pl.energy=100;S.burgers++;sfx.chomp();
  var b=new THREE.Group();mk(b,G.sph,M(0xd9902f),0,0,0,0.4,0.15,0.4);mk(b,G.cyl,M(0x6b3a1e),0,0.12,0,0.42,0.1,0.42);mk(b,G.hemi,M(0xe0a040),0,0.18,0,0.4,0.28,0.4);b.position.set(22.6,1.5,18);scene.add(b);burgerFly.push({m:b,t:0});
  floater('+'+Math.round(heal)+' \u2764\uFE0F  \u{1F354} POWER!',pl.x,pl.y+2.8,pl.z,'#ff8ab0',true);
  cookLine=pickR(['HEY! My burgers! \u{1F620}','Not again, rabbids!','Come back here! \u{1F354}','Those are for HUMANS!','Grr! Sneaky bunnies!']);cookT=1.6;checkGoals();save();}
@@ -678,26 +766,411 @@ function updateBurger(dt,time){for(var i=burgerFly.length-1;i>=0;i--){var f=burg
  if(cookRig){cookT-=dt;cookRig.armR.rotation.x=cookT>0?-2.6+Math.sin(time*20)*0.5:-0.2+Math.sin(time*2)*0.1;cookRig.armL.rotation.x=cookT>0?-2.6+Math.sin(time*20+1)*0.5:0;
   var cs=$('cookSay');if(cookT>0){var s=toScreen(23.9,3.6,18);cs.style.display=s.ok?'block':'none';cs.style.left=s.x+'px';cs.style.top=s.y+'px';cs.textContent=cookLine;}else cs.style.display='none';}}
 
+/* ---------- v3: INFINITE fort upgrades, add-ons, super vehicles, style shop ---------- */
+var VMAX=10;
+function BV(){var b=BL('big');return Math.min(b,3)+Math.max(0,Math.min(b-3,7))/3;}
+function VL(id){return Math.min(BL(id),8);}
+function dmgMult(){return 1+0.06*BL('statue');}
+function farmMult(){return 1+0.05*BL('farm');}
+function fortTotal(){var t=0;for(var k in S.bfort)t+=(S.bfort[k]|0);return t;}
+function fortCost(u,lvl){var c=u.base*Math.pow(1.35,Math.min(lvl,90));return Math.min(999999999,Math.max(5,Math.round(c/5)*5));}
+var FX={
+ walls:function(L){return 0.8*L/(L+4.5);},
+ lkDmg:function(L){return 6+4*L;},lkRate:function(L){return Math.min(10,1+0.5*L);},lkRange:function(L){return 38+Math.min(60,6*L);},
+ cnDmg:function(L){return 25+15*L;},cnRate:function(L){return Math.min(4,0.5+0.15*L);},cnSplash:function(L){return 3.5+Math.min(L,10)*0.5;},cnRange:function(L){return 34+Math.min(50,4*L);},
+ shield:function(L){return 120*L;},big:function(L){return 300+150*L;},
+ catDmg:function(L){return 35+22*L;},catRate:function(L){return Math.min(1.5,0.3+0.04*L);},catSplash:function(L){return 4+Math.min(L,10)*0.4;},
+ plDmg:function(L){return 5+3*L;},plRate:function(L){return Math.min(8,2+0.25*L);},
+ tpDmg:function(L){return 3+2*L;},tpRate:function(L){return Math.min(6,1.5+0.2*L);},
+ dome:function(L){return 100*L;},domeRegen:function(L){return 3+2*L;},
+ gardenB:function(L){return 2+2*L;},gardenP:function(L){return 4+2*L;},
+ antN:function(L){return Math.min(6,1+Math.floor(L/3));},antDmg:function(L){return 8+6*L;},antCd:function(L){return Math.max(0.8,2-0.05*L);},
+ trV:function(L){return 14+0.8*Math.min(L,12);},trE:function(L){return Math.min(100,25+5*L);},
+ siloN:function(L){return Math.min(6,1+Math.floor(L/4));},siloDmg:function(L){return 45+28*L;},siloCd:function(L){return Math.max(2.5,8-0.2*L);},
+ statue:function(L){return 0.06*L;},
+ moatSlow:function(L){return Math.max(0.3,1/(1+0.1*L));},moatDps:function(L){return 1+1.2*L;},
+ rodN:function(L){return Math.min(5,1+Math.floor(L/4));},rodDmg:function(L){return 40+22*L;},rodCd:function(L){return Math.max(2.2,5-0.1*L);},
+ burgerHeal:function(L){return 45+8*L;},burgerCd:function(L){return Math.max(0.4,2-0.15*L);},
+ farm:function(L){return 0.05*L;}
+};
+function r1(v){return Math.round(v*10)/10;}
+function fortStat(id,L){
+ switch(id){
+  case 'walls':return Math.round(FX.walls(L)*100)+'% less damage to the Burrow';
+  case 'lookout':return FX.lkDmg(L)+' damage zaps, '+r1(FX.lkRate(L))+' per second';
+  case 'cannon':return FX.cnDmg(L)+' boom damage, '+r1(FX.cnRate(L))+' shots/sec';
+  case 'shield':return FX.shield(L)+' shield points';
+  case 'big':return FX.big(L)+' Burrow health';
+  case 'catapult':return FX.catDmg(L)+' damage splash, '+r1(FX.catRate(L))+' flings/sec';
+  case 'plunger':return FX.plDmg(L)+' damage, '+r1(FX.plRate(L))+' plungers/sec';
+  case 'tp':return FX.tpDmg(L)+' damage + slows humans, '+r1(FX.tpRate(L))+'/sec';
+  case 'dome':return '+'+FX.dome(L)+' shield, refills '+FX.domeRegen(L)+'/sec';
+  case 'garden':return 'heals Burrow '+FX.gardenB(L)+'/sec, heals you '+FX.gardenP(L)+'/sec nearby';
+  case 'antenna':return 'zaps '+FX.antN(L)+' humans for '+FX.antDmg(L)+' each';
+  case 'tramp':return 'bounce '+r1(FX.trV(L))+' high + '+FX.trE(L)+'% Burger Power';
+  case 'silo':return FX.siloN(L)+' rockets, '+FX.siloDmg(L)+' damage each';
+  case 'statue':return '+'+Math.round(FX.statue(L)*100)+'% damage for you, vehicles & fort';
+  case 'moat':return 'humans '+Math.round((1-FX.moatSlow(L))*100)+'% slower + '+r1(FX.moatDps(L))+' dmg/sec';
+  case 'rod':return FX.rodN(L)+' lightning bolts, '+FX.rodDmg(L)+' damage each';
+  case 'burger':return 'burgers heal '+FX.burgerHeal(L)+', steal every '+r1(FX.burgerCd(L))+'s';
+  case 'farm':return '+'+Math.round(FX.farm(L)*100)+'% more coins!';
+ }return '';}
+
+/* ----- cosmetics ----- */
+var COSM={
+ paint:[{id:'sand',name:'Sandy Brown',em:'\u{1F7EB}',col:0xa86b3c,cost:0},{id:'pink',name:'Bubblegum Pink',em:'\u{1F338}',col:0xff8fc0,cost:40},{id:'sky',name:'Sky Blue',em:'\u{1F4A7}',col:0x6ec6ff,cost:40},{id:'lime',name:'Lime Green',em:'\u{1F34F}',col:0x7ddc4a,cost:60},{id:'grape',name:'Grape Purple',em:'\u{1F347}',col:0xa56bff,cost:60},{id:'gold',name:'Golden Sparkle',em:'\u2728',col:0xffd23a,glow:0x553d00,cost:150},{id:'rainbow',name:'Rainbow Burrow',em:'\u{1F308}',col:0xff8080,rainbow:true,cost:250}],
+ flag:[{id:'none',name:'No extra flag',em:'\u{1F6AB}',cost:0},{id:'carrot',name:'Carrot Flag',em:'\u{1F955}',cost:30},{id:'star',name:'Star Flag',em:'\u2B50',cost:30},{id:'heart',name:'Heart Flag',em:'\u2764\uFE0F',cost:30},{id:'smile',name:'Silly Face Flag',em:'\u{1F61C}',cost:40},{id:'rainbow',name:'Rainbow Flag',em:'\u{1F308}',cost:60},{id:'bolt',name:'Lightning Flag',em:'\u26A1',cost:60},{id:'crown',name:'Royal Flag',em:'\u{1F451}',cost:100}],
+ hat:[{id:'none',name:'No hat',em:'\u{1F430}',cost:0},{id:'party',name:'Party Hat',em:'\u{1F389}',cost:20},{id:'chef',name:'Chef Hat',em:'\u{1F468}\u200D\u{1F373}',cost:30},{id:'top',name:'Top Hat',em:'\u{1F3A9}',cost:40},{id:'cowboy',name:'Cowboy Hat',em:'\u{1F920}',cost:40},{id:'prop',name:'Propeller Beanie',em:'\u{1F681}',cost:50},{id:'pirate',name:'Pirate Hat',em:'\u{1F3F4}\u200D\u2620\uFE0F',cost:60},{id:'flower',name:'Flower Crown',em:'\u{1F33C}',cost:60},{id:'wizard',name:'Wizard Hat',em:'\u{1F9D9}',cost:70},{id:'crown',name:'Golden Crown',em:'\u{1F451}',cost:120}]
+};
+function cosById(kind,id){var L=COSM[kind];if(!L)return null;for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null;}
+var HATSPIN=[];
+function hatMesh(id){var g=new THREE.Group();var y=0.42;
+ if(id==='party'){mkR(g,G.cone,M(0xff4fa0),0,y+0.38,0,0.3,0.8,0.3,0,0,0.08);mk(g,G.sph,M(0xffe066),0,y+0.8,0,0.09);[0.25,0.5].forEach(function(h){mk(g,G.cyl,M(0xffe066),0,y+h*0.9,0,0.3*(1-h)+0.06,0.05,0.3*(1-h)+0.06);});}
+ else if(id==='chef'){mk(g,G.cyl,M(0xffffff),0,y+0.15,0,0.34,0.3,0.34);[[-0.2,0],[0.2,0],[0,0.2],[0,-0.2]].forEach(function(p){mk(g,G.sph,M(0xffffff),p[0],y+0.45,p[1],0.22);});mk(g,G.sph,M(0xffffff),0,y+0.55,0,0.26);}
+ else if(id==='top'){mk(g,G.cyl,M(0x222222),0,y+0.02,0,0.55,0.05,0.55);mk(g,G.cyl,M(0x222222),0,y+0.35,0,0.32,0.65,0.32);mk(g,G.cyl,M(0xd02040),0,y+0.12,0,0.33,0.12,0.33);}
+ else if(id==='cowboy'){mk(g,G.cyl,M(0x9a6a3a),0,y,0,0.7,0.04,0.7);mk(g,G.cyl,M(0xb98a52),0,y+0.2,0,0.3,0.4,0.3);mk(g,G.cyl,M(0x6b4a2a),0,y+0.1,0,0.31,0.08,0.31);mk(g,G.box,M(0x9a6a3a),0,y+0.4,0,0.5,0.06,0.2);}
+ else if(id==='prop'){mk(g,G.hemi,M(0x3b82f6),0,y-0.05,0,0.4,0.35,0.4);mk(g,G.cyl,M(0xff4f4f),0,y+0.28,0,0.03,0.25,0.03);var pr=new THREE.Group();pr.position.set(0,y+0.42,0);g.add(pr);mk(pr,G.box,M(0xffd23a),0,0,0,0.9,0.03,0.12);mk(pr,G.box,M(0xff4fa0),0,0,0,0.12,0.03,0.9);HATSPIN.push(pr);}
+ else if(id==='pirate'){mk(g,G.hemi,M(0x222222),0,y-0.02,0,0.5,0.4,0.5);mk(g,G.box,M(0x222222),0,y+0.0,0,1.05,0.05,0.45);mk(g,G.cyl,MB(0xffffff),0,y+0.22,0.47,0.12,0.03,0.12).rotation.x=PI/2;}
+ else if(id==='flower'){for(var i=0;i<8;i++){var a=i/8*PI*2;mk(g,G.sph,M([0xff6fa5,0xffd23a,0xffffff,0x9b6bff][i%4]),Math.sin(a)*0.34,y-0.02,Math.cos(a)*0.34,0.11);mk(g,G.sph,M(0x3cb043),Math.sin(a+0.4)*0.34,y-0.03,Math.cos(a+0.4)*0.34,0.07);}}
+ else if(id==='wizard'){mk(g,G.cyl,M(0x5b3ab0),0,y,0,0.62,0.05,0.62);mkR(g,G.cone,M(0x6b46d0),0,y+0.55,0,0.36,1.1,0.36,0,0,0.15);mk(g,G.sph,MB(0xffe066),0.08,y+1.12,0,0.08);mk(g,G.cyl,M(0xffd23a),0,y+0.1,0,0.37,0.08,0.37);}
+ else if(id==='crown'){mk(g,G.cyl,M(0xffd23a),0,y+0.08,0,0.34,0.2,0.34);for(var k=0;k<5;k++){var an=k/5*PI*2;mk(g,G.cone,M(0xffd23a),Math.sin(an)*0.28,y+0.3,Math.cos(an)*0.28,0.08,0.25,0.08);mk(g,G.sph,MB([0xff3a7a,0x3af0ff,0x7dff9a][k%3]),Math.sin(an)*0.34,y+0.12,Math.cos(an)*0.34,0.05);}}
+ g.userData.isHat=true;return g;}
+function wearHat(head){if(!head)return;for(var i=head.children.length-1;i>=0;i--){if(head.children[i].userData&&head.children[i].userData.isHat)head.remove(head.children[i]);}
+ var id=S.cos&&S.cos.hat;if(id&&id!=='none'){var h=hatMesh(id);shadowAll(h);head.add(h);}}
+function flagTex(id){var c=document.createElement('canvas');c.width=256;c.height=160;var x=c.getContext('2d');
+ function star(cx,cy,R,r,col){x.fillStyle=col;x.beginPath();for(var i=0;i<10;i++){var a=-PI/2+i*PI/5,rr2=i%2?r:R;x.lineTo(cx+Math.cos(a)*rr2,cy+Math.sin(a)*rr2);}x.closePath();x.fill();}
+ if(id==='carrot'){x.fillStyle='#bfe9ff';x.fillRect(0,0,256,160);x.fillStyle='#ff8a1f';x.beginPath();x.moveTo(60,60);x.lineTo(200,100);x.lineTo(60,140);x.closePath();x.fill();x.fillStyle='#3cb043';x.beginPath();x.ellipse(52,78,34,14,-0.5,0,7);x.fill();x.beginPath();x.ellipse(48,112,34,14,0.5,0,7);x.fill();}
+ else if(id==='star'){x.fillStyle='#3b5bdb';x.fillRect(0,0,256,160);star(128,82,64,28,'#ffe066');}
+ else if(id==='heart'){x.fillStyle='#ffd1e3';x.fillRect(0,0,256,160);x.fillStyle='#e8284a';x.beginPath();x.moveTo(128,135);x.bezierCurveTo(20,70,70,10,128,55);x.bezierCurveTo(186,10,236,70,128,135);x.fill();}
+ else if(id==='smile'){x.fillStyle='#ffe066';x.fillRect(0,0,256,160);x.fillStyle='#222';x.beginPath();x.arc(90,60,12,0,7);x.fill();x.beginPath();x.arc(166,60,12,0,7);x.fill();x.strokeStyle='#222';x.lineWidth=10;x.beginPath();x.arc(128,85,46,0.2,PI-0.2);x.stroke();x.fillStyle='#ff6f91';x.beginPath();x.ellipse(128,128,16,18,0,0,PI);x.fill();}
+ else if(id==='rainbow'){['#ff3b3b','#ff9a1f','#ffe066','#3ad16b','#3b82f6','#9b6bff'].forEach(function(cl,i){x.fillStyle=cl;x.fillRect(0,i*27,256,28);});}
+ else if(id==='bolt'){x.fillStyle='#1f2540';x.fillRect(0,0,256,160);x.fillStyle='#ffe066';x.beginPath();x.moveTo(150,10);x.lineTo(70,92);x.lineTo(122,92);x.lineTo(96,150);x.lineTo(190,64);x.lineTo(136,64);x.closePath();x.fill();}
+ else {x.fillStyle='#7a2ff7';x.fillRect(0,0,256,160);x.fillStyle='#ffd23a';x.beginPath();x.moveTo(50,120);x.lineTo(50,50);x.lineTo(90,86);x.lineTo(128,36);x.lineTo(166,86);x.lineTo(206,50);x.lineTo(206,120);x.closePath();x.fill();x.fillStyle='#ff3a7a';x.beginPath();x.arc(128,84,9,0,7);x.fill();}
+ x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=8;x.strokeRect(4,4,248,152);
+ var t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+function applyPaint(){var hm=BURROW.hill&&BURROW.hill.children[0];if(!hm||!hm.material)return;var p=cosById('paint',S.cos.paint)||COSM.paint[0];
+ if(!hm.userData.ownMat){hm.material=hm.material.clone();hm.userData.ownMat=1;}
+ hm.material.color.set(p.col);if(hm.material.emissive)hm.material.emissive.set(p.glow||0);}
+function applyCosmetics(){applyPaint();wearHat(rab.head);}
+
+/* ----- add-on visuals ----- */
+var AD={cat:null,plg:null,tp:null,ant:null,dome:null,aura:null,stars:null,coin:null,tramp:null,tpad:null,trampBase:null,moat:null,rod:null,garden:null,flagM:null};
+var ADT={cat:0,plg:0,tp:0,ant:0,silo:0,rod:0,tramp:0,moatT:0};
+var BOLTS=[];
+var MOAT={r0:14,r1:34};
+function resetAddonRefs(){AD.cat=AD.plg=AD.tp=AD.ant=AD.dome=AD.aura=AD.stars=AD.coin=AD.tramp=AD.tpad=AD.moat=AD.rod=AD.garden=null;}
+function buildAddons(U){
+ var tot=fortTotal();
+ // glow ring + orbiting stars: the fort glows more as it grows (visual caps at about 60 total levels)
+ var gl=Math.min(1,tot/60);
+ if(tot>=4){var rm=new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:0.12+0.35*gl,depthWrite:false,side:THREE.DoubleSide});
+  var ring=new THREE.Mesh(new THREE.RingGeometry(1,1.12,48),rm);ring.geometry.userData.own=true;ring.rotation.x=-PI/2;ring.position.set(0,0.12,-3);var rs=16+6*gl+0.6*BV();ring.scale.set(rs,rs,1);U.add(ring);AD.aura=ring;
+  var ring2=new THREE.Mesh(new THREE.RingGeometry(1,1.06,48),rm);ring2.geometry.userData.own=true;ring2.rotation.x=-PI/2;ring2.position.set(0,0.13,-3);ring2.scale.set(rs*0.82,rs*0.82,1);U.add(ring2);}
+ var ns=Math.min(12,Math.floor(tot/5));
+ if(ns>0){var sg=new THREE.Group();sg.position.set(0,13+0.6*BV(),-2);U.add(sg);AD.stars=sg;for(var s=0;s<ns;s++){var a=s/ns*PI*2;var st=mk(sg,G.cone,MB(s%2?0xffe066:0xfff3a0),Math.sin(a)*(9+BV()*0.5),Math.sin(a*3)*1.2,Math.cos(a)*(9+BV()*0.5),0.5,0.9,0.5);st.rotation.z=a;mk(sg,G.cone,MB(0xffe066),st.position.x,st.position.y,st.position.z,0.5,0.9,0.5).rotation.z=a+PI;}}
+ // extra cosmetic flag
+ var fid=S.cos.flag;if(fid&&fid!=='none'){var big=BV();var fg=new THREE.Group();fg.position.set(-3.8*(1+0.12*big),4.9*(1+0.08*big),0.6);U.add(fg);
+  mk(fg,G.cyl,M(0x8a6a4a),0,2.6,0,0.1,5.2,0.1);mk(fg,G.sph,M(0xffd23a),0,5.3,0,0.2);
+  var fm=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2),new THREE.MeshBasicMaterial({map:flagTex(fid),side:THREE.DoubleSide}));fm.position.set(1.7,4.3,0);fg.add(fm);AD.flagM=fm;}
+ var cl;
+ // Carrot Catapult
+ if((cl=BL('catapult'))>0){var vl=VL('catapult'),k=1+0.07*vl;var c=new THREE.Group();c.position.set(-5,0,-16);U.add(c);
+  mk(c,G.box,M(0x8a5a2a),0,0.6*k,0,3*k,0.5*k,3.6*k);
+  [[-1.7,-1.4],[1.7,-1.4],[-1.7,1.4],[1.7,1.4]].forEach(function(p){mkR(c,G.cyl,M(0x4a3018),p[0]*k,0.7*k,p[1]*k,0.7*k,0.3,0.7*k,0,0,PI/2);});
+  var h=new THREE.Group();h.position.set(0,1.1*k,0);c.add(h);AD.cat=h;
+  mk(h,G.box,M(0x6b4a2a),0,0.8*k,-0.4*k,0.35*k,1.6*k,0.35*k);
+  mkR(h,G.box,M(0xb07a3a),0,1.7*k,0.7*k,0.3*k,0.3*k,3.6*k,0.5,0,0);
+  mk(h,G.hemi,M(0x6b4a2a),0,2.6*k,2.0*k,0.9*k,0.7*k,0.9*k);carrot(h,0,2.9*k,2.0*k,0.45*k,0);
+  for(var q=0;q<Math.min(vl,4);q++)carrot(c,-1.2+q*0.8,0.9*k,-2.3*k,0.28*k,0.1);
+  shadowAll(c);}
+ // Plunger Turret
+ if((cl=BL('plunger'))>0){var vp=VL('plunger'),kp=1+0.07*vp;var pg=new THREE.Group();pg.position.set(19,0,-10);U.add(pg);
+  mk(pg,G.cyl,M(0x555a66),0,0.6*kp,0,1.5*kp,1.2*kp,1.5*kp);mk(pg,G.sph,M(0xd23a3a),0,1.5*kp,0,0.9*kp);
+  var ph=new THREE.Group();ph.position.set(0,1.7*kp,0);pg.add(ph);AD.plg=ph;
+  mkR(ph,G.cyl,M(0x333333),0,0.1,1.1*kp,0.3*kp,1.5*kp,0.3*kp,PI/2,0,0);mkR(ph,G.cone,M(0xd23a3a),0,0.1,2.0*kp,0.75*kp,0.7*kp,0.75*kp,-PI/2,0,0);
+  mkR(ph,G.cyl,M(0xb07a3a),0,0.1,1.8*kp,0.08,1.6*kp,0.08,PI/2,0,0);
+  for(var m2=1;m2<Math.min(vp,3)+1;m2++)mkR(ph,G.cyl,M(0x333333),m2%2?0.5*kp:-0.5*kp,0.1+0.3*m2,1.0*kp,0.2*kp,1.2*kp,0.2*kp,PI/2,0,0);
+  shadowAll(pg);}
+ // Toilet-Paper Launcher
+ if((cl=BL('tp'))>0){var vt=VL('tp'),kt=1+0.07*vt;var tg=new THREE.Group();tg.position.set(-22,0,-14);U.add(tg);
+  mk(tg,G.box,M(0xf4f4ee),0,0.5*kt,0,2.4*kt,1*kt,2.4*kt);mk(tg,G.cyl,M(0x7ad0ff),0,1.1*kt,0,1.1*kt,0.3,1.1*kt);
+  var th=new THREE.Group();th.position.set(0,1.6*kt,0);tg.add(th);AD.tp=th;
+  mkR(th,G.cyl,M(0xc0c8d0),0,0.1,1.0*kt,0.55*kt,1.8*kt,0.55*kt,PI/2,0,0);mkR(th,G.tor,M(0xffffff),0,0.1,1.9*kt,0.6*kt,0.6*kt,0.6*kt,0,0,0);
+  mkR(th,G.cyl,M(0xffffff),0,0.95*kt,-0.2,0.7*kt,0.9*kt,0.7*kt,0,0,PI/2);mkR(th,G.cyl,M(0xd8d8d0),0,0.95*kt,-0.2,0.28*kt,0.95*kt,0.28*kt,0,0,PI/2);
+  for(var z=0;z<Math.min(2+vt,6);z++)mkR(th,G.box,M(0xffffff),0.3*Math.sin(z*2),1.2*kt+z*0.35,-0.6-z*0.2,0.5,0.04,0.6,0.4,z,0.3);
+  shadowAll(tg);}
+ // Laser Antenna
+ if((cl=BL('antenna'))>0){var va=VL('antenna');var an2=new THREE.Group();an2.position.set(22,0,2);U.add(an2);var mh=6+0.6*va;
+  mk(an2,G.cyl,M(0x8a95a1),0,mh/2,0,0.25,mh,0.25);mk(an2,G.cyl,M(0x555a66),0,0.4,0,1.2,0.8,1.2);
+  var dish=new THREE.Group();dish.position.set(0,mh,0);an2.add(dish);AD.ant=dish;
+  mkR(dish,G.hemi,M(0xdfe6ee),0,0.3,0.3,1.4+0.1*va,0.8,1.4+0.1*va,PI/2.6,0,0);mk(dish,G.sph,MB(0x3af0ff),0,0.7,0.9,0.28+0.02*va);mkR(dish,G.cyl,M(0x555a66),0,0.6,0.55,0.07,0.9,0.07,PI/2.6,0,0);
+  mk(an2,G.sph,MB(0xff4f4f),0.3,mh+1.5,0,0.14);
+  shadowAll(an2);}
+ // Spring Trampoline Pad
+ if((cl=BL('tramp'))>0){var vr=VL('tramp'),R=3+0.12*vr;var tr=new THREE.Group();tr.position.set(8,0,-22);U.add(tr);AD.tramp=tr;AD.trampR=R;
+  mk(tr,G.cyl,M(0xe53935),0,0.35,0,R,0.45,R);var topm=mk(tr,G.cyl,M(0x3ab0ff),0,0.62,0,R*0.82,0.12,R*0.82);AD.tpad=topm;
+  for(var sp=0;sp<8;sp++){var sa=sp/8*PI*2;mk(tr,G.cyl,M(0xcfd8dc),Math.sin(sa)*R*0.95,0.18,Math.cos(sa)*R*0.95,0.1,0.35,0.1);}
+  mk(tr,G.tor,MB(0xffe066),0,0.7,0,R*0.55,R*0.55,0.05).rotation.x=PI/2;
+  shadowAll(tr);}
+ // Rocket Silo
+ if((cl=BL('silo'))>0){var vs=VL('silo');var sl=new THREE.Group();sl.position.set(-24,0,4);U.add(sl);var sh2=5+0.5*vs;
+  mk(sl,G.cyl,M(0xdfe6ee),0,sh2/2,0,2.2,sh2,2.2);for(var b2=0;b2<4;b2++)mk(sl,G.cyl,M(0xe53935),0,0.8+b2*(sh2/4.2),0,2.22,0.55,2.22);
+  mk(sl,G.cyl,M(0x333333),0,sh2+0.05,0,2.0,0.2,2.0);mkR(sl,G.cone,M(0xe53935),0,sh2+1.3,0,0.8,2.2,0.8,0,0,0);mk(sl,G.cyl,M(0xdfe6ee),0,sh2+0.55,0,0.8,1.1,0.8);
+  for(var f=0;f<3;f++){var fa=f/3*PI*2;mk(sl,G.box,M(0xe53935),Math.sin(fa)*0.9,sh2+0.2,Math.cos(fa)*0.9,0.1,0.8,0.5).rotation.y=fa;}
+  shadowAll(sl);}
+ // Giant Rabbid Statue (glows gold at higher levels)
+ if((cl=BL('statue'))>0){var vq=VL('statue');var stt=new THREE.Group();stt.position.set(26,0,-18);U.add(stt);var ks=1.5+0.17*vq;
+  mk(stt,G.box,M(0x9aa5b1),0,0.8,0,4.2,1.6,4.2);mk(stt,G.box,M(0xb8c2cc),0,1.7,0,3.4,0.3,3.4);
+  var sr=makeRabbid();sr.g.scale.setScalar(ks);sr.g.position.y=1.8;stt.add(sr.g);sr.armL.rotation.z=2.6;sr.armR.rotation.z=-2.6;sr.armR.rotation.x=0;sr.armL.rotation.x=0;sr.g.rotation.y=PI;
+  sr.g.traverse(function(o){if(o.isMesh&&o.material&&o.material.isMeshToonMaterial){o.material=o.material.clone();o.material.color.lerp(new THREE.Color(0xffd23a),Math.min(0.85,vq*0.11));}});
+  var halo=mkR(stt,G.tor,MB(0xffe066),0,1.8+2.9*ks,0,0.8*ks,0.8*ks,0.8*ks,PI/2,0,0);halo.scale.z=0.15;
+  wearHat(sr.head);shadowAll(stt);}
+ // Honey Moat
+ if((cl=BL('moat'))>0){var hm=new THREE.MeshBasicMaterial({color:0xf2a900,transparent:true,opacity:0.42,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  var mr=new THREE.Mesh(new THREE.RingGeometry(MOAT.r0,MOAT.r1,64,1,0.05,PI-0.1),hm);mr.geometry.userData.own=true;mr.rotation.x=-PI/2;mr.position.set(0,0.07,0);U.add(mr);AD.moat=mr;
+  var bm=MB(0xffd966,0.8);for(var bb=0;bb<14+Math.min(cl,8)*3;bb++){var ba=0.2+Math.random()*(PI-0.4),br=MOAT.r0+2+Math.random()*(MOAT.r1-MOAT.r0-4);mk(U,G.sph,bm,Math.cos(ba)*br,0.12,-Math.sin(ba)*br,0.3+Math.random()*0.5,0.12,0.3+Math.random()*0.5);}}
+ // Lightning Rod
+ if((cl=BL('rod'))>0){var vd=VL('rod');var rd=new THREE.Group();rd.position.set(-20,0,14);U.add(rd);var rh=9+vd;
+  mk(rd,G.cyl,M(0x555a66),0,0.4,0,1.4,0.8,1.4);mk(rd,G.cyl,M(0xb0b8c2),0,rh/2,0,0.18,rh,0.18);mk(rd,G.cone,M(0xffd23a),0,rh+0.6,0,0.3,1.4,0.3);mk(rd,G.sph,MB(0xfff27a),0,rh+1.5,0,0.45+0.04*vd);
+  mkR(rd,G.tor,MB(0xfff27a),0,rh+1.5,0,0.9+0.05*vd,0.9+0.05*vd,0.9,0,0,0);
+  AD.rod=rd;shadowAll(rd);}
+ // Bubble Shield Dome
+ if((cl=BL('dome'))>0){var vb=VL('dome');var dm=new THREE.MeshBasicMaterial({color:0x7fd8ff,transparent:true,opacity:0.16,depthWrite:false,side:THREE.DoubleSide});
+  AD.dome=mk(U,G.sph,dm,0,0,-3,13+0.9*vb,9+0.7*vb,13+0.9*vb);
+  for(var bu=0;bu<6;bu++){mk(U,G.sph,MB(0xffffff,0.5),Math.sin(bu*1.1)*(9+vb),6+(bu%3)*2,Math.cos(bu*1.1)*(9+vb)-3,0.35+0.1*(bu%3));}}
+ // Healing Carrot Garden
+ if((cl=BL('garden'))>0){var vg=VL('garden');var gd=new THREE.Group();gd.position.set(-12,0,6);U.add(gd);
+  mk(gd,G.box,M(0x6b4a2a),0,0.2,0,9,0.4,5.5);mk(gd,G.box,M(0x8a5a2a),0,0.45,0,9.6,0.2,6.1).scale.y=0.1;
+  var cnt=Math.min(18,5+vg*2);for(var ci=0;ci<cnt;ci++){var gx=-3.6+(ci%6)*1.45,gz=-1.6+Math.floor(ci/6)*1.6;mk(gd,G.cone,M(0x3cb043),gx,0.9,gz,0.35,0.9,0.35);mk(gd,G.cone,M(0x4cd04a),gx+0.2,0.8,gz,0.2,0.7,0.2).rotation.z=-0.4;mk(gd,G.sph,M([0xff6fa5,0xffd23a,0xffffff][ci%3]),gx,1.45,gz+0.2,0.17);}
+  var gm=new THREE.MeshBasicMaterial({color:0x7dff9a,transparent:true,opacity:0.18,depthWrite:false,side:THREE.DoubleSide});
+  var gr=new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.1,32),gm);gr.geometry.userData.own=true;gr.scale.set(12,1,12);gr.position.set(0,0.08,0);gd.add(gr);AD.garden=gr;
+  mk(gd,G.sph,MB(0xff7aa8),0,3.2+0.1*vg,0,0.35+0.03*vg);shadowAll(gd);}
+ // Golden Carrot Farm
+ if((cl=BL('farm'))>0){var vf=VL('farm');var fm2=new THREE.Group();fm2.position.set(14,0,12);U.add(fm2);
+  mk(fm2,G.box,M(0x6b4a2a),0,0.2,0,7,0.4,4.6);var gc=3+vf*2;for(var fi=0;fi<gc;fi++){var fx=-2.6+(fi%5)*1.3,fz=-1.2+Math.floor(fi/5)*1.4;mkR(fm2,G.cone,M(0xffd23a),fx,0.8,fz,0.38,1.1,0.38,PI,0,0);mk(fm2,G.cone,M(0x3cb043),fx,1.55,fz,0.18,0.5,0.18);}
+  mk(fm2,G.cyl,M(0x8a6a4a),0,2.8,-2.8,0.1,5.6,0.1);var coin=mkR(fm2,G.cyl,MB(0xffd23a),0,5.9,-2.8,0.8+0.05*vf,0.12,0.8+0.05*vf,PI/2,0,0);AD.coin=coin;
+  shadowAll(fm2);}
+ // Burger Shop Expansion (second stand next to the Burger Shop)
+ if((cl=BL('burger'))>0){var vh=VL('burger');var bg=new THREE.Group();bg.position.set(22,0,-30);U.add(bg);
+  mk(bg,G.box,M(0xf4f4ee),0,0.9,0,3.6,1.8,2);mk(bg,G.box,M(0xe8341c),0,2.7,0,4.2,0.25,2.6);for(var st2=0;st2<4;st2++)mk(bg,G.box,M(0xffffff),-1.5+st2*1.0,2.72,0,0.5,0.27,2.62);
+  mk(bg,G.cyl,M(0x8a6a4a),-1.9,1.5,-1,0.1,3,0.1);mk(bg,G.cyl,M(0x8a6a4a),1.9,1.5,-1,0.1,3,0.1);
+  var bs2=1+0.12*vh;mk(bg,G.cyl,M(0x8a6a4a),0,5,0.8,0.12,5,0.12);
+  var big2=new THREE.Group();big2.position.set(0,6.2*bs2*0.9+0.6,0.8);bg.add(big2);big2.scale.setScalar(bs2);
+  mk(big2,G.hemi,M(0xe0a040),0,0.35,0,1.6,0.9,1.6);mk(big2,G.cyl,M(0x6b3a1e),0,0.25,0,1.62,0.3,1.62);mk(big2,G.cyl,M(0x3cb043),0,0.05,0,1.7,0.1,1.7);mk(big2,G.cyl,M(0xffd23a),0,-0.1,0,1.65,0.12,1.65);mk(big2,G.hemi,M(0xd9902f),0,-0.2,0,1.6,0.5,1.6).rotation.x=PI;
+  sign(bg,'\u{1F354} MORE BURGERS','#ff8a1f','#ffffff',0,1.3,-1.05,3.4,0.8,PI);
+  shadowAll(bg);}
+}
+function resetAddons(){}
+
+/* ----- add-on behaviour ----- */
+function lob(sx,sy,sz,tx,ty,tz,spd,grav,o){var d=Math.hypot(tx-sx,tz-sz)||1;var T=Math.max(0.3,d/spd);o.team='r';o.x=sx;o.y=sy;o.z=sz;o.vx=(tx-sx)/T;o.vz=(tz-sz)/T;o.vy=(ty-sy)/T+0.5*grav*T;o.grav=grav;o.life=T+1.5;return spawnProj(o);}
+function direct(sx,sy,sz,t,spd,o){var tx=t.x,ty=t.y+t.t.h+0.4,tz=t.z;var dx=tx-sx,dy=ty-sy,dz=tz-sz,L=Math.hypot(dx,dy,dz)||1;o.team='r';o.x=sx;o.y=sy;o.z=sz;o.vx=dx/L*spd;o.vy=dy/L*spd;o.vz=dz/L*spd;o.life=L/spd+0.4;return spawnProj(o);}
+function aliveEnemies(maxd,x,z){var L=[];for(var i=0;i<E.length;i++){var e=E[i];if(e.dead)continue;if(maxd&&Math.hypot(e.x-x,e.z-z)>maxd)continue;L.push(e);}return L;}
+function turn(h,x,z,tx,tz,dt,sp){h.rotation.y+=angDiff(h.rotation.y,Math.atan2(tx-x,tz-z))*Math.min(1,dt*sp);}
+function enemySlow(e,dt){var m=1;if(e.slowT>0){e.slowT-=dt;m*=0.5;}
+ var L=BL('moat');if(L>0&&!e.t.fly){var d=Math.hypot(e.x-BURROW.x,e.z-BURROW.z);if(d>MOAT.r0&&d<MOAT.r1&&e.z<BURROW.z+2){m*=FX.moatSlow(L);e.moatT=(e.moatT||0)+dt;if(e.moatT>=0.5){e.moatT-=0.5;hitEnemy(e,FX.moatDps(L)*0.5);}}}
+ return m;}
+function bolt(x,z,y){var m=mk(scene,G.cyl,MB(0xfff27a),x,30+y*0.5,z,0.28,30,0.28);BOLTS.push({m:m,t:0.2});}
+function updateAddons(dt,time){
+ if(AD.stars)AD.stars.rotation.y+=dt*0.6;if(AD.coin)AD.coin.rotation.z+=dt*2.5;
+ if(AD.aura)AD.aura.material.opacity=Math.max(0.1,AD.aura.material.opacity*0+0.14+0.34*Math.min(1,fortTotal()/60)+Math.sin(time*2)*0.04);
+ for(var hs=HATSPIN.length-1;hs>=0;hs--){var hp=HATSPIN[hs];if(!hp.parent){HATSPIN.splice(hs,1);continue;}hp.rotation.y+=dt*14;}
+ if(S.cos.paint==='rainbow'){var hm=BURROW.hill&&BURROW.hill.children[0];if(hm&&hm.material&&hm.userData.ownMat)hm.material.color.setHSL((time*0.12)%1,0.75,0.62);}
+ if(AD.garden)AD.garden.material.opacity=0.14+Math.sin(time*2.5)*0.05;
+ if(AD.dome&&BURROW.shieldMax>0){var sf=BURROW.shield/BURROW.shieldMax;AD.dome.material.opacity=0.06+0.2*sf+Math.sin(time*2)*0.02;AD.dome.visible=sf>0.02;}
+ for(var bi=BOLTS.length-1;bi>=0;bi--){var b=BOLTS[bi];b.t-=dt;b.m.scale.x=b.m.scale.z=0.28*Math.max(0.2,b.t/0.2);if(b.t<=0){scene.remove(b.m);BOLTS.splice(bi,1);}}
+ if(!started||shopOpen)return;
+ var L;
+ // Trampoline (works any time)
+ ADT.tramp-=dt;if(AD.tramp&&(L=BL('tramp'))>0){var tx=AD.tramp.position.x,tz=BURROW.z+AD.tramp.position.z;
+  if(pl.dead<=0&&ADT.tramp<=0&&pl.y<0.7&&Math.hypot(pl.x-tx,pl.z-tz)<AD.trampR){pl.vy=FX.trV(L);pl.onGround=false;ADT.tramp=0.8;pl.energy=Math.max(pl.energy,FX.trE(L));sfx.jump();puff(pl.x,0.6,pl.z,0x3ab0ff,8,4,0.2,0.4);AD.tramp.userData.sq=0.3;}
+  var sq=AD.tramp.userData.sq||0;if(sq>0){AD.tramp.userData.sq=sq-dt;AD.tpad.scale.y=1+Math.sin(sq*30)*0.6;}else AD.tpad.scale.y=1;}
+ // Healing garden heals you any time
+ if(AD.garden&&(L=BL('garden'))>0&&pl.dead<=0){var gx=-12,gz=BURROW.z+6;if(Math.hypot(pl.x-gx,pl.z-gz)<12&&pl.hp<pl.maxHp)pl.hp=Math.min(pl.maxHp,pl.hp+FX.gardenP(L)*dt);}
+ if(!W.active)return;
+ var bx=BURROW.x,bz=BURROW.z,tgt,i;
+ if((L=BL('garden'))>0&&BURROW.hp>0)BURROW.hp=Math.min(BURROW.maxHp,BURROW.hp+FX.gardenB(L)*dt);
+ if((L=BL('dome'))>0&&BURROW.shieldMax>0&&BURROW.hp>0)BURROW.shield=Math.min(BURROW.shieldMax,BURROW.shield+FX.domeRegen(L)*dt);
+ var dm=dmgMult();
+ if(AD.cat&&(L=BL('catapult'))>0){var cx=-5,cz=bz-16;tgt=nearestEnemy(cx,2,cz,85);if(tgt){turn(AD.cat,cx,cz,tgt.x,tgt.z,dt,4);ADT.cat-=dt;if(ADT.cat<=0){ADT.cat=1/FX.catRate(L);var n=1+Math.min(3,Math.floor(L/10));for(i=0;i<n;i++)lob(cx,3.5,cz,tgt.x+frnd(-2,2),tgt.y+0.5,tgt.z+frnd(-2,2),30,16,{shape:'mega',col:0xff8a1f,size:0.55,dmg:FX.catDmg(L)*dm,splash:FX.catSplash(L),r:0.7});sfx.shoot(5);}}}
+ if(AD.plg&&(L=BL('plunger'))>0){var px=19,pz=bz-10;tgt=nearestEnemy(px,2,pz,48);if(tgt){turn(AD.plg,px,pz,tgt.x,tgt.z,dt,6);ADT.plg-=dt;if(ADT.plg<=0){ADT.plg=1/FX.plRate(L);direct(px,2.4,pz,tgt,58,{shape:'plunger',dmg:FX.plDmg(L)*dm,r:0.45});sfx.ashoot();}}}
+ if(AD.tp&&(L=BL('tp'))>0){var qx=-22,qz=bz-14;tgt=nearestEnemy(qx,2,qz,52);if(tgt){turn(AD.tp,qx,qz,tgt.x,tgt.z,dt,6);ADT.tp-=dt;if(ADT.tp<=0){ADT.tp=1/FX.tpRate(L);direct(qx,2.4,qz,tgt,46,{shape:'roll',dmg:FX.tpDmg(L)*dm,r:0.6,slow:true});sfx.ashoot();}}}
+ if(AD.ant&&(L=BL('antenna'))>0){var ax=22,az=bz+2;ADT.ant-=dt;AD.ant.rotation.y+=dt*(ADT.ant>0?1.5:4);if(ADT.ant<=0){var ls=aliveEnemies(80,ax,az);if(ls.length){ADT.ant=FX.antCd(L);ls.sort(function(a,b){return Math.hypot(a.x-ax,a.z-az)-Math.hypot(b.x-ax,b.z-az);});var nz=Math.min(FX.antN(L),ls.length);for(i=0;i<nz;i++)direct(ax,9+0.6*VL('antenna'),az,ls[i],130,{shape:'laser',col:0x3af0ff,dmg:FX.antDmg(L)*dm,r:0.5});sfx.shoot(3);}}}
+ if((L=BL('silo'))>0){ADT.silo-=dt;if(ADT.silo<=0){var lr=aliveEnemies(130,0,0);if(lr.length){ADT.silo=FX.siloCd(L);var nr=Math.min(FX.siloN(L),lr.length);for(i=0;i<nr;i++){var t2=lr.splice(Math.floor(Math.random()*lr.length),1)[0];lob(-24,6+0.5*VL('silo'),bz+4,t2.x,t2.y+0.5,t2.z,40,12,{shape:'rocket',dmg:FX.siloDmg(L)*dm,splash:6,r:0.7});}sfx.boom();puff(-24,8,bz+4,0xdddddd,8,4,0.5,0.8);}}}
+ if((L=BL('rod'))>0){ADT.rod-=dt;if(ADT.rod<=0){var rl=aliveEnemies(0,0,0);if(rl.length){ADT.rod=FX.rodCd(L);rl.sort(function(a,b){return (b.t.boss?1e6:0)+b.hp-((a.t.boss?1e6:0)+a.hp);});var nb=Math.min(FX.rodN(L),rl.length);for(i=0;i<nb;i++){var t3=rl[i];bolt(t3.x,t3.z,t3.y);hitEnemy(t3,FX.rodDmg(L)*dm);puff(t3.x,t3.y+1,t3.z,0xfff27a,8,5,0.3,0.4);explodeAt(t3.x,t3.y+1,t3.z,3,FX.rodDmg(L)*dm*0.5,'r');}puff(-20,11+VL('rod'),bz+14,0xfff27a,6,3,0.3,0.3);}}}
+}
+applyCosmetics();
+
+/* ---------- v2: RABBID BURROW fort upgrades + self-upgrading HUMAN FORT ---------- */
+function disposeGroup(g){while(g.children.length){var c=g.children[0];g.remove(c);c.traverse(function(o){if(o.isMesh&&o.geometry&&o.geometry.userData&&o.geometry.userData.own)o.geometry.dispose();});}}
+function carrot(par,x,y,z,s,tilt){var c=new THREE.Group();c.position.set(x,y,z);c.rotation.z=tilt||0;par.add(c);
+ mkR(c,G.cone,M(0xff8a1f),0,1.3*s,0,0.55*s,2.6*s,0.55*s,PI,0,0);
+ for(var i=0;i<3;i++)mkR(c,G.cone,M(0x3cb043),(i-1)*0.22*s,2.95*s,0,0.14*s,0.9*s,0.14*s,0,0,(i-1)*0.45);return c;}
+
+/* ----- burrow stats ----- */
+function BL(id){return S.bfort[id]|0;}
+function burrowMaxHp(){return FX.big(BL('big'));}
+function burrowShieldMax(){return FX.shield(BL('shield'))+FX.dome(BL('dome'));}
+var bCannon={cd:0,head:null,bar:null},bLook={cd:0,head:null,rotors:[]};
+function resetBurrowHp(full){BURROW.maxHp=burrowMaxHp();BURROW.shieldMax=burrowShieldMax();if(full){BURROW.hp=BURROW.maxHp;BURROW.shield=BURROW.shieldMax;}}
+function buildBurrowUpgrades(){
+ disposeGroup(BURROW.up);bCannon.head=null;bLook.head=null;resetAddonRefs();
+ var big=BV(),bs=1+0.12*big;BURROW.hill.scale.set(bs,1+0.08*big,bs);
+ var cw=7.5*bs,cd=6.5*bs;BURROW.col.x0=-cw;BURROW.col.x1=cw;BURROW.col.z0=55-cd;BURROW.col.z1=55+cd;
+ var U=BURROW.up;var nw=Math.min(big,3);
+ // Bigger Burrow extras: windows, flag, and side rooms that keep growing (up to a sensible visual cap)
+ for(var w=0;w<nw;w++){var wx=[-5,5,0][w];mk(U,G.cyl,M(0xffe08a),wx,2.2+1.2*nw*0.3,(w===2?-8.3:-(7.2-Math.abs(wx)*0.35))*bs).scale.set(0.7,0.1,0.7);U.children[U.children.length-1].rotation.x=PI/2;}
+ if(big>=2){mk(U,G.cyl,M(0x8a6a4a),-5,6*bs,0,0.12,6,0.12);mk(U,G.box,M(0x3cb043),-6.3,8.2*bs,0,2.6,1.6,0.1);}
+ var pc=(cosById('paint',S.cos.paint)||COSM.paint[0]).col;
+ for(var rm=0;rm<Math.min(Math.max(0,big-3),6);rm++){var sd=rm%2?1:-1,rx=sd*(10.5+Math.floor(rm/2)*2.6)*bs;mk(U,G.hemi,M(pc),rx,0,3+Math.floor(rm/2)*1.5,3.2,2.4,3.2);mk(U,G.cyl,M(0xffe08a),rx,1.3,3+Math.floor(rm/2)*1.5-2.9,0.6,0.08,0.6).rotation.x=PI/2;}
+ // Carrot Walls: an arc of giant carrots on the desert side (skips the tent)
+ var wl=BL('walls');
+ if(wl>0){var vw=Math.min(wl,8),n=6+4*vw,R=12.5+bs*1.5,cs=0.8+0.3*Math.min(wl,4);
+  for(var i=0;i<n;i++){var a=-1.3+(i+0.5)/n*2.6;var x=Math.sin(a)*R,z=-Math.cos(a)*R*0.85;if(Math.hypot(x+14,z+7)<6.5)continue;
+     carrot(U,x,0,z,cs,Math.sin(a)*0.12);}
+  for(var j=0;j<=n;j++){var a2=-1.3+(j)/n*2.6;var x2=Math.sin(a2)*R,z2=-Math.cos(a2)*R*0.85;if(Math.hypot(x2+14,z2+7)<6.5)continue;mkR(U,G.box,M(0x8a5a2a),x2,0.8*cs,z2,R*PI/n*0.9,0.25,0.25,0,a2+PI/2,0);}
+ }
+ // Lookout Tower
+ var lo=BL('lookout'),vlo=Math.min(lo,8);
+ if(lo>0){var t=new THREE.Group();t.position.set(13,0,-5);U.add(t);var H=6+2*vlo;
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(p){mkR(t,G.cyl,M(0x8a5a2a),p[0]*0.9,H/2,p[1]*0.9,0.3,H,0.3,p[1]*0.04,0,-p[0]*0.04);});
+  for(var cb=1;cb<=2;cb++){var cy=H*cb/3;mk(t,G.box,M(0xb07a3a),0,cy,-0.9,2.1,0.25,0.2);mk(t,G.box,M(0xb07a3a),0,cy,0.9,2.1,0.25,0.2);mk(t,G.box,M(0xb07a3a),-0.9,cy,0,0.2,0.25,2.1);mkR(t,G.box,M(0xc99a5a),0,cy+H/6,-0.9,2.6,0.18,0.18,0,0,0.5);}
+  mk(t,G.box,M(0xb07a3a),0,H,0,3.2,0.3,3.2);
+  for(var q=0;q<4;q++){var qa=q*PI/2;mk(t,G.box,M(0x8a5a2a),Math.sin(qa)*1.5,H+0.6,Math.cos(qa)*1.5,q%2?0.15:3.2,0.9,q%2?3.2:0.15);}
+  mk(t,G.cone,M(0xff6fa5),0,H+3.2,0,2.3,1.8,2.3);
+  var lh=new THREE.Group();lh.position.set(0,H+0.6,0);t.add(lh);bLook.head=lh;
+  var rb=makeRabbid();rb.g.scale.setScalar(0.8);lh.add(rb.g);rb.armR.add(makeGunMesh(3));wearHat(rb.head);
+  for(var lv=1;lv<Math.min(lo,3);lv++){var ex=new THREE.Group();ex.position.set(lv===1?0.9:-0.9,H+0.3,lv===1?0.6:-0.6);lh.add(ex);mkR(ex,G.cyl,M(0x555555),0,0,0.6,0.1,1.2,0.1,PI/2,0,0);}
+  shadowAll(t);}
+ // Burrow Cannon (barrel now points the way it aims)
+ var cn=BL('cannon'),vc=Math.min(cn,8);
+ if(cn>0){var c=new THREE.Group();c.position.set(7,0,-13);U.add(c);
+  mk(c,G.cyl,M(0x6b4a2a),0,0.5,0,1.6+0.2*vc,1,1.6+0.2*vc);mk(c,G.sph,M(0x555555),0,1.4,0,0.8);
+  [[-1.3],[1.3]].forEach(function(p){mkR(c,G.cyl,M(0x333333),p[0],0.9,0.3,0.9,0.3,0.9,0,0,PI/2);});
+  var ch=new THREE.Group();ch.position.set(0,1.6,0);c.add(ch);bCannon.head=ch;
+  mkR(ch,G.cone,M(0xff8a1f),0,0.4,1.6+0.3*vc,0.55+0.1*vc,3.2+0.6*vc,0.55+0.1*vc,PI/2,0,0);
+  for(var k=0;k<3;k++)mkR(ch,G.cone,M(0x3cb043),(k-1)*0.3,0.5+0.2*Math.abs(k-1),-0.3,0.15,1,0.15,-PI/2,0,(k-1)*0.3);
+  shadowAll(c);}
+ // Carrot Shield
+ var sh=BL('shield'),vsh=Math.min(sh,8);
+ if(sh>0){var sm=new THREE.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:0.16,depthWrite:false,side:THREE.DoubleSide});
+  BURROW.shieldM=mk(U,G.sph,sm,0,0,-3,(15+bs*2),(10+vsh*0.8),(15+bs*2));}
+ else BURROW.shieldM=null;
+ buildAddons(U);
+ // floating burrow health bar
+ if(!BURROW.label){BURROW.label=makeHpBar(4);BURROW.label.userData.fg.material.color.set(0x3ad16b);}
+}
+function refreshBurrow(full){resetBurrowHp(full);buildBurrowUpgrades();}
+refreshBurrow(true);
+
+function damageBurrow(d){if(BURROW.hp<=0||!W.active&&d<=0)return;var red=1-FX.walls(BL('walls'));d*=red;
+ if(BURROW.shield>0){var ab=Math.min(BURROW.shield,d);BURROW.shield-=ab;d-=ab;puff(frnd(-6,6),frnd(2,5),55-11,0xffb347,3,3,0.25,0.3);sfx.shield();}
+ if(d<=0)return;BURROW.hp-=d;BURROW.shake=0.2;floater('-'+Math.round(d)+' \u{1F3E0}',frnd(-3,3),9,48,'#ff9a6b');
+ if(BURROW.hp<=0){BURROW.hp=0;burrowFalls();}}
+function burrowFalls(){var loss=Math.min(S.coins,Math.max(5,Math.min(40,Math.round(S.coins*0.1))));S.coins-=loss;
+ puff(0,3,50,0xc89b5a,20,6,0.5,0.9);sfx.boom();
+ var n=W.n||S.wave+1;W.active=false;W.queue=[];clearEnemies();
+ resetBurrowHp(true);pl.hp=pl.maxHp;rebuildAllies();save();
+ banner('THE BURROW GOT SMASHED! \u{1F4A5}','You lost '+loss+' \u{1FA99}. The rabbids fixed it! Press START WAVE to try Wave '+n+' again.');}
+function burrowHit(x,y,z){var bs=1+0.12*BV();return Math.abs(x)<8.5*bs&&z>55-8*bs&&z<55+7*bs&&y<7*bs;}
+
+function burrowDefensesFire(dt){
+ var lo=BL('lookout'),cn=BL('cannon'),dm=dmgMult();
+ if(bLook.head&&lo>0){var t=nearestEnemy(13,6,50);if(t){bLook.head.rotation.y+=angDiff(bLook.head.rotation.y,Math.atan2(t.x-13,t.z-50))*Math.min(1,dt*5);
+   bLook.cd-=dt;var rg=FX.lkRange(lo);if(W.active&&bLook.cd<=0&&Math.hypot(t.x-13,t.z-50)<rg){bLook.cd=1/FX.lkRate(lo);
+    var sx=13,sy=6+2*Math.min(lo,8)+1,sz=50,dx=t.x-sx,dy=t.y+t.t.h-sy,dz=t.z-sz,L=Math.hypot(dx,dy,dz)||1,sp=70;
+    spawnProj({team:'r',shape:'laser',col:0x7dff9a,x:sx,y:sy,z:sz,vx:dx/L*sp,vy:dy/L*sp,vz:dz/L*sp,dmg:FX.lkDmg(lo)*dm,life:1.5,r:0.3});sfx.ashoot();}}}
+ if(bCannon.head&&cn>0){var t2=nearestEnemy(7,2,42);if(t2){bCannon.head.rotation.y+=angDiff(bCannon.head.rotation.y,Math.atan2(t2.x-7,t2.z-42))*Math.min(1,dt*3);
+   bCannon.cd-=dt;var rg2=FX.cnRange(cn);if(W.active&&bCannon.cd<=0&&Math.hypot(t2.x-7,t2.z-42)<rg2){bCannon.cd=1/FX.cnRate(cn);
+    var sx2=7,sy2=2.2,sz2=42;var dx2=t2.x-sx2,dz2=t2.z-sz2,dd=Math.hypot(dx2,dz2)||1,sp2=26;
+    spawnProj({team:'r',shape:'carrot',col:0xff8a1f,x:sx2+dx2/dd*4,y:sy2+0.6,z:sz2+dz2/dd*4,vx:dx2/dd*sp2,vy:9,vz:dz2/dd*sp2,grav:16,dmg:FX.cnDmg(cn)*dm,splash:FX.cnSplash(cn),life:4,r:0.6});sfx.shoot(5);}}}
+}
+function updateBurrow(dt,time){
+ var L=BURROW.label;if(L){var bs=1+0.12*BV();L.position.set(0,10+bs*2.2+(BV()>=2?1:0),55);L.quaternion.copy(camera.quaternion);var f=clamp(BURROW.hp/BURROW.maxHp,0,1);var u=L.userData;u.fg.scale.x=u.w*f;u.fg.position.x=-(1-f)*u.w/2;
+  u.fg.material.color.set(f>0.5?0x3ad16b:(f>0.25?0xffd23a:0xff3344));L.visible=started;}
+ if(BURROW.shieldM){var sf=BURROW.shieldMax>0?BURROW.shield/BURROW.shieldMax:0;BURROW.shieldM.visible=sf>0;BURROW.shieldM.material.opacity=0.14+0.22*sf+Math.sin(time*3)*0.03;BURROW.shieldM.rotation.y+=dt*0.3;}
+ if(BURROW.shake>0){BURROW.shake-=dt;BURROW.g.position.x=Math.sin(time*50)*0.2;}else BURROW.g.position.x=0;
+ burrowDefensesFire(dt);updateAddons(dt,time);
+}
+
+/* ----- human fort self-upgrades ----- */
+var HF={root:null,extra:null,cannons:[],shieldM2:null,shieldM3:null,cd:0};
+(function(){HF.root=fort.g;HF.extra=new THREE.Group();fort.g.add(HF.extra);
+ var m2=new THREE.MeshBasicMaterial({color:0x9b6bff,transparent:true,opacity:0.12,depthWrite:false,side:THREE.DoubleSide});
+ HF.shieldM2=mk(scene,G.sph,m2,0,0,FORTZ,22,17,17);
+ var m3=new THREE.MeshBasicMaterial({color:0xff5ad0,transparent:true,opacity:0.1,depthWrite:false,side:THREE.DoubleSide});
+ HF.shieldM3=mk(scene,G.sph,m3,0,0,FORTZ,27,21,21);
+})();
+function humanFortLevel(){return Math.floor(S.wave/3);}
+function hCannon(x,z,s){var c=new THREE.Group();c.position.set(x,0,z);HF.extra.add(c);
+ mk(c,G.cyl,M(0x555a66),0,0.6*s,0,1.4*s,1.2*s,1.4*s);var h=new THREE.Group();h.position.set(0,1.6*s,0);c.add(h);
+ mkR(h,G.cyl,M(0x222222),0,0.2,1.4*s,0.3*s,3*s,0.3*s,PI/2-0.25,0,0);mkR(h,G.cyl,M(0x3b5bdb),0,0.2,-0.3*s,0.45*s,0.8*s,0.45*s,PI/2-0.25,0,0);
+ HF.cannons.push({g:c,head:h,x:x,z:FORTZ+z,y:1.8*s+0.6,cd:frnd(1,3)});shadowAll(c);}
+function hTower(x,z,h,s){var st=M(0x8a95a1);mk(HF.extra,G.cyl,st,x,h/2,z,2.2*s,h,2.2*s);mk(HF.extra,G.cone,M(0x3b5bdb),x,h+1.6*s,z,2.9*s,3.2*s,2.9*s);
+ mk(HF.extra,G.cyl,M(0x555555),x,h+4*s,z,0.1,2.5,0.1);mk(HF.extra,G.box,M(0x2563eb),x+0.9,h+4.6*s,z,1.8,1,0.1);}
+function buildHumanFort(){
+ disposeGroup(HF.extra);HF.cannons=[];
+ var L=S.hfort;var st=M(0x8a95a1);
+ if(L>=1){ // extra front walls + sandbags
+  mk(HF.extra,G.box,st,-17,2.5,8,9,5,1.5);mk(HF.extra,G.box,st,17,2.5,8,9,5,1.5);
+  for(var i=0;i<8;i++)mk(HF.extra,G.box,st,-20+i*1.3+(i>3?27:0),5.4,8,0.8,0.8,1.6);
+  for(var s=0;s<10;s++)mk(HF.extra,G.cap,M(0xc9b07a),-18+s*4,0.4,16,0.6,1.4,0.6).rotation.z=PI/2;}
+ if(L>=2){hTower(-19,8,12,1);hTower(19,8,12,1);}
+ if(L>=3){hCannon(-8,14,1);hCannon(8,14,1);}
+ if(L>=4){mk(HF.extra,G.box,M(0x6f7a88),0,11,0,7,6,5);mk(HF.extra,G.cone,M(0x3b5bdb),0,16,0,5.5,4,5);mk(HF.extra,G.cyl,M(0x555555),0,20,0,0.15,5,0.15);mk(HF.extra,G.box,M(0x2563eb),1.4,21.6,0,2.6,1.5,0.1);}
+ if(L>=5){hCannon(-16,15,1.2);hCannon(16,15,1.2);}
+ if(L>=6){ // outer side walls
+  mk(HF.extra,G.box,st,-23,3,0,1.5,6,18);mk(HF.extra,G.box,st,23,3,0,1.5,6,18);mk(HF.extra,G.box,st,-10,-0+3,-17,26,6,1.5);mk(HF.extra,G.box,st,10,3,-17,26,6,1.5);}
+ if(L>=7){hTower(-23,-9,15,1.2);hTower(23,-9,15,1.2);hCannon(0,17,1.4);}
+ if(L>=8){hTower(-26,14,17,1.3);hTower(26,14,17,1.3);hCannon(-24,4,1.3);hCannon(24,4,1.3);}
+ if(L>=10){hTower(-30,-4,19,1.4);hTower(30,-4,19,1.4);hCannon(-28,10,1.3);hCannon(28,10,1.3);}
+ if(L>=13){hCannon(-12,19,1.5);hCannon(12,19,1.5);hCannon(0,21,1.6);mk(HF.extra,G.box,M(0xffd23a),0,10.2,8.4,16,0.5,0.3);}
+ if(L>=16){hTower(-34,10,22,1.5);hTower(34,10,22,1.5);mk(HF.extra,G.sph,MB(0xff5ad0,0.6),0,24,0,1.6,1.6,1.6);}
+ if(L>=20){mk(HF.extra,G.box,M(0xffd23a),-23,6.2,0,1.6,0.4,18.2);mk(HF.extra,G.box,M(0xffd23a),23,6.2,0,1.6,0.4,18.2);hCannon(-20,18,1.6);hCannon(20,18,1.6);hTower(0,-22,26,1.6);}
+ shadowAll(HF.extra);
+ fort.shieldM.scale.set(17+Math.min(L,10)*1.1,13+Math.min(L,10)*0.8,13+Math.min(L,10)*1.1);
+}
+function syncHumanFort(announce){var L=humanFortLevel();if(L>S.hfort){S.hfort=L;buildHumanFort();save();
+  if(announce){banner('THE HUMANS UPGRADED THEIR FORT! \u{1F3F0}','Human Fort Level '+L+': '+(L>=3?'more walls, towers and shooting cannons!':'bigger walls and a stronger shield!'));sfx.horn();}}
+ }
+syncHumanFort(false);buildHumanFort();
+function updateHumanFort(dt,time){
+ var L=S.hfort;
+ HF.shieldM2.visible=L>=2;HF.shieldM3.visible=L>=5;
+ HF.shieldM2.material.opacity=0.1+Math.sin(time*2)*0.03;HF.shieldM3.material.opacity=0.08+Math.sin(time*2.5+1)*0.03;
+ HF.shieldM2.rotation.y-=dt*0.15;HF.shieldM3.rotation.y+=dt*0.1;
+ if(!started||shopOpen||!W.active)return;
+ for(var i=0;i<HF.cannons.length;i++){var c=HF.cannons[i];c.cd-=dt;
+  var tg=null,bd=95;if(pl.dead<=0){bd=Math.hypot(pl.x-c.x,pl.z-c.z);tg={x:pl.x,y:pl.y+1,z:pl.z};}
+  for(var k=0;k<A.length;k++){var a=A[k];if(a.dead)continue;var da=Math.hypot(a.x-c.x,a.z-c.z);if(da<bd){bd=da;tg={x:a.x,y:a.y,z:a.z};}}
+  var db=Math.hypot(BURROW.x-c.x,BURROW.z-c.z);if(db<bd){bd=db;tg={x:BURROW.x+frnd(-4,4),y:3,z:BURROW.z-5};}
+  if(!tg)continue;var yaw=Math.atan2(tg.x-c.x,tg.z-c.z);c.head.rotation.y+=angDiff(c.head.rotation.y,yaw)*Math.min(1,dt*3);
+  if(c.cd<=0&&bd<95){c.cd=frnd(3.2,4.8)/Math.min(2,1+L*0.06);
+   var sx=c.x+Math.sin(yaw)*2.5,sz=c.z+Math.cos(yaw)*2.5,sy=c.y+0.8;var T=bd/24;var vx=(tg.x-sx)/T,vz=(tg.z-sz)/T,vy=(tg.y-sy)/T+0.5*16*T;
+   spawnProj({team:'h',shape:'shell',x:sx,y:sy,z:sz,vx:vx,vy:vy,vz:vz,grav:16,dmg:8*(1+0.07*L),splash:3.5,life:T+1.5,r:0.4});
+   puff(sx,sy,sz,0x888888,5,3,0.3,0.5);sfx.eshoot();}}
+}
+
 /* ---------- HUD ---------- */
 var msgT=0;
 function say(t,sec){$('msg').textContent=t;msgT=sec||4;}
-var banT=0;function banner(t,s){$('banT').textContent=t;$('banS').textContent=s||'';$('banner').classList.add('on');banT=2.8;}
+var banT=0;function banner(t,s){$('banT').textContent=t;$('banT').style.fontSize=t.length>26?'38px':(t.length>16?'52px':'');$('banS').textContent=s||'';$('banner').classList.add('on');banT=2.8;}
 function bump(id){var el=$(id);el.classList.add('bump');setTimeout(function(){el.classList.remove('bump');},160);}
 function goalHint(){if(pl.dead>0)return 'Bonked! Coming back to the burrow... \u{1F430}';if(pl.hp<pl.maxHp*0.4)return 'Low health! Run to the \u{1F354} Burger Shop and press E to steal a burger!';
- if(W.final)return 'FINAL BATTLE! Follow the arrow and blast the Human Fort! \u{1F3F0}';if(W.active)return 'Blast the humans! Click or F to shoot \u{1F4A5}';
- if(S.wave>=5)return 'Press START WAVE for the FINAL BATTLE! \u{1F3F0}';return 'Shop at the \u26FA tent, then press START WAVE when you are ready!';}
+ if(W.active)return BURROW.hp<BURROW.maxHp*0.35?'\u{1F6A8} The Burrow is in trouble! Stop the humans attacking it! \u{1F3E0}':'Blast the humans! Protect your Burrow! Click or F to shoot \u{1F4A5}';
+ return 'Shop at the \u26FA tent (try the \u{1F3E0} Burrow tab!), then press START WAVE '+(S.wave+1)+'!';}
 function updateHud(){$('coins').textContent=S.coins;
- $('waveT').textContent=W.active?(W.final?'FINAL!':'Wave '+W.n):(S.wave>=5?'Final next':'Wave '+(S.wave+1)+' next');
- $('enT').textContent=W.active?(aliveCount()+W.queue.length)+(W.final?'+':''):'0';
+ $('waveT').textContent=W.active?('Wave '+W.n):('Wave '+(S.wave+1)+' next');
+ $('enT').textContent=W.active?(aliveCount()+W.queue.length):'0';
  var hearts=Math.ceil(pl.maxHp/20),h='';for(var i=0;i<hearts;i++){var v=pl.hp-i*20;h+=v>=14?'\u2764\uFE0F':(v>4?'\u{1F497}':'\u{1F5A4}');}$('hearts').textContent=h;
  $('hpBar').firstChild.style.width=(pl.hp/pl.maxHp*100)+'%';
  $('armorT').textContent=ARMORS[S.armor].em+' '+ARMORS[S.armor].name+'  \u2764\uFE0F '+Math.ceil(pl.hp)+'/'+pl.maxHp;
  $('enBar').firstChild.style.width=pl.energy+'%';$('enLbl').textContent=pl.energy>0?'\u{1F354} BURGER POWER! Fast shots & speed!':'\u{1F354} Burger Power (steal a burger!)';
  var g=GUNS[S.gun];var vs=VEH.filter(function(v){return S.veh[v.id];}).map(function(v){return v.em+' Lv'+S.veh[v.id];}).join(' ');
- $('gunCard').innerHTML='Gun: '+g.em+' <b>'+g.name+'</b><br>Armor: '+ARMORS[S.armor].em+' '+ARMORS[S.armor].name+(vs?'<br>'+vs:'')+'<br>Round '+S.round+(S.won?' \u00B7 \u{1F3C6}x'+S.won:'');
- var bw=$('bWave');if(W.active){bw.textContent='\u2694\uFE0F FIGHTING!';bw.classList.add('off');}else{bw.textContent=S.wave>=5?'\u{1F3F0} FINAL BATTLE!':'\u2694\uFE0F START WAVE '+(S.wave+1);bw.classList.remove('off');}
+ $('gunCard').innerHTML='Gun: '+g.em+' <b>'+g.name+'</b><br>Armor: '+ARMORS[S.armor].em+' '+ARMORS[S.armor].name+(vs?'<br>'+vs:'')+'<br>Fort \u2B50 '+fortTotal()+' \u00B7 Waves won: '+S.wave;
+ var bw=$('bWave');if(W.active){bw.textContent='\u2694\uFE0F FIGHTING!';bw.classList.add('off');}else{bw.textContent='\u2694\uFE0F START WAVE '+(S.wave+1);bw.classList.remove('off');}
  $('bShop').classList.toggle('off',W.active);
- $('fortBox').style.display=W.final?'block':'none';$('fortBar').firstChild.style.width=(fort.hp/fort.max*100)+'%';
+ $('burrowT').textContent='\u{1F3E0} Burrow '+Math.ceil(BURROW.hp)+'/'+BURROW.maxHp+(BURROW.shieldMax>0?'  \u{1F6E1}\uFE0F '+Math.ceil(BURROW.shield)+'/'+BURROW.shieldMax:'');$('burrowBar').firstChild.style.width=(BURROW.hp/BURROW.maxHp*100)+'%';
  $('bSound').textContent=S.sound?'\u{1F50A}':'\u{1F507}';}
 var GOALS=[
  {id:'w1',t:'Win Wave 1 \u2694\uFE0F',f:function(){return S.wave>=1||S.won>0;}},
@@ -706,16 +1179,27 @@ var GOALS=[
  {id:'armor',t:'Buy better armor \u{1F372}',f:function(){return S.armor>0;}},
  {id:'veh',t:'Buy a shooting vehicle \u{1F681}',f:function(){for(var k in S.veh)if(S.veh[k])return true;return false;}},
  {id:'w5',t:'Win Wave 5 \u{1F31F}',f:function(){return S.wave>=5||S.won>0;}},
- {id:'fort',t:'Destroy the Human Fort \u{1F3F0}',f:function(){return S.won>0;}}
+ {id:'bfort',t:'Upgrade your Burrow \u{1F3E0}',f:function(){for(var k in S.bfort)if(S.bfort[k])return true;return false;}},
+ {id:'w10',t:'Win Wave 10 \u{1F31F}',f:function(){return S.wave>=10;}},
+ {id:'addon',t:'Build a Fort add-on \u{1F6E0}\uFE0F',f:function(){return FORT_UPS.some(function(u){return u.sec!=='core'&&BL(u.id)>0;});}},
+ {id:'fort10',t:'Get a Burrow upgrade to Lv 10 \u2B50',f:function(){return FORT_UPS.some(function(u){return u.sec==='core'&&BL(u.id)>=10;});}},
+ {id:'style',t:'Dress up in the Style tab \u{1F3A9}',f:function(){return S.cos.paint!=='sand'||S.cos.flag!=='none'||S.cos.hat!=='none';}}
 ];
-function renderGoals(){var h='<div class="t">\u{1F3AF} Goals</div>';GOALS.forEach(function(g){var d=!!S.done[g.id];h+='<div class="'+(d?'done':'')+'">'+(d?'\u2705 ':'\u2B1C ')+g.t+'</div>';});$('goals').innerHTML=h;}
+function renderGoals(){var h='<div class="t">\u{1F3AF} Goals</div>';var nd=0,shown=0;GOALS.forEach(function(g){var d=!!S.done[g.id];if(d){nd++;return;}if(shown<6){shown++;h+='<div>\u2B1C '+g.t+'</div>';}});if(nd)h+='<div class="done">\u2705 '+nd+' of '+GOALS.length+' goals done!</div>';$('goals').innerHTML=h;}
 function checkGoals(){var ch=false;GOALS.forEach(function(g){if(!S.done[g.id]&&g.f()){S.done[g.id]=1;ch=true;floater('\u2705 Goal: '+g.t,pl.x,pl.y+3.5,pl.z,'#7dff9a',true);}});if(ch){renderGoals();save();}}
 
 /* ---------- shop ---------- */
 function openShop(){if(!started)return;if(W.active){say('The shop is closed during a wave! Win the wave first. \u2694\uFE0F',3);sfx.nope();return;}shopOpen=true;keys={};pad={};btnShoot=false;renderShop();$('shop').style.display='flex';}
 function closeShop(){if(!shopOpen)return;shopOpen=false;$('shop').style.display='none';}
 function btn(act,label,cost,isMax){if(isMax)return '<button class="ab max">\u2B50 MAX! \u2B50</button>';var ok=S.coins>=cost;return '<button class="ab'+(ok?'':' no')+'" data-act="'+act+'">'+label+' \u2014 '+cost+' \u{1FA99}'+(ok?'':' (need '+(cost-S.coins)+' more)')+'</button>';}
-function renderShop(){$('shCoins').textContent='\u{1FA99} '+S.coins;var h='';
+var shopTab='you';
+function setShopTab(t){if(t==='gear')t='you';shopTab=t;if(shopOpen)renderShop();}
+var TABS=[['you','\u{1F52B} You'],['army','\u{1F699} Army'],['fort','\u{1F3E0} Burrow Fort'],['add','\u{1F6E0}\uFE0F Fort Add-ons'],['style','\u{1F3A8} Style']];
+function renderShop(){$('shCoins').textContent='\u{1FA99} '+S.coins;var h='<div class="tabs">';
+ TABS.forEach(function(t){h+='<button class="tab'+(shopTab===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>';});h+='</div>';
+ if(shopTab==='fort')h+=fortTabHtml();else if(shopTab==='add')h+=addTabHtml();else if(shopTab==='army')h+=armyTabHtml();else if(shopTab==='style')h+=styleTabHtml();else h+=youTabHtml();
+ $('shBody').innerHTML=h;}
+function youTabHtml(){var h='';
  var g=GUNS[S.gun],ng=GUNS[S.gun+1];
  h+='<div class="sec"><h3>\u{1F52B} Your Gun</h3><div class="now">'+g.em+' '+g.name+' <span class="note">('+g.desc+')</span></div>';
  h+=ng?btn('gun','\u2B06\uFE0F Upgrade to '+ng.em+' '+ng.name,ng.cost):btn('','',0,true);
@@ -724,27 +1208,56 @@ function renderShop(){$('shCoins').textContent='\u{1FA99} '+S.coins;var h='';
  h+='<div class="sec"><h3>\u{1F6E1}\uFE0F Your Armor</h3><div class="now">'+ar.em+' '+ar.name+' <span class="note">(\u2764\uFE0F '+ar.hp+' health, blocks '+Math.round(ar.def*100)+'% damage)</span></div>';
  h+=na?btn('armor',(S.armor+1<=2?'\u{1F6D2} Buy ':'\u2B06\uFE0F Upgrade to ')+na.em+' '+na.name,na.cost):btn('','',0,true);
  h+='<div class="note">You can buy armor up to the 3rd one (Bucket Armor). After that you can only upgrade it!</div></div>';
- h+='<div class="sec"><h3>\u{1F699} Vehicles \u2014 they all shoot!</h3><div class="vgrid">';
- VEH.forEach(function(v){var lvl=S.veh[v.id]|0;h+='<div class="vc"><div class="em">'+v.em+'</div>'+v.name+'<div class="lv">'+(lvl?'Level '+lvl+' of 5':v.desc)+'</div>';
-  if(!lvl)h+=btn('veh:'+v.id,'Buy',v.cost);else if(lvl>=5)h+=btn('','',0,true);else h+=btn('veh:'+v.id,'Upgrade',vehUpCost(v,lvl));h+='</div>';});
- h+='</div></div>';$('shBody').innerHTML=h;}
+ if(dmgMult()>1)h+='<div class="sec"><div class="note">\u{1F5FF} Your Giant Rabbid Statue makes all your shots +'+Math.round((dmgMult()-1)*100)+'% stronger!</div></div>';
+ return h;}
+function vehCard(v){var lvl=S.veh[v.id]|0;var h='<div class="vc"><div class="em">'+v.em+'</div>'+v.name+'<div class="lv">'+(lvl?'Level '+lvl+' of '+VMAX:v.desc)+'</div>';
+ if(lvl){var st=vehStats(v,lvl);h+='<div class="st">\u2764\uFE0F '+st.hp+' \u00B7 \u{1F4A5} '+Math.round(st.dmg*10)/10+'</div>';}
+ if(!lvl)h+=btn('veh:'+v.id,'Buy',v.cost);else if(lvl>=VMAX)h+=btn('','',0,true);else h+=btn('veh:'+v.id,'Upgrade',vehUpCost(v,lvl));
+ return h+'</div>';}
+function armyTabHtml(){var h='<div class="sec"><h3>\u{1F699} Vehicles \u2014 they all shoot!</h3><div class="vgrid">';
+ VEH.forEach(function(v){if(!v.sup)h+=vehCard(v);});
+ h+='</div></div><div class="sec"><h3>\u{1F31F} SUPER Vehicles</h3><div class="note">Bigger, tougher and stronger! Every vehicle can be upgraded up to Level '+VMAX+'.</div><div class="vgrid">';
+ VEH.forEach(function(v){if(v.sup)h+=vehCard(v);});
+ return h+'</div></div>';}
+function fortCard(u){var L=BL(u.id),cost=fortCost(u,L);
+ var h='<div class="vc"><div class="em">'+u.em+'</div>'+u.name+'<div class="lv">'+(L?'\u2B50 Lv '+L:'Not built yet')+'</div><div class="ds">'+u.desc+'</div>';
+ if(L)h+='<div class="st">Now: '+fortStat(u.id,L)+'</div>';
+ h+='<div class="st nx">'+(L?'Next: ':'Lv 1: ')+fortStat(u.id,L+1)+'</div>';
+ return h+btn('fort:'+u.id,L?'\u2B06\uFE0F Upgrade':'\u{1F528} Build',cost)+'</div>';}
+function fortTabHtml(){var h='<div class="sec"><h3>\u{1F3E0} Rabbid Burrow Fort</h3><div class="note">Humans try to smash your Burrow! These upgrades never run out \u2014 keep upgrading forever! \u267E\uFE0F \u{1F6E1}\uFE0F Burrow health: '+Math.ceil(BURROW.hp)+'/'+BURROW.maxHp+' \u00B7 Fort Power \u2B50 '+fortTotal()+'</div><div class="vgrid">';
+ FORT_UPS.forEach(function(u){if(u.sec==='core')h+=fortCard(u);});
+ return h+'</div></div>';}
+function addTabHtml(){var h='<div class="sec"><div class="note">\u{1F6E0}\uFE0F Add-ons appear on your Burrow Fort for real! Every one can be upgraded forever (each level costs a bit more). Fort Power \u2B50 '+fortTotal()+'</div></div>';
+ [['shoot','\u{1F52B} Shooters & Blasters'],['help','\u2728 Helpers & Magic']].forEach(function(sc){h+='<div class="sec"><h3>'+sc[1]+'</h3><div class="vgrid">';FORT_UPS.forEach(function(u){if(u.sec===sc[0])h+=fortCard(u);});h+='</div></div>';});
+ return h;}
+function cosCard(kind,it){var key=kind+':'+it.id,own=it.cost===0||!!S.cos.own[key],on=S.cos[kind]===it.id;
+ var h='<div class="vc'+(on?' on':'')+'"><div class="em">'+it.em+'</div>'+it.name;
+ if(on)h+='<button class="ab max">\u2714 Using it!</button>';else if(own)h+='<button class="ab" data-act="cos:'+kind+':'+it.id+'">\u{1F44D} Use it!</button>';else h+=btn('cos:'+kind+':'+it.id,'Buy',it.cost);
+ return h+'</div>';}
+function styleTabHtml(){var h='';
+ [['paint','\u{1F3A8} Fort Paint Colors'],['flag','\u{1F6A9} Fort Flags'],['hat','\u{1F3A9} Rabbid Hats']].forEach(function(sc){h+='<div class="sec"><h3>'+sc[1]+'</h3><div class="vgrid">';COSM[sc[0]].forEach(function(it){h+=cosCard(sc[0],it);});h+='</div></div>';});
+ return h;}
 function buy(act){if(!act)return false;var cost=0;
- if(act==='gun'){if(S.gun>=GUNS.length-1)return false;cost=GUNS[S.gun+1].cost;if(S.coins<cost){sfx.nope();return false;}S.coins-=cost;S.gun++;setGunVis();say('WOW! Your gun turned into the '+GUNS[S.gun].em+' '+GUNS[S.gun].name+'!',4);}
+ if(act.indexOf('fort:')===0){var u=fortUpById(act.slice(5));if(!u)return false;var fl=BL(u.id);cost=fortCost(u,fl);if(S.coins<cost){sfx.nope();return false;}
+  S.coins-=cost;S.bfort[u.id]=fl+1;refreshBurrow(true);say((fl?'Upgraded! ':'Built! ')+u.em+' '+u.name+' is now Level '+(fl+1)+'!',4);}
+ else if(act.indexOf('cos:')===0){var pr=act.split(':');var it=cosById(pr[1],pr[2]);if(!it)return false;var key=pr[1]+':'+pr[2];
+  if(!(it.cost===0||S.cos.own[key])){cost=it.cost;if(S.coins<cost){sfx.nope();return false;}S.coins-=cost;S.cos.own[key]=1;}
+  S.cos[pr[1]]=pr[2];applyCosmetics();refreshBurrow(false);if(!W.active)rebuildAllies();say('Looking great! '+it.em+' '+it.name+'!',3);}
+ else if(act==='gun'){if(S.gun>=GUNS.length-1)return false;cost=GUNS[S.gun+1].cost;if(S.coins<cost){sfx.nope();return false;}S.coins-=cost;S.gun++;setGunVis();say('WOW! Your gun turned into the '+GUNS[S.gun].em+' '+GUNS[S.gun].name+'!',4);}
  else if(act==='armor'){if(S.armor>=ARMORS.length-1)return false;cost=ARMORS[S.armor+1].cost;if(S.coins<cost){sfx.nope();return false;}S.coins-=cost;S.armor++;pl.maxHp=ARMORS[S.armor].hp;pl.hp=pl.maxHp;setArmorVis();say('You put on the '+ARMORS[S.armor].em+' '+ARMORS[S.armor].name+'!',4);}
- else if(act.indexOf('veh:')===0){var v=vehById(act.slice(4));var lvl=S.veh[v.id]|0;if(lvl>=5)return false;cost=lvl?vehUpCost(v,lvl):v.cost;if(S.coins<cost){sfx.nope();return false;}S.coins-=cost;S.veh[v.id]=lvl+1;rebuildAllies();say(lvl?'Your '+v.name+' is now Level '+(lvl+1)+'!':'You got a '+v.em+' '+v.name+'! It will fight with you!',4);}
+ else if(act.indexOf('veh:')===0){var v=vehById(act.slice(4));var lvl=S.veh[v.id]|0;if(lvl>=VMAX)return false;cost=lvl?vehUpCost(v,lvl):v.cost;if(S.coins<cost){sfx.nope();return false;}S.coins-=cost;S.veh[v.id]=lvl+1;rebuildAllies();say(lvl?'Your '+v.name+' is now Level '+(lvl+1)+'!':'You got a '+v.em+' '+v.name+'! It will fight with you!',4);}
  else return false;
  sfx.buy();save();checkGoals();updateHud();if(shopOpen)renderShop();return true;}
-$('shBody').addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(b)buy(b.getAttribute('data-act'));});
+$('shBody').addEventListener('click',function(e){var t=e.target.closest('[data-tab]');if(t){setShopTab(t.getAttribute('data-tab'));return;}var b=e.target.closest('[data-act]');if(b)buy(b.getAttribute('data-act'));});
 $('shClose').addEventListener('click',closeShop);
 $('bShop').addEventListener('click',function(){ensureAudio();if(shopOpen)closeShop();else openShop();});
 $('bWave').addEventListener('click',function(){ensureAudio();startWave();});
 function toggleSound(){S.sound=!S.sound;save();updateHud();}
 $('bSound').addEventListener('click',toggleSound);
-$('bAgain').addEventListener('click',function(){$('win').style.display='none';rebuildFort();respawn();banner('ROUND '+S.round+'!','The humans built a new fort. Get ready! \u{1F430}');updateHud();});
 
 /* ---------- arrow & minimap ---------- */
 var arrowG=new THREE.Group();scene.add(arrowG);mkR(arrowG,G.cone,MB(0xffd84a),0,0,0.6,0.35,1.1,0.35,PI/2,0,0);mk(arrowG,G.box,MB(0xffd84a),0,0,-0.2,0.25,0.12,0.8);
-function arrowTarget(){if(pl.dead>0)return null;if(pl.hp<pl.maxHp*0.4)return {x:BURGER.x,z:BURGER.z};if(W.active){var e=nearestEnemy(pl.x,pl.y,pl.z);if(e)return {x:e.x,z:e.z};if(W.final)return {x:0,z:FORTZ+10};}return null;}
+function arrowTarget(){if(pl.dead>0)return null;if(pl.hp<pl.maxHp*0.4)return {x:BURGER.x,z:BURGER.z};if(W.active){var e=nearestEnemy(pl.x,pl.y,pl.z);if(e)return {x:e.x,z:e.z};}return null;}
 function updateArrow(time){var t=arrowTarget();if(!t||Math.hypot(t.x-pl.x,t.z-pl.z)<7){arrowG.visible=false;return;}arrowG.visible=true;arrowG.position.set(pl.x,pl.y+3.4+Math.sin(time*5)*0.15,pl.z);arrowG.rotation.y=Math.atan2(t.x-pl.x,t.z-pl.z);}
 var mc=$('mini').getContext('2d');
 function mxy(x,z){return [(x+82)/164*170,(z+138)/214*180];}
@@ -765,7 +1278,7 @@ function frame(now){requestAnimationFrame(frame);var dt=Math.min(0.05,Math.max(0
  try{
   if(started&&!shopOpen){updatePlayer(dt,time);updateEnemies(dt,time);updateAllies(dt,time);updateProj(dt);updateWaves(dt);}
   else if(!started){cam.tYaw+=dt*0.15;}
-  updateParts(dt);updateTumble(dt,time);updateFort(dt,time);updateBurger(dt,time);updateCamera(dt);updateFloaters(dt);updateArrow(time);
+  updateParts(dt);updateTumble(dt,time);updateFort(dt,time);updateBurrow(dt,time);updateHumanFort(dt,time);updateBurger(dt,time);updateCamera(dt);updateFloaters(dt);updateArrow(time);
   if(shieldMsgT>0)shieldMsgT-=dt;
   if(hurtT>0){hurtT-=dt;}$('hurt').style.opacity=hurtT>0?'1':'0';
   if(banT>0){banT-=dt;if(banT<=0)$('banner').classList.remove('on');}
@@ -785,7 +1298,8 @@ ready=true;$('goBtn').textContent='\u25B6\uFE0F Click or press any key to play!'
 requestAnimationFrame(frame);
 window.__battle={S:S,pl:pl,cam:cam,W:W,fort:fort,keys:keys,startWave:startWave,openShop:openShop,closeShop:closeShop,buy:buy,fire:fire,useAction:useAction,stealBurger:stealBurger,spawnEnemy:spawnEnemy,
  E:function(){return E;},A:function(){return A;},P:function(){return P;},ready:function(){return ready;},started:function(){return started;},get shopOpen(){return shopOpen;},THREE:THREE,
- killAll:function(){E.forEach(function(e){if(!e.dead)killEnemy(e);});W.queue=[];}};
+ killAll:function(){E.forEach(function(e){if(!e.dead)killEnemy(e);});W.queue=[];},
+ BURROW:BURROW,HF:HF,damageBurrow:damageBurrow,setShopTab:setShopTab,humanFortLevel:humanFortLevel,waveList:waveList,buildHumanFort:buildHumanFort,FX:FX,FORT_UPS:FORT_UPS,VEH:VEH,COSM:COSM,fortCost:fortCost,fortTotal:fortTotal,fortStat:fortStat,refreshBurrow:refreshBurrow,rebuildAllies:rebuildAllies,save:save,AD:AD,wearHat:wearHat,rab:rab,waveScale:waveScale,vehStats:vehStats,vehUpCost:vehUpCost,dmgMult:dmgMult,updateHud:updateHud,renderShop:renderShop,renderGoals:renderGoals,applyCosmetics:applyCosmetics};
 }
 /* ---------- three loader ---------- */
 function showErr(){$('err').style.display='flex';}
