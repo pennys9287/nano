@@ -1019,4 +1019,5 @@ var i=0;function next(){if(failed||i>=steps.length)return;var st=steps[i++];stag
 function afterPaint(fn){var done=false;function go(){if(done)return;done=true;setTimeout(fn,0)}requestAnimationFrame(function(){requestAnimationFrame(go)});setTimeout(go,250)}
 afterPaint(next);})();
 </script>
+<script src="all-games-nav.js" data-corner="right" data-top="156"></script>
 </body></html>
