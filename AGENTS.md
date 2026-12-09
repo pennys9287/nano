@@ -14,7 +14,7 @@ The home page (`index.html`) is a search box and two lists of game names. It doe
 - David's games: add a new link as the **first** link inside `#davidGames`.
 - Put the name people will search in `<span class="name">`. Add `<span class="badge">NEW</span>` when the game is new.
 - A seasonal game also gets `data-season="12-01..01-02"` (start month-day through end month-day). The check uses the viewer's local date in any year. Out of season, that name stays off the list and out of "Did you mean...?" suggestions.
-- Add the new page to `sw.js` `APP_FILES` and bump `CACHE` by one version (`fun-games-v42` is the current name).
+- Add the new page to `sw.js` `APP_FILES` and bump `CACHE` by one version (`fun-games-v44` is the current name).
 
 ---
 
