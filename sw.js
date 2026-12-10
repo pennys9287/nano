@@ -1,7 +1,7 @@
 /* Fun Games I Made — offline cache with fresh HTML on each visit.
    This file is /nano/sw.js on GitHub Pages. Relative paths stay inside that folder.
    Browsers should revalidate this script (register with updateViaCache: "none"). */
-const CACHE = "fun-games-v48";
+const CACHE = "fun-games-v49";
 
 const APP_FILES = [
   "./",
@@ -48,6 +48,8 @@ const APP_FILES = [
   "images/deep-sea-treasure-diver.jpg",
   "gingerbread-village.html",
   "images/gingerbread-village.jpg",
+  "slither-snake.html",
+  "images/slither-snake.jpg",
   "davids-games/rabbid-castle-escape.html",
   "images/rabbid-castle-escape.jpg",
   "davids-games/rabbid-toilet-escape.html",
