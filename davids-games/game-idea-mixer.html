@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Idea Mixer 🧪</title>
+<style>
+  :root{--pink:#ff4fa3;--purple:#8a4dff;--blue:#3aa0ff;--yellow:#ffd93b;--green:#3ddc84;--orange:#ff9a3b;}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Fredoka","Comic Sans MS","Comic Neue",system-ui,sans-serif;color:#2b1b4d;min-height:100vh;
+    background:linear-gradient(135deg,#ffe3f3 0%,#e6dbff 40%,#d6f0ff 100%);background-attachment:fixed;overflow-x:hidden}
+  .bgbubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .bgbubbles span{position:absolute;bottom:-80px;border-radius:50%;background:rgba(255,255,255,.45);animation:rise linear infinite}
+  @keyframes rise{to{transform:translateY(-120vh) translateX(30px)}}
+  header{position:relative;z-index:1;text-align:center;padding:22px 12px 6px}
+  h1{font-size:clamp(38px,7vw,72px);margin:0;font-weight:700;letter-spacing:1px;
+    background:linear-gradient(90deg,#ff4fa3,#8a4dff,#3aa0ff,#ff4fa3);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:shine 6s linear infinite;filter:drop-shadow(3px 3px 0 rgba(255,255,255,.9))}
+  @keyframes shine{to{background-position:300% 0}}
+  .sub{font-size:clamp(18px,3vw,26px);margin:4px 0 0;color:#5b3bb5;font-weight:600}
+  main{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:10px 14px 60px}
+  .panel{background:rgba(255,255,255,.78);border-radius:28px;padding:16px;margin:16px 0;box-shadow:0 8px 0 rgba(120,70,200,.18),0 14px 30px rgba(90,40,160,.12);border:4px solid #fff}
+  .panel h2{margin:4px 6px 12px;font-size:clamp(24px,4vw,34px);color:#6a2fd6}
+  .count{font-size:.7em;background:#ffd93b;border-radius:20px;padding:2px 14px;margin-left:8px;color:#5a3a00;vertical-align:middle}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+  .card{position:relative;border:none;border-radius:24px;padding:14px 6px 12px;cursor:pointer;font-family:inherit;font-weight:700;font-size:clamp(16px,2.2vw,21px);
+    color:#2b1b4d;background:linear-gradient(160deg,#fff,#f3ecff);box-shadow:0 6px 0 #c9b4ff, 0 10px 18px rgba(80,40,150,.12);
+    transition:transform .12s, box-shadow .12s;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:130px;justify-content:center;user-select:none;-webkit-tap-highlight-color:transparent}
+  .card .em{font-size:clamp(44px,6vw,64px);line-height:1.1;transition:transform .2s}
+  .card:hover{transform:translateY(-3px)}
+  .card:active{transform:translateY(3px);box-shadow:0 2px 0 #c9b4ff}
+  .card.sel{background:linear-gradient(160deg,#fff36b,#ffb13b);box-shadow:0 6px 0 #e07b00,0 0 0 5px #fff,0 0 0 10px #ff7a00,0 12px 24px rgba(255,120,0,.35);transform:scale(1.04) rotate(-1.5deg)}
+  .card.sel .em{animation:wiggle .6s ease}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-15deg) scale(1.15)}75%{transform:rotate(15deg) scale(1.15)}}
+  .card .chk{position:absolute;top:-8px;right:-8px;width:36px;height:36px;border-radius:50%;background:#3ddc84;color:#fff;font-size:22px;line-height:36px;text-align:center;border:3px solid #fff;display:none;box-shadow:0 3px 0 #1f9d55}
+  .card.sel .chk{display:block;animation:pop .3s ease}
+  @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+  .card.custom{background:linear-gradient(160deg,#e9fff3,#d4f7ff)}
+  .addrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+  .addrow input{flex:1 1 240px;font-family:inherit;font-size:22px;padding:14px 18px;border-radius:20px;border:4px solid #c9b4ff;outline:none;min-width:0}
+  .addrow input:focus{border-color:#8a4dff}
+  .btn{font-family:inherit;font-weight:700;border:none;cursor:pointer;border-radius:26px;color:#fff;font-size:clamp(20px,3vw,28px);padding:14px 26px;
+    box-shadow:0 7px 0 rgba(0,0,0,.22);transition:transform .1s;text-shadow:1px 2px 0 rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent}
+  .btn:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+  .btn.small{font-size:clamp(17px,2.4vw,22px);padding:12px 20px;border-radius:22px}
+  .b-green{background:linear-gradient(180deg,#5cf0a0,#1fbf6a)}
+  .b-purple{background:linear-gradient(180deg,#b07bff,#7a3df0)}
+  .b-blue{background:linear-gradient(180deg,#6cc4ff,#2a7fe0)}
+  .b-pink{background:linear-gradient(180deg,#ff8cc8,#f03b8f)}
+  .b-orange{background:linear-gradient(180deg,#ffc35c,#ff8a1f)}
+  .b-red{background:linear-gradient(180deg,#ff8a8a,#e03b3b)}
+  .b-gray{background:linear-gradient(180deg,#c9c9d6,#8e8ea3)}
+  .mixbar{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:22px 0 6px;position:relative}
+  #mixBtn{font-size:clamp(34px,6vw,58px);padding:20px 54px;border-radius:40px;background:linear-gradient(180deg,#ff7ad0,#ff2f8f 60%,#d81b78);box-shadow:0 10px 0 #9c0f57,0 16px 30px rgba(216,27,120,.35);animation:pulse 1.6s ease-in-out infinite}
+  #mixBtn:active{transform:translateY(7px);box-shadow:0 3px 0 #9c0f57}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  #surpriseBtn{font-size:clamp(22px,3.4vw,32px);padding:18px 32px;border-radius:34px}
+  .blenderWrap{display:none;flex-direction:column;align-items:center;margin:26px 0 10px}
+  .blenderWrap.on{display:flex}
+  .blender{position:relative;width:220px;height:300px;animation:shake .12s infinite}
+  @keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,1px) rotate(-1deg)}75%{transform:translate(3px,-1px) rotate(1deg)}}
+  .jar{position:absolute;left:30px;top:20px;width:160px;height:200px;border:8px solid rgba(120,150,200,.7);border-top:none;border-radius:0 0 40px 40px;background:rgba(220,240,255,.45);overflow:hidden}
+  .lid{position:absolute;left:20px;top:0;width:180px;height:26px;border-radius:14px;background:linear-gradient(#555,#222);z-index:3}
+  .lid:after{content:"";position:absolute;left:70px;top:-12px;width:40px;height:16px;border-radius:8px 8px 0 0;background:#333}
+  .liquid{position:absolute;left:0;right:0;bottom:0;height:70%;background:linear-gradient(90deg,#ff4fa3,#8a4dff,#3aa0ff,#ffd93b);background-size:400% 100%;animation:swirl 0.6s linear infinite;border-radius:0 0 32px 32px;opacity:.85}
+  @keyframes swirl{to{background-position:400% 0}}
+  .jaremojis{position:absolute;inset:0}
+  .jaremojis span{position:absolute;font-size:44px;left:50%;top:55%;animation:spinIn .8s linear infinite}
+  @keyframes spinIn{from{transform:translate(-50%,-50%) rotate(0) translateX(38px) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg) translateX(38px) rotate(-360deg)}}
+  .base{position:absolute;left:15px;top:220px;width:190px;height:75px;border-radius:20px 20px 30px 30px;background:linear-gradient(#ff5fb0,#c2186b);box-shadow:0 6px 0 #8a0f4a}
+  .base:before{content:"";position:absolute;left:75px;top:18px;width:40px;height:40px;border-radius:50%;background:#ffd93b;border:5px solid #fff;animation:blink .3s infinite}
+  @keyframes blink{50%{background:#7dffb0}}
+  .mixingtxt{font-size:40px;font-weight:700;color:#d81b78;margin-top:8px;animation:pulse .5s infinite}
+  .result{display:none}
+  .result.on{display:block}
+  .reswrap{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+  .posterBox{flex:0 1 380px;max-width:100%}
+  #poster{width:100%;height:auto;border-radius:22px;box-shadow:0 10px 0 rgba(90,40,160,.2),0 18px 36px rgba(0,0,0,.2);display:block;background:#fff}
+  .resinfo{flex:1 1 320px;min-width:260px}
+  #resName{font-size:clamp(30px,5vw,50px);margin:0 0 10px;line-height:1.1;color:#d81b78;text-shadow:2px 3px 0 #fff}
+  #resName.pop{animation:namepop .6s cubic-bezier(.2,1.6,.5,1)}
+  @keyframes namepop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+  #resDesc{font-size:clamp(19px,2.6vw,25px);line-height:1.4;background:#fff8d6;border:4px dashed #ffb13b;border-radius:20px;padding:14px 16px;margin:0 0 12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{background:#efe6ff;border:3px solid #b99bff;border-radius:18px;padding:4px 12px;font-size:18px;font-weight:700;color:#5b2fb5}
+  .resbtns{display:flex;flex-wrap:wrap;gap:12px}
+  .hint{display:none;margin-top:14px;font-size:clamp(22px,3.4vw,32px);font-weight:700;text-align:center;background:linear-gradient(90deg,#c8ffd9,#fff6b0);border:5px solid #3ddc84;border-radius:22px;padding:14px;animation:namepop .5s}
+  .hint.on{display:block}
+  #sendBox{display:none;width:100%;margin-top:12px;font-family:inherit;font-size:20px;border-radius:16px;border:4px solid #8a4dff;padding:10px}
+  .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+  .saved{background:#fff;border-radius:22px;padding:10px;box-shadow:0 6px 0 #c9b4ff;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+  .saved img{width:100%;border-radius:14px;cursor:pointer;display:block}
+  .saved .sn{font-weight:700;font-size:19px;line-height:1.15;color:#5b2fb5}
+  .saved .sbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .saved .sbtns .btn{font-size:17px;padding:8px 14px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.22)}
+  .empty{font-size:22px;color:#7a62b8;text-align:center;padding:16px;grid-column:1/-1}
+  .modal{position:fixed;inset:0;background:rgba(40,10,80,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal.on{display:flex}
+  .modal .box{background:#fff;border-radius:30px;padding:26px;max-width:460px;width:100%;text-align:center;border:6px solid #ffd93b;animation:namepop .4s}
+  .modal .box p{font-size:26px;font-weight:700;margin:6px 0 20px}
+  .modal .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(200px);background:#2b1b4d;color:#fff;font-size:24px;font-weight:700;padding:14px 28px;border-radius:30px;z-index:60;transition:transform .35s cubic-bezier(.2,1.4,.5,1);max-width:92vw;text-align:center}
+  .toast.on{transform:translateX(-50%) translateY(0)}
+  .confetti{position:fixed;top:-30px;font-size:30px;z-index:55;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  footer{text-align:center;color:#6a4fb0;font-size:18px;padding:10px}
+</style>
+</head>
+<body>
+<div class="bgbubbles" id="bubbles"></div>
+<header>
+  <h1>🧪 Game Idea Mixer 🎮</h1>
+  <p class="sub">Pick your favorite ideas, then press MIX IT!</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>1. Pick your ideas <span class="count" id="count">0 picked</span></h2>
+    <div class="grid" id="grid"></div>
+    <div class="addrow">
+      <input id="customInput" maxlength="24" placeholder="Type your own idea... ✏️" aria-label="Add my own idea">
+      <button class="btn small b-green" id="addBtn">➕ Add my own</button>
+    </div>
+  </section>
+
+  <div class="mixbar">
+    <button class="btn" id="mixBtn">🌀 MIX IT!</button>
+    <button class="btn b-purple" id="surpriseBtn">🎲 Surprise me</button>
+  </div>
+  <div class="blenderWrap" id="blenderWrap">
+    <div class="blender">
+      <div class="lid"></div>
+      <div class="jar"><div class="liquid"></div><div class="jaremojis" id="jarEmojis"></div></div>
+      <div class="base"></div>
+    </div>
+    <div class="mixingtxt">Mixing... 🫧</div>
+  </div>
+
+  <section class="panel result" id="result">
+    <h2>2. Your mixed game! ✨</h2>
+    <div class="reswrap">
+      <div class="posterBox"><canvas id="poster" width="600" height="800"></canvas></div>
+      <div class="resinfo">
+        <h3 id="resName"></h3>
+        <div class="chips" id="resChips"></div>
+        <p id="resDesc"></p>
+        <div class="resbtns">
+          <button class="btn small b-orange" id="againBtn">🔁 Mix again</button>
+          <button class="btn small b-green" id="saveBtn">💾 Save</button>
+          <button class="btn small b-pink" id="sendBtn">📨 Send to my bot</button>
+          <button class="btn small b-blue" id="dlBtn">🖼️ Download picture</button>
+        </div>
+        <div class="hint" id="hint">Now paste it in the chat with your bot! 📋✨</div>
+        <textarea id="sendBox" rows="4" readonly></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>📚 My Saved Ideas</h2>
+    <div class="shelf" id="shelf"></div>
+  </section>
+  <footer>Made for David 🐰</footer>
+</main>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <div style="font-size:60px">🗑️</div>
+    <p id="modalText">Delete this idea?</p>
+    <div class="row">
+      <button class="btn small b-red" id="modalYes">Yes, delete</button>
+      <button class="btn small b-gray" id="modalNo">No, keep it</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY = "gameIdeaMixer_v1";
+
+// ---------- Ingredients ----------
+// n = name words, who = hero, does = things you do, place, boss, goal, cols = poster colors, kind
+var ING = [
+ {id:"space", label:"Space Mission", e:"🚀", kind:"place", n:{adj:["Space","Galactic","Cosmic","Rocket"],noun:["Astronauts","Space Heroes","Rockets"],place:["Space","the Moon"]},
+  who:["a space-suit rabbid","a brave astronaut"], does:["fly your rocket past zooming comets","float around collecting moon rocks","blast off to faraway planets"], place:"outer space", boss:["Captain Comet","the Grumpy Moon Monster"], goal:["plant the rabbid flag on the moon","save all the lost stars"], cols:["#0b1466","#5b21b6","#ff4fd8"]},
+ {id:"pirate", label:"Pirate Ship", e:"🏴‍☠️", kind:"place", n:{adj:["Pirate","Swashbuckling"],noun:["Pirates","Pirate Captains","Buccaneers"],place:["Pirate Island","the Pirate Sea"]},
+  who:["a pirate captain rabbid","a silly pirate"], does:["sail your pirate ship across big waves","follow a treasure map","swing on ropes and shout Arrr!"], place:"the pirate sea", boss:["Captain Hookbeard","the Kraken"], goal:["find the giant treasure chest","be the best pirate on the sea"], cols:["#063b5c","#0e7490","#f59e0b"]},
+ {id:"dino", label:"Dino Jungle", e:"🦖", kind:"place", n:{adj:["Dino","Jurassic","Jungle"],noun:["Dinos","Dino Riders"],place:["the Dino Jungle","Dino Land"]},
+  who:["a dino-riding rabbid","a jungle explorer"], does:["tame a friendly T-rex and ride it","swing on jungle vines","find dino eggs in the tall trees"], place:"the dino jungle", boss:["Mega T-Rex","the Grumpy Triceratops"], goal:["become the Dino Jungle champion","bring all the baby dinos home"], cols:["#064e3b","#16a34a","#facc15"]},
+ {id:"hero", label:"Superhero", e:"🦸", kind:"char", n:{adj:["Super","Superhero","Mighty"],noun:["Superheroes","Heroes"],place:["Hero City"]},
+  who:["a superhero rabbid with capey powers","a superhero with super jumps"], does:["fly through the sky with your cape","use your superpowers to save the day","zoom super fast"], place:"Super City", boss:["Doctor Doom-Pants","the Evil Broccoli"], goal:["save the city","stop the silly villains"], cols:["#7f1d1d","#dc2626","#2563eb"]},
+ {id:"themepark", label:"Theme Park", e:"🎢", kind:"place", n:{adj:["Theme Park","Roller Coaster","Carnival"],noun:["Coasters","Carnival Crew"],place:["the Theme Park"]},
+  who:["a theme park builder","a roller coaster rider"], does:["build crazy roller coasters","ride loop-the-loops","win prizes at the carnival games"], place:"the wild theme park", boss:["the Runaway Coaster","the Grumpy Ticket Man"], goal:["make the best ride in the park","win the giant teddy bear"], cols:["#831843","#ec4899","#fde047"]},
+ {id:"haunted", label:"Haunted House", e:"👻", kind:"place", n:{adj:["Haunted","Ghostly","Spooky"],noun:["Ghosts","Ghost Hunters"],place:["the Haunted House"]},
+  who:["a brave ghost hunter","a silly ghost"], does:["tiptoe through creaky rooms","bonk silly ghosts","find secret doors behind paintings"], place:"the haunted house", boss:["the Giant Giggle Ghost","Sir Boo-a-Lot"], goal:["find the hidden golden key","make all the ghosts laugh"], cols:["#1e1b4b","#4c1d95","#a3e635"]},
+ {id:"rabbids", label:"Rabbids", e:"🐰", kind:"char", n:{adj:["Rabbid","Bunny"],noun:["Rabbids","Bunnies"],place:["Rabbid City"]},
+  who:["a goofy rabbid","the bravest rabbid ever"], does:["hop around and yell BWAH!","do silly rabbid dances","hop super high"], place:"Rabbid City", boss:["the Grumpy Human Guard","King Grumble"], goal:["get all the rabbids home safe","throw the biggest rabbid party"], cols:["#fef3c7","#fb923c","#f472b6"]},
+ {id:"plunger", label:"Toilet Plunger", e:"🪠", kind:"thing", n:{adj:["Plunger","Toilet","Plunging"],noun:["Plungers","Plunger Heroes"],place:["the Toilet Tunnels"]},
+  who:["a rabbid holding a toilet plunger","a plunger-power hero"], does:["bonk bad guys with your toilet plunger","plunge through twisty pipes","flush away trouble"], place:"the toilet tunnels", boss:["Plumber Plopsworth","the Giant Clogged Drain"], goal:["plunge your way to freedom","unclog the giant pipe"], cols:["#0c4a6e","#06b6d4","#a3e635"]},
+ {id:"castle", label:"Castle Escape", e:"🏰", kind:"place", n:{adj:["Castle","Royal"],noun:["Castle Heroes","Knights"],place:["the Castle","the Dark Castle"]},
+  who:["a castle escape artist","a brave knight rabbid"], does:["sneak through long castle halls","find keys to open locked doors","climb the tall castle towers"], place:"the dark castle", boss:["Baron Grumblewig","the Grumpy Castle Guard"], goal:["escape the castle","find the secret way out"], cols:["#312e81","#6d28d9","#fbbf24"]},
+ {id:"burger", label:"Burger Shop", e:"🍔", kind:"place", n:{adj:["Burger","Cheesy"],noun:["Burger Chefs","Burgers"],place:["Burger Town","the Burger Shop"]},
+  who:["a burger chef rabbid","a hungry burger lover"], does:["cook giant stacked burgers","toss burgers at bad guys","collect yummy burger toppings"], place:"the burger shop", boss:["Burgerzilla","the Pickle Monster"], goal:["make the ultimate burger","feed everyone in town"], cols:["#7c2d12","#f97316","#fde047"]},
+ {id:"burrow", label:"Burrow", e:"🕳️", kind:"place", n:{adj:["Burrow","Digging","Underground"],noun:["Diggers","Burrow Bunnies"],place:["the Burrow"]},
+  who:["a burrow-digging rabbid","a little digger"], does:["dig secret underground tunnels","find hidden treasure chests","pop up out of surprise holes"], place:"the underground burrow", boss:["the Mole Monster","the Grumpy Worm"], goal:["find the secret treasure room","dig all the way home"], cols:["#451a03","#92400e","#fbbf24"]},
+ {id:"dragon", label:"Dragons", e:"🐉", kind:"char", n:{adj:["Dragon","Fiery"],noun:["Dragons","Dragon Riders"],place:["Dragon Mountain"]},
+  who:["a dragon-riding rabbid","a dragon tamer"], does:["fly on a friendly dragon","breathe sparkly fire","collect shiny dragon eggs"], place:"Dragon Mountain", boss:["the Storm Dragon","the Grumpy Cave Dragon"], goal:["hatch the golden dragon egg","become a dragon master"], cols:["#7f1d1d","#ea580c","#fcd34d"]},
+ {id:"ninja", label:"Ninjas", e:"🥷", kind:"char", n:{adj:["Ninja","Sneaky"],noun:["Ninjas","Ninja Masters"],place:["the Ninja Dojo"]},
+  who:["a sneaky ninja rabbid","a super ninja"], does:["do ninja flips and sneaky moves","throw star power","hide in the shadows"], place:"the ninja dojo", boss:["Shadow Sensei","the Big Sneaky Ninja"], goal:["earn the golden ninja belt","win the ninja challenge"], cols:["#111827","#374151","#ef4444"]},
+ {id:"robot", label:"Robots", e:"🤖", kind:"char", n:{adj:["Robot","Mega","Cyber"],noun:["Robots","Robot Builders"],place:["the Robot Factory"]},
+  who:["a robot-building rabbid","a friendly robot"], does:["build cool robots","battle clanky robot armies","press secret robot buttons"], place:"the robot factory", boss:["Mega Bot 3000","the Rusty Robot King"], goal:["turn off the mean robot factory","build the best robot ever"], cols:["#0f172a","#475569","#22d3ee"]},
+ {id:"kart", label:"Kart Racing", e:"🏎️", kind:"thing", n:{adj:["Kart","Racing","Turbo"],noun:["Racers","Kart Racers"],place:["the Race Track"]},
+  who:["a super fast kart racer","a turbo rabbid driver"], does:["race super fast karts","drift around crazy corners","grab turbo boosts"], place:"the rainbow race track", boss:["Speed King","the Turbo Truck"], goal:["win the big race","get the gold trophy"], cols:["#1e3a8a","#2563eb","#f87171"]},
+ {id:"snow", label:"Snowball War", e:"❄️", kind:"thing", n:{adj:["Snowball","Frozen","Icy"],noun:["Snowball Champs","Snowballs"],place:["the Snowy Hills"]},
+  who:["a snowball champ rabbid","a frosty snowball thrower"], does:["throw giant snowballs","build snow forts","slide down icy hills"], place:"the snowy hills", boss:["the Abominable Snow Boss","Frosty the Grump"], goal:["win the snowball war","build the biggest snow fort"], cols:["#0c4a6e","#38bdf8","#e0f2fe"]},
+ {id:"zombie", label:"Zombies", e:"🧟", kind:"char", n:{adj:["Zombie","Goofy"],noun:["Zombies","Zombie Bonkers"],place:["Zombie Town"]},
+  who:["a brave zombie bonker","a silly zombie hunter"], does:["bonk goofy slow zombies","run away from silly groaning zombies","find safe spots"], place:"goofy Zombie Town", boss:["Zombie King Sludge","the Big Goofy Zombie"], goal:["save the town","make the zombies dance instead"], cols:["#14532d","#4d7c0f","#a3e635"]},
+ {id:"underwater", label:"Underwater", e:"🌊", kind:"place", n:{adj:["Underwater","Deep Sea","Ocean"],noun:["Divers","Sea Explorers"],place:["the Deep Sea","the Ocean"]},
+  who:["a deep sea diver rabbid","an ocean explorer"], does:["swim with colorful fish","explore sparkly coral caves","ride on a friendly dolphin"], place:"the deep blue sea", boss:["the Giant Squid","the Grumpy Shark"], goal:["find the sunken treasure","save the coral reef"], cols:["#082f49","#0284c7","#2dd4bf"]},
+ {id:"zoo", label:"Monster Zoo", e:"👾", kind:"place", n:{adj:["Monster","Monstery"],noun:["Monsters","Monster Keepers"],place:["the Monster Zoo"]},
+  who:["a monster zookeeper","a friendly monster"], does:["catch cute monsters","feed and play with monsters","build cozy monster homes"], place:"the monster zoo", boss:["the Monster Zoo Boss","the Giant Googly Monster"], goal:["fill the zoo with happy monsters","find the rare rainbow monster"], cols:["#3b0764","#7e22ce","#4ade80"]},
+ {id:"candy", label:"Candy Land", e:"🍭", kind:"place", n:{adj:["Candy","Sweet","Sugary"],noun:["Candy Crew","Lollipops"],place:["Candy Land"]},
+  who:["a candy explorer rabbid","a sweet tooth adventurer"], does:["hop on bouncy gumdrops","slide down chocolate rivers","collect giant lollipops"], place:"Candy Land", boss:["the Sour Candy King","the Gummy Bear Giant"], goal:["find the giant lollipop","save the candy castle"], cols:["#831843","#f472b6","#a78bfa"]},
+ {id:"wizard", label:"Wizards", e:"🧙", kind:"char", n:{adj:["Wizard","Magic","Magical"],noun:["Wizards","Spell Casters"],place:["the Wizard Tower"]},
+  who:["a wizard rabbid with a sparkly wand","a young wizard"], does:["cast sparkly spells","mix magic potions","turn things into bunnies"], place:"the wizard tower", boss:["the Grumpy Grand Wizard","the Spell-Stealer"], goal:["learn the ultimate spell","get your magic wand back"], cols:["#2e1065","#6d28d9","#f0abfc"]},
+ {id:"humans", label:"Battle vs Humans", e:"⚔️", kind:"thing", n:{adj:["Human-Battling","Brave"],noun:["Human Battlers","Fighters"],place:["the Human Base"]},
+  who:["a rabbid fighter","a brave rabbid warrior"], does:["battle goofy humans","dodge the humans' big nets","bonk the silly human catchers"], place:"the human base", boss:["Net Captain Grabbington","the Giant Net Thrower"], goal:["beat the humans and stay free","free all your rabbid friends"], cols:["#450a0a","#b91c1c","#fbbf24"]},
+ {id:"pets", label:"Pets", e:"🐱", kind:"char", n:{adj:["Pet","Furry","Cuddly"],noun:["Pets","Pet Pals"],place:["the Pet Park","Pet Hotel"]},
+  who:["a pet-loving rabbid","a pet pal"], does:["play with cute pets","feed and brush fluffy animals","teach pets cool tricks"], place:"the pet park", boss:["the Messy Mud Monster","the Grumpy Cat"], goal:["make every pet happy","open the best pet hotel"], cols:["#78350f","#f59e0b","#fda4af"]},
+ {id:"xmas", label:"Christmas", e:"🎄", kind:"place", n:{adj:["Christmas","Jolly","Santa"],noun:["Elves","Santa's Helpers"],place:["Christmas Village","the North Pole"]},
+  who:["a Christmas helper rabbid","a jolly elf"], does:["deliver presents","decorate the big Christmas tree","ride a sleigh through the snow"], place:"Christmas Village", boss:["the Grinchy Snowman","the Present Thief"], goal:["save Christmas","deliver every present"], cols:["#052e16","#15803d","#dc2626"]},
+ {id:"lava", label:"Lava", e:"🌋", kind:"place", n:{adj:["Lava","Volcano","Hot"],noun:["Lava Jumpers","Volcanoes"],place:["the Lava Volcano"]},
+  who:["a lava-jumping rabbid","a volcano explorer"], does:["jump over bubbling lava","ride hot rocks","find cool spots to land"], place:"the lava volcano", boss:["the Lava Dragon","the Molten Monster"], goal:["cool down the volcano","reach the top of the volcano"], cols:["#450a0a","#ea580c","#facc15"]},
+ {id:"treasure", label:"Treasure", e:"💎", kind:"thing", n:{adj:["Treasure","Golden","Shiny"],noun:["Treasure Hunters","Gem Finders"],place:["Treasure Island"]},
+  who:["a treasure hunter rabbid","a gem finder"], does:["follow old treasure maps","dig up shiny gems","open sparkly treasure chests"], place:"Treasure Island", boss:["the Treasure Guardian","the Golden Golem"], goal:["find the biggest diamond","fill your treasure chest"], cols:["#713f12","#eab308","#22d3ee"]}
+];
+var CUSTOM_EMOJIS = ["✨","🦄","🌈","🍩","⚽","🎈","🔮","🍕","🐙","🐸","🧁","🎵","🚒","🐝","🌮","🎪"];
+
+// ---------- Helpers ----------
+function $(id){return document.getElementById(id);}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+// ---------- Sound ----------
+var AC = null;
+function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==="suspended"){ AC.resume().catch(function(){}); } return AC; }
+function tone(freq, dur, type, vol, when, slide){
+  var c = ac(); if(!c) return;
+  var t = c.currentTime + (when||0);
+  var o = c.createOscillator(), g = c.createGain();
+  o.type = type||"sine"; o.frequency.setValueAtTime(freq, t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(slide, t+dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol||0.2, t+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function noiseBurst(dur, vol, when){
+  var c = ac(); if(!c) return;
+  var t = c.currentTime + (when||0);
+  var buf = c.createBuffer(1, Math.floor(c.sampleRate*dur), c.sampleRate);
+  var d = buf.getChannelData(0); for(var i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*(1-i/d.length);
+  var s = c.createBufferSource(); s.buffer = buf;
+  var f = c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=1200;
+  var g = c.createGain(); g.gain.value = vol||0.15;
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+}
+var SFX = {
+  pop:function(){ tone(520,0.12,"triangle",0.25,0,900); },
+  unpop:function(){ tone(600,0.12,"triangle",0.2,0,300); },
+  add:function(){ tone(660,0.1,"sine",0.2); tone(990,0.15,"sine",0.2,0.08); },
+  blender:function(){
+    var c = ac(); if(!c) return;
+    var t = c.currentTime;
+    var o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+    o.type="sawtooth"; o.frequency.setValueAtTime(70,t); o.frequency.linearRampToValueAtTime(190,t+1.2); o.frequency.linearRampToValueAtTime(60,t+2.0);
+    lfo.frequency.value=18; lg.gain.value=25; lfo.connect(lg); lg.connect(o.frequency);
+    var f = c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=900;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.18,t+0.2); g.gain.setValueAtTime(0.18,t+1.6); g.gain.exponentialRampToValueAtTime(0.0001,t+2.05);
+    o.connect(f); f.connect(g); g.connect(c.destination);
+    o.start(t); lfo.start(t); o.stop(t+2.1); lfo.stop(t+2.1);
+    [0.3,0.8,1.3].forEach(function(w){ noiseBurst(0.25,0.08,w); });
+  },
+  ding:function(){ [523,659,784,1047].forEach(function(f,i){ tone(f,0.35,"triangle",0.22,i*0.09); }); noiseBurst(0.3,0.1,0.3); },
+  save:function(){ [880,1175,1568].forEach(function(f,i){ tone(f,0.25,"sine",0.2,i*0.07); }); },
+  send:function(){ tone(400,0.25,"sine",0.2,0,1600); tone(1200,0.2,"triangle",0.15,0.2); },
+  del:function(){ tone(300,0.25,"sawtooth",0.12,0,120); },
+  nope:function(){ tone(220,0.2,"square",0.1); tone(180,0.25,"square",0.1,0.18); }
+};
+
+// ---------- State ----------
+var selected = [];      // array of ingredient ids (in pick order)
+var custom = [];        // custom ingredients
+var saved = [];         // saved ideas
+var current = null;     // current result {name, desc, ids, seed}
+var mixing = false;
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    var d = JSON.parse(raw);
+    if(Array.isArray(d.saved)) saved = d.saved;
+    if(Array.isArray(d.custom)) custom = d.custom;
+  }catch(e){}
+}
+function persist(){
+  try{ localStorage.setItem(KEY, JSON.stringify({saved:saved, custom:custom})); return true; }catch(e){ return false; }
+}
+function allIng(){ return ING.concat(custom); }
+function byId(id){ var a = allIng(); for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return null; }
+function selIngs(){ return selected.map(byId).filter(Boolean); }
+
+// ---------- Bubbles bg ----------
+(function(){
+  var b = $("bubbles");
+  for(var i=0;i<14;i++){
+    var s = document.createElement("span");
+    var sz = 20+Math.random()*60;
+    s.style.width=s.style.height=sz+"px"; s.style.left=(Math.random()*100)+"%";
+    s.style.animationDuration=(10+Math.random()*14)+"s"; s.style.animationDelay=(-Math.random()*20)+"s";
+    b.appendChild(s);
+  }
+})();
+
+// ---------- Grid ----------
+var grid = $("grid");
+function renderGrid(){
+  grid.innerHTML = "";
+  allIng().forEach(function(ing){
+    var b = document.createElement("button");
+    b.className = "card" + (ing.custom ? " custom":"") + (selected.indexOf(ing.id)>=0 ? " sel":"");
+    b.dataset.id = ing.id;
+    b.setAttribute("aria-pressed", selected.indexOf(ing.id)>=0 ? "true":"false");
+    b.innerHTML = '<span class="chk">✓</span><span class="em">'+esc(ing.e)+'</span><span>'+esc(ing.label)+'</span>';
+    b.addEventListener("click", function(){ toggle(ing.id); });
+    grid.appendChild(b);
+  });
+  updateCount();
+}
+function updateCount(){
+  var n = selected.length;
+  $("count").textContent = n + " picked";
+}
+function toggle(id){
+  var i = selected.indexOf(id);
+  if(i>=0){ selected.splice(i,1); SFX.unpop(); } else { selected.push(id); SFX.pop(); }
+  var card = grid.querySelector('[data-id="'+CSS.escape(id)+'"]');
+  if(card){ var on = selected.indexOf(id)>=0; card.classList.toggle("sel", on); card.setAttribute("aria-pressed", on?"true":"false"); var em = card.querySelector(".em"); if(on&&em){ em.style.animation="none"; void em.offsetWidth; em.style.animation=""; } }
+  updateCount();
+}
+
+function makeCustom(text){
+  text = text.replace(/\s+/g," ").trim().slice(0,24);
+  if(!text) return null;
+  var low = text.toLowerCase();
+  var existing = allIng().filter(function(x){return x.label.toLowerCase()===low;})[0];
+  if(existing) return existing;
+  var e = CUSTOM_EMOJIS[custom.length % CUSTOM_EMOJIS.length];
+  var w = cap(text);
+  var ing = {id:"custom_"+Date.now()+"_"+Math.floor(Math.random()*1000), label:w, e:e, custom:true, kind:"thing",
+    n:{adj:[w], noun:[w+" Heroes", w], place:["the "+w+" Land"]},
+    who:["a brave "+w+" explorer","a "+w+" hero"], does:["go on a wild "+w+" adventure","discover secret "+w+" surprises"],
+    place:"the "+w+" Land", boss:["the Giant "+w+" Boss"], goal:["win the big "+w+" challenge"],
+    cols:[pick(["#4c1d95","#0e7490","#9d174d","#1e3a8a"]), pick(["#db2777","#7c3aed","#0891b2","#ea580c"]), pick(["#fde047","#a3e635","#67e8f9","#fda4af"])]};
+  custom.push(ing); persist();
+  return ing;
+}
+function addCustom(){
+  var inp = $("customInput");
+  var ing = makeCustom(inp.value);
+  if(!ing){ SFX.nope(); toast("Type an idea first! ✏️"); inp.focus(); return; }
+  inp.value = "";
+  if(selected.indexOf(ing.id)<0) selected.push(ing.id);
+  renderGrid(); SFX.add();
+  toast("Added "+ing.e+" "+ing.label+"!");
+}
+$("addBtn").addEventListener("click", addCustom);
+$("customInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); addCustom(); } });
+
+// ---------- Name & description ----------
+var KIND_SCORE = {char:3, thing:2, place:1};
+var TW = {
+ space:{mod:"Space", crew:"Astronauts", loc:"in Space"},
+ pirate:{mod:"Pirate", crew:"Pirates", loc:"on a Pirate Ship"},
+ dino:{mod:"Dino", crew:"Dinos", loc:"in the Dino Jungle"},
+ hero:{mod:"Superhero", crew:"Superheroes", loc:"in Super City"},
+ themepark:{mod:"Theme Park", crew:"Roller Coaster Riders", loc:"at the Theme Park"},
+ haunted:{mod:"Haunted", crew:"Ghosts", loc:"in the Haunted House"},
+ rabbids:{mod:"Rabbid", crew:"Rabbids", loc:"in Rabbid City"},
+ plunger:{mod:"Plunger", crew:"Plunger Heroes", loc:"in the Toilet Tunnels"},
+ castle:{mod:"Castle", crew:"Knights", loc:"in the Dark Castle"},
+ burger:{mod:"Burger", crew:"Burger Chefs", loc:"at the Burger Shop"},
+ burrow:{mod:"Burrow", crew:"Burrow Bunnies", loc:"in the Burrow"},
+ dragon:{mod:"Dragon", crew:"Dragons", loc:"on Dragon Mountain"},
+ ninja:{mod:"Ninja", crew:"Ninjas", loc:"at the Ninja Dojo"},
+ robot:{mod:"Robot", crew:"Robots", loc:"in the Robot Factory"},
+ kart:{mod:"Kart Racing", crew:"Kart Racers", loc:"on the Race Track"},
+ snow:{mod:"Snowball", crew:"Snowball Champs", loc:"in the Snowy Hills"},
+ zombie:{mod:"Zombie", crew:"Zombies", loc:"in Zombie Town"},
+ underwater:{mod:"Underwater", crew:"Deep Sea Divers", loc:"Under the Sea"},
+ zoo:{mod:"Monster", crew:"Monsters", loc:"at the Monster Zoo"},
+ candy:{mod:"Candy", crew:"Candy Crew", loc:"in Candy Land"},
+ wizard:{mod:"Wizard", crew:"Wizards", loc:"in the Wizard Tower"},
+ humans:{mod:"Brave", crew:"Rabbid Fighters", loc:"at the Human Base"},
+ pets:{mod:"Pet", crew:"Pet Pals", loc:"at the Pet Park"},
+ xmas:{mod:"Christmas", crew:"Christmas Elves", loc:"in Christmas Village"},
+ lava:{mod:"Lava", crew:"Lava Jumpers", loc:"in the Lava Volcano"},
+ treasure:{mod:"Treasure", crew:"Treasure Hunters", loc:"on Treasure Island"}
+};
+function tw(x){
+  if(TW[x.id]) return TW[x.id];
+  var w = x.label;
+  return {mod:w, crew:w+" Heroes", loc:"in the "+w+" Land"};
+}
+function buildName(ings){
+  var list = shuffle(ings);
+  var n = list.length;
+  if(n===1){
+    var a = list[0], t = tw(a);
+    return pick([
+      a.label + " Adventure!",
+      "Super " + a.label + "!",
+      "The Big " + a.label + " Game!",
+      t.crew + " to the Rescue!",
+      t.crew + " " + t.loc + "!"
+    ]);
+  }
+  var pats = [];
+  var places = list.filter(function(x){return x.kind==="place";});
+  if(places.length){
+    // one pick is the location, the rest become the heroes
+    var locPick = pick(places);
+    var heroes = list.filter(function(x){return x!==locPick;});
+    var rank = {char:0, thing:1, place:2};
+    heroes.sort(function(a,b){return rank[a.kind]-rank[b.kind];});
+    pats.push(function(){
+      var c = heroes.slice(0,3);
+      return c.map(function(x,i){ return i===c.length-1 ? tw(x).crew : tw(x).mod; }).join(" ") + " " + tw(locPick).loc + "!";
+    });
+    pats.push(function(){
+      var c = heroes.slice(0,3);
+      return "The " + c.map(function(x,i){ return i===c.length-1 ? tw(x).crew : tw(x).mod; }).join(" ") + " " + tw(locPick).loc + "!";
+    });
+    pats.push(function(){
+      var c = shuffle(heroes).slice(0,2);
+      return c.map(function(x,i){ return i===c.length-1 ? tw(x).crew : tw(x).mod; }).join(" ") + " " + tw(locPick).loc + "!";
+    });
+  } else {
+    pats.push(function(){
+      var c = list.slice(0,4);
+      return c.map(function(x,i){ return i===c.length-1 ? tw(x).crew : tw(x).mod; }).join(" ") + "!";
+    });
+    pats.push(function(){
+      return "The Great " + tw(list[0]).mod + " " + tw(list[1]).crew + "!";
+    });
+    pats.push(function(){
+      return tw(list[0]).crew + " vs. " + tw(list[1]).crew + "!";
+    });
+  }
+  pats.push(function(){
+    return "Super " + tw(list[0]).mod + " " + tw(list[1]).crew + "!";
+  });
+  var name = pick(pats)();
+  var ws = name.split(" "), out=[];
+  ws.forEach(function(w){ if(out.length && out[out.length-1].toLowerCase()===w.toLowerCase()) return; out.push(w); });
+  return out.join(" ");
+}
+
+function joinAnd(arr){
+  if(arr.length<=1) return arr.join("");
+  if(arr.length===2) return arr[0]+" and "+arr[1];
+  return arr.slice(0,-1).join(", ")+", and "+arr[arr.length-1];
+}
+function buildDesc(ings){
+  var list = shuffle(ings);
+  var hero = pick(pick(list).who);
+  var acts = list.slice(0, Math.min(3, list.length)).map(function(x){ return pick(x.does); });
+  // de-dup
+  acts = acts.filter(function(v,i){return acts.indexOf(v)===i;});
+  var pl = list.filter(function(x){return x.kind==="place";});
+  var places = (pl.length?pl:list).map(function(x){return x.place;}).filter(function(v,i,a){return a.indexOf(v)===i;}).slice(0,2);
+  var boss = pick(pick(list).boss);
+  var goal = pick(pick(list).goal);
+  var placeTxt = places.length===2 ? "from "+places[0]+" to "+places[1] : "in "+places[0];
+  var t = pick([
+    function(){ return "You are "+hero+"! You "+joinAnd(acts)+". It all happens "+placeTxt+". Watch out for the big boss, "+boss+"! Your goal: "+goal+"!"; },
+    function(){ return "Get ready, because you are "+hero+"! First you "+acts[0]+(acts[1]?", then you "+acts[1]:"")+(acts[2]?", and then you "+acts[2]:"")+". It all happens "+placeTxt+". Can you beat "+boss+" and "+goal+"?"; },
+    function(){ return "This wild mix makes you "+hero+"! You "+joinAnd(acts)+". It all happens "+placeTxt+". But oh no! "+cap(boss)+" is waiting for you. Beat the boss to "+goal+"!"; }
+  ]);
+  return t();
+}
+
+// ---------- Poster ----------
+var poster = $("poster");
+function mulberry(seed){ return function(){ seed|=0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function drawPoster(cv, ings, name, seed){
+  var ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height;
+  var rnd = mulberry(seed||1);
+  ctx.clearRect(0,0,W,H);
+  // background gradient from picks
+  var cols = [];
+  ings.forEach(function(x){ if(x.cols) cols.push(x.cols[0]); });
+  ings.forEach(function(x){ if(x.cols) cols.push(x.cols[1]); });
+  var top = ings[0] && ings[0].cols ? ings[0].cols[0] : "#4c1d95";
+  var mid = ings.length>1 && ings[1].cols ? ings[1].cols[1] : (ings[0]&&ings[0].cols?ings[0].cols[1]:"#7c3aed");
+  var bot = ings.length>2 && ings[2].cols ? ings[2].cols[2] : (ings[ings.length-1]&&ings[ings.length-1].cols?ings[ings.length-1].cols[2]:"#f472b6");
+  var g = ctx.createLinearGradient(0,0,W*0.3,H);
+  g.addColorStop(0, top); g.addColorStop(0.55, mid); g.addColorStop(1, bot);
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+  // sunburst rays behind center
+  var cx = W/2, cy = H*0.45;
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(rnd()*Math.PI);
+  var rays = 18;
+  for(var i=0;i<rays;i++){
+    ctx.beginPath(); ctx.moveTo(0,0);
+    var a1 = (i/rays)*Math.PI*2, a2 = ((i+0.5)/rays)*Math.PI*2;
+    ctx.arc(0,0,W*1.2,a1,a2); ctx.closePath();
+    ctx.fillStyle = "rgba(255,255,255,"+(i%2?0.10:0.02)+")"; ctx.fill();
+  }
+  ctx.restore();
+
+  // bubbles
+  for(var b=0;b<22;b++){
+    ctx.beginPath(); var r = 8+rnd()*40;
+    ctx.arc(rnd()*W, rnd()*H*0.8, r, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(255,255,255,"+(0.06+rnd()*0.14)+")"; ctx.fill();
+  }
+
+  // top ribbon
+  ctx.save();
+  ctx.fillStyle = "#ffd93b";
+  roundRect(ctx, W*0.12, 26, W*0.76, 64, 32); ctx.fill();
+  ctx.lineWidth=6; ctx.strokeStyle="#fff"; ctx.stroke();
+  ctx.fillStyle="#7a2e00"; ctx.font='700 38px "Fredoka","Comic Sans MS",sans-serif'; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText("🧪 GAME IDEA MIXER 🎮", W/2, 60);
+  ctx.restore();
+
+  // emoji layout (art area between top ribbon ~100 and title banner ~560)
+  var n = ings.length;
+  var spots = [];
+  function sp(x,y,s,r){ spots.push({x:x,y:y,s:s,r:r||0}); }
+  if(n===1){ sp(cx,330,320); }
+  else if(n===2){ sp(cx-140,330,250,-0.12); sp(cx+140,330,250,0.12); }
+  else if(n===3){ sp(cx,215,210); sp(cx-150,445,200,-0.12); sp(cx+150,445,200,0.12); }
+  else if(n===4){ sp(cx-140,215,200,-0.08); sp(cx+140,215,200,0.08); sp(cx-140,445,200,0.08); sp(cx+140,445,200,-0.08); }
+  else if(n===5){ sp(cx,190,160); sp(cx-200,330,160,-0.1); sp(cx+200,330,160,0.1); sp(cx-105,475,160,0.08); sp(cx+105,475,160,-0.08); }
+  else {
+    var ring = Math.min(n-1, 8);
+    sp(cx,330,160);
+    for(var k=0;k<ring;k++){
+      var ang = -Math.PI/2 + (k/ring)*Math.PI*2;
+      sp(cx+Math.cos(ang)*215, 330+Math.sin(ang)*168, 112, (rnd()-0.5)*0.3);
+    }
+  }
+  // draw ring emojis first, center last on top
+  var order = spots.map(function(_,i){return i;}).reverse();
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  order.forEach(function(i){
+    var sp = spots[i], ing = ings[i]; if(!ing) return;
+    ctx.save(); ctx.translate(sp.x, sp.y); ctx.rotate(sp.r);
+    // glow circle behind
+    ctx.beginPath(); ctx.arc(0,0,sp.s*0.55,0,Math.PI*2); ctx.fillStyle="rgba(255,255,255,0.28)"; ctx.fill();
+    ctx.lineWidth=6; ctx.strokeStyle="rgba(255,255,255,0.7)"; ctx.stroke();
+    ctx.font = Math.round(sp.s*0.8)+'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+    ctx.fillStyle = "#000"; // keep color emoji fully opaque (fillStyle alpha tints emoji)
+    ctx.shadowColor="rgba(0,0,0,.35)"; ctx.shadowBlur=14; ctx.shadowOffsetY=8;
+    ctx.fillText(ing.e, 0, sp.s*0.05);
+    ctx.restore();
+  });
+  if(n>9){
+    ctx.save(); ctx.font='700 40px "Fredoka",sans-serif'; ctx.fillStyle="#fff"; ctx.textAlign="center";
+    ctx.fillText("+"+(n-9)+" more!", W-110, H*0.12+70); ctx.restore();
+  }
+
+  // sparkles
+  for(var s=0;s<26;s++){
+    var sx=rnd()*W, sy=40+rnd()*(H*0.72), ss=6+rnd()*16;
+    drawStar(ctx, sx, sy, ss, "rgba(255,255,"+(150+Math.floor(rnd()*105))+","+(0.6+rnd()*0.4)+")");
+  }
+
+  // title banner bottom
+  var bh = 210, by = H-bh-24;
+  ctx.save();
+  ctx.fillStyle="rgba(20,5,50,0.55)";
+  roundRect(ctx, 24, by, W-48, bh, 36); ctx.fill();
+  ctx.lineWidth=8; ctx.strokeStyle="#ffd93b"; ctx.stroke();
+  // fit title
+  var maxW = W-100, size = 72;
+  var lines;
+  do {
+    ctx.font = '700 '+size+'px "Fredoka","Comic Sans MS",sans-serif';
+    lines = wrapText(ctx, name, maxW);
+    if(lines.length<=3 && lines.every(function(l){return ctx.measureText(l).width<=maxW;})) break;
+    size -= 4;
+  } while(size>24);
+  var lh = size*1.12;
+  var startY = by + bh/2 - (lines.length-1)*lh/2;
+  ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.lineJoin="round";
+  lines.forEach(function(l,i){
+    var y = startY + i*lh;
+    ctx.lineWidth = size*0.18; ctx.strokeStyle="#d81b78"; ctx.strokeText(l, W/2, y);
+    ctx.lineWidth = size*0.06; ctx.strokeStyle="#fff"; 
+    var grad = ctx.createLinearGradient(0,y-size/2,0,y+size/2); grad.addColorStop(0,"#fff9c4"); grad.addColorStop(1,"#ffd93b");
+    ctx.fillStyle = grad; ctx.fillText(l, W/2, y);
+  });
+  ctx.restore();
+
+  // frame
+  ctx.lineWidth=14; ctx.strokeStyle="rgba(255,255,255,0.9)";
+  roundRect(ctx, 7, 7, W-14, H-14, 30); ctx.stroke();
+}
+function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function drawStar(ctx,x,y,r,color){
+  ctx.save(); ctx.translate(x,y); ctx.fillStyle=color; ctx.beginPath();
+  for(var i=0;i<8;i++){ var a=i*Math.PI/4; var rr = i%2? r*0.35 : r; ctx.lineTo(Math.cos(a)*rr, Math.sin(a)*rr); }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function wrapText(ctx, text, maxW){
+  var words = text.split(" "), lines=[], cur="";
+  words.forEach(function(w){
+    var t = cur ? cur+" "+w : w;
+    if(ctx.measureText(t).width<=maxW || !cur) cur=t; else { lines.push(cur); cur=w; }
+  });
+  if(cur) lines.push(cur);
+  return lines;
+}
+
+// ---------- Mixing ----------
+function startMix(reroll){
+  if(mixing) return;
+  var ings = selIngs();
+  if(!reroll && ings.length===0){
+    SFX.nope(); toast("Pick some ideas first! 👆");
+    grid.parentElement.scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  if(reroll && current){ ings = current.ids.map(byId).filter(Boolean); }
+  if(ings.length===0){ SFX.nope(); toast("Pick some ideas first! 👆"); return; }
+  mixing = true;
+  SFX.blender();
+  var bw = $("blenderWrap"), je = $("jarEmojis");
+  je.innerHTML = "";
+  ings.slice(0,6).forEach(function(x,i){
+    var s = document.createElement("span"); s.textContent = x.e;
+    s.style.animationDelay = (-i*0.8/Math.min(ings.length,6))+"s";
+    je.appendChild(s);
+  });
+  $("result").classList.remove("on");
+  bw.classList.add("on");
+  bw.scrollIntoView({behavior:"smooth",block:"center"});
+  setTimeout(function(){
+    bw.classList.remove("on");
+    var name = buildName(ings), desc = buildDesc(ings), tries=0;
+    if(reroll && current){ while(tries<8 && name===current.name){ name = buildName(ings); tries++; } }
+    current = {name:name, desc:desc, ids:ings.map(function(x){return x.id;}), seed:Math.floor(Math.random()*1e9)};
+    showResult(ings);
+    SFX.ding(); confetti();
+    mixing = false;
+  }, 2000);
+}
+function showResult(ings){
+  $("result").classList.add("on");
+  var nm = $("resName"); nm.textContent = current.name; nm.classList.remove("pop"); void nm.offsetWidth; nm.classList.add("pop");
+  $("resDesc").textContent = current.desc;
+  $("resChips").innerHTML = ings.map(function(x){ return '<span class="chip">'+esc(x.e)+" "+esc(x.label)+'</span>'; }).join("");
+  $("hint").classList.remove("on"); $("sendBox").style.display="none";
+  drawPoster(poster, ings, current.name, current.seed);
+  setTimeout(function(){ $("result").scrollIntoView({behavior:"smooth",block:"start"}); }, 50);
+}
+$("mixBtn").addEventListener("click", function(){ startMix(false); });
+$("againBtn").addEventListener("click", function(){ startMix(true); });
+$("surpriseBtn").addEventListener("click", function(){
+  if(mixing) return;
+  selected = shuffle(ING).slice(0,3).map(function(x){return x.id;});
+  renderGrid(); SFX.add();
+  startMix(false);
+});
+
+// ---------- Save shelf ----------
+function makeThumb(){
+  var t = document.createElement("canvas"); t.width=240; t.height=320;
+  t.getContext("2d").drawImage(poster,0,0,240,320);
+  return t.toDataURL("image/jpeg",0.8);
+}
+$("saveBtn").addEventListener("click", function(){
+  if(!current) return;
+  var ings = current.ids.map(byId).filter(Boolean);
+  saved.unshift({id:"s"+Date.now(), name:current.name, desc:current.desc, seed:current.seed,
+    ings: ings.map(function(x){ return {id:x.id,label:x.label,e:x.e,kind:x.kind,n:x.n,who:x.who,does:x.does,place:x.place,boss:x.boss,goal:x.goal,cols:x.cols,custom:!!x.custom}; }),
+    thumb: makeThumb(), date: new Date().toISOString()});
+  var ok = persist();
+  if(!ok && saved.length){ // storage full: drop thumb
+    saved[0].thumb = ""; ok = persist();
+  }
+  renderShelf(); SFX.save(); confetti(12);
+  toast(ok ? "Saved to My Saved Ideas! 💾⭐" : "Oops, couldn't save 😢");
+});
+
+function ingFromSaved(s){ return (s.ings||[]).map(function(x){ return byId(x.id) || x; }); }
+
+function renderShelf(){
+  var shelf = $("shelf"); shelf.innerHTML="";
+  if(!saved.length){ shelf.innerHTML = '<div class="empty">No saved ideas yet! Mix one and tap 💾 Save.</div>'; return; }
+  saved.forEach(function(s){
+    var d = document.createElement("div"); d.className="saved"; d.dataset.id=s.id;
+    var img = s.thumb ? '<img src="'+s.thumb+'" alt="poster">' : '<div style="font-size:70px">🎮</div>';
+    d.innerHTML = img + '<div class="sn">'+esc(s.name)+'</div><div class="sbtns"><button class="btn b-blue open">👀 Open</button><button class="btn b-red del">🗑️ Delete</button></div>';
+    d.querySelector(".open").addEventListener("click", function(){ openSaved(s); });
+    d.querySelector("img") && d.querySelector("img").addEventListener("click", function(){ openSaved(s); });
+    d.querySelector(".del").addEventListener("click", function(){ confirmDelete(s); });
+    shelf.appendChild(d);
+  });
+}
+function openSaved(s){
+  var ings = ingFromSaved(s);
+  current = {name:s.name, desc:s.desc, ids:ings.map(function(x){return x.id;}), seed:s.seed};
+  // make sure custom ones exist so byId works
+  ings.forEach(function(x){ if(!byId(x.id)){ custom.push(x); } });
+  selected = ings.map(function(x){return x.id;}).filter(function(id){return !!byId(id);});
+  persist(); renderGrid();
+  showResult(ings.map(function(x){return byId(x.id)||x;}));
+  SFX.pop();
+}
+
+// delete confirm
+var pendingDelete = null;
+function confirmDelete(s){ pendingDelete = s; $("modalText").textContent = 'Delete "'+s.name+'"?'; $("modal").classList.add("on"); SFX.pop(); }
+$("modalYes").addEventListener("click", function(){
+  if(pendingDelete){ saved = saved.filter(function(x){return x.id!==pendingDelete.id;}); persist(); renderShelf(); SFX.del(); toast("Deleted! 🗑️"); }
+  pendingDelete=null; $("modal").classList.remove("on");
+});
+$("modalNo").addEventListener("click", function(){ pendingDelete=null; $("modal").classList.remove("on"); SFX.pop(); });
+
+// ---------- Send ----------
+function sendText(){
+  if(!current) return "";
+  var ings = current.ids.map(byId).filter(Boolean);
+  var list = ings.map(function(x){return x.label+" "+x.e;}).join(", ");
+  var name = current.name.replace(/!+$/,"");
+  return "Make me this game: "+name+". "+current.desc+" Mix of: "+list+".";
+}
+function fallbackCopy(text){
+  var ta = document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  var ok=false; try{ ok = document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta); return ok;
+}
+$("sendBtn").addEventListener("click", function(){
+  if(!current) return;
+  var text = sendText();
+  SFX.send();
+  function done(ok){
+    $("hint").classList.add("on");
+    var box = $("sendBox");
+    if(ok){ box.style.display="none"; toast("Copied! 📋"); }
+    else { box.style.display="block"; box.value=text; box.focus(); box.select(); $("hint").textContent = "Copy this message, then paste it in the chat with your bot! 📋✨"; }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){done(true);}, function(){done(fallbackCopy(text));});
+  } else done(fallbackCopy(text));
+});
+
+// ---------- Download ----------
+$("dlBtn").addEventListener("click", function(){
+  if(!current) return;
+  SFX.save();
+  try{
+    var a = document.createElement("a");
+    a.href = poster.toDataURL("image/png");
+    a.download = current.name.replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase() + "-poster.png" || "poster.png";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast("Picture downloaded! 🖼️");
+  }catch(e){ toast("Oops, couldn't download 😢"); }
+});
+
+// ---------- Confetti & toast ----------
+function confetti(n){
+  n = n||30; var em = ["🎉","⭐","✨","🎊","💫","🫧"];
+  for(var i=0;i<n;i++){
+    var s = document.createElement("span"); s.className="confetti"; s.textContent = pick(em);
+    s.style.left = (Math.random()*100)+"vw"; s.style.animationDuration=(1.8+Math.random()*1.6)+"s"; s.style.animationDelay=(Math.random()*0.4)+"s";
+    document.body.appendChild(s); (function(el){ setTimeout(function(){ el.remove(); }, 4200); })(s);
+  }
+}
+var toastTimer;
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("on");},2200); }
+
+// ---------- Init ----------
+load();
+renderGrid();
+renderShelf();
+
+// for testing
+window.GIM = { getSelected:function(){return selected.slice();}, getCurrent:function(){return current;}, sendText:sendText, getSaved:function(){return saved;}, poster:poster };
+})();
+</script>
+<script src="../all-games-nav.js" data-corner="right" data-top="200"></script>
+</body>
+</html>
