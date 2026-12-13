@@ -176,7 +176,7 @@ function isHtmlRequest(request, url) {
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, { cache: "no-cache" });
     if (response && response.ok && response.type === "basic") {
       cache.put(request, response.clone());
     }
