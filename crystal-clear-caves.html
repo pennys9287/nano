@@ -838,18 +838,40 @@ function updPeople(dt){for(const o of R.people){const st=pState(o.d.id);const U=
  else if(o.celeb>0||st==='done'&&R.scene==='finale'){o.celeb-=dt;o.m.position.y=Math.abs(Math.sin(o.ph*7))*.35;U.arms[0].rotation.x=U.arms[1].rotation.x=-2.8}else{o.m.position.y=0;U.arms[0].rotation.x=U.arms[1].rotation.x=Math.sin(o.ph)*.05;if(st==='trapped')U.arms[0].rotation.x=-1.5+Math.sin(o.ph*4)*.5}
  if(U.flare)U.flare.visible=st==='lost';animWalker(o.m,false,R.t)}}
 // ---------- trading with the computer traders ----------
+// Trading rules (Penny's fix): traders only take EXTRA gems while you have extras, so you keep at least 1 of every gem.
+// If you own gems but have no extras, traders swap your single gems instead; a gem you trade away stays discovered in your Gem Book.
+const bagN=id=>S.gems[id]||0;
+const bagTotal=()=>GEMS.reduce((a,g)=>a+bagN(g.id),0);
+const hasExtras=()=>GEMS.some(g=>extras(g.id)>0);
+const tradeAvail=id=>hasExtras()?extras(id):bagN(id);
+const tradeList=o=>Object.keys(o.give||{}).map(id=>(o.give[id]>1?o.give[id]+'× ':'')+GEM[id].n).join(' + ');
 function genOffers(k){const T_=TRADERS[k];const ex=GEMS.filter(g=>extras(g.id)>0).sort((a,b)=>extras(b.id)*RAR[b.r].v-extras(a.id)*RAR[a.r].v);const out=[];
- if(T_.coins){R.offers[k]=ex.slice(0,8).map(g=>({sell:g.id,price:RAR[g.r].v}));return}
+ const mode=hasExtras()?'extra':'single';
+ if(T_.coins){const src=ex.length?ex:GEMS.filter(g=>bagN(g.id)>0);R.offers[k]=src.slice(0,8).map(g=>({sell:g.id,price:RAR[g.r].v,single:!ex.length}));return}
  let miss=GEMS.filter(g=>!S.found[g.id]);if(T_.maxR!=null)miss=miss.filter(g=>g.r<=T_.maxR&&g.tier<=S.tier+1);if(T_.minR!=null)miss=miss.filter(g=>g.r>=T_.minR&&g.tier<=S.tier+2);
  for(let n=miss.length-1;n>0;n--){const q=(Math.random()*(n+1))|0;[miss[n],miss[q]]=[miss[q],miss[n]]}
- for(const Y of miss){if(out.length>=3)break;const need=Math.ceil(RAR[Y.r].v*1.25);const pay=[];let val=0;const used={};
-  for(const X of ex){let can=extras(X.id)-(used[X.id]||0);while(can>0&&val<need){pay.push(X.id);val+=RAR[X.r].v;can--;used[X.id]=(used[X.id]||0)+1}if(val>=need)break}
-  if(val>=need){const cnt={};pay.forEach(id=>cnt[id]=(cnt[id]||0)+1);out.push({get:Y.id,give:cnt})}}
+ const pool=GEMS.filter(g=>tradeAvail(g.id)>0).sort((a,b)=>tradeAvail(b.id)*RAR[b.r].v-tradeAvail(a.id)*RAR[a.r].v);
+ const tryBuild=(Y,need)=>{const pay=[];let val=0;const used={};
+  for(const X of pool){let can=tradeAvail(X.id)-(used[X.id]||0);while(can>0&&val<need){pay.push(X.id);val+=RAR[X.r].v;can--;used[X.id]=(used[X.id]||0)+1}if(val>=need)break}
+  if(val<need)return null;const cnt={};pay.forEach(id=>cnt[id]=(cnt[id]||0)+1);return {get:Y.id,give:cnt,mode}};
+ for(const Y of miss){if(out.length>=3)break;const o=tryBuild(Y,Math.ceil(RAR[Y.r].v*1.25));if(o)out.push(o)}
+ // fallback so anyone holding gems always has something to trade: any missing gem (any trader), cheapest first, at its normal value
+ if(!out.length&&pool.length){const all=GEMS.filter(g=>!S.found[g.id]).sort((a,b)=>RAR[a.r].v-RAR[b.r].v);
+  for(const Y of all){if(out.length>=2)break;const o=tryBuild(Y,RAR[Y.r].v);if(o)out.push(o)}}
+ // every gem already found: swaps become "lucky swaps" that pay Gold Coins
+ if(!out.length&&pool.length&&foundN()>=NGEM){const X=pool[0];out.push({give:{[X.id]:1},coins:RAR[X.r].v*2,mode})}
  R.offers[k]=out}
-function doTrade(k,idx){const o=(R.offers[k]||[])[idx];if(!o)return false;for(const id in o.give)if(extras(id)<o.give[id]){sfx('no');toast('You need to keep at least 1 of every gem!');return false}
- for(const id in o.give)S.gems[id]-=o.give[id];addGem(o.get,1);S.stats.trades++;sfx('sold');R.offers[k].splice(idx,1);save();checkAllGems();return true}
-function sellExtra(id,all){const n=all?extras(id):Math.min(1,extras(id));if(n<=0){sfx('no');return 0}const g=GEM[id];S.gems[id]-=n;const c=n*RAR[g.r].v;S.coins+=c;S.stats.sold+=n;sfx('coin');toast(`Sold ${n} ${g.n} for ${c} 🪙`);save();return c}
-function sellAllExtras(){let c=0;for(const g of GEMS){const n=extras(g.id);if(n>0){S.gems[g.id]-=n;c+=n*RAR[g.r].v;S.stats.sold+=n}}if(c){S.coins+=c;sfx('sold');toast(`Sold all extras for ${c} 🪙`);save()}else{sfx('no');toast('No extras to sell. You always keep 1 of each gem.')}return c}
+function regenOffers(){for(let k=0;k<TRADERS.length;k++)genOffers(k)}
+function offerValid(o){if(!o)return false;const ex=hasExtras();for(const id in o.give){if(bagN(id)<o.give[id])return false;if(ex&&extras(id)<o.give[id])return false}return Object.keys(o.give||{}).length>0}
+function doTrade(k,idx){const o=(R.offers[k]||[])[idx];if(!o){sfx('no');toast('That offer is gone — here are fresh offers!');regenOffers();return false}
+ if(!offerValid(o)){sfx('no');toast(bagTotal()<=0?'⛏️ Mine a gem first!':'That trade changed — here are fresh offers!');regenOffers();return false}
+ const gave=tradeList(o);for(const id in o.give)S.gems[id]-=o.give[id];
+ if(o.coins){S.coins+=o.coins;S.stats.trades=(S.stats.trades||0)+1;sfx('sold');banner('🤝 Traded '+gave+'!','Got '+o.coins+' 🪙 Gold Coins');toast('🤝 Traded '+gave+' → '+o.coins+' 🪙');regenOffers();save();return true}
+ addGem(o.get,1,true);S.stats.trades=(S.stats.trades||0)+1;sfx('sold');sfx('gem');const G2=GEM[o.get];
+ banner('🤝 Traded '+gave+'!', 'Got '+G2.n+(S.found[G2.id]?' · 💎 '+foundN()+'/'+NGEM:''));toast('🤝 Traded '+gave+' → 💎 '+G2.n+'!');
+ regenOffers();save();checkAllGems();return true}
+function sellExtra(id,all,single){const n=single?(bagN(id)>0&&!hasExtras()?1:0):all?extras(id):Math.min(1,extras(id));if(n<=0){sfx('no');toast(bagTotal()<=0?'⛏️ Mine a gem first!':'That sale changed — here are fresh offers!');regenOffers();return 0}const g=GEM[id];S.gems[id]-=n;const c=n*RAR[g.r].v;S.coins+=c;S.stats.sold+=n;sfx('coin');toast(`🤝 Sold ${n} ${g.n} for ${c} 🪙`+(single?' (still in your Gem Book)':''));regenOffers();save();return c}
+function sellAllExtras(){let c=0;for(const g of GEMS){const n=extras(g.id);if(n>0){S.gems[g.id]-=n;c+=n*RAR[g.r].v;S.stats.sold+=n}}if(c){S.coins+=c;sfx('sold');toast(`🤝 Sold all extras for ${c} 🪙`);regenOffers();save()}else{sfx('no');toast('No extras to sell. You always keep 1 of each gem.')}return c}
 // ---------- forge ----------
 function buyPickaxe(){const n=S.tier+1;if(n>7){toast('You already have the Diamond Pickaxe!');return false}const D=TIERS[n];if(S.coins<D.cost){sfx('no');toast(`Need ${D.cost} 🪙 for the ${D.n}`);return false}
  S.coins-=D.cost;S.tier=n;setPickaxe(R.pm,n);sfx('craft');banner(D.ic+' '+D.n+'!','Mines faster and breaks '+TIERS[n].n.split(' ')[0]+' walls & veins');sparkle(R.p.x,1.5,R.p.z,TIER_COL[n],40);save();return true}
@@ -936,7 +958,7 @@ function interactables(){const out=[];const p=R.p||{x:0,z:0};
  for(const o of R.people){const st=pState(o.d.id);const W=GEM[o.d.want];let text,fn;
   if(st==='trapped'&&!canReach(o))continue;if(st==='trapped'||st==='lost'){text='Rescue '+o.d.n;fn=()=>rescue(o)}else if(st==='saved'){text=(S.gems[o.d.want]>0?'Give ':'Needs ')+W.n+' to '+o.d.n.split(' ')[0]+(S.gems[o.d.want]>0?' → 2 rewards!':'');fn=()=>giveGem(o)}else{text='Say hi to '+o.d.n.split(' ')[0];fn=()=>{sfx('happy');toast('😊 '+o.d.n+': Thank you again, miner!');o.celeb=1.5}}
   out.push({id:'pp_'+o.d.id,x:o.x,z:o.z,r:2,icon:st==='saved'?'🎁':'🙋',text,fn,pr:1.3,person:o})}
- if(p.z>20){W3.kiosks.forEach((K,k)=>out.push({id:'trader_'+k,x:K.position.x,z:K.position.z,r:2.5,icon:TRADERS[k].ic,text:'Trade with '+TRADERS[k].n,fn:()=>UI.openTrade(k),pr:1.5}));
+ if(p.z>20){W3.kiosks.forEach((K,k)=>out.push({id:'trader_'+k,x:K.position.x,z:K.position.z,r:2.5,icon:TRADERS[k].ic,text:'Trade with '+TRADERS[k].n,fn:()=>{sfx('click');UI.openTrade(k)},pr:1.5}));
   out.push({id:'forge',x:W3.forge.position.x,z:W3.forge.position.z,r:2.7,icon:'🔨',text:'Pickaxe Forge (upgrades)',fn:()=>UI.openTrade('forge'),pr:1.5});out.push({id:'showcase',x:W3.showcase.position.x,z:W3.showcase.position.z,r:2.6,icon:'🏆',text:'Grand Gem Showcase',fn:useShowcase,pr:1.5})}
  return out}
 function nearOK(it,p){if(it.gate)return gateDist(it.gate,p.x,p.z)<=it.r;return Math.hypot(p.x-it.x,p.z-it.z)<=it.r}
@@ -1022,14 +1044,15 @@ function drawMap(cv){const c=cv.getContext('2d'),s=8;c.fillStyle='#0a0a12';c.fil
 // ---------- Trading Center: 4 computer traders + Pickaxe Forge ----------
 UI.openTrade=k=>{if(k!=null)UI.tab=k;const t=UI.tab;showOnly('trade');const tabs=TRADERS.map((T_,i)=>`<button class="btn sm ${t===i?'blue':'grey'}" data-tt="${i}">${T_.ic} ${T_.n}</button>`).join('')+`<button class="btn sm ${t==='forge'?'orange':'grey'}" data-tt="forge">🔨 Pickaxe Forge</button>`;let body='';
  if(t==='forge'){body=`<div class="forge">${TIERS.slice(1).map((D,i)=>{const n=i+1;return `<div class="brow ${n<=S.tier?'own':''}"><span class="bic" style="color:${TIER_COL[n]}">${D.ic}</span><div class="bt"><b>${n}. ${D.n}</b><br><small>${n===1?'Your starting pickaxe':`Mines faster · breaks ${D.n.split(' ')[0]} veins & walls`}</small></div>${n<=S.tier?(n===S.tier?'<span class="ok">✔ In hand</span>':'<span class="ok">✔</span>'):n===S.tier+1?`<button class="btn sm ${S.coins>=D.cost?'green':'grey'}" id="fBuy">${D.cost} 🪙</button>`:`<span class="lock">🔒 ${D.cost} 🪙</span>`}</div>`}).join('')}</div>`}
- else{const T_=TRADERS[t];if(!R.offers[t])genOffers(t);const of=R.offers[t];body=`<div class="tdesc">${T_.ic} <b>${T_.n}</b> — ${esc(T_.desc)}. <i>You always keep at least 1 of every gem.</i></div>`;
-  if(T_.coins){body+=`<div class="tcards">${of.length?of.map((o,i)=>{const g=GEM[o.sell];return `<div class="tcard"><div class="side">${gemIc(g.c)}<b>1× ${esc(g.n)}</b><small>${extras(g.id)} extra</small></div><div class="arr">➜</div><div class="side"><span style="font-size:30px">🪙</span><b>${o.price} coins</b></div><button class="btn sm green" data-sell="${g.id}">Sell 1</button><button class="btn sm yel" data-sella="${g.id}">Sell all ${extras(g.id)}</button></div>`}).join(''):'<div class="empty">No extra gems yet. Mine more veins to get duplicates!</div>'}</div>
+ else{const T_=TRADERS[t];genOffers(t);const of=R.offers[t];const bag=bagTotal(),exAny=hasExtras();body=`<div class="tdesc">${T_.ic} <b>${T_.n}</b> — ${esc(T_.desc)}. <i>${exAny?'You always keep at least 1 of every gem while you have extras.':bag>0?'No extra gems yet, so you can trade gems you own — they stay discovered in your Gem Book!':'Mine gems to trade them here.'}</i></div>`;
+  if(bag<=0)body+=`<div class="empty big">⛏️ <b>Mine a gem first!</b><br>You have no gems to trade yet. Find a glowing gem vein and swing your pickaxe.</div>`;
+  if(T_.coins){body+=`<div class="tcards">${of.length?of.map((o,i)=>{const g=GEM[o.sell];return o.single?`<div class="tcard"><div class="side">${gemIc(g.c)}<b>1× ${esc(g.n)}</b><small>you own ${bagN(g.id)} · stays in your Gem Book</small></div><div class="arr">➜</div><div class="side"><span style="font-size:30px">🪙</span><b>${o.price} coins</b></div><button class="btn sm green" data-sell1="${g.id}">Trade for coins!</button></div>`:`<div class="tcard"><div class="side">${gemIc(g.c)}<b>1× ${esc(g.n)}</b><small>${extras(g.id)} extra</small></div><div class="arr">➜</div><div class="side"><span style="font-size:30px">🪙</span><b>${o.price} coins</b></div><button class="btn sm green" data-sell="${g.id}">Sell 1</button><button class="btn sm yel" data-sella="${g.id}">Sell all ${extras(g.id)}</button></div>`}).join(''):(bag>0?'':'<div class="empty">Mine a gem first!</div>')}</div>
    <div class="row"><button class="btn orange" id="tSellAll">🪙 Sell ALL extras (${GEMS.reduce((a,g)=>a+extras(g.id)*RAR[g.r].v,0)} coins)</button></div>`}
-  else body+=`<div class="tcards">${of.length?of.map((o,i)=>{const G2=GEM[o.get];return `<div class="tcard"><div class="side give">${Object.keys(o.give).map(id=>`<div>${gemIc(GEM[id].c,26)} ${o.give[id]}× ${esc(GEM[id].n)}</div>`).join('')}<small>your extras</small></div><div class="arr">➜</div><div class="side get">${gemIc(G2.c,40)}<b>${esc(G2.n)}</b><small style="color:${RAR[G2.r].c}">${RAR[G2.r].n} · NEW for you!</small></div><button class="btn green" data-trade="${i}">Trade!</button></div>`}).join(''):'<div class="empty">No swaps right now — you need more EXTRA gems (duplicates). Mine more, then press Refresh Offers!</div>'}</div>`;
+  else body+=`<div class="tcards">${of.length?of.map((o,i)=>{const G2=GEM[o.get];return `<div class="tcard"><div class="side give">${Object.keys(o.give).map(id=>`<div>${gemIc(GEM[id].c,26)} ${o.give[id]}× ${esc(GEM[id].n)}</div>`).join('')}<small>${o.mode==='single'?'your gem (stays in your Gem Book)':'your extras'}</small></div><div class="arr">➜</div><div class="side get">${o.coins?`<span style="font-size:30px">🪙</span><b>${o.coins} coins</b><small>Lucky swap!</small>`:`${gemIc(G2.c,40)}<b>${esc(G2.n)}</b><small style="color:${RAR[G2.r].c}">${RAR[G2.r].n} · NEW for you!</small>`}</div><button class="btn green" data-trade="${i}">Trade!</button></div>`}).join(''):'<div class="empty">No swaps right now.</div>'}</div>`;
   body+=`<div class="row"><button class="btn blue sm" id="tRef">🔄 Refresh Offers</button></div>`}
  $('trade').innerHTML=`<h2>🏪 Trading Center · 🪙 ${S.coins} · 💎 ${foundN()}/${NGEM}</h2><div class="row tabs">${tabs}</div>${body}<div class="row"><button class="btn grey" id="trX">✔ Close (Esc)</button></div>`;
  wire('trade','[data-tt]',e=>{const v=e.dataset.tt;UI.tab=v==='forge'?'forge':+v;sfx('click');UI.openTrade()});wire('trade','[data-trade]',e=>{doTrade(UI.tab,+e.dataset.trade);UI.openTrade()});
- wire('trade','[data-sell]',e=>{sellExtra(e.dataset.sell);genOffers(UI.tab);UI.openTrade()});wire('trade','[data-sella]',e=>{sellExtra(e.dataset.sella,true);genOffers(UI.tab);UI.openTrade()});
+ wire('trade','[data-sell1]',e=>{sellExtra(e.dataset.sell1,false,true);UI.openTrade()});wire('trade','[data-sell]',e=>{sellExtra(e.dataset.sell);genOffers(UI.tab);UI.openTrade()});wire('trade','[data-sella]',e=>{sellExtra(e.dataset.sella,true);genOffers(UI.tab);UI.openTrade()});
  if($('tSellAll'))$('tSellAll').onclick=()=>{sellAllExtras();genOffers(UI.tab);UI.openTrade()};if($('tRef'))$('tRef').onclick=()=>{sfx('think');genOffers(UI.tab);UI.openTrade()};if($('fBuy'))$('fBuy').onclick=()=>{buyPickaxe();UI.openTrade()};$('trX').onclick=()=>{sfx('click');UI.close()}};
 // ---------- Rescue Log ----------
 UI.openLog=()=>{showOnly('log');$('log').innerHTML=`<h2>📜 Rescue Log · ${PEOPLE.filter(p=>['saved','done'].includes(S.people[p.id])).length}/${PEOPLE.length} rescued</h2><div class="blist">${PEOPLE.map(d=>{const st=pState(d.id);const W=GEM[d.want];const z=ZONES[zoneAtXZ(wx(PEOPLE_POS[d.id][0]),wz(PEOPLE_POS[d.id][1]))];
@@ -1057,7 +1080,7 @@ function updLabels(){for(const k in LBL)LBL[k]._u=0;const p=R.p;
   const n=MV.near;if(n&&n.vein&&!n.vein.dep&&n.vein.hits>0){const v=n.vein;const need=hitsNeed(v.tier);lbl('vh',`<span class="meter2"><i style="width:${v.hits/need*100}%"></i></span>`,'tag',v.x,1.9,v.z,30)}
   if(n&&n.gate&&n.gate.hits>0){const G_=n.gate;lbl('gh',`<span class="meter2"><i style="width:${G_.hits/hitsNeed(G_.tier,true)*100}%"></i></span>`,'tag',G_.x,2.4,G_.z,30)}}
  R.floats.forEach((f,i)=>{if(f.t<0)return;lbl('f'+i,f.txt,'flt',f.x,f.y+f.t*1.4,f.z,80)});for(const k in LBL)if(!LBL[k]._u)LBL[k].style.display='none'}
-function openTradeKey(){if(atTC()){sfx('click');UI.openTrade()}else toast('🏪 Walk to the Trading Center at the Surface Camp, then press T (or walk up to a computer trader).')}
+function openTradeKey(){if(R.scene!=='play')return;if(atTC()){sfx('click');UI.tab=(UI.tab==='forge')?0:UI.tab;UI.openTrade()}else toast('🏪 Walk to the Trading Center at the Surface Camp, then press T (or walk up to a computer trader).')}
 function menuKeys(){
  if(R.dlg){if(tap('KeyE','Enter','Space','NumpadEnter')){used('KeyE','Enter','Space','NumpadEnter');dlgNext()}else if(tap('Escape')){used('Escape');dlgSkip()}return}
  if(tap('Escape')){used('Escape');if(UI.open==='endbox')$('eKeep').click();else if(UI.open&&UI.open!=='title'){sfx('click');if(R.scene==='title')openTitle();else UI.close()}}
