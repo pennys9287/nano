@@ -930,7 +930,7 @@ function doInteract(it){if(!it||!it.fn)return;MV.path=null;MV.auto=null;MV.dest=
 function movableNow(){return R.scene==='play'&&!!R.p&&!R.dlg&&!UI.open&&!(R.busy>0)}
 function gateDist(G_,x,z){let d=1e9;for(const [i,j] of G_.tiles)d=Math.min(d,Math.max(Math.abs(wx(i)-x),Math.abs(wz(j)-z)));return d}
 function interactables(){const out=[];const p=R.p||{x:0,z:0};
- for(const v of VEINS){if(v.dep)continue;if(Math.abs(v.x-p.x)>14||Math.abs(v.z-p.z)>14)continue;const G=v.tier;out.push({id:v.id,x:v.x,z:v.z,r:1.95,icon:'⛏️',text:(S.tier<G?'🔒 ':'')+'Mine '+ZONES[v.zone].short+' gem vein · '+TIERS[G].n.replace(' Pickaxe','')+' vein'+(S.tier>=G?' ('+(hitsNeed(G)-v.hits)+' hits)':' — needs '+TIERS[G].n),fn:()=>mineTarget(out.find(o=>o.vein===v)||{vein:v}),vein:v,pr:1.2})}
+ for(const v of VEINS){if(v.dep)continue;if(Math.abs(v.x-p.x)>14||Math.abs(v.z-p.z)>14)continue;const G=v.tier;out.push({id:v.id,x:v.x,z:v.z,r:1.95,icon:'⛏️',text:(S.tier<G?'🔒 Gem Vein · needs '+TIERS[G].n:'Mine Gem Vein'+(S.tier>=G?' ('+(hitsNeed(G)-v.hits)+' hits)':'')),fn:()=>mineTarget(out.find(o=>o.vein===v)||{vein:v}),vein:v,pr:1.2})}
  for(const G_ of GATES){if(!G_.m||!G_.m.visible)continue;if(Math.abs(G_.x-p.x)>16||Math.abs(G_.z-p.z)>16)continue;const it={id:G_.id,x:G_.x,z:G_.z,r:2.35,icon:G_.rubble?'🪨':'🧱',gate:G_,pr:1.4,
    text:(S.tier<G_.tier?'🔒 ':'')+(G_.rubble?'Clear the rockfall':'Break the cracked wall')+' · needs '+TIERS[G_.tier].n+(S.tier>=G_.tier?' ('+(hitsNeed(G_.tier,true)-G_.hits)+' hits)':'')};it.fn=()=>mineTarget(it);out.push(it)}
  for(const o of R.people){const st=pState(o.d.id);const W=GEM[o.d.want];let text,fn;
