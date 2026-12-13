@@ -184,6 +184,10 @@ body{background:#140c24}#fade{background:#140c24;transition:opacity .35s}
 .panel{box-shadow:0 8px 0 rgba(0,0,0,.2),0 0 0 6px #4ff0ff,0 0 30px #9ae8ff}.panel .big{font-size:52px}
 #fade{position:fixed;inset:0;background:#e8fcff;opacity:0;pointer-events:none;z-index:20}
 #nav{right:10px;bottom:10px;left:auto;transform:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}
+#ridebar{top:64px;left:50%;transform:translateX(-50%);background:rgba(10,20,40,.82);color:#bff4ff;font-weight:bold;font-size:19px;padding:8px 14px;border-radius:18px;display:flex;align-items:center;gap:12px;pointer-events:auto;z-index:11;box-shadow:0 0 18px #4ae8ff}
+#ridebar.hide{display:none}
+.gres{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px auto;padding:10px;background:#fff;border-radius:16px;box-shadow:0 0 22px #c8a0ff;max-width:320px}.gres b{font-size:22px}.rbw{font-size:46px;filter:drop-shadow(0 0 8px #ff9ad8)}
+#geode{left:auto;right:2%;transform:translateY(-50%)}
 </style>
 <style>
 body{background:#07070c}
@@ -226,6 +230,9 @@ body{background:#07070c}
 <div id="log" class="panel hide" style="width:min(680px,96vw)"></div>
 <div id="reward" class="panel hide" style="width:min(600px,96vw)"></div>
 <div id="endbox" class="panel hide" style="width:min(620px,96vw)"></div>
+<div id="geode" class="panel hide" style="width:min(560px,96vw)"></div>
+<div id="cart" class="panel hide" style="width:min(620px,96vw)"></div>
+<div id="ridebar" class="ui hide"><span id="rideTxt"></span> <button class="btn yel" id="bSkip">⏭ Skip ride</button></div>
 <div id="fade"></div>
 <div id="ctp"><div>▶ Click to play!</div></div>
 <script type="text/plain" id="code-three">
@@ -707,19 +714,19 @@ function buildRockMeshes(){const g=W3.world;const faces=ZONES.map(()=>({P:[],U:[
  const FK={},addQ=(key,i,j,y)=>{const B=FK[key]||(FK[key]={P:[],U:[],I:[]});const x0=wx(i)-1,x1=wx(i)+1,z0=wz(j)-1,z1=wz(j)+1,b=B.P.length/3;B.P.push(x0,y,z0,x1,y,z0,x0,y,z1,x1,y,z1);const sc=key==='plank'?2.5:6;for(const [x,z] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])B.U.push(x/sc,z/sc);B.I.push(b,b+2,b+1,b+1,b+2,b+3)};
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const k=j*MW+i;const t=UNDER[k]||TM[k];if(t===0&&TM[k]===0)continue;let z=ZM[k];if(z<0)z=0;const tt=t>=10?UNDER[k]:t;
   if(tt===TL.WATER||tt===TL.BRIDGE&&z===2){addQ('water',i,j,-.18);if(tt===TL.BRIDGE)addQ('wood',i,j,.06);continue}if(tt===TL.LAVA||tt===TL.BRIDGE&&z===4){addQ('lava',i,j,-.12);if(tt===TL.BRIDGE)addQ('wood',i,j,.06);continue}
-  const key=tt===TL.GRASS?'grass':tt===TL.GRAVEL?'gravel':tt===TL.WOOD?'plank':['gravel','dirt','moss','crys','basalt','crysw'][z];addQ(key,i,j,0)}
- const FM={grass:pbr(TX.grass,{bump:2}),gravel:pbr(TX.gravel,{bump:3}),wood:pbr(TX.wood,{bump:2}),plank:pbr(TX.wood,{bump:1.2,color:'#e8c8a0'}),dirt:pbr(TX.dirt,{bump:3}),moss:pbr(TX.moss,{bump:2.5}),crys:pbr(TX.crystalB,{ei:.35,color:'#6a7898'}),basalt:pbr(TX.basalt,{ei:.8}),crysw:pbr(TX.crystalW,{ei:.3,color:'#9aa6b6'}),
+  const key=ROOMT[k]?'roomf':tt===TL.GRASS?'grass':tt===TL.GRAVEL?'gravel':tt===TL.WOOD?'plank':['gravel','dirt','moss','crys','basalt','crysw'][z];addQ(key,i,j,0)}
+ const FM={grass:pbr(TX.grass,{bump:2}),gravel:pbr(TX.gravel,{bump:3}),wood:pbr(TX.wood,{bump:2}),plank:pbr(TX.wood,{bump:1.2,color:'#e8c8a0'}),dirt:pbr(TX.dirt,{bump:3}),moss:pbr(TX.moss,{bump:2.5}),crys:pbr(TX.crystalB,{ei:.35,color:'#6a7898'}),basalt:pbr(TX.basalt,{ei:.8}),crysw:pbr(TX.crystalW,{ei:.3,color:'#9aa6b6'}),roomf:pbr(TX.moss,{bump:2.5,color:'#b8e8ff'}),
   water:pbr(TX.water,{rough:.25,metal:.2,ei:.55,emis:'#4ac8ff',transparent:1,opacity:.9}),lava:pbr(TX.lava,{ei:2.2,emis:'#ffffff'})};W3.floorMats=FM;
  for(const k in FK){const B=FK[k];const m=new T.Mesh(geoFrom(B.P,B.U,null,null,B.I),FM[k]);m.receiveShadow=true;g.add(m)}}
 function buildGateMeshes(){const g=W3.world;for(const G_ of GATES){const grp=new T.Group();g.add(grp);G_.m=grp;
  if(G_.rubble){for(const [i,j] of G_.tiles){const r=rng(hash(G_.id+i+','+j));for(let k=0;k<7;k++){const s=.45+r()*.55;const b=mk('dod',W3.rubbleMat,s,s*.8,s,wx(i)+(r()-.5)*1.4,s*.5+(k>3?.7:0),wz(j)+(r()-.5)*1.4,grp);b.rotation.set(r()*3,r()*3,r()*3)}}}
- else{const mat=pbr(TX.crack,{emis:TIER_COL[G_.tier],ei:1.4});G_.mat=mat;for(const [i,j] of G_.tiles){const b=mk('box',mat,2.02,3.3,2.02,wx(i),1.5,wz(j),grp);b.receiveShadow=true}
+ else{const mat=pbr(TX.crack,{emis:G_.room?'#7af0ff':TIER_COL[G_.tier],ei:G_.room?1.9:1.4});G_.mat=mat;for(const [i,j] of G_.tiles){const b=mk('box',mat,2.02,3.3,2.02,wx(i),1.5,wz(j),grp);b.receiveShadow=true}
   if(!G_.secret){const sg=signMesh('⛏ '+TIERS[G_.tier].n,'#2a2018',TIER_COL[G_.tier],2.2,.55,grp,G_.x,3.6,G_.z,0)}}}}
 // ---------- props: veins, lanterns, crystals, beams, surface camp ----------
 const VEINS=[],LIGHTS=[];// LIGHTS: candidate light sources {x,y,z,c,i}
 function freeAround(i,j,need){let n=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(isOpenT(tAt(i+di,j+dj)))n++;return n>=need}
 function rockDir(i,j){for(const [di,dj] of [[0,-1],[1,0],[0,1],[-1,0]])if(tAt(i+di,j+dj)===0)return [di,dj];return null}
-function nearSpecial(x,z,d){for(const G_ of GATES)if(Math.hypot(x-G_.x,z-G_.z)<d)return true;for(const id in PEOPLE_POS){const p=PEOPLE_POS[id];if(Math.hypot(x-wx(p[0]),z-wz(p[1]))<d)return true}return false}
+function nearSpecial(x,z,d){if(typeof xNearSpecial==='function'&&xNearSpecial(x,z,d))return true;for(const G_ of GATES)if(Math.hypot(x-G_.x,z-G_.z)<d)return true;for(const id in PEOPLE_POS){const p=PEOPLE_POS[id];if(Math.hypot(x-wx(p[0]),z-wz(p[1]))<d)return true}return false}
 function placeVeins(){VEINS.length=0;const r=rng(777);const per=[14,18,16,18,16,16];
  for(let z=0;z<6;z++){const cand=[];for(let j=1;j<MH-1;j++)for(let i=1;i<MW-1;i++){const k=j*MW+i;if(ZM[k]!==z)continue;const t=TM[k];if(!(t===TL.FLOOR||t===TL.GRAVEL&&z===0))continue;
    if(z===0){if(Math.hypot(i-61,(j-60)*1.4)>7.5)continue}else{if(!rockDir(i,j)||!freeAround(i,j,6))continue}cand.push([i,j])}
@@ -755,7 +762,7 @@ function buildSurface(){const g=W3.world;const r=rng(99);
  const cx=wx(SPOT.camp[0]),cz=wz(SPOT.camp[1]);const CF=campfire3D();CF.position.set(cx,0,cz);g.add(CF);W3.fire=CF;SOLIDS.push({x:cx,z:cz,r:.9});LIGHTS.push({x:cx,y:1,z:cz,c:'#ff9a3a',i:18,d:12});
  for(const [dx,dz,ry,c] of [[-6,-5,.3,'#3a8aff'],[5,-6,-.4,'#ff6a3a'],[-8,3,1.2,'#3ac46a']]){const t=tent3D(c);t.position.set(cx+dx,0,cz+dz);t.rotation.y=ry;g.add(t);SOLIDS.push({x:cx+dx,z:cz+dz,r:1.6})}
  // trees & boulders on the grass
- const TP=[];let n=0;for(let k=0;k<400&&n<46;k++){const i=4+r()*66,j=53+r()*21;const x=wx(i),z=wz(j);const t=tAt(ti(x),tj(z));if(t!==TL.GRASS)continue;if(!isOpenT(tAt(ti(x)-1,tj(z)))||!isOpenT(tAt(ti(x)+1,tj(z))))continue;if(Math.hypot(x-cx,z-cz)<9||(x>W3.tcBox.x0-3&&x<W3.tcBox.x1+3&&z>W3.tcBox.z0-3&&z<W3.tcBox.z1+3))continue;if(Math.abs(x-wx(33))<3.5)continue;if(SOLIDS.some(s=>Math.hypot(s.x-x,s.z-z)<3))continue;
+ const TP=[];let n=0;for(let k=0;k<400&&n<46;k++){const i=4+r()*66,j=53+r()*21;const x=wx(i),z=wz(j);const t=tAt(ti(x),tj(z));if(t!==TL.GRASS)continue;if(!isOpenT(tAt(ti(x)-1,tj(z)))||!isOpenT(tAt(ti(x)+1,tj(z))))continue;if(Math.hypot(x-cx,z-cz)<9||(x>W3.tcBox.x0-3&&x<W3.tcBox.x1+3&&z>W3.tcBox.z0-3&&z<W3.tcBox.z1+3))continue;if(Math.abs(x-wx(33))<3.5)continue;if(XW.railTiles&&XW.railTiles.has(tj(z)*MW+ti(x))||xNearSpecial(x,z,3))continue;if(SOLIDS.some(s=>Math.hypot(s.x-x,s.z-z)<3))continue;
   TP.push([x,z,r()]);SOLIDS.push({x,z,r:.55});n++}
  buildTrees(TP);
  signMesh('⛏ MINE ENTRANCE','#3a2a18','#ffd34d',3.2,.7,g,wx(33),3.4,wz(53.4),0)}
@@ -775,7 +782,7 @@ function buildTrees(TP){const g=W3.world;const trunk=new T.InstancedMesh(G.cyl,W
 // ===== Crystal Clear Caves — game logic: mining, gems, breakable tunnels, rescues + 2 rewards, computer trading, forge, finale =====
 let S=null;
 const R={scene:'boot',p:null,pm:null,dlg:null,busy:0,t:0,floats:[],spd:1,camOv:null,snapCam:true,swing:null,people:[],offers:{},fin:null,zone:0,zoneSeen:{},lastIn:{},lightT:0,fade:0,showT:0};
-function newSave(){return {v:1,coins:15,tier:1,gems:{},found:{},broken:[],rubble:[],people:{},upg:{},seen:'',flags:{},stats:{mined:0,trades:0,sold:0,walls:0}}}
+function newSave(){return {v:1,coins:15,tier:1,gems:{},found:{},broken:[],rubble:[],people:{},upg:{},seen:'',flags:{},geodes:0,rainbow:0,rooms:[],stations:{0:1,1:1},stats:{mined:0,trades:0,sold:0,walls:0}}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s||s.v!==1)return null;const d=newSave();for(const k in d)if(s[k]===undefined)s[k]=d[k];return s}catch(e){return null}}
 function hasSave(){try{return !!localStorage.getItem(SAVE_KEY)}catch(e){return false}}
 let _svT=0;function save(){try{S.seen=seenStr();if(R.p&&R.scene==="play")S.pos=[+R.p.x.toFixed(2),+R.p.z.toFixed(2)];localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
@@ -807,9 +814,9 @@ function breakVein(v){v.hits=0;v.dep=1;v.back=R.t+40;v.m.userData.cr.visible=fal
  for(let k=0;k<n;k++){const g=rollGem(pool);if(g)got[g.id]=(got[g.id]||0)+1}
  const c=3+ZONES[v.zone].tier*2+(v.rich?6:0);S.coins+=c;R.floats.push({x:v.x,y:1.6,z:v.z,t:0,txt:'+'+c+' 🪙'});
  let k=0;for(const id in got){const g=GEM[id];setTimeout(()=>{try{addGem(id,got[id]);burst(v.x,1.2,v.z,g.c,26,2.4);R.floats.push({x:v.x,y:2,z:v.z,t:-.0,txt:'💎 '+g.n})}catch(e){ERR.push('gem '+e.message)}},k*260);k++}
- sparkle(v.x,1,v.z,'#ffffff',14);setTimeout(()=>{checkAllGems();save()},k*260+50);save()}
+ sparkle(v.x,1,v.z,'#ffffff',14);try{veinGeodeDrop(v)}catch(e){}setTimeout(()=>{checkAllGems();save()},k*260+50);save()}
 function breakGate(G_){G_.hits=0;if(G_.rubble)S.rubble.push(G_.id);else{S.broken.push(G_.id);S.stats.walls++}applyGateState();sfx('break');for(const [i,j] of G_.tiles){burst(wx(i),1.4,wz(j),'#c8b090',24,3);burst(wx(i),1.4,wz(j),TIER_COL[G_.tier],12,2.4)}
- if(G_.rubble){banner('🪨 Rockfall cleared!','Someone is behind it... press E to rescue them!')}else banner(G_.secret?'🗝️ Secret tunnel found!':'⛏ Tunnel opened!',G_.name);save()}
+ if(G_.rubble){banner('🪨 Rockfall cleared!','Someone is behind it... press E to rescue them!')}else if(G_.room)xBreakGate(G_);else banner(G_.secret?'🗝️ Secret tunnel found!':'⛏ Tunnel opened!',G_.name);save()}
 function updVeins(dt){for(const v of VEINS){const U=v.m.userData;if(v.dep&&R.t>v.back)respawnVein(v);U.rock.position.x*=.8;if(!v.dep)U.cr.rotation.y+=dt*.2;
  const near=MV.near&&MV.near.vein===v;U.ring.material.opacity=lerp(U.ring.material.opacity,near?.8:0,dt*8)}
  for(const G_ of GATES){if(G_.m&&G_.m.visible){G_.m.position.x*=.8;if(G_.mat)G_.mat.emissiveIntensity=1.1+Math.sin(R.t*3+G_.x)*.5}}}
@@ -893,8 +900,8 @@ function fadeDo(fn){const f=$('fade');f.classList.add('on');R.busy=1;setTimeout(
 function atTC(){const p=R.p,b=W3.tcBox;return p&&p.x>b.x0-4&&p.x<b.x1+4&&p.z>b.z0-5&&p.z<b.z1+5}
 // lighting & fog follow the zone you are in
 const _c1=new T.Color(),_c2=new T.Color();
-function updAtmos(dt){const p=R.p||{x:wx(SPOT.spawn[0]),z:wz(SPOT.spawn[1])};const z=R.scene==='finale'?0:zoneAtXZ(p.x,p.z);const Z=ZONES[z];const k=Math.min(1,dt*2.5);const f=W3.world.fog;
- if(z!==R.zone&&R.scene==='play'){R.zone=z;if(!R.zoneSeen[z]){R.zoneSeen[z]=1}banner(Z.ic+' '+Z.name,z?'Gems here need the '+TIERS[Z.tier].n+' or better':'Sunshine, the Trading Center and the Quarry');if((R.t-(R.lastIn[z]||-99))>20)for(const v of VEINS)if(v.zone===z&&v.dep)respawnVein(v)}
+function updAtmos(dt){const p=(R.ride&&R.ride.pos)||R.p||{x:wx(SPOT.spawn[0]),z:wz(SPOT.spawn[1])};const z=R.scene==='finale'?0:zoneAtXZ(p.x,p.z);const Z=ZONES[z];const k=Math.min(1,dt*2.5);const f=W3.world.fog;
+ if(z!==R.zone&&R.scene==='play'&&!R.ride){R.zone=z;if(!R.zoneSeen[z]){R.zoneSeen[z]=1}xZoneVisit(z);banner(Z.ic+' '+Z.name,z?'Gems here need the '+TIERS[Z.tier].n+' or better':'Sunshine, the Trading Center and the Quarry');if((R.t-(R.lastIn[z]||-99))>20)for(const v of VEINS)if(v.zone===z&&v.dep)respawnVein(v)}
  if(R.scene==='play')R.lastIn[z]=R.t;
  _c1.set(Z.fog);f.color.lerp(_c1,k);f.density=lerp(f.density,Z.dens,k);W3.world.background.copy(f.color);
  const sunT=z===0?2.6:0;W3.sun.intensity=lerp(W3.sun.intensity,sunT,k);W3.hemi.intensity=lerp(W3.hemi.intensity,Z.hemi,k);_c2.set(Z.amb);W3.hemi.color.lerp(_c2,k);
@@ -906,7 +913,7 @@ function updAtmos(dt){const p=R.p||{x:wx(SPOT.spawn[0]),z:wz(SPOT.spawn[1])};con
   W3.pool.forEach((L,q)=>{const e=c[q];if(e&&e[1]<26*26){L.position.set(e[0].x,e[0].y,e[0].z);L.color.set(e[0].c);L.userData.ti=e[0].i*(z===0?.4:1);L.distance=e[0].d*1.4}else L.userData.ti=0})}
  if(R.scene!=='finale')W3.pool.forEach(L=>{L.intensity=lerp(L.intensity,(L.userData.ti||0)*(1+Math.sin(R.t*9+L.position.x)*.06),Math.min(1,dt*6))});
  // distance culling of small props (keeps draw calls low)
- R.cullT=(R.cullT||0)-dt;if(R.cullT<=0){R.cullT=.3;const cx=CAM.tgt[0],cz=CAM.tgt[2];if(!W3.cull)W3.cull=[...VEINS.map(v=>v.m),...W3.lanterns,...W3.crystals,...R.people.map(o=>o.m),...W3.beams];for(const o of W3.cull){const dx=o.position.x-cx,dz=o.position.z-cz;o.visible=dx*dx+dz*dz<34*34}}
+ R.cullT=(R.cullT||0)-dt;if(R.cullT<=0){R.cullT=.3;const cx=CAM.tgt[0],cz=CAM.tgt[2];if(!W3.cull)W3.cull=[...VEINS.map(v=>v.m),...W3.lanterns,...W3.crystals,...R.people.map(o=>o.m),...W3.beams,...(XW.cull||[])];for(const o of W3.cull){const dx=o.position.x-cx,dz=o.position.z-cz;o.visible=dx*dx+dz*dz<34*34}}
  // dust motes drift around you
  const D=W3.dust;D.position.set(p.x,0,p.z);D.material.opacity=z===0?.25:.75;const a=D.geometry.attributes.position;for(let q=0;q<a.count;q++){let y=a.getY(q)+dt*(.05+(q%7)*.02);if(y>4.8)y=.2;a.setY(q,y);a.setX(q,a.getX(q)+Math.sin(R.t*.3+q)*dt*.08)}a.needsUpdate=true;
  // animated water + lava, roof see-through when inside the Trading Center
@@ -916,11 +923,12 @@ function updAtmos(dt){const p=R.p||{x:wx(SPOT.spawn[0]),z:wz(SPOT.spawn[1])};con
 function camUpdate(dt){const p=R.p;let pos,tgt,fov=50;
  if(R.camOv){pos=R.camOv.pos;tgt=R.camOv.tgt;fov=R.camOv.fov||50}
  else if(R.scene==='finale'){const sx=wx(SPOT.showcase[0]),sz=wz(SPOT.showcase[1]);const a=R.t*.25;pos=[sx+Math.sin(a)*9,5.5,sz+Math.cos(a)*9];tgt=[sx,1.8,sz]}
+ else if(R.scene==='play'&&R.ride&&R.ride.tg){const q=R.ride.pos,t=R.ride.tg;pos=[q.x-t.x*6.5,6,q.z-t.z*6.5+2];tgt=[q.x+t.x*3,.8,q.z+t.z*3]}
  else if(R.scene==='play'&&p){pos=[p.x,p.y+8.2,p.z+8.2];tgt=[p.x,p.y+1,p.z-.6]}
  else{const sx=wx(33),sz=wz(52);const a=R.t*.06;pos=[sx+Math.sin(a)*16,11,sz+16+Math.cos(a)*4];tgt=[sx,1,sz-4]}
  const k=R.snapCam?1:Math.min(1,dt*6);R.snapCam=false;for(let i=0;i<3;i++){CAM.pos[i]=lerp(CAM.pos[i],pos[i],k);CAM.tgt[i]=lerp(CAM.tgt[i],tgt[i],k)}CAM.fov=fov;prjSetup()}
-function update(dt){R.t+=dt;if(R.scene==='play'){updPlayer(dt);updSwing(dt)}else if(R.pm){animWalker(R.pm,false,R.t)}
- updVeins(dt);updPeople(dt);updAtmos(dt);if(R.scene==='finale')updFinale(dt);
+function update(dt){R.t+=dt;if(R.scene==='play'){if(R.ride)updRide(dt);else{updPlayer(dt);updSwing(dt)}}else if(R.pm){animWalker(R.pm,false,R.t)}
+ updVeins(dt);updPeople(dt);updAtmos(dt);updX(dt);if(R.scene==='finale')updFinale(dt);
  R.floats.forEach(f=>f.t+=dt);R.floats=R.floats.filter(f=>f.t<1.6);if(R.p&&R.scene==='play'){reveal(R.p.x,R.p.z);_svT+=dt;if(_svT>6){_svT=0;save()}}
  camUpdate(dt);UI.hud()}
 function updSwing(dt){const pm=R.pm,U=pm.userData,a=U.arms[1],sw=R.swing;
@@ -949,7 +957,7 @@ function findPath(sx,sz,gx,gz){if(!MV.nav||MV.nav.key!==navKey())buildNav();cons
  const los=(ax,az,bx,bz)=>{const l=Math.hypot(bx-ax,bz-az),n=Math.ceil(l/.2);for(let i=1;i<=n;i++){const t=i/n;if(!free(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true};
  const out=[];let cx=sx,cz=sz,i=0;while(i<pts.length){let j=Math.min(pts.length-1,i+40);while(j>i&&!los(cx,cz,pts[j][0],pts[j][1]))j--;out.push(pts[j]);cx=pts[j][0];cz=pts[j][1];i=j+1}return out}
 function doInteract(it){if(!it||!it.fn)return;MV.path=null;MV.auto=null;MV.dest=null;try{it.fn()}catch(e){if(ERR.length<50)ERR.push('interact '+it.id+' '+e.message)}}
-function movableNow(){return R.scene==='play'&&!!R.p&&!R.dlg&&!UI.open&&!(R.busy>0)}
+function movableNow(){return R.scene==='play'&&!!R.p&&!R.dlg&&!UI.open&&!(R.busy>0)&&!R.ride&&!R.crack}
 function gateDist(G_,x,z){let d=1e9;for(const [i,j] of G_.tiles)d=Math.min(d,Math.max(Math.abs(wx(i)-x),Math.abs(wz(j)-z)));return d}
 function interactables(){const out=[];const p=R.p||{x:0,z:0};
  for(const v of VEINS){if(v.dep)continue;if(Math.abs(v.x-p.x)>14||Math.abs(v.z-p.z)>14)continue;const G=v.tier;out.push({id:v.id,x:v.x,z:v.z,r:1.95,icon:'⛏️',text:(S.tier<G?'🔒 Gem Vein · needs '+TIERS[G].n:'Mine Gem Vein'+(S.tier>=G?' ('+(hitsNeed(G)-v.hits)+' hits)':'')),fn:()=>mineTarget(out.find(o=>o.vein===v)||{vein:v}),vein:v,pr:1.2})}
@@ -960,6 +968,7 @@ function interactables(){const out=[];const p=R.p||{x:0,z:0};
   out.push({id:'pp_'+o.d.id,x:o.x,z:o.z,r:2,icon:st==='saved'?'🎁':'🙋',text,fn,pr:1.3,person:o})}
  if(p.z>20){W3.kiosks.forEach((K,k)=>out.push({id:'trader_'+k,x:K.position.x,z:K.position.z,r:2.5,icon:TRADERS[k].ic,text:'Trade with '+TRADERS[k].n,fn:()=>{sfx('click');UI.openTrade(k)},pr:1.5}));
   out.push({id:'forge',x:W3.forge.position.x,z:W3.forge.position.z,r:2.7,icon:'🔨',text:'Pickaxe Forge (upgrades)',fn:()=>UI.openTrade('forge'),pr:1.5});out.push({id:'showcase',x:W3.showcase.position.x,z:W3.showcase.position.z,r:2.6,icon:'🏆',text:'Grand Gem Showcase',fn:useShowcase,pr:1.5})}
+ try{xInteractables(out,p)}catch(e){}
  return out}
 function nearOK(it,p){if(it.gate)return gateDist(it.gate,p.x,p.z)<=it.r;return Math.hypot(p.x-it.x,p.z-it.z)<=it.r}
 function setPrompt(it){const e=$('prompt');const key=it?it.id+'|'+it.text:'';if(e._k===key)return;e._k=key;if(!it){e.classList.add('hide');return}
@@ -988,7 +997,7 @@ function updPlayer(dt){const p=R.p;if(!p)return;p.mv=false;const pm=R.pm;
  const h=$('hint');MV.movableT+=dt;if(MV.moved>6||MV.movableT>25)h.classList.add('hide');else if(!MV.hintShown&&MV.movableT>.4){MV.hintShown=true;h.classList.remove('hide')}}
 // ===== Crystal Clear Caves — instructions screen, Gem Collection Book, Cave Map, Trading Center, Rescue Log, 2-reward popup, HUD, labels, keys =====
 function wire(id,sel,fn){$(id).querySelectorAll(sel).forEach(e=>e.onclick=()=>fn(e))}
-const UI={open:null,tab:0,bookZ:-1};const PANELS=['title','help','book','map','trade','log','reward','endbox'];
+const UI={open:null,tab:0,bookZ:-1};const PANELS=['title','help','book','map','trade','log','reward','endbox','geode','cart'];
 function showOnly(id){for(const p of PANELS)$(p).classList.toggle('hide',p!==id);UI.open=id}
 UI.close=()=>{for(const p of PANELS)$(p).classList.add('hide');UI.open=null};
 function banner(t,s){const b=$('banner');b.innerHTML=`<div class="t">${esc(t)}</div>${s?`<div class="s">${esc(s)}</div>`:''}`;clearTimeout(b._t);b._t=setTimeout(()=>{b.innerHTML=''},3200)}
@@ -1006,6 +1015,9 @@ const INSTR=`<div class="instr">
  <div>🖥️ <b>Trading Center:</b> trade your <b>EXTRA</b> gems with the 4 computer traders for gems you are missing, or sell extras for Gold Coins. You always keep 1 of every gem.</div>
  <div>🆘 <b>Trapped & lost people</b> are hidden in the caves. Mine the rockfall or follow the red flare, press <b>E</b> to rescue them. They ask for a certain rock. Bring it to them at the Surface Camp and they give you <b>2 rewards</b>!</div>
  <div>📖 <b>G</b> Gem Book · 🗺️ <b>M</b> Cave Map · 🏪 <b>T</b> Trading panel (at the Trading Center) · 📜 <b>L</b> Rescue Log · <b>Esc</b> closes windows</div>
+ <div>🪨 <b>Mystery Geodes</b> glow in every cave. Pick them up with <b>E</b> and crack them open at the workbench in the <b>Hidden Geode House</b> (a cozy secret somewhere in the Quartz Cavern) for rare gems or 🌈 Rainbow Crystals!</div>
+ <div>🚃 <b>Glowing Minecarts:</b> press <b>E</b> at a station to zoom between caves. Stations unlock when you reach them (or for a small fee).</div>
+ <div>💧 <b>Hidden Waterfall Rooms</b> hide behind glowing cracked walls. Break in to find rare veins, geodes and giant glowing mushrooms.</div>
  <div>🏆 Collect every gem (or rescue everyone + get the Diamond Pickaxe and open the Grand Gem Showcase) for the <b>Master Geologist Trophy</b>!</div>
  <div class="peace">🕊️ No monsters, no bad guys, no danger. Just peaceful mining and exploring!</div></div>`;
 function openTitle(){R.scene='title';R.dlg=null;R.fin=null;$('dlg').classList.add('hide');hideHud(false);S=loadSave()||S||newSave();applySave();R.pm.visible=false;W3.trophy.visible=false;playTune('title');showOnly('title');const sv=hasSave()&&S.flags.started;
@@ -1014,7 +1026,7 @@ function openTitle(){R.scene='title';R.dlg=null;R.fin=null;$('dlg').classList.ad
  <div class="row"><button class="btn sm grey" id="tSnd">${MUTED?'🔇':'🔊'} Sound</button> ${sv?'<button class="btn sm grey" id="tNew">🆕 New game</button>':''} ${allBtn('tAll','pink sm')}</div><div id="tConfirm" class="row hide"><b>Start over? All your gems will be lost.</b><br><button class="btn orange sm" id="tYes">Yes</button> <button class="btn grey sm" id="tNo">No</button></div>`;
  $('tPlay').onclick=()=>{sfx('click');startPlay()};$('tSnd').onclick=()=>{toggleSnd();openTitle()};
  if(sv){$('tNew').onclick=()=>$('tConfirm').classList.remove('hide');$('tYes').onclick=()=>{S=newSave();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}openTitle()};$('tNo').onclick=()=>$('tConfirm').classList.add('hide')}}
-function applySave(){applyGateState();loadSeen();setPickaxe(R.pm,S.tier||1);for(const v of VEINS)respawnVein(v);placePeople();R.offers={};W3.trophy.visible=false}
+function applySave(){xSaveDefaults();applyGateState();loadSeen();setPickaxe(R.pm,S.tier||1);for(const v of VEINS)respawnVein(v);placePeople();R.offers={};W3.trophy.visible=false}
 function startPlay(){UI.close();R.scene='play';showHud();const sp=S.pos&&walkable(S.pos[0],S.pos[1])?S.pos:[wx(SPOT.spawn[0]),wz(SPOT.spawn[1])];R.p={x:sp[0],z:sp[1],y:0,rot:Math.PI,mv:false};R.pm.visible=true;R.pm.position.set(R.p.x,0,R.p.z);R.pm.rotation.y=Math.PI;R.snapCam=true;MV.movableT=0;MV.hintShown=false;MV.nav=null;
  R.zone=zoneAtXZ(R.p.x,R.p.z);S.flags.started=1;save();playTune('mine')}
 UI.dlg=()=>{const d=R.dlg,e=$('dlg');if(!d){e.classList.add('hide');return}const l=d.lines[d.i];e.classList.remove('hide');
@@ -1032,8 +1044,8 @@ UI.openBook=()=>{showOnly('book');const zf=UI.bookZ;const list=GEMS.filter(g=>zf
 // ---------- Cave Map / Compass ----------
 UI.openMap=()=>{showOnly('map');const zs=ZONES.map((Z,i)=>{let seen=0;for(let k=0;k<SEEN.length;k++)if(SEEN[k]&&ZM[k]===i){seen=1;break}return seen});
  $('map').innerHTML=`<h2>🗺️ Cave Map & Compass</h2><div class="mapwrap"><canvas id="mapc" width="608" height="576"></canvas><div class="mlegend">${ZONES.map((Z,i)=>`<div style="opacity:${zs[i]?1:.45}">${Z.ic} <b>${zs[i]?esc(Z.name):'??? undiscovered cave'}</b><br><small>${TIERS[Z.tier].ic} ${TIERS[Z.tier].n}+ · 💎 ${GEMS.filter(g=>g.z===i&&S.found[g.id]).length}/${GEMS.filter(g=>g.z===i).length}</small></div>`).join('')}
- <div><small>🟡 you · 🏪 Trading Center · 🆘 person to rescue · 🎁 waiting for a gem · 🧱 cracked wall (color = pickaxe)</small></div></div></div><div class="row"><button class="btn grey" id="mpX">✔ Close (Esc)</button></div>`;
- drawMap($('mapc'));$('mpX').onclick=()=>{sfx('click');UI.close()}};
+ <div><small>🟡 you · 🏪 Trading Center · 🆘 person to rescue · 🎁 waiting for a gem · 🧱 cracked wall (color = pickaxe) · 🚃 minecart station · 🏡 Geode House · 💧 Waterfall Room</small></div></div></div><div class="row"><button class="btn grey" id="mpX">✔ Close (Esc)</button></div>`;
+ drawMap($('mapc'));try{drawMapX($('mapc'))}catch(e){}$('mpX').onclick=()=>{sfx('click');UI.close()}};
 function drawMap(cv){const c=cv.getContext('2d'),s=8;c.fillStyle='#0a0a12';c.fillRect(0,0,cv.width,cv.height);const zc=['#6aa84a','#a88a6a','#3a9a6a','#3a6ad0','#a8482a','#a8c8e8'];
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const k=j*MW+i;if(!SEEN[k])continue;const t=TM[k];if(t===0){c.fillStyle='#2a2a34'}else if(t===TL.WATER)c.fillStyle='#2a8ad8';else if(t===TL.LAVA)c.fillStyle='#ff6a1a';else if(t>=10&&t<20)c.fillStyle=TIER_COL[t-10];else if(t>=20)c.fillStyle='#8a7a6a';else if(t===TL.WOOD)c.fillStyle='#c8a070';else c.fillStyle=zc[Math.max(0,ZM[k])];c.fillRect(i*s,j*s,s,s)}
  c.font='bold 13px sans-serif';c.textAlign='center';const lab=[[33,61,'🏪'],[61,60,'⛏️ Quarry'],[33,32,'Quartz Cavern'],[12,34,'Emerald Grotto'],[11,23,'River'],[60,22,'Sapphire'],[15,7,'Obsidian Chasm'],[35,12,'Crystal Abyss'],[35,2.6,'Diamond Vault']];
@@ -1046,13 +1058,14 @@ UI.openTrade=k=>{if(k!=null)UI.tab=k;const t=UI.tab;showOnly('trade');const tabs
  if(t==='forge'){body=`<div class="forge">${TIERS.slice(1).map((D,i)=>{const n=i+1;return `<div class="brow ${n<=S.tier?'own':''}"><span class="bic" style="color:${TIER_COL[n]}">${D.ic}</span><div class="bt"><b>${n}. ${D.n}</b><br><small>${n===1?'Your starting pickaxe':`Mines faster · breaks ${D.n.split(' ')[0]} veins & walls`}</small></div>${n<=S.tier?(n===S.tier?'<span class="ok">✔ In hand</span>':'<span class="ok">✔</span>'):n===S.tier+1?`<button class="btn sm ${S.coins>=D.cost?'green':'grey'}" id="fBuy">${D.cost} 🪙</button>`:`<span class="lock">🔒 ${D.cost} 🪙</span>`}</div>`}).join('')}</div>`}
  else{const T_=TRADERS[t];genOffers(t);const of=R.offers[t];const bag=bagTotal(),exAny=hasExtras();body=`<div class="tdesc">${T_.ic} <b>${T_.n}</b> — ${esc(T_.desc)}. <i>${exAny?'You always keep at least 1 of every gem while you have extras.':bag>0?'No extra gems yet, so you can trade gems you own — they stay discovered in your Gem Book!':'Mine gems to trade them here.'}</i></div>`;
   if(bag<=0)body+=`<div class="empty big">⛏️ <b>Mine a gem first!</b><br>You have no gems to trade yet. Find a glowing gem vein and swing your pickaxe.</div>`;
+  if(T_.coins&&S.rainbow>0)body+=`<div class="tcards"><div class="tcard"><div class="side"><span style="font-size:34px">🌈</span><b>1× Rainbow Crystal</b><small>you have ${S.rainbow}</small></div><div class="arr">➜</div><div class="side"><span style="font-size:30px">🪙</span><b>150 coins</b></div><button class="btn sm green" data-rbw="1">Sell 1</button></div></div>`;
   if(T_.coins){body+=`<div class="tcards">${of.length?of.map((o,i)=>{const g=GEM[o.sell];return o.single?`<div class="tcard"><div class="side">${gemIc(g.c)}<b>1× ${esc(g.n)}</b><small>you own ${bagN(g.id)} · stays in your Gem Book</small></div><div class="arr">➜</div><div class="side"><span style="font-size:30px">🪙</span><b>${o.price} coins</b></div><button class="btn sm green" data-sell1="${g.id}">Trade for coins!</button></div>`:`<div class="tcard"><div class="side">${gemIc(g.c)}<b>1× ${esc(g.n)}</b><small>${extras(g.id)} extra</small></div><div class="arr">➜</div><div class="side"><span style="font-size:30px">🪙</span><b>${o.price} coins</b></div><button class="btn sm green" data-sell="${g.id}">Sell 1</button><button class="btn sm yel" data-sella="${g.id}">Sell all ${extras(g.id)}</button></div>`}).join(''):(bag>0?'':'<div class="empty">Mine a gem first!</div>')}</div>
    <div class="row"><button class="btn orange" id="tSellAll">🪙 Sell ALL extras (${GEMS.reduce((a,g)=>a+extras(g.id)*RAR[g.r].v,0)} coins)</button></div>`}
   else body+=`<div class="tcards">${of.length?of.map((o,i)=>{const G2=GEM[o.get];return `<div class="tcard"><div class="side give">${Object.keys(o.give).map(id=>`<div>${gemIc(GEM[id].c,26)} ${o.give[id]}× ${esc(GEM[id].n)}</div>`).join('')}<small>${o.mode==='single'?'your gem (stays in your Gem Book)':'your extras'}</small></div><div class="arr">➜</div><div class="side get">${o.coins?`<span style="font-size:30px">🪙</span><b>${o.coins} coins</b><small>Lucky swap!</small>`:`${gemIc(G2.c,40)}<b>${esc(G2.n)}</b><small style="color:${RAR[G2.r].c}">${RAR[G2.r].n} · NEW for you!</small>`}</div><button class="btn green" data-trade="${i}">Trade!</button></div>`}).join(''):'<div class="empty">No swaps right now.</div>'}</div>`;
   body+=`<div class="row"><button class="btn blue sm" id="tRef">🔄 Refresh Offers</button></div>`}
  $('trade').innerHTML=`<h2>🏪 Trading Center · 🪙 ${S.coins} · 💎 ${foundN()}/${NGEM}</h2><div class="row tabs">${tabs}</div>${body}<div class="row"><button class="btn grey" id="trX">✔ Close (Esc)</button></div>`;
  wire('trade','[data-tt]',e=>{const v=e.dataset.tt;UI.tab=v==='forge'?'forge':+v;sfx('click');UI.openTrade()});wire('trade','[data-trade]',e=>{doTrade(UI.tab,+e.dataset.trade);UI.openTrade()});
- wire('trade','[data-sell1]',e=>{sellExtra(e.dataset.sell1,false,true);UI.openTrade()});wire('trade','[data-sell]',e=>{sellExtra(e.dataset.sell);genOffers(UI.tab);UI.openTrade()});wire('trade','[data-sella]',e=>{sellExtra(e.dataset.sella,true);genOffers(UI.tab);UI.openTrade()});
+ wire('trade','[data-rbw]',e=>{if(S.rainbow>0){S.rainbow--;S.coins+=150;sfx('sold');for(const c of ['#ff4a6a','#ffe04a','#4ad8ff','#ff6ad8'])sparkle(R.p.x,1.5,R.p.z,c,8);toast('🌈 Sold a Rainbow Crystal for 150 🪙');save()}else{sfx('no');toast('No Rainbow Crystals left')}UI.openTrade()});wire('trade','[data-sell1]',e=>{sellExtra(e.dataset.sell1,false,true);UI.openTrade()});wire('trade','[data-sell]',e=>{sellExtra(e.dataset.sell);genOffers(UI.tab);UI.openTrade()});wire('trade','[data-sella]',e=>{sellExtra(e.dataset.sella,true);genOffers(UI.tab);UI.openTrade()});
  if($('tSellAll'))$('tSellAll').onclick=()=>{sellAllExtras();genOffers(UI.tab);UI.openTrade()};if($('tRef'))$('tRef').onclick=()=>{sfx('think');genOffers(UI.tab);UI.openTrade()};if($('fBuy'))$('fBuy').onclick=()=>{buyPickaxe();UI.openTrade()};$('trX').onclick=()=>{sfx('click');UI.close()}};
 // ---------- Rescue Log ----------
 UI.openLog=()=>{showOnly('log');$('log').innerHTML=`<h2>📜 Rescue Log · ${PEOPLE.filter(p=>['saved','done'].includes(S.people[p.id])).length}/${PEOPLE.length} rescued</h2><div class="blist">${PEOPLE.map(d=>{const st=pState(d.id);const W=GEM[d.want];const z=ZONES[zoneAtXZ(wx(PEOPLE_POS[d.id][0]),wz(PEOPLE_POS[d.id][1]))];
@@ -1067,13 +1080,13 @@ UI.endWin=()=>{showOnly('endbox');sfx('fanfare');$('endbox').innerHTML=`<div cla
  <div class="row"><button class="btn big green" id="eKeep">⛏️ Keep mining</button> <button class="btn blue" id="eTitle">🏠 Title</button> ${allBtn('eAll')}</div>`;
  $('eKeep').onclick=()=>{sfx('click');UI.close();R.scene='play';R.fin=null;showHud();placePeople();playTune('mine')};$('eTitle').onclick=()=>{sfx('click');openTitle()}};
 function toggleSnd(){MUTED=!MUTED;if(MUTED){if(AC)try{AC.suspend()}catch(e){}}else{ac();if(AC)try{AC.resume()}catch(e){}}$('bSnd').textContent=MUTED?'🔇':'🔊';if(!MUTED)sfx('click')}
-UI.hud=()=>{if(R.scene!=='play')return;const Z=ZONES[R.zone];const resc=PEOPLE.filter(p=>['saved','done'].includes(S.people[p.id])).length;const h=`<span class="pill money">🪙 ${S.coins}</span><span class="pill" style="color:${TIER_COL[S.tier]}">${TIERS[S.tier].ic} ${TIERS[S.tier].n}</span><span class="pill">💎 ${foundN()}/${NGEM}</span><span class="pill">🆘 ${resc}/${PEOPLE.length}</span><span class="pill wh">${Z.ic} ${Z.short}</span>`;
+UI.hud=()=>{if(R.scene!=='play')return;const Z=ZONES[R.zone];const resc=PEOPLE.filter(p=>['saved','done'].includes(S.people[p.id])).length;const h=`<span class="pill money">🪙 ${S.coins}</span><span class="pill" style="color:${TIER_COL[S.tier]}">${TIERS[S.tier].ic} ${TIERS[S.tier].n}</span><span class="pill">💎 ${foundN()}/${NGEM}</span><span class="pill">🆘 ${resc}/${PEOPLE.length}</span><span class="pill wh">${Z.ic} ${Z.short}</span><span class="pill" style="color:#8a5ad0">🪨 ${S.geodes} geode${S.geodes===1?'':'s'}</span>${S.rainbow?`<span class="pill">🌈 ${S.rainbow}</span>`:''}${S.flags.geodeHouse?'<span class="pill">🏡</span>':''}`;
  const tb=$('topbar');if(tb._h!==h){tb._h=h;tb.innerHTML=h}}
 const LBL={};
 function lbl(key,html,cls,x,y,z,maxD){let e=LBL[key];if(!e){e=document.createElement('div');e.className='lbl';$('labels').appendChild(e);LBL[key]=e}const p=project(x,y,z);
  if(!p||p.d>(maxD||30)||p.x<-60||p.x>CAM.W+60||p.y<-60||p.y>CAM.H+60){e.style.display='none';return}if(e._h!==html+cls){e._h=html+cls;e.innerHTML=`<span class="${cls}">${html}</span>`}e.style.display='block';e.style.left=p.x+'px';e.style.top=p.y+'px';e._u=1}
 function updLabels(){for(const k in LBL)LBL[k]._u=0;const p=R.p;
- if(R.scene==='play'&&p){for(const G_ of GATES){if(!G_.m.visible)continue;const d=Math.hypot(G_.x-p.x,G_.z-p.z);if(d<12)lbl('g'+G_.id,(G_.rubble?'🪨 Rockfall':G_.secret?'🧱 Cracked wall (secret?)':'🧱 Cracked wall')+' · '+TIERS[G_.tier].ic+' '+TIERS[G_.tier].n,S.tier>=G_.tier?'tag st':'tag bad',G_.x,3.1,G_.z,26)}
+ if(R.scene==='play'&&p){for(const G_ of GATES){if(!G_.m.visible)continue;const d=Math.hypot(G_.x-p.x,G_.z-p.z);if(d<12)lbl('g'+G_.id,(G_.rubble?'🪨 Rockfall':G_.room?'💧 Glowing cracked wall':G_.secret?'🧱 Cracked wall (secret?)':'🧱 Cracked wall')+' · '+TIERS[G_.tier].ic+' '+TIERS[G_.tier].n,S.tier>=G_.tier?'tag st':'tag bad',G_.x,3.1,G_.z,26)}
   for(const o of R.people){const st=pState(o.d.id);const d=Math.hypot(o.x-p.x,o.z-p.z);if(d>15)continue;const W=GEM[o.d.want];
    lbl('p'+o.d.id,st==='trapped'?'🆘 Help! I\'m trapped!':st==='lost'?'🆘 Over here! I\'m lost!':st==='saved'?`🎁 ${esc(o.d.n.split(' ')[0])} wants: ${gemIc(W.c,16)} ${esc(W.n)}`:'😊 '+esc(o.d.n.split(' ')[0]),st==='saved'?'tag gold':st==='done'?'tag':'tag bad',o.x,2.3,o.z,30)}
   if(p.z>20){W3.kiosks.forEach((K,k)=>lbl('k'+k,TRADERS[k].ic+' '+TRADERS[k].n,'tag npc',K.position.x,3.3,K.position.z,26));lbl('forge','🔨 Pickaxe Forge','tag npc',W3.forge.position.x,3.3,W3.forge.position.z,26);lbl('show','🏆 Grand Gem Showcase','tag gold',W3.showcase.position.x,2.4,W3.showcase.position.z,24);lbl('camp','🏕️ Surface Camp','tag st',wx(SPOT.camp[0]),2,wz(SPOT.camp[1]),30)}
@@ -1089,12 +1102,12 @@ function menuKeys(){
  if(R.scene==='play'&&!UI.open){if(tap('KeyG')){used('KeyG');sfx('click');UI.openBook()}if(tap('KeyM')){used('KeyM');sfx('click');UI.openMap()}if(tap('KeyT')){used('KeyT');openTradeKey()}if(tap('KeyL')){used('KeyL');sfx('click');UI.openLog()}}
  else if(UI.open==='book'&&tap('KeyG')){used('KeyG');UI.close()}else if(UI.open==='map'&&tap('KeyM')){used('KeyM');UI.close()}else if(UI.open==='trade'&&tap('KeyT')){used('KeyT');UI.close()}else if(UI.open==='log'&&tap('KeyL')){used('KeyL');UI.close()}}
 function wireButtons(){$('bSnd').onclick=()=>toggleSnd();$('bHelp').onclick=()=>{sfx('click');UI.openHelp()};$('bQuit').onclick=()=>{sfx('click');if(R.p)S.pos=[R.p.x,R.p.z];save();openTitle()};
- const g=f=>()=>{if(R.dlg||R.scene!=='play')return;sfx('click');f()};$('bBook').onclick=g(UI.openBook);$('bMap').onclick=g(UI.openMap);$('bTrade').onclick=()=>{if(R.dlg||R.scene!=='play')return;openTradeKey()};$('bLog').onclick=g(UI.openLog)}
+ const g=f=>()=>{if(R.dlg||R.scene!=='play')return;sfx('click');f()};$('bBook').onclick=g(UI.openBook);$('bMap').onclick=g(UI.openMap);$('bTrade').onclick=()=>{if(R.dlg||R.scene!=='play')return;openTradeKey()};$('bLog').onclick=g(UI.openLog);$('bSkip').onclick=()=>{sfx('click');finishRide()}}
 // ===== Crystal Clear Caves — scene build, render, main loop with auto quality, watchdog, boot, test hooks =====
 function buildScenes(){initGeo();const w=new T.Scene();W3.world=w;w.background=new T.Color('#a8d8f0');w.fog=new T.FogExp2('#a8d8f0',.006);
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
- buildTextures();initMats();genMap();buildLights();
- try{buildRockMeshes()}catch(e){ERR.push('rock '+e.message)}buildGateMeshes();placeVeins();buildVeinMeshes();placeDecor();try{buildSurface()}catch(e){ERR.push('surface '+e.message)}
+ buildTextures();initMats();genMap();try{xCarve();xRails()}catch(e){ERR.push('xcarve '+e.message)}buildLights();
+ try{buildRockMeshes()}catch(e){ERR.push('rock '+e.message)}buildGateMeshes();placeVeins();try{xVeins();placeGeodes()}catch(e){ERR.push('xveins '+e.message)}buildVeinMeshes();placeDecor();try{buildSurface()}catch(e){ERR.push('surface '+e.message)}try{xBuild()}catch(e){ERR.push('xbuild '+e.message+' '+(e.stack||'').split('\n')[1])}
  buildPeople();
  try{W3.trophy=trophy3D();W3.trophy.scale.setScalar(1.3);W3.trophy.visible=false;w.add(W3.trophy)}catch(e){ERR.push('trophy '+e.message);W3.trophy=new T.Group()}
  try{R.pm=miner3D()}catch(e){ERR.push('miner '+e.message);R.pm=person3D({suit:'#2a4a7a'});R.pm.userData.pick=new T.Group();R.pm.userData.arms[1].add(R.pm.userData.pick);R.pm.userData.lampAnchor=new T.Object3D();R.pm.userData.lampAim=new T.Object3D();R.pm.add(R.pm.userData.lampAnchor,R.pm.userData.lampAim)}
@@ -1105,17 +1118,17 @@ function render3D(dt){const P_=W3.parts,mm=new T.Matrix4(),q4=new T.Quaternion()
  P_.m.instanceMatrix.needsUpdate=true;if(P_.m.instanceColor)P_.m.instanceColor.needsUpdate=true;
  camera.position.set(...CAM.pos);camera.up.set(0,1,0);camera.lookAt(...CAM.tgt);if(camera.fov!==CAM.fov){camera.fov=CAM.fov;camera.updateProjectionMatrix()}renderer.render(W3.world,camera)}
 function warmModels(){prjSetup();try{renderer.compile(W3.world,camera)}catch(e){}}
-let last=0,fpsT=0,fpsN=0,frameErrs=0,lastFrameAt=0;
-function frame(ts){requestAnimationFrame(frame);lastFrameAt=performance.now();const raw=Math.min(.05,Math.max(0,(ts-last)/1000||0));const dt=raw*R.spd;last=ts;
+let last=0,fpsT=0,fpsN=0,frameErrs=0,lastFrameAt=0,rafId=0;
+function frame(ts){rafId=requestAnimationFrame(frame);lastFrameAt=performance.now();let gap=(ts-last)/1000;if(!(gap>=0)||gap>1.5||TABX.resetDt){gap=0;TABX.resetDt=false;fpsN=0;fpsT=0}const raw=Math.min(.05,gap);const dt=raw*R.spd;last=ts;window.__dtMax=Math.max(window.__dtMax||0,dt);
  try{try{menuKeys();update(dt)}catch(e){if(ERR.length<50)ERR.push('update '+(e&&e.message)+' '+(e&&e.stack||'').split('\n')[1]);if(frameErrs++<5)console.warn('update error',e)}clearPressed();
-  try{render3D(dt)}catch(e){if(ERR.length<50)ERR.push('render '+(e&&e.message))}try{updLabels()}catch(e){if(ERR.length<50)ERR.push('labels '+(e&&e.message))}
-  fpsN++;fpsT+=raw;if(fpsT>2){const fps=fpsN/fpsT;window.__fps=fps;if(fps<27&&QUAL.level<2){QUAL.level++;QUAL.pr=Math.max(.75,QUAL.pr-.35);renderer.setPixelRatio(QUAL.pr);onResize();if(QUAL.level>=2){renderer.shadowMap.enabled=false;W3.sun.castShadow=false;W3.dust.visible=false;W3.world.traverse(o=>{if(o.material&&o.material.needsUpdate!==undefined)o.material.needsUpdate=true})}}fpsN=0;fpsT=0}}
+  try{if(!TABX.lost)render3D(dt)}catch(e){if(ERR.length<50)ERR.push('render '+(e&&e.message))}try{updLabels()}catch(e){if(ERR.length<50)ERR.push('labels '+(e&&e.message))}
+  if(document.hidden||TABX.hold>performance.now()){fpsN=0;fpsT=0}else{fpsN++;fpsT+=raw}if(fpsT>2){const fps=fpsN/fpsT;window.__fps=fps;if(fps<27&&QUAL.level<2){QUAL.level++;QUAL.pr=Math.max(.75,QUAL.pr-.35);renderer.setPixelRatio(QUAL.pr);onResize();if(QUAL.level>=2){renderer.shadowMap.enabled=false;W3.sun.castShadow=false;W3.dust.visible=false;W3.world.traverse(o=>{if(o.material&&o.material.needsUpdate!==undefined)o.material.needsUpdate=true})}}fpsN=0;fpsT=0}}
  catch(e){frameErrs++;if(ERR.length<50)ERR.push('frame '+(e&&e.message))}}
-setInterval(()=>{if(!window.GAME_STARTED)return;try{if(document.visibilityState==='visible'&&performance.now()-lastFrameAt>3000){requestAnimationFrame(frame);if(ERR.length<50)ERR.push('watchdog restarted loop')}
- const p=R.p;if(p&&R.scene==='play'){if(![p.x,p.z].every(isFinite)||!walkable(p.x,p.z,.05)){const s=findSafe(p.x,p.z);p.x=s[0];p.z=s[1];MV.path=null;if(ERR.length<50)ERR.push('watchdog moved miner to safety')}if(R.busy&&!$('fade').classList.contains('on'))R.busy=0}
+setInterval(()=>{if(!window.GAME_STARTED||document.hidden||TABX.hold>performance.now())return;try{if(document.visibilityState==='visible'&&performance.now()-lastFrameAt>3000){cancelAnimationFrame(rafId);rafId=requestAnimationFrame(frame);lastFrameAt=performance.now();if(ERR.length<50)ERR.push('watchdog restarted loop')}
+ const p=R.p;if(p&&R.scene==='play'&&!R.ride){if(![p.x,p.z].every(isFinite)||!walkable(p.x,p.z,.05)){const s=findSafe(p.x,p.z);p.x=s[0];p.z=s[1];MV.path=null;if(ERR.length<50)ERR.push('watchdog moved miner to safety')}if(R.busy&&!$('fade').classList.contains('on'))R.busy=0}
  sanity()}catch(e){if(ERR.length<50)ERR.push('watchdog '+e.message)}},1000);
 function findSafe(x,z){for(let r=0;r<12;r+=.5)for(let k=0;k<16;k++){const a=k/16*Math.PI*2;const nx=x+Math.cos(a)*r,nz=z+Math.sin(a)*r;if(isFinite(nx)&&walkable(nx,nz))return [nx,nz]}return [wx(SPOT.spawn[0]),wz(SPOT.spawn[1])]}
-function bootGame(){wireButtons();openTitle();R.snapCam=true;window.GAME_STARTED=true;requestAnimationFrame(frame);if(IN_FRAME&&!document.hasFocus())showCTP()}
+function bootGame(){wireButtons();openTitle();R.snapCam=true;window.GAME_STARTED=true;rafId=requestAnimationFrame(frame);if(IN_FRAME&&!document.hasFocus())showCTP()}
 window.CC={state:()=>({scene:R.scene,p:R.p&&{x:R.p.x,z:R.p.z},zone:R.zone,coins:S.coins,tier:S.tier,tierName:TIERS[S.tier].n,found:foundN(),total:NGEM,gems:Object.assign({},S.gems),extras:GEMS.reduce((a,g)=>a+extras(g.id),0),broken:S.broken.slice(),rubble:S.rubble.slice(),
   people:Object.fromEntries(PEOPLE.map(p=>[p.id,pState(p.id)])),upg:Object.assign({},S.upg),flags:Object.assign({},S.flags),open:UI.open,dlg:!!R.dlg,dlgText:R.dlg?R.dlg.lines[R.dlg.i][2]:'',near:MV.near&&MV.near.id,swing:!!R.swing,trophy:W3.trophy.visible,pickTier:R.pm.userData.tier,
   gl:GLINFO,fps:window.__fps,err:ERR.slice(),qual:QUAL.level,ctp:$('ctp').style.display,muted:MUTED,stats:Object.assign({},S.stats)}),
@@ -1124,6 +1137,233 @@ window.CC={state:()=>({scene:R.scene,p:R.p&&{x:R.p.x,z:R.p.z},zone:R.zone,coins:
  walkable:(x,z)=>walkable(x,z),proj:(x,y,z)=>project(x,y,z),veins:()=>VEINS.map(v=>({id:v.id,x:v.x,z:v.z,zone:v.zone,tier:v.tier,dep:v.dep,hits:v.hits})),gates:()=>GATES.map(g=>({id:g.id,tier:g.tier,x:g.x,z:g.z,rubble:g.rubble,secret:g.secret,open:!g.m.visible,tiles:g.tiles})),
  people:()=>R.people.map(o=>({id:o.d.id,x:o.x,z:o.z,want:o.d.want,state:pState(o.d.id)})),offers:k=>R.offers[k],gemList:()=>GEMS.map(g=>({id:g.id,n:g.n,z:g.z,tier:g.tier,r:g.r})),tiers:()=>TIERS.slice(1).map(t=>t.n),
  tileAt:(x,z)=>tAt(ti(x),tj(z)),findAllGems:()=>{for(const g of GEMS)addGem(g.id,1,true);save()}};
+// ===== Crystal Clear Caves — Mystery Geodes + the Hidden Geode House, Glowing Minecart Rides, Hidden Waterfall Rooms, tab-return safety =====
+const ROOMT=new Uint8Array(MW*MH);// room index+1 on Hidden Waterfall Room floor tiles
+const ROOM_DEFS=[
+ {id:'h_quartz',z:1,name:'Quartz Falls Hideaway',cor:[[37,38],[44.6,38]],el:[47.6,39.5,3.2,2.6],gate:[40.5,38,'j']},
+ {id:'h_grotto',z:2,name:'Mossy Glowcap Grotto',cor:[[9,40],[9,44.6]],el:[7.6,47,3.4,2.4],gate:[9,42,'i']},
+ {id:'h_sapph',z:3,name:'Sapphire Mist Falls',cor:[[66,35],[66,40.4]],el:[66,43,3.6,2.6],gate:[66,37.5,'i']},
+ {id:'h_volc',z:4,name:'Ember Fern Falls',cor:[[8,9],[8,12.4]],el:[5.6,14.6,3,2.2],gate:[8,11,'i']},
+ {id:'h_abyss',z:5,name:'Starlight Spring',cor:[[37,18],[40.4,18]],el:[42.6,18.4,2.4,2],gate:[38.5,18,'j']}];
+const ROOMS=[];
+const HOUSE={nook:[24.6,40.6],door:[25.6,36.2]};// Hidden Geode House: a quiet nook off the Quartz Cavern (Iron Pickaxe zone)
+const STATION_DEFS=[{z:0,t:[48,70],n:'Surface Hub Station'},{z:1,t:[29,31],n:'Quartz Cavern Station'},{z:2,t:[16,37],n:'Emerald Grotto Station'},{z:3,t:[61,22],n:'Sapphire Tunnels Station'},{z:4,t:[17,4],n:'Obsidian Chasm Station'},{z:5,t:[38,12],n:'Crystal Abyss Station'}];
+const STATION_FEE=[0,0,60,150,300,500];
+const STATIONS=[],GEODES=[];
+const XW={};// extra 3D bits
+// ---------- carving (runs right after genMap) ----------
+function xCarve(){ROOMT.fill(0);ROOMS.length=0;
+ ROOM_DEFS.forEach((d,ri)=>{carveC(d.cor,.7,d.z);const before=TM.slice();const [cx,cy,rx,ry]=d.el;carveE(cx,cy,rx,ry,d.z);
+  for(let k=0;k<TM.length;k++)if(before[k]===0&&TM[k]!==0)ROOMT[k]=ri+1;
+  const g=mkGate(d.id,ZONES[d.z].tier,d.gate[0],d.gate[1],d.gate[2],{secret:1,room:1,name:d.name});if(g)g.room=d.id;
+  const gx=g?g.x:wx(d.gate[0]),gz=g?g.z:wz(d.gate[1]),ax=wx(d.cor[0][0]),az=wz(d.cor[0][1]);const l=Math.hypot(ax-gx,az-gz)||1;
+  ROOMS.push({id:d.id,i:ri,z:d.z,name:d.name,cx:wx(cx),cz:wz(cy),gate:d.id,ap:[gx+(ax-gx)/l*2.1,gz+(az-gz)/l*2.1]})});
+ // the Hidden Geode House nook (no wall: tucked behind glowing mushrooms off the cavern)
+ carveC([[27.5,35.5],[25.5,38.6]],1.05,1);carveE(HOUSE.nook[0],HOUSE.nook[1],2.8,2,1);
+ HOUSE.x=wx(HOUSE.nook[0]);HOUSE.z=wz(HOUSE.nook[1])+1.6;HOUSE.bx=HOUSE.x+.2;HOUSE.bz=HOUSE.z-2.9;
+ // stations: snap to an open tile
+ STATIONS.length=0;STATION_DEFS.forEach((d,k)=>{let best=null,bd=1e9;for(let j=d.t[1]-4;j<=d.t[1]+4;j++)for(let i=d.t[0]-4;i<=d.t[0]+4;i++){if(!isOpenT(tAt(i,j))||tAt(i,j)===TL.BRIDGE)continue;let open=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(isOpenT(tAt(i+di,j+dj)))open++;if(open<9)continue;const dd=Math.hypot(i-d.t[0],j-d.t[1]);if(dd<bd){bd=dd;best=[i,j]}}
+  if(!best)best=[Math.round(d.t[0]),Math.round(d.t[1])];STATIONS.push({k,z:d.z,n:d.n,i:best[0],j:best[1],x:wx(best[0]),z_:wz(best[1])})})}
+function xNearSpecial(x,z,d){for(const s of STATIONS)if(Math.hypot(x-s.x,z-s.z_)<d+.5)return true;if(HOUSE.x!=null&&(Math.hypot(x-HOUSE.x,z-HOUSE.z+1.2)<d+2||Math.hypot(x-wx(26.5),z-wz(37))<d+2.5))return true;return false}
+// ---------- rails: a shortest-path tree from the hub to every station (prefers the middle of tunnels) ----------
+function xRails(){const N=MW*MH,main=new Uint8Array(N);for(const G_ of GATES)if(!G_.secret&&!G_.rubble)for(const [i,j] of G_.tiles)main[j*MW+i]=1;
+ const pass=k=>{const t=TM[k];return (isOpenT(t)&&!ROOMT[k])||main[k]===1};
+ const cost=k=>{if(TM[k]===TL.WOOD)return 60;const i=k%MW,j=(k/MW)|0;let n=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(tAt(i+di,j+dj)===0)n++;return 1+(n?2+n*.4:0)};
+ const dist=new Float64Array(N).fill(1e9),par=new Int32Array(N).fill(-1);const h=[];const push=(d,k)=>{h.push([d,k]);let i=h.length-1;while(i>0){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}};
+ const pop=()=>{const top=h[0],last=h.pop();if(h.length){h[0]=last;let i=0;for(;;){const l=i*2+1,r=l+1;let m=i;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===i)break;[h[m],h[i]]=[h[i],h[m]];i=m}}return top};
+ const H=STATIONS[0],s0=H.j*MW+H.i;dist[s0]=0;push(0,s0);
+ while(h.length){const [d,k]=pop();if(d>dist[k])continue;const i=k%MW,j=(k/MW)|0;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=MW||nj>=MH)continue;const nk=nj*MW+ni;if(!pass(nk))continue;const nd=d+cost(nk);if(nd<dist[nk]){dist[nk]=nd;par[nk]=k;push(nd,nk)}}}
+ for(const s of STATIONS){const path=[];let k=s.j*MW+s.i;if(dist[k]>=1e9){s.path=[s0];ERR.push('no rail to '+s.n);continue}while(k>=0){path.push(k);if(k===s0)break;k=par[k]}s.path=path.reverse()}
+ XW.railTiles=new Set();for(const s of STATIONS)for(const k of s.path)XW.railTiles.add(k)}
+const tileW=k=>new T.Vector3(wx(k%MW),0,wz((k/MW)|0));
+function sampleIdx(n){const out=[];for(let q=0;q<n;q+=2)out.push(q);if(out[out.length-1]!==n-1)out.push(n-1);return out}
+function buildRails(){const g=new T.Group();W3.world.add(g);XW.rails=g;const done=new Set();const P=[],I=[];const ties=[],beads=[];
+ const addRail=(pts)=>{if(pts.length<2)return;const curve=new T.CatmullRomCurve3(pts,false,'centripetal');const L=curve.getLength();const n=Math.max(2,Math.ceil(L/.5));
+  const fr=[];for(let q=0;q<=n;q++){const u=q/n,p=curve.getPointAt(u),t=curve.getTangentAt(u);fr.push([p,new T.Vector3(-t.z,0,t.x).normalize(),t])}
+  for(const side of [-.46,.46]){const b=P.length/3;for(const [p,l] of fr){for(const [o,y] of [[-.05,.17],[.05,.17],[-.06,.04],[.06,.04]])P.push(p.x+l.x*(side+o),y,p.z+l.z*(side+o))}
+   for(let q=0;q<n;q++){const a=b+q*4,c=a+4;I.push(a,c,a+1,a+1,c,c+1, a+2,c+2,a,a,c+2,c, a+1,c+1,a+3,a+3,c+1,c+3)}}
+  for(let d=.4;d<L;d+=.9){const u=d/L;const p=curve.getPointAt(u),t=curve.getTangentAt(u);ties.push([p.x,p.z,Math.atan2(t.x,t.z)])}
+  for(let d=1.5;d<L;d+=3.2){const u=d/L;const p=curve.getPointAt(u),t=curve.getTangentAt(u);const l=new T.Vector3(-t.z,0,t.x).normalize();beads.push([p.x+l.x*.62,p.z+l.z*.62],[p.x-l.x*.62,p.z-l.z*.62])}};
+ for(const s of STATIONS){const path=s.path;let first=path.findIndex(k=>!done.has(k));if(first<0)continue;path.forEach(k=>done.add(k));const st=Math.max(0,first-1)&~1;const idx=sampleIdx(path.length).filter(q=>q>=st);addRail(idx.map(q=>tileW(path[q])))}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(P,3));geo.setIndex(I);geo.computeVertexNormals();
+ XW.railMat=new T.MeshStandardMaterial({color:'#d8f4ff',metalness:.85,roughness:.25,emissive:'#4ae8ff',emissiveIntensity:1.3});g.add(new T.Mesh(geo,XW.railMat));
+ const tm=new T.InstancedMesh(G.box,W3.woodMat,ties.length);const m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),sc=new T.Vector3(1.3,.08,.26);
+ ties.forEach(([x,z,ry],k)=>{q.setFromEuler(e.set(0,ry+Math.PI/2,0));m4.compose(v.set(x,.04,z),q,sc);tm.setMatrixAt(k,m4)});tm.receiveShadow=true;g.add(tm);
+ XW.beadMat=new T.MeshBasicMaterial({color:'#ffe9a8'});const bm=new T.InstancedMesh(new T.OctahedronGeometry(.11,0),XW.beadMat,beads.length);beads.forEach(([x,z],k)=>{m4.compose(v.set(x,.25,z),q.identity(),sc.set(1,1.6,1));bm.setMatrixAt(k,m4)});g.add(bm)}
+function rideCurve(a,b){const PA=STATIONS[a].path,PB=STATIONS[b].path;let c=0;while(c<PA.length&&c<PB.length&&PA[c]===PB[c])c++;const j=Math.max(0,c-1)&~1;
+ const ia=sampleIdx(PA.length).filter(q=>q>=j).reverse(),ib=sampleIdx(PB.length).filter(q=>q>j);let pts=[...ia.map(q=>tileW(PA[q])),...ib.map(q=>tileW(PB[q]))];
+ pts=pts.filter((p,k)=>k===0||p.distanceTo(pts[k-1])>.01);if(pts.length<2)pts=[tileW(PA[PA.length-1]),tileW(PB[PB.length-1])];if(pts[0].distanceTo(pts[1])<.01)pts[1]=pts[1].clone().add(new T.Vector3(.1,0,.1));return new T.CatmullRomCurve3(pts,false,'centripetal')}
+// ---------- room veins + geodes ----------
+function xVeins(){const r=rng(2026);const n0=VEINS.length;
+ for(const R_ of ROOMS){const cand=[];for(let k=0;k<ROOMT.length;k++)if(ROOMT[k]===R_.i+1&&TM[k]===TL.FLOOR){const i=k%MW,j=(k/MW)|0;if(rockDir(i,j))cand.push([i,j])}
+  for(let k=cand.length-1;k>0;k--){const q=(r()*(k+1))|0;[cand[k],cand[q]]=[cand[q],cand[k]]}const got=[];
+  for(const [i,j] of cand){if(got.length>=2)break;const x=wx(i),z=wz(j);if(got.some(v=>Math.hypot(v.x-x,v.z-z)<4))continue;if(Math.hypot(x-R_.cx,z-(R_.cz-3))<2.5)continue;const rd=rockDir(i,j);got.push({x:x+rd[0]*.55,z:z+rd[1]*.55,zone:R_.z,tier:Math.min(7,ZONES[R_.z].tier),rich:1,room:R_.id})}VEINS.push(...got)}
+ for(let k=n0;k<VEINS.length;k++){const v=VEINS[k];v.id='v'+k;v.hits=0;v.dep=0;v.back=0;v.r=.75}}
+function placeGeodes(){GEODES.length=0;const r=rng(31337);const all=[];
+ const okAt=(x,z)=>!VEINS.some(v=>Math.hypot(v.x-x,v.z-z)<2.6)&&!GATES.some(G_=>Math.hypot(G_.x-x,G_.z-z)<4.5)&&!Object.values(PEOPLE_POS).some(p=>Math.hypot(wx(p[0])-x,wz(p[1])-z)<4)&&!xNearSpecial(x,z,3)&&!all.some(g=>Math.hypot(g.x-x,g.z-z)<8);
+ const add=(cand,n,zone,room)=>{for(let k=cand.length-1;k>0;k--){const q=(r()*(k+1))|0;[cand[k],cand[q]]=[cand[q],cand[k]]}let got=0;for(const [i,j] of cand){if(got>=n)break;const rd=rockDir(i,j);const x=wx(i)+(rd?rd[0]*.4:0),z=wz(j)+(rd?rd[1]*.4:0);if(!okAt(x,z))continue;if(XW.railTiles&&XW.railTiles.has(j*MW+i))continue;all.push({x,z,zone,room});got++}};
+ for(let z=0;z<6;z++){const cand=[];for(let k=0;k<TM.length;k++){if(ZM[k]!==z||ROOMT[k])continue;const i=k%MW,j=(k/MW)|0;const t=TM[k];if(z===0){if(t!==TL.GRAVEL||Math.hypot(i-61,(j-60)*1.4)>8)continue}else{if(t!==TL.FLOOR||!rockDir(i,j)||!freeAround(i,j,6))continue}cand.push([i,j])}add(cand,2,z)}
+ for(const R_ of ROOMS){const cand=[];for(let k=0;k<TM.length;k++)if(ROOMT[k]===R_.i+1&&TM[k]===TL.FLOOR)cand.push([k%MW,(k/MW)|0]);add(cand,1,R_.z,R_.id)}
+ all.forEach((g,k)=>{g.id='geo_'+k;g.taken=0;g.back=0;GEODES.push(g)})}
+// ---------- 3D models ----------
+function geode3D(seed,s){const r=rng(seed);const g=new T.Group();const geo=new T.IcosahedronGeometry(.42*(s||1),2);const P=geo.attributes.position;for(let q=0;q<P.count;q++){const v=new T.Vector3().fromBufferAttribute(P,q);const n=1+(vn2(v.x*6+seed%7,v.y*6+v.z*4,3)-.5)*.35;v.multiplyScalar(n);v.y*=.86;P.setXYZ(q,v.x,v.y,v.z)}geo.computeVertexNormals();
+ const shell=new T.Mesh(geo,XW.geoMat);shell.castShadow=true;shell.position.y=.36*(s||1);g.add(shell);
+ const seam=new T.Mesh(G.thin,XW.seamMat);seam.scale.set(.41*(s||1),.41*(s||1),.5);seam.rotation.x=Math.PI/2+(r()-.5)*.5;seam.rotation.y=r()*3;seam.position.y=.36*(s||1);g.add(seam);
+ for(let k=0;k<3;k++){const a=r()*6.28;const c=mk(G.cone4,XW.seamMat,.07,.22,.07,Math.cos(a)*.3*(s||1),.5*(s||1),Math.sin(a)*.3*(s||1),g,true);c.rotation.set(Math.cos(a)*.9,0,-Math.sin(a)*.9)}
+ const halo=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:'#b48cff',transparent:true,opacity:.55,depthWrite:false,blending:T.AdditiveBlending}));halo.scale.set(1.6,1.6,1);halo.position.y=.4;g.add(halo);g.userData={shell,seam,halo};return g}
+function minecart3D(){const g=new T.Group();const body=M('#5a6a7a',{metalness:.7,roughness:.35});const trim=new T.MeshStandardMaterial({color:'#7af0ff',emissive:'#4ae8ff',emissiveIntensity:1.6});
+ mk('box',body,1.15,.62,1.45,0,.62,0,g);mk('box',M('#2a2a34'),1.0,.1,1.3,0,.95,0,g,true);
+ for(const [x,z,w,d] of [[0,.74,1.2,.07],[0,-.74,1.2,.07],[.6,0,.07,1.5],[-.6,0,.07,1.5]])mk('box',trim,w,.07,d,x,.95,z,g,true);
+ for(const sx of [-.5,.5])for(const sz of [-.45,.45]){const w=mk('cyl',M('#1a1a22',{metalness:.6}),.2,.1,.2,sx,.22,sz,g);w.rotation.z=Math.PI/2}
+ const pole=mk('cyl',W3.woodMat,.03,.6,.03,.45,1.25,.68,g,true);const lamp=mk('sph',new T.MeshStandardMaterial({color:'#ffe6a0',emissive:'#ffb84a',emissiveIntensity:2.5}),.11,.13,.11,.45,1.6,.68,g,true);
+ for(let k=0;k<4;k++){const c=mk(G.cone4,gemMat(['#4fd8ff','#ff6ac8','#ffd34d','#7aff9a'][k],.8),.12,.3,.12,(k%2-.5)*.4,1.05,(k>1?.25:-.25),g,true);c.rotation.z=(k-1.5)*.3}g.userData={lamp};return g}
+function station3D(S_){const g=new T.Group();mk('box',W3.plankMat||W3.woodMat,3.4,.14,2.6,0,.07,0,g);
+ for(const [x,z] of [[-1.5,-1.1],[1.5,-1.1],[-1.5,1.1],[1.5,1.1]])mk('cyl',W3.woodMat,.09,2.4,.09,x,1.2,z,g);mk('box',M('#7a4a2a'),3.6,.16,2.8,0,2.45,0,g);
+ const lan=mk('sph',new T.MeshStandardMaterial({color:'#ffe6a0',emissive:'#ffaa3a',emissiveIntensity:2.4}),.16,.2,.16,1.5,2.05,1.1,g,true);
+ signMesh('🚃 '+S_.n,'#1a2a3a','#7af0ff',3.2,.55,g,0,2.95,0,0);const cart=minecart3D();g.add(cart);g.userData={cart};return g}
+function mushroom3D(col,h,seed){const r=rng(seed);const g=new T.Group();mk('cyl',M('#f4ead8',{roughness:.5}),.12*h,h,.14*h,0,h/2,0,g);
+ const cm=new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:1.1,roughness:.35});const cap=mk('sph',cm,.55*h,.3*h,.55*h,0,h,0,g);
+ const dm=new T.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:.9});for(let k=0;k<5;k++){const a=r()*6.28,d=r()*.35*h;mk('sph',dm,.06*h,.03*h,.06*h,Math.cos(a)*d,h+.25*h*(1-d/(.5*h)),Math.sin(a)*d,g,true)}g.userData={cap,cm,ph:r()*6};return g}
+function waterfallTex(){const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');x.fillStyle='rgba(120,220,255,0.25)';x.fillRect(0,0,64,256);
+ for(let k=0;k<70;k++){const px=Math.random()*64,l=20+Math.random()*90,py=Math.random()*256;const gr=x.createLinearGradient(0,py,0,py+l);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(220,250,255,0.85)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(px,py,1+Math.random()*2.5,l);x.fillRect(px,py-256,1+Math.random()*2.5,l)}
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;return t}
+function waterfall3D(w,h){const g=new T.Group();const tex=waterfallTex();const m1=new T.MeshBasicMaterial({map:tex,color:'#bff4ff',transparent:true,opacity:.92,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending});
+ const t2=tex.clone();t2.needsUpdate=true;t2.repeat.set(1.6,1);const m2=new T.MeshBasicMaterial({map:t2,color:'#d6b8ff',transparent:true,opacity:.6,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending});
+ const a=new T.Mesh(new T.PlaneGeometry(w,h,1,1),m1);a.position.y=h/2;g.add(a);const b=new T.Mesh(new T.PlaneGeometry(w*.8,h,1,1),m2);b.position.set(0,h/2,.08);g.add(b);
+ const pool=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshStandardMaterial({color:'#5ad8ff',emissive:'#3ac8ff',emissiveIntensity:1,roughness:.1,metalness:.2,transparent:true,opacity:.85}));pool.rotation.x=-Math.PI/2;pool.scale.set(w*.62,1.3,1);pool.position.set(0,.05,.9);g.add(pool);
+ for(let k=0;k<5;k++){const c=crystal3D(['#9af0ff','#e0b8ff','#ffffff'][k%3],.55+Math.random()*.4,k*13+7);c.position.set((k-2)*w*.24,0,.2+(k%2)*.3);g.add(c)}
+ g.userData={t1:tex,t2,pool};return g}
+function cottage3D(){const g=new T.Group();const stone=pbr(TX.rock,{color:'#c8b8a8'});const wood=W3.woodMat;
+ mk('box',stone,4.2,2.3,3,0,1.15,0,g);for(const x of [-2.05,2.05])mk('box',wood,.22,2.4,.22,x,1.2,-1.45,g);mk('box',wood,4.3,.2,.2,0,2.3,-1.5,g);
+ // roof: two tilted slabs studded with crystals
+ const roofM=M('#6a3a5a',{roughness:.7});for(const s of [-1,1]){const r=mk('box',roofM,4.8,.22,2.1,0,2.95,s*.78,g);r.rotation.x=s*.62}mk('box',roofM,4.9,.24,.3,0,3.55,0,g);
+ for(let k=0;k<7;k++){const c=crystal3D(['#c8a0ff','#7af0ff','#ff9ad8'][k%3],.35,k*7+3);c.position.set(-2+k*.66,3.1+(k%2)*.2,(k%2?.5:-.5));c.rotation.x=(k%2?.5:-.5);g.add(c)}
+ const chim=mk('box',stone,.5,1,.5,1.3,3.6,.5,g);
+ const winM=new T.MeshStandardMaterial({color:'#ffd88a',emissive:'#ffb14a',emissiveIntensity:2.2});for(const x of [-1.25,1.25]){mk('box',winM,.8,.7,.05,x,1.35,-1.52,g,true);mk('box',wood,.9,.08,.08,x,1.35,-1.55,g,true);mk('box',wood,.08,.8,.08,x,1.35,-1.55,g,true)}
+ mk('box',M('#7a4a2a'),.9,1.6,.06,0,.8,-1.52,g,true);mk('sph',M('#ffd34d',{metalness:.8}),.05,.05,.05,.3,.8,-1.57,g,true);
+ const lan=mk('sph',new T.MeshStandardMaterial({color:'#ffe6a0',emissive:'#ffaa3a',emissiveIntensity:3}),.14,.18,.14,.75,1.75,-1.95,g,true);mk('cyl',M('#2a2a2a'),.02,.4,.02,.75,2.05,-1.95,g,true);mk('box',wood,.06,.06,.6,.75,2.25,-1.7,g,true);
+ signMesh('💎 GEODE WORKSHOP 💎','#3a1a4a','#ffd88a',2.6,.55,g,0,2.6,-1.62,Math.PI);g.userData={winM,lan};return g}
+function bench3D(){const g=new T.Group();const wood=W3.woodMat;mk('box',wood,2.2,.16,1.1,0,.95,0,g);for(const [x,z] of [[-1,-.45],[1,-.45],[-1,.45],[1,.45]])mk('box',wood,.12,.95,.12,x,.47,z,g);
+ const iron=M('#4a4a58',{metalness:.85,roughness:.3});mk('box',iron,.55,.25,.4,-.45,1.16,0,g);mk('box',iron,.8,.12,.36,-.45,1.33,0,g);mk('cone',iron,.16,.35,.16,-.95,1.33,0,g).rotation.z=Math.PI/2;
+ const hm=new T.Group();hm.position.set(.25,1.1,.25);g.add(hm);mk('cyl',wood,.04,.7,.04,0,.35,0,hm);mk('box',iron,.32,.14,.14,0,.72,0,hm);hm.rotation.z=.9;
+ const spl=mk('cone',new T.MeshStandardMaterial({color:'#c8a0ff',emissive:'#a070ff',emissiveIntensity:1.6}),.14,.5,.14,.75,1.3,-.2,g);spl.rotation.x=Math.PI;
+ const gd=geode3D(77,.9);gd.position.set(-.45,1.39,0);g.add(gd);
+ const halves=[];for(const s of [-1,1]){const h=new T.Group();const sh=new T.Mesh(new T.SphereGeometry(.38,16,10,0,Math.PI*2,0,Math.PI/2),XW.geoMat);sh.rotation.x=s>0?Math.PI/2:-Math.PI/2;h.add(sh);
+  const inner=new T.Mesh(new T.CircleGeometry(.36,20),new T.MeshStandardMaterial({color:'#ffffff',emissive:'#ffffff',emissiveIntensity:1.4}));inner.position.z=s*.001;inner.rotation.y=s>0?Math.PI:0;h.add(inner);h.userData={inner};h.visible=false;h.position.set(-.45,1.75,0);g.add(h);halves.push(h)}
+ const prize=new T.Mesh(new T.OctahedronGeometry(.22,0),gemMat('#ffffff',.9));prize.visible=false;prize.position.set(-.45,1.8,0);g.add(prize);
+ signMesh('🔨 GEODE CRACKER','#2a1a3a','#c8a0ff',1.9,.42,g,0,2.25,0,Math.PI/2);g.userData={geo:gd,halves,prize,hm};return g}
+// ---------- build everything (after the surface) ----------
+function xBuild(){const g=W3.world;XW.cull=[];XW.falls=[];XW.mush=[];
+ XW.geoMat=pbr(TX.rock,{color:'#8a7a8a'});XW.seamMat=new T.MeshStandardMaterial({color:'#e0c8ff',emissive:'#b48cff',emissiveIntensity:1.6,roughness:.2});
+ W3.plankMat=W3.floorMats&&W3.floorMats.plank;
+ // geodes
+ for(const q of GEODES){const m=geode3D(hash(q.id),1);m.position.set(q.x,0,q.z);g.add(m);q.m=m;XW.cull.push(m)}
+ // rails + stations + the ride cart
+ try{buildRails()}catch(e){ERR.push('rails '+e.message)}
+ for(const s of STATIONS){const m=station3D(s);m.position.set(s.x,0,s.z_);const P=s.path;if(P.length>1){const a=tileW(P[P.length-1]),b=tileW(P[P.length-2]);m.rotation.y=Math.atan2(a.x-b.x,a.z-b.z)}g.add(m);s.m=m;XW.cull.push(m);LIGHTS.push({x:s.x+1,y:2,z:s.z_+1,c:'#ffb45a',i:30,d:12})}
+ XW.cart=minecart3D();XW.cart.visible=false;g.add(XW.cart);
+ // Hidden Waterfall Rooms: waterfall on the far wall, giant glowing mushrooms
+ const MC=['#ff9ad8','#9af0ff','#c8a0ff','#a8ffcf','#ffd89a'];
+ for(const R_ of ROOMS){const r=rng(hash(R_.id));let minJ=1e9,cnt=0,sx=0;for(let k=0;k<ROOMT.length;k++)if(ROOMT[k]===R_.i+1){const j=(k/MW)|0;if(j<minJ)minJ=j}
+  for(let k=0;k<ROOMT.length;k++)if(ROOMT[k]===R_.i+1&&((k/MW)|0)===minJ){sx+=wx(k%MW);cnt++}
+  const fx=sx/cnt,fz=wz(minJ)-.85;const W=waterfall3D(3,4.6);W.position.set(fx,0,fz);g.add(W);R_.fall=W;R_.fx=fx;R_.fz=fz;XW.falls.push(R_);XW.cull.push(W);SOLIDS.push({x:fx,z:fz+.9,r:.9});
+  LIGHTS.push({x:fx,y:2,z:fz+1.2,c:'#7af0ff',i:40,d:14});
+  const cand=[];for(let k=0;k<ROOMT.length;k++)if(ROOMT[k]===R_.i+1&&TM[k]===TL.FLOOR){const i=k%MW,j=(k/MW)|0;if(rockDir(i,j))cand.push([i,j])}
+  let n=0;for(const [i,j] of cand){if(n>=5)break;const rd=rockDir(i,j);const x=wx(i)+rd[0]*.7,z=wz(j)+rd[1]*.7;if(Math.hypot(x-fx,z-fz)<2.4)continue;if(VEINS.some(v=>Math.hypot(v.x-x,v.z-z)<2.2)||GEODES.some(q=>Math.hypot(q.x-x,q.z-z)<2)||XW.mush.some(m=>Math.hypot(m.position.x-x,m.position.z-z)<2.4))continue;if(GATES.some(G_=>Math.hypot(G_.x-x,G_.z-z)<3))continue;
+   const h=1.2+r()*1.4;const m=mushroom3D(MC[(n+R_.i)%MC.length],h,hash(R_.id)+n);m.position.set(x,0,z);g.add(m);XW.mush.push(m);XW.cull.push(m);SOLIDS.push({x,z,r:.35});if(n<2)LIGHTS.push({x,y:h,z,c:MC[(n+R_.i)%MC.length],i:22,d:9});n++}}
+ // Hidden Geode House + workbench (tucked in the nook off the Quartz Cavern, behind glowing mushrooms)
+ const H=cottage3D();H.position.set(HOUSE.x,0,HOUSE.z);g.add(H);XW.house=H;XW.cull.push(H);SOLIDS.push({x:HOUSE.x-1.1,z:HOUSE.z,r:1.45},{x:HOUSE.x+1.1,z:HOUSE.z,r:1.45});
+ const B=bench3D();B.position.set(HOUSE.bx,0,HOUSE.bz);B.rotation.y=Math.PI/2;g.add(B);XW.bench=B;XW.cull.push(B);SOLIDS.push({x:HOUSE.bx,z:HOUSE.bz,r:.95});
+ LIGHTS.push({x:HOUSE.x,y:2,z:HOUSE.z-2.4,c:'#ffb45a',i:45,d:14},{x:HOUSE.bx,y:1.6,z:HOUSE.bz,c:'#c8a0ff',i:20,d:8});
+ for(const [dx,dz,c,h] of [[-1.2,-1.2,'#ff9ad8',1.9],[1.1,-.4,'#9af0ff',1.5],[2.2,-2.4,'#c8a0ff',1.2]]){const x=wx(HOUSE.door[0])+dx,z=wz(HOUSE.door[1])+dz;if(!walkable(x,z,.3))continue;const m=mushroom3D(c,h,hash(c));m.position.set(x,0,z);g.add(m);XW.mush.push(m);XW.cull.push(m);SOLIDS.push({x,z,r:.3})}
+ W3.cull=null}
+// ---------- gameplay ----------
+function xSaveDefaults(){if(!S)return;if(S.geodes==null)S.geodes=0;if(S.rainbow==null)S.rainbow=0;if(!Array.isArray(S.rooms))S.rooms=[];if(!S.stations||typeof S.stations!=='object')S.stations={0:1,1:1};S.stations[0]=1;S.stations[1]=1;if(!S.flags)S.flags={};if(!S.stats.geodes)S.stats.geodes=0}
+function pickGeode(q){if(q.taken)return;q.taken=1;q.back=R.t+90;q.m.visible=false;S.geodes++;S.stats.geodes=(S.stats.geodes||0)+1;sfx('gem');xsfx('chime');sparkle(q.x,.8,q.z,'#c8a0ff',22);
+ R.floats.push({x:q.x,y:1.4,z:q.z,t:0,txt:'🪨 Mystery Geode!'});toast('🪨 Mystery Geode! You have '+S.geodes+(S.flags.geodeHouse?' — crack it at the Geode Workshop':' — find the hidden Geode Workshop to crack it'));save()}
+function veinGeodeDrop(v){if(Math.random()<(v.room?.35:.12)){S.geodes++;save();setTimeout(()=>{R.floats.push({x:v.x,y:2.4,z:v.z,t:0,txt:'🪨 +1 Mystery Geode!'});sfx('pop')},500);return true}return false}
+function geodeResult(){if(Math.random()<.18)return {rainbow:1};
+ const maxT=Math.min(7,S.tier+1);let pool=GEMS.filter(g=>g.r>=2&&ZONES[g.z].tier<=maxT);if(!pool.length)pool=GEMS.filter(g=>g.r>=2);const miss=pool.filter(g=>!S.found[g.id]);const src=(miss.length&&Math.random()<.6)?miss:pool;
+ let tot=0;for(const g of src)tot+=1/(1+g.r*.4);let x=Math.random()*tot;for(const g of src){x-=1/(1+g.r*.4);if(x<=0)return {gem:g.id}}return {gem:src[src.length-1].id}}
+function crackGeode(){if(R.crack)return false;if(!(S.geodes>0)){sfx('no');toast('🪨 No Mystery Geodes yet — look for glowing bumpy rocks in the caves!');return false}
+ S.geodes--;const res=geodeResult();R.crack={t:0,res,applied:false};UI.close();setPrompt(null);
+ const B=XW.bench,bp=new T.Vector3();B.userData.geo.getWorldPosition(bp);R.crackPos=bp;R.camOv={pos:[bp.x+2.2,bp.y+1.5,bp.z-3],tgt:[bp.x-.2,bp.y+.4,bp.z+.4],fov:45};sfx('mine');save();return true}
+function applyCrack(c){const bp=R.crackPos;if(c.res.rainbow){S.rainbow++;sfx('fanfare');xsfx('chime');for(const col of ['#ff4a6a','#ffa03a','#ffe04a','#5aff8a','#4ad8ff','#8a6aff','#ff6ad8'])burst(bp.x,bp.y+.4,bp.z,col,14,3);
+  banner('🌈 RAINBOW CRYSTAL! 🌈','A shimmering treasure · sell it to the COIN CRUNCHER for 150 🪙');c.label='🌈 Rainbow Crystal';c.col='#ffffff'}
+ else{const g=GEM[c.res.gem];const isNew=addGem(g.id,1,true);sfx('gem');burst(bp.x,bp.y+.4,bp.z,g.c,30,2.6);banner((isNew?'✨ NEW! ':'💎 ')+g.n+'!',RAR[g.r].n+' gem from a Mystery Geode'+(isNew?' · '+foundN()+'/'+NGEM:''));c.label=g.n;c.col=g.c;checkAllGems()}
+ S.stats.cracked=(S.stats.cracked||0)+1;save()}
+function updCrack(dt){const c=R.crack;if(!c)return;c.t+=dt;const U=XW.bench.userData;const gd=U.geo;
+ if(c.t<.9){gd.visible=true;gd.position.x=-.45+Math.sin(c.t*60)*.03*(c.t/.9);gd.userData.seam.material.emissiveIntensity=1.6+c.t*4;U.hm.rotation.z=.9-Math.abs(Math.sin(c.t*9))*1.1;if(!c.k1&&c.t>.3){c.k1=1;sfx('mine')}if(!c.k2&&c.t>.6){c.k2=1;sfx('mine')}}
+ else{if(!c.applied){c.applied=true;gd.visible=false;gd.userData.seam.material.emissiveIntensity=1.6;xsfx('crack');applyCrack(c);U.halves.forEach(h=>{h.visible=true;h.userData.inner.material.color.set(c.res.rainbow?'#ffffff':c.col);h.userData.inner.material.emissive.set(c.res.rainbow?'#ff9ad8':c.col)});U.prize.visible=true;U.prize.material.color.set(c.col);U.prize.material.emissive.set(c.col)}
+  const f=Math.min(1,(c.t-.9)/.5);U.halves.forEach((h,k)=>{const s=k?1:-1;h.position.set(-.45,1.6+f*.15,s*f*.45);h.rotation.x=s*f*.9});U.prize.position.y=1.8+f*.7;U.prize.rotation.y+=dt*4;U.hm.rotation.z=.9;
+  if(c.res.rainbow)U.prize.material.emissive.setHSL((R.t*.6)%1,1,.6);if(c.t>2.8){U.halves.forEach(h=>h.visible=false);U.prize.visible=false;gd.visible=true;gd.position.x=-.45;R.crack=null;R.camOv=null;UI.openGeode(c)}}}
+function houseNear(p){return Math.hypot(p.x-HOUSE.x,p.z-(HOUSE.z-2))<7.5}
+function startRide(to){const from=R.atStation;if(from==null||from===to)return false;if(!S.stations[to]){sfx('no');return false}
+ const curve=rideCurve(from,to);const L=curve.getLength();R.ride={from,to,t:0,dur:Math.max(3.5,Math.min(10,L/14)),curve,pos:{x:STATIONS[from].x,z:STATIONS[from].z_},clack:0,spark:0};UI.close();setPrompt(null);MV.near=null;MV.path=null;R.swing=null;
+ STATIONS[from].m.userData.cart.visible=false;XW.cart.visible=true;$('ridebar').classList.remove('hide');$('rideTxt').textContent='🚃 Riding to '+STATIONS[to].n+'...';xsfx('go');return true}
+function updRide(dt){const r=R.ride;if(!r)return;if(tap('Escape')){used('Escape');finishRide();return}r.t+=dt;const u0=Math.min(1,r.t/r.dur);const u=u0<.5?2*u0*u0:1-Math.pow(-2*u0+2,2)/2;
+ const p=r.curve.getPointAt(u),tg=r.curve.getTangentAt(u);r.pos.x=p.x;r.pos.z=p.z;r.tg=tg;const C=XW.cart;C.position.set(p.x,0,p.z);C.rotation.y=Math.atan2(tg.x,tg.z);
+ const pm=R.pm;pm.position.set(p.x,.42,p.z);pm.rotation.y=C.rotation.y;const U=pm.userData;U.arms[0].rotation.x=U.arms[1].rotation.x=-2.4+Math.sin(R.t*8)*.2;
+ r.clack-=dt;if(r.clack<=0){r.clack=.24-.12*Math.sin(u0*Math.PI);xsfx('clack')}r.spark-=dt;if(r.spark<=0){r.spark=.07;const l=new T.Vector3(-tg.z,0,tg.x);for(const s of [-.5,.5])W3.parts.p.push({x:p.x+l.x*s,y:.2,z:p.z+l.z*s,vx:-tg.x*2+rand(-.6,.6),vy:rand(.8,2),vz:-tg.z*2+rand(-.6,.6),s:.06,t:.6,c:new T.Color(pick(['#ffd34d','#ff9a3a','#7af0ff'])),g:.8})}
+ if(r.t>=r.dur)finishRide()}
+function finishRide(){const r=R.ride;if(!r)return;const S_=STATIONS[r.to];R.ride=null;XW.cart.visible=false;STATIONS[r.from].m.userData.cart.visible=true;$('ridebar').classList.add('hide');
+ const s=findSafe(S_.x+2.2,S_.z_+1.6);R.p.x=s[0];R.p.z=s[1];R.p.rot=0;R.pm.position.set(R.p.x,0,R.p.z);const z=zoneAtXZ(R.p.x,R.p.z);R.zone=z;R.lastIn[z]=R.t;S.stations[S_.k]=1;
+ const U=R.pm.userData;U.arms[0].rotation.x=0;U.arms[1].rotation.x=-.5;sfx('happy');sparkle(R.p.x,1,R.p.z,'#7af0ff',20);banner('🚃 '+S_.n,ZONES[S_.z].ic+' '+ZONES[S_.z].name);S.stats.rides=(S.stats.rides||0)+1;save()}
+function unlockStation(k){if(S.stations[k])return true;const fee=STATION_FEE[k];if(S.coins<fee){sfx('no');toast(`🚃 Need ${fee} 🪙 to unlock ${STATIONS[k].n} (or reach it on foot for free)`);return false}S.coins-=fee;S.stations[k]=1;sfx('buy');toast('🚃 '+STATIONS[k].n+' unlocked!');save();return true}
+function xZoneVisit(z){if(R.ride||!S)return;const k=STATIONS.findIndex(s=>s.z===z);if(k>=0&&!S.stations[k]){S.stations[k]=1;save();setTimeout(()=>toast('🚃 '+STATIONS[k].n+' unlocked! Ride the glowing minecart here any time.'),900)}}
+function xBreakGate(G_){if(!G_.room)return false;const R_=ROOMS.find(q=>q.id===G_.id);if(R_&&!S.rooms.includes(R_.id))S.rooms.push(R_.id);xsfx('chime');sfx('fanfare');
+ for(const [i,j] of G_.tiles)for(const c of ['#7af0ff','#ff9ad8','#c8a0ff'])burst(wx(i),1.4,wz(j),c,14,2.6);banner('💧 Hidden Waterfall Room! 💧',(R_?R_.name:'')+' · '+S.rooms.length+'/'+ROOMS.length+' found');toast('💧 You discovered a Hidden Waterfall Room! Look for rare veins and Mystery Geodes inside.');return true}
+// ---------- per-frame ----------
+function updX(dt){if(!XW.cart)return;const p=R.p;
+ for(const q of GEODES){if(q.taken&&R.t>q.back){q.taken=0;q.m.visible=true}if(q.m.visible){const U=q.m.userData;U.seam.material.emissiveIntensity=1.3+Math.sin(R.t*2.2)*.5;U.halo.material.opacity=.35+Math.sin(R.t*2.2+q.x)*.2;U.shell.position.y=.36+Math.sin(R.t*1.6+q.z)*.03}}
+ XW.railMat.emissiveIntensity=1.1+Math.sin(R.t*2)*.35;XW.beadMat.color.setHSL(.12+Math.sin(R.t*1.3)*.04,1,.7+Math.sin(R.t*5)*.15);
+ for(const R_ of XW.falls){if(!R_.fall.visible)continue;const U=R_.fall.userData;U.t1.offset.y=-R.t*.9;U.t2.offset.y=-R.t*.55;U.pool.material.emissiveIntensity=.8+Math.sin(R.t*3)*.25;
+  if(p&&Math.hypot(p.x-R_.fx,p.z-R_.fz)<20){R_.mist=(R_.mist||0)-dt;if(R_.mist<=0){R_.mist=.09;W3.parts.p.push({x:R_.fx+rand(-1.4,1.4),y:rand(.1,.6),z:R_.fz+rand(.4,1.4),vx:rand(-.2,.2),vy:rand(.6,1.3),vz:rand(0,.4),s:rand(.05,.1),t:0,c:new T.Color(pick(['#e8fbff','#bff4ff','#e8d8ff'])),g:-.05})}}}
+ for(const m of XW.mush)if(m.visible){const U=m.userData;U.cm.emissiveIntensity=.9+Math.sin(R.t*1.5+U.ph)*.35}
+ if(XW.house&&XW.house.visible){XW.house.userData.winM.emissiveIntensity=2+Math.sin(R.t*3.1)*.2+Math.sin(R.t*7.3)*.1}
+ updCrack(dt);
+ if(R.scene==='play'&&p&&!R.ride){if(!S.flags.geodeHouse&&houseNear(p)){S.flags.geodeHouse=1;save();sfx('fanfare');xsfx('chime');confetti(HOUSE.x,HOUSE.z-2,40);banner('🏡 Hidden Geode House found! 🏡','Crack your Mystery Geodes at the workbench');toast('🏡 You found the Hidden Geode House! It is now on your Cave Map (M).')}
+  const k=ROOMT[tj(p.z)*MW+ti(p.x)];if(k){R.chime=(R.chime||0)-dt;if(R.chime<=0){R.chime=rand(.9,1.8);xsfx('drip')}}}}
+// ---------- sounds ----------
+function xsfx(type){const a=ac();if(!a)return;try{const t=a.currentTime;switch(type){
+ case 'chime':[1568,1976,2349,3136].forEach((f,i)=>osc(SFXG,'sine',f,t+i*.07,.5,.04,{sus:.3}));break;
+ case 'crack':nz(SFXG,t,.25,.22,'bandpass',2400,.6);nz(SFXG,t+.02,.5,.12,'lowpass',500);tone(220,90,.18,'square',.05);[2093,2637,3136,4186].forEach((f,i)=>tone(f,f,.25,'sine',.04,.15+i*.06));break;
+ case 'go':nz(SFXG,t,1.2,.12,'lowpass',600);tone(300,700,.6,'sawtooth',.025);tone(880,1320,.2,'triangle',.05,.1);break;
+ case 'clack':nz(SFXG,t,.05,.08,'bandpass',900,2);tone(120,90,.05,'square',.02);if(Math.random()<.35)nz(SFXG,t,.4,.04,'bandpass',500+Math.random()*700,.5);break;
+ case 'drip':{const n=[1046,1175,1318,1568,1760,2093];const f=pick(n);osc(SFXG,'sine',f,t,.6,.03,{sus:.2,to:f*.96});break}}}catch(e){}}
+// ---------- UI: Geode Cracker + Minecart picker + ride bar + map markers ----------
+UI.openGeode=last=>{showOnly('geode');const n=S.geodes;let res='';if(last&&last.label)res=`<div class="gres">${last.res.rainbow?'<span class="rbw">🌈</span>':gemIc(last.col,46)}<b>${esc(last.label)}</b><small>${last.res.rainbow?'Rainbow Crystal · sell it to the COIN CRUNCHER for 150 🪙':esc(RAR[GEM[last.res.gem].r].n)+' gem added to your bag'}</small></div>`;
+ $('geode').innerHTML=`<h2>🔨 Geode Cracker Workbench</h2><div class="tdesc">🏡 Hidden Geode House · 🪨 <b>${n}</b> Mystery Geode${n===1?'':'s'} · 🌈 <b>${S.rainbow}</b> Rainbow Crystal${S.rainbow===1?'':'s'}</div>${res}
+ ${n>0?`<div class="row"><button class="btn big green" id="gCrack">🔨 Crack ${last?'another':'a'} Geode!</button></div>`:`<div class="empty">🪨 No Mystery Geodes in your bag. Find glowing bumpy rocks in the caves (veins sometimes drop them too)!</div>`}
+ <div class="row"><button class="btn grey" id="gX">✔ Close (Esc)</button></div>`;if($('gCrack'))$('gCrack').onclick=()=>{crackGeode()};$('gX').onclick=()=>{sfx('click');UI.close()}};
+UI.openCart=k=>{R.atStation=k;showOnly('cart');const S0=STATIONS[k];
+ $('cart').innerHTML=`<h2>🚃 Glowing Minecart · ${esc(S0.n)}</h2><div class="tdesc">Pick a cave and zoom along the sparkling rails! Stations unlock when you reach them on foot, or for a small fee.</div><div class="blist">${STATIONS.map((s,i)=>{const Z=ZONES[s.z];const here=i===k,open=!!S.stations[i];
+  return `<div class="brow ${here?'own':''}"><span class="bic">${Z.ic}</span><div class="bt"><b>${esc(s.n)}</b><br><small>${esc(Z.name)}</small></div>${here?'<span class="ok">📍 You are here</span>':open?`<button class="btn sm green" data-ride="${i}">Ride! 🚃</button>`:`<button class="btn sm ${S.coins>=STATION_FEE[i]?'yel':'grey'}" data-unl="${i}">🔒 Unlock ${STATION_FEE[i]} 🪙</button>`}</div>`}).join('')}</div>
+ <div class="row"><button class="btn grey" id="cX">✔ Close (Esc)</button></div>`;
+ wire('cart','[data-ride]',e=>{startRide(+e.dataset.ride)});wire('cart','[data-unl]',e=>{unlockStation(+e.dataset.unl);UI.openCart(k)});$('cX').onclick=()=>{sfx('click');UI.close()}};
+function drawMapX(cv){const c=cv.getContext('2d'),s=8;c.textAlign='center';c.font='15px sans-serif';
+ for(const st of STATIONS){if(!SEEN[st.j*MW+st.i])continue;c.fillText(S.stations[st.k]?'🚃':'🔒',st.i*s+4,st.j*s+8)}
+ if(S.flags.geodeHouse){c.font='18px sans-serif';c.fillText('🏡',HOUSE.nook[0]*s+4,HOUSE.nook[1]*s+8);c.font='bold 11px sans-serif';c.fillStyle='#ffd88a';c.fillText('Geode House',HOUSE.nook[0]*s+4,HOUSE.nook[1]*s+22)}
+ c.font='15px sans-serif';for(const R_ of ROOMS)if(S.rooms.includes(R_.id))c.fillText('💧',ti(R_.cx)*s+4,tj(R_.cz)*s+8)}
+function xInteractables(out,p){
+ for(const q of GEODES){if(q.taken)continue;if(Math.abs(q.x-p.x)>14||Math.abs(q.z-p.z)>14)continue;out.push({id:q.id,x:q.x,z:q.z,r:1.9,icon:'🪨',text:'Pick up Mystery Geode',fn:()=>pickGeode(q),pr:1.1,geode:q})}
+ for(const s of STATIONS){if(Math.abs(s.x-p.x)>14||Math.abs(s.z_-p.z)>14)continue;out.push({id:'st_'+s.k,x:s.x,z:s.z_,r:2.6,icon:'🚃',text:'Board the Glowing Minecart',fn:()=>{sfx('click');UI.openCart(s.k)},pr:1.5})}
+ if(XW.bench&&Math.abs(HOUSE.bx-p.x)<14&&Math.abs(HOUSE.bz-p.z)<14)out.push({id:'bench',x:HOUSE.bx,z:HOUSE.bz,r:2.4,icon:'🔨',text:'Geode Cracker Workbench · '+S.geodes+' geode'+(S.geodes===1?'':'s'),fn:()=>{sfx('click');UI.openGeode()},pr:1.4})}
+// ---------- tab-switch / background-return safety ----------
+const TABX={hold:0,hidden:false};
+function xFreezeInput(){try{clearHeld();clearPressed()}catch(e){}if(R.swing){R.swing=null}MV.path=null;MV.auto=null;MV.dest=null}
+function xOnHide(){TABX.hidden=true;xFreezeInput();try{musPause()}catch(e){}try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}}
+function xOnShow(){TABX.hidden=false;xFreezeInput();TABX.hold=performance.now()+2500;TABX.resetDt=true;lastFrameAt=performance.now();try{onResize()}catch(e){}
+ try{if(!MUTED&&AC){AC.resume();musResume()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)xOnHide();else xOnShow()});
+window.addEventListener('pagehide',xOnHide);window.addEventListener('pageshow',()=>{if(!document.hidden)xOnShow()});
+window.addEventListener('blur',xFreezeInput);window.addEventListener('focus',()=>{lastFrameAt=performance.now();try{onResize()}catch(e){}});
+canvas.addEventListener('webglcontextrestored',()=>{TABX.lost=false;try{onResize();W3.world.traverse(o=>{const m=o.material;if(m){(Array.isArray(m)?m:[m]).forEach(q=>{q.needsUpdate=true;for(const k of ['map','emissiveMap','bumpMap','roughnessMap'])if(q[k])q[k].needsUpdate=true})}})}catch(e){}TABX.hold=performance.now()+2000;try{toast('✨ Graphics restored!')}catch(_){}});
+canvas.addEventListener('webglcontextlost',()=>{TABX.lost=true});
+// ---------- test hooks ----------
+Object.assign(window.CC,{geodes:()=>GEODES.map(q=>({id:q.id,x:q.x,z:q.z,zone:q.zone,room:q.room||null,taken:q.taken})),geodeCount:()=>S.geodes,giveGeodes:n=>{S.geodes+=n;save()},rainbow:()=>S.rainbow,house:()=>({x:HOUSE.x,z:HOUSE.z,bx:HOUSE.bx,bz:HOUSE.bz,found:!!S.flags.geodeHouse,door:[wx(HOUSE.door[0]),wz(HOUSE.door[1])]}),crack:()=>R.crack?{t:R.crack.t}:null,
+ stations:()=>STATIONS.map(s=>({k:s.k,n:s.n,zone:s.z,x:s.x,z:s.z_,open:!!S.stations[s.k],rail:s.path.length})),ride:()=>R.ride?{from:R.ride.from,to:R.ride.to,t:R.ride.t,dur:R.ride.dur,x:R.ride.pos.x,z:R.ride.pos.z}:null,
+ rooms:()=>ROOMS.map(r=>({id:r.id,zone:r.z,name:r.name,cx:r.cx,cz:r.cz,ap:r.ap,found:S.rooms.includes(r.id),fx:r.fx,fz:r.fz})),roomAt:(x,z)=>ROOMT[tj(z)*MW+ti(x)],held:()=>Object.keys(held),tab:()=>({hidden:TABX.hidden,hold:TABX.hold>performance.now(),lost:!!TABX.lost})});
 </script>
 <script>
 // Tiny loader: shows the loading screen FIRST, then builds the game step by step (so it never looks frozen).
