@@ -136,7 +136,7 @@ let bear,brownie,lavaMat,lavaRingM,parkG,ship,polar,pdude,custP=null,mapBG=null;
 const sstep=t=>t*t*(3-2*t);
 function defS(){return{coins:0,honey:3,bread:2,tr:{cake:0,cookie:0,sandwich:0},junk:0,hp:10,plots:Array.from({length:9},()=>({st:-1,t:0})),hives:[1,1,1],park:false,polar:0,dude:0,launches:0,flakes:0,ice:{built:[],gate:0},cape:0,day:1,dayT:0,rescued:0,spied:[],spyDone:0,caught:0,visited:{},snd:true,pos:null,sold:0,bigLives:0,dug:0,cooked:0};}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');S=Object.assign(defS(),j||{});S.tr=Object.assign({cake:0,cookie:0,sandwich:0},S.tr);if(!Array.isArray(S.hives)||S.hives.length!==3)S.hives=[1,1,1];}catch(e){S=defS();}}
-function save(){if(!S||!P)return;S.pos=(P.zone==='space'||P.zone==='sky')?[112,8,'world']:[+P.x.toFixed(2),+P.z.toFixed(2),P.zone];try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){if(!S||!P)return;S.pos=(P.zone==='space'||P.zone==='sky')?[112,8,'world']:(P.zone==='candy'||P.zone==='bottle'||P.zone==='cool')?[6,-185,'world']:[+P.x.toFixed(2),+P.z.toFixed(2),P.zone];try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 /* ---- terrain ---- */
 function mtH(x,z){const d=Math.hypot(x-MT.x,z-MT.z);if(d>=MT.R)return 0;if(d<=MT.top)return MT.H;return MT.H*sstep((MT.R-d)/(MT.R-MT.top));}
 function hills(x,z){let m=1;for(const f of FLAT){const d=Math.hypot(x-f[0],z-f[1]);if(d<f[2])return 0;if(d<f[2]+25)m=Math.min(m,(d-f[2])/25);}return m*(1.7*Math.sin(x*0.045)*Math.cos(z*0.05)+1.7);}
@@ -144,8 +144,8 @@ const MAZE=new Set();
 function tileOf(x,z){return[Math.floor((x-MZ.x0)/MZ.ts),Math.floor((MZ.z0-z)/MZ.ts)];}
 function onTile(x,z){const[i,j]=tileOf(x,z);return MAZE.has(i+','+j);}
 function lavaRing(x,z){const d=Math.hypot(x-VO.x,z-VO.z);return d>VO.r-0.5&&d<VO.lava;}
-function gy0(x,z){if(x>500)return 0;if(lavaRing(x,z))return onTile(x,z)?0.3:0;return Math.max(mtH(x,z),hills(x,z));}
-function gy(x,z){if(x>500)return 0;if(platsOn)for(const p of PLATS){if(Math.hypot(x-p.x,z-p.z)<p.r)return p.y;}const y=gy0(x,z);for(const f of FLOORS){const d=Math.hypot(x-f.x,z-f.z);if(d<f.r)return f.y;if(d<f.r+f.b){return f.y+(y-f.y)*sstep((d-f.r)/f.b);}}return y;}
+function gy0(x,z){if(x>500)return xgy(x,z);if(lavaRing(x,z))return onTile(x,z)?0.3:0;return Math.max(mtH(x,z),hills(x,z));}
+function gy(x,z){if(x>500)return xgy(x,z);if(platsOn)for(const p of PLATS){if(Math.hypot(x-p.x,z-p.z)<p.r)return p.y;}const y=gy0(x,z);for(const f of FLOORS){const d=Math.hypot(x-f.x,z-f.z);if(d<f.r)return f.y;if(d<f.r+f.b){return f.y+(y-f.y)*sstep((d-f.r)/f.b);}}return y;}
 const PDIR=[0.45,0.89];const PCEN={x:MT.x+PDIR[0]*110,z:MT.z+PDIR[1]*110};FLOORS.push({x:PCEN.x,z:PCEN.z,r:6.5,b:7,y:gy0(MT.x+PDIR[0]*112,MT.z+PDIR[1]*112)});
 function genMaze(){let sd=12345;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};const W=MZ.W,H=MZ.H,vis={};const st=[[3,0]];vis['3,0']=1;MAZE.add('6,0');
  while(st.length){const[c,r]=st[st.length-1];const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(d=>[c+d[0],r+d[1]]).filter(n=>n[0]>=0&&n[0]<W&&n[1]>=0&&n[1]<H&&!vis[n[0]+','+n[1]]);
@@ -667,11 +667,149 @@ function buildGiants(){const hs=[0x1e3a8a,0x15803d,0x7e22ce,0xbe123c],sh=[0xfacc
  inter({x:172,z:-321,r:7,lab:()=>'E: 💬 Talk to Brownie\'s Big Family',fn:()=>talk('Giant Brownie Family 🐻','We are Brownie\'s big round family! Brownie is the best little buddy ever! Come in our giant cave! 🍯')});
  [[0x6b7280,100,0],[0xd9a441,140,1],[0xe8c49a,180,2],[0x1c1c1c,210,3],[0x8b5a2b,160,4],[0xf5deb3,130,5]].forEach(([f,cx,ph],i)=>{const b=mk(f,cx,-340-(i%2)*14,4.5,{outfit:i%2});GBEAR.push({g:b,cx,cz:-340-(i%2)*14,ph});});}
 function updGiants(dt){for(const b of GBEAR){const a=T*0.1+b.ph;const x=b.cx+Math.sin(a)*22,z=b.cz+Math.sin(a*2)*3;b.g.position.set(x,Math.abs(Math.sin(T*3+b.ph))*0.3,z);b.g.rotation.y=Math.cos(a)>0?PI/2:-PI/2;const w=Math.sin(T*3+b.ph);b.g.userData.arms[0].rotation.x=w*0.5;b.g.userData.arms[1].rotation.x=-w*0.5;}}
-function buildX(){buildStarship();buildSky();buildSecretVent();buildGiants();setCage();addCape(pdude,0xfacc15,1.9,-0.55,0.9,0.9);addCape(polar,0xbfdbfe,1.45,-0.7,1.2,1.4);}
+function buildX(){buildStarship();buildSky();buildSecretVent();buildGiants();setCage();buildCandy();addCape(pdude,0xfacc15,1.9,-0.55,0.9,0.9);addCape(polar,0xbfdbfe,1.45,-0.7,1.2,1.4);}
 function updX(dt){if(state==='play'){S.dayT+=dt;if(S.dayT>300)newDay();}
  const mode=P.zone==='space'?'space':P.zone==='sky'?'sky':'earth';if(mode!==lastMode){lastMode=mode;const cfg={space:[0x02030a,0x02030a,400,2000],sky:[0x6ab7ff,0xdff0ff,150,460],earth:[0xa8dcff,0xbfe6ff,140,480]}[mode];scene.background.setHex(cfg[0]);scene.fog.color.setHex(cfg[1]);scene.fog.near=cfg[2];scene.fog.far=cfg[3];}
- updCapes();updMeteors(dt);updLaunch(dt);updSpace(dt);updSky(dt);updGiants(dt);}
+ updCapes();updMeteors(dt);updLaunch(dt);updSpace(dt);updSky(dt);updGiants(dt);updCandy(dt);}
 let noCatch=false;window.__cx={dude:()=>({person:!!(dudeM.userData.legs&&dudeM.userData.head&&!dudeM.userData.body),x:dudeM.position.x,z:dudeM.position.z}),setY:y=>{P.y=y;P.ground=false;P.vy=0;},noCatch:v=>{noCatch=v;},cape:()=>S.cape,capeVis:()=>playerCapes.filter(c=>c&&c.visible).length,gb:()=>GBEAR.length,hum:()=>HUMANS.length,iceBuild:id=>buildItem(id),ice:()=>({flakes:S.flakes,vis:ICEV.length,built:S.ice.built.slice(),building:S.ice.building,rate:iceRate()}),give:n=>{S.flakes+=n;},top:()=>onVTop(),met:()=>MET.filter(m=>m.on).length,toTop:()=>toVolcTop(),launch:()=>startLaunch(ss1,()=>{tp(SPC.x,SPC.z+30,PI,'space');}),sky:()=>({spied:S.spied.slice(),caught:S.caught,day:S.day,rescued:S.rescued,sci:SCI.map(s=>[s.x,s.z,s.h])}),newDay,capeCycle:cycleCape,rescue:rescueRab,houses:()=>HOUSES.map(h=>({x:h.x,z:h.z,r:h.r,name:h.name})),lch:()=>LAUNCH.on,hitCd:()=>hitCd,S:()=>S};
+/* ===== x3: candy land secret (giant water bottle) ===== */
+var CZ={candy:1,bottle:1,cool:1};var CL={x:3000,z:0},BTL={x:4200,z:0},CW={x:3600,z:0},BOT={x:6,z:-191};
+var CHILLS=[[CL.x+52,CL.z-40,6,5.5],[CL.x+70,CL.z-18,6,5.5],[CL.x+60,CL.z-52,5,4.5],[CL.x-20,CL.z+40,9,4],[CL.x+30,CL.z+60,8,3.5]];
+var LAB={x:CL.x+60,z:CL.z-30,R:32},HIDE={x:CL.x-60,z:CL.z+60},PEN={x:CL.x-50,z:CL.z-40},CWALL={x:CL.x,z:CL.z-112},GLA={x:CW.x,z:CW.z-42};
+Object.assign(BOUNDS,{candy:{x:CL.x,z:CL.z,R:126},bottle:{x:BTL.x,z:BTL.z,R:58},cool:{x:CW.x,z:CW.z,R:68}});
+function xgy(x,z){if(x>2700&&x<3400){let y=0;for(const h of CHILLS){const d=Math.hypot(x-h[0],z-h[1]);if(d<h[2])y=Math.max(y,h[3]*Math.sqrt(1-(d/h[2])*(d/h[2])));}return y;}if(x>3400&&x<3900){const d=Math.hypot(x-GLA.x,z-GLA.z);if(d<5)return 14;if(d<18)return 14*(18-d)/13;}return 0;}
+var CRN=['Gloop','Zonk','Bwip','Taffy','Squeak','Wobble'],CGN=['Guard Lolly','Guard Taffy','Guard Fudge','Guard Sprinkle'],CDN=['Sam','Mia','Leo','Ava','Max','Zoe','Ben','Lily'];
+var CR=[],CG=[],CD=[],CEREAL=[],BOBS=[],WILD=[],RINGS=[],CSNOW=[];var milkM=null,milkY=0,labT=0,cerT=0,chc=0,RUN=null,WAIT=null,TEST=null,potG=null,cBan=null,banT=0,cNoCatch=false,cwallG=[],lastDT=-1,wRab=null,cPolar=null,splashT=0,floodMsg=0;
+function cSt(){if(!S.candy)S.candy={fed:[],freed:[],day:S.day,tests:0,runs:0};if(S.candy.day!==S.day){S.candy.day=S.day;S.candy.fed=[];}return S.candy;}
+function banner(t,d){if(!cBan)return;cBan.innerHTML=t;cBan.style.display='block';banT=d||4;}
+function clockH(){return (6+S.dayT/300*24)%24;}
+function clockStr(){const h=clockH(),hh=Math.floor(h),mm=Math.floor((h%1)*60);return '🕛 '+(hh%12||12)+':'+(mm<10?'0':'')+mm+(hh<12?' AM':' PM');}
+function candyHit(msg){if(chc>0)return;chc=1.3;S.hp=Math.max(1,S.hp-1);SFX.crash();toast(msg+' -1 ❤️',1.6);}
+function toCandy(){tp(CL.x,CL.z+100,PI,'candy');}
+function rideBottle(){tp(BTL.x,BTL.z+50,PI,'bottle');SFX.boing();banner('🍼 You are riding INSIDE the giant water bottle! Dodge the bubbles and ice cubes to reach Candy Land!',5);}
+function skipNight(){S.dayT=225;lastDT=225;midnight();}
+function midnight(){if(P.zone==='candy'){const unfed=CR.filter(r=>!cSt().fed.includes(r.name));if(unfed.length){RUN={t:0,rab:unfed[0]};cSt().runs++;SFX.crash();banner('🕛 12 AT NIGHT! '+unfed[0].name+' is on a potion mission to get the bears! RUN to the 💥 Two Flying Cracked Walls → into Big Bear\'s volcano!',7);}else{addCoins(50);banner('🕛 12 at night! All the rabbids are fed and calm. No mission tonight! +50 🪙',5);}}
+ else if(P.zone==='cool'&&TEST&&!TEST.done&&!TEST.chase)startChase();else toast('🕛 It is 12 at night! 🌙',2.5);}
+function arriveTop(){if(!RUN)return;const late=RUN.t>40;const rb=RUN.rab;RUN=null;rb.g.position.set(rb.hx,0,rb.hz);
+ if(late){WAIT={t:0,s:0};brownie.visible=false;wRab.visible=true;banner('⏳ Too late! Wait on top of the volcano with Big Bear... (Brownie stayed behind)',6.5);}else{addCoins(40);SFX.yay();banner('🎉 You made it in time! Big Bear scared the potion rabbid away! +40 🪙',5);}}
+function catchCandy(g){cSt().tests++;TEST={t:0,got:[],done:false,chase:false,w:0,back:0};RINGS.forEach(r=>r.visible=true);potG.visible=false;tp(CW.x,CW.z+55,PI,'cool');SFX.crash();banner('🚨 '+g.name+' saw you! Now you must pass the TEST in the Cool World! Grab 5 ❄️ rings, then press E at the 🏁 finish.',6);}
+function startChase(){if(!TEST)return;TEST.chase=true;potG.visible=true;potG.position.set(CW.x+45,0,CW.z+20);banner('🧪 Uh oh! Professor Gumdrop is coming with the silly potion! RUN to the 🏔️ Ice Glacier Mountain and wait on top!',6);}
+function feedRab(r){const c=cSt();if(c.fed.includes(r.name)){toast('😊 '+r.name+' is already full and calm!');return;}c.fed.push(r.name);if(S.honey>0){S.honey--;toast('🍯 You fed '+r.name+' some honey! The silly potion wore off. 😊',2.5);}else toast('🍬 You fed '+r.name+' a gumdrop! The silly potion wore off. 😊',2.5);SFX.eat();setRabLbl(r);if(c.fed.length===CR.length){addCoins(30);banner('🎉 All the rabbids are fed! No mission can hurt the bears tonight! +30 🪙',5);}save();}
+function setRabLbl(r){if(r.lbl)r.g.remove(r.lbl);const f=cSt().fed.includes(r.name);r.lbl=label(f?'😊 '+r.name+' (calm)':'😵 '+r.name+' (potion-wild!)',f?'#dcfce7':'#f3e8ff',f?'#14532d':'#6b21a8',512);r.lbl.position.set(0,4.2,0);r.g.add(r.lbl);r.bub.visible=!f;}
+function freeDude(d){const c=cSt();if(c.freed.includes(d.i))return;c.freed.push(d.i);d.cage.visible=false;addCoins(10);SFX.yay();toast('🔓 You freed '+d.name+'! +10 🪙 ('+c.freed.length+'/8)',2.5);if(c.freed.length===CD.length){addCoins(50);banner('🎉 You freed ALL the dudes in Candy Land! +50 🪙',5);}save();}
+function inCZone(x,z,o,R){return Math.hypot(x-o.x,z-o.z)<R;}
+function buildCandy(){
+ cBan=document.createElement('div');cBan.id='cbanner';cBan.style.cssText='position:fixed;top:54px;left:50%;transform:translateX(-50%);max-width:80vw;background:#fff7ed;color:#7c2d12;border:4px solid #f97316;border-radius:18px;padding:10px 18px;font:900 24px sans-serif;text-align:center;z-index:30;display:none;pointer-events:none';document.body.appendChild(cBan);
+ // giant water bottle on top of the snowy mountain
+ const by=gy(BOT.x,BOT.z);const bg=new THREE.Group();bg.position.set(BOT.x,by,BOT.z);scene.add(bg);
+ mesh(CYL(3,3,10,20),new THREE.MeshLambertMaterial({color:0x7dd3fc,transparent:true,opacity:0.6}),0,5,0,bg);mesh(CYL(1.5,3,2.5,20),new THREE.MeshLambertMaterial({color:0x7dd3fc,transparent:true,opacity:0.6}),0,11.2,0,bg);mesh(CYL(1.6,1.6,1.3,16),0x2563eb,0,13,0,bg);mesh(CYL(3.05,3.05,3,20),0xffffff,0,5,0,bg);
+ const bl=label('🍼 Giant Water Bottle → Candy Land!','#e0f2fe','#1e3a8a',768);bl.position.y=17;bl.scale.multiplyScalar(1.4);bg.add(bl);COL.push({x:BOT.x,z:BOT.z,r:3.2,zone:'world'});
+ inter({x:BOT.x,z:BOT.z+4.8,r:3.6,lab:()=>'E: 🍼 Ride inside the GIANT WATER BOTTLE (secret!)',fn:rideBottle});
+ // inside the bottle
+ const C2=BTL;mesh(new THREE.CircleGeometry(60,40),0x93c5fd,C2.x,0.02,C2.z,scene).rotation.x=-PI/2;mesh(CYL(60,60,24,40,1,true),new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:0.25,side:THREE.DoubleSide}),C2.x,12,C2.z,scene);
+ const b1=label('🍼 Inside the Giant Water Bottle','#e0f2fe','#1e3a8a',768);b1.position.set(C2.x,8,C2.z+40);b1.scale.multiplyScalar(1.5);scene.add(b1);const b2=label('🍭 Candy Land this way!','#fce7f3','#9d174d',640);b2.position.set(C2.x,7,C2.z-52);b2.scale.multiplyScalar(1.4);scene.add(b2);
+ for(let i=0;i<9;i++){const bub=i%2===0;const m=bub?mesh(SPH(1.8,14,10),new THREE.MeshLambertMaterial({color:0xbae6fd,transparent:true,opacity:0.75}),0,1.8,0,scene):mesh(BOX(3,3,3),new THREE.MeshLambertMaterial({color:0xe0f2fe,transparent:true,opacity:0.85}),0,1.5,0,scene);BOBS.push({m,z:C2.z+38-i*9.5,sp:1+i*0.17,ph:i*1.3});}
+ inter({zone:'bottle',x:C2.x,z:C2.z+54,r:3.5,lab:()=>'E: ⬆ Go back up to the snowy mountain',fn:()=>{tp(BOT.x,BOT.z+6,0,'world');}});
+ inter({zone:'bottle',x:C2.x,z:C2.z-50,r:5,lab:()=>'E: 🍭 Pop out into CANDY LAND!',fn:()=>{toCandy();SFX.yay();banner('🍭 CANDY LAND! The candy guards catch rabbids and give them silly potion. Feed the rabbids before 12 at night!',6);}});
+ // candy land
+ const C=CL;mesh(new THREE.CircleGeometry(128,56),0xfbcfe8,C.x,0.02,C.z,scene).rotation.x=-PI/2;
+ for(const h of CHILLS){const m=mesh(SPH(h[2],18,12),[0x22c55e,0xef4444,0xf59e0b,0xa855f7][Math.floor(h[0]+h[1])%4],h[0],0,h[1],scene);m.scale.y=h[3]/h[2];}
+ for(let i=0;i<26;i++){const a=i*0.2417*4,r=60+(i*13)%60;const x=C.x+Math.sin(a)*r,z=C.z+Math.cos(a)*r;if(inCZone(x,z,LAB,36)||inCZone(x,z,HIDE,12)||inCZone(x,z,PEN,16))continue;mesh(CYL(0.3,0.3,7,6),0xffffff,x,3.5,z,scene);mesh(SPH(2.2,14,10),[0xf472b6,0x60a5fa,0xfacc15,0x34d399][i%4],x,7.5,z,scene);COL.push({x,z,r:0.6,zone:'candy'});}
+ const cl=label('🍭 Candy Land','#fce7f3','#9d174d',640);cl.position.set(C.x,12,C.z+85);cl.scale.multiplyScalar(2);scene.add(cl);
+ inter({zone:'candy',x:C.x,z:C.z+108,r:4,lab:()=>'E: 🍼 Ride the water bottle back to the snowy mountain',fn:()=>{tp(BOT.x,BOT.z+6,0,'world');toast('🍼 Back on top of the snowy mountain!');}});
+ const ck=label('🕛 Candy Clock','#fef9c3','#713f12',512);ck.position.set(C.x+15,6,C.z+92);scene.add(ck);mesh(CYL(0.3,0.3,5,6),0x8b5a2b,C.x+15,2.5,C.z+92,scene);
+ inter({zone:'candy',x:C.x+15,z:C.z+92,r:3.5,lab:()=>'E: 🕛 Skip to 12 at night (now '+clockStr()+')',fn:skipNight});
+ // cereal lab
+ const lf=mesh(new THREE.CircleGeometry(LAB.R,40),0xfef3c7,LAB.x,0.04,LAB.z,scene);lf.rotation.x=-PI/2;for(let a=0;a<PI*2;a+=0.25)mesh(CYL(0.4,0.4,3,6),0xf59e0b,LAB.x+Math.sin(a)*LAB.R,1.5,LAB.z+Math.cos(a)*LAB.R,scene);
+ const ll=label('🥣 Secret Cereal Rain Lab','#fef3c7','#92400e',768);ll.position.set(LAB.x,14,LAB.z+LAB.R-4);ll.scale.multiplyScalar(1.8);scene.add(ll);
+ milkM=mesh(new THREE.CircleGeometry(LAB.R,40),new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:0.88}),LAB.x,0,LAB.z,scene);milkM.rotation.x=-PI/2;milkM.visible=false;
+ const cc=[0xf97316,0xef4444,0xfacc15,0x22c55e,0xa855f7,0x3b82f6];for(let i=0;i<16;i++){const m=mesh(new THREE.TorusGeometry(0.7,0.32,6,12),cc[i%6],0,-50,0,scene);const sh=mesh(new THREE.CircleGeometry(0.9,10),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.3}),0,-50,0,scene);sh.rotation.x=-PI/2;CEREAL.push({m,sh,on:false,x:0,z:0,y:0});}
+ // hideout
+ for(let a=0;a<PI*2;a+=0.12){let da=Math.abs(((a-PI)+PI*3)%(PI*2)-PI);if(da<0.45)continue;mesh(BOX(1.1,5,1.1),0xc084fc,HIDE.x+Math.sin(a)*8,2.5,HIDE.z+Math.cos(a)*8,scene);}wallRing(HIDE.x,HIDE.z,8,0.45,'candy');
+ const hl=label('🏡 Mr. Bear\'s Secret Hideout','#f3e8ff','#581c87',768);hl.position.set(HIDE.x,9,HIDE.z);hl.scale.multiplyScalar(1.5);scene.add(hl);
+ mesh(BOX(3.4,0.8,5),0x8a5a2b,HIDE.x+3,0.4,HIDE.z+3,scene);mesh(BOX(3.2,0.5,4.8),0x93c5fd,HIDE.x+3,1,HIDE.z+3,scene);
+ inter({zone:'candy',x:HIDE.x,z:HIDE.z,r:4,lab:()=>'E: 🛏️ Rest in your secret hideout (full hearts — guards can\'t see you here)',fn:()=>{S.hp=10;save();SFX.yay();toast('😴 Safe in your secret hideout! All hearts full!',3);}});
+ // rabbid pen + potion guy
+ mesh(BOX(28,0.4,8),0x86efac,PEN.x,0.2,PEN.z,scene);const pl=label('🐰 Caught Rabbids — feed them!','#f3e8ff','#6b21a8',768);pl.position.set(PEN.x,9,PEN.z-3);pl.scale.multiplyScalar(1.4);scene.add(pl);
+ CRN.forEach((n,i)=>{const g=makeRabbid();const hx=PEN.x+(i-2.5)*4.5,hz=PEN.z;g.position.set(hx,0.4,hz);scene.add(g);const bub=mesh(SPH(0.4,8,6),0xa855f7,0,3.4,0,g);const r={name:n,g,bub,hx,hz,lbl:null};CR.push(r);
+  inter({zone:'candy',x:hx,z:hz+3,r:2.1,lab:()=>cSt().fed.includes(n)?'😊 '+n+' is calm':'E: 🍯 Feed '+n+' (wears off the potion)',fn:()=>feedRab(r)});});
+ const pg=makeHuman(0x7c3aed,0x22c55e,0xfacc15,0xf1c27d);pg.position.set(PEN.x,0,PEN.z-6);scene.add(pg);mesh(SPH(0.5,8,6),0x4ade80,0.9,2.4,0.4,pg);const pgl=label('🧪 Professor Gumdrop (potion guy)','#dcfce7','#14532d',768);pgl.position.set(PEN.x,7,PEN.z-6);scene.add(pgl);COL.push({x:PEN.x,z:PEN.z-6,r:1,zone:'candy'});
+ // wild potion rabbids
+ for(let i=0;i<3;i++){const g=makeRabbid();scene.add(g);mesh(SPH(0.4,8,6),0xa855f7,0,3.4,0,g);WILD.push({g,r:[25,45,85][i],sp:[0.5,-0.35,0.22][i],ph:i*2});}
+ // guards
+ const routes=[[[-30,20],[30,20]],[[-85,-5],[-85,-70]],[[20,-85],[-20,-85]],[[90,45],[45,90]]];
+ routes.forEach((rt,i)=>{const hm=makeHuman([0xf472b6,0x60a5fa,0xfacc15,0x34d399][i],0xffffff,0x7c2d12,[0xf1c27d,0xe0ac86,0xc68642,0x8d5524][i]);hm.scale.setScalar(0.85);scene.add(hm);
+  const cone=new THREE.Group();scene.add(cone);const cm=mesh(new THREE.CircleGeometry(12,16,-PI/2-0.55,1.1),new THREE.MeshBasicMaterial({color:0xf472b6,transparent:true,opacity:0.3,side:THREE.DoubleSide}),0,0.15,0,cone);cm.rotation.x=-PI/2;
+  const nl=label('🍬 '+CGN[i],'#fce7f3','#9d174d',384);scene.add(nl);CG.push({g:hm,cone,nl,name:CGN[i],rt:rt.map(p=>[CL.x+p[0],CL.z+p[1]]),wi:0,x:CL.x+rt[0][0],z:CL.z+rt[0][1],h:0});});
+ // dudes to free
+ [[-100,20],[-95,-40],[-70,-90],[40,-100],[100,10],[95,-70],[-30,80],[60,95]].forEach(([dx,dz],i)=>{const x=CL.x+dx,z=CL.z+dz;const hu=makeHuman([0xef4444,0x3b82f6,0x22c55e,0xf59e0b][i%4],0x334155,[0x111111,0x7c2d12,0xfacc15][i%3],[0xf1c27d,0xe0ac86,0xc68642,0x8d5524][i%4]);hu.position.set(x,0,z);scene.add(hu);
+  const cage=new THREE.Group();cage.position.set(x,0,z);scene.add(cage);for(let k=0;k<12;k++){const a=k/12*PI*2;mesh(CYL(0.15,0.15,6,6),0xf472b6,Math.sin(a)*2.2,3,Math.cos(a)*2.2,cage);}mesh(CYL(2.4,2.4,0.4,16),0xdb2777,0,6,0,cage);
+  const nl=label('🆘 '+CDN[i],'#fee2e2','#7f1d1d',384);nl.position.set(x,8.5,z);scene.add(nl);COL.push({x,z,r:2.4,zone:'candy'});
+  const d={i,name:CDN[i],cage,hu,nl};CD.push(d);if(S&&S.candy&&S.candy.freed.includes(i))cage.visible=false;
+  inter({zone:'candy',x,z:z+4.6,r:3.4,lab:()=>cSt().freed.includes(i)?'🎉 '+CDN[i]+' is free!':'E: 🔓 Free '+CDN[i]+'!',fn:()=>freeDude(d)});});
+ // two flying cracked walls
+ for(let k=0;k<2;k++){const w=new THREE.Group();w.position.set(CWALL.x+(k?6:-6),6,CWALL.z);scene.add(w);mesh(BOX(8,10,1.5),0x9ca3af,0,0,0,w);for(let j=0;j<4;j++){const cr=mesh(BOX(0.25,4,1.6),0x1f2937,-2+j*1.4,(j%2?1:-1),0,w);cr.rotation.z=(j%2?0.6:-0.5);}cwallG.push(w);}
+ const wl=label('💥 Two Flying Cracked Walls','#fee2e2','#7f1d1d',768);wl.position.set(CWALL.x,15,CWALL.z);wl.scale.multiplyScalar(1.5);scene.add(wl);
+ inter({zone:'candy',x:CWALL.x,z:CWALL.z+5,r:5,lab:()=>'E: 💥 Touch the Two Flying Cracked Walls (they push you to Big Bear\'s volcano!)',fn:()=>{tp(VIN.x,VIN.z+VIN.R-5,0,'volc');SFX.boing();banner('💥 The flying cracked walls PUSHED you out — into Big Bear\'s volcano! Now climb to the TOP (⬆ ladder, press E)!',6);}});
+ // volcano climb ladder + rabbid that waits on top
+ mesh(BOX(2,12,0.4),0x8b5a2b,VIN.x+14,6,VIN.z+12,scene);const vl=label('⬆ Climb to the top','#fef3c7','#7c2d12',512);vl.position.set(VIN.x+14,14,VIN.z+12);scene.add(vl);
+ inter({zone:'volc',x:VIN.x+14,z:VIN.z+13.5,r:3.4,lab:()=>'E: ⬆ Climb up to the TOP of the volcano (Big Bear\'s house)',fn:()=>{toVolcTop();arriveTop();}});
+ wRab=makeRabbid();wRab.position.set(VO.x-8,38,VO.z-6);wRab.visible=false;scene.add(wRab);
+ // cool world test
+ const W=CW;mesh(new THREE.CircleGeometry(70,48),0xe0f2fe,W.x,0.02,W.z,scene).rotation.x=-PI/2;const wtl=label('🧊 Cool World Test','#e0f2fe','#0c4a6e',768);wtl.position.set(W.x,10,W.z+42);wtl.scale.multiplyScalar(1.6);scene.add(wtl);
+ mesh(CYL(5,18,14,28),0xbfe9ff,GLA.x,7,GLA.z,scene);const gl=label('🏔️ Ice Glacier Mountain','#e0f2fe','#0c4a6e',768);gl.position.set(GLA.x,22,GLA.z);gl.scale.multiplyScalar(1.6);scene.add(gl);
+ cPolar=makeBear({fur:0xf8fafc,muzzle:0xe2e8f0,ear:0xcbd5e1,smile:true});cPolar.scale.setScalar(0.62);cPolar.position.set(GLA.x+2.5,14,GLA.z-1);scene.add(cPolar);const pbl=label('🐻‍❄️ Shy Polar Bear','#f8fafc','#1e3a8a',512);pbl.position.set(GLA.x+2.5,18.5,GLA.z-1);scene.add(pbl);
+ [[-30,30],[30,25],[-40,-10],[40,-15],[0,12]].forEach(([dx,dz])=>{const r=mesh(new THREE.TorusGeometry(2,0.35,8,20),0x38bdf8,W.x+dx,2.4,W.z+dz,scene);RINGS.push(r);});
+ for(let i=0;i<3;i++){CSNOW.push({m:mesh(SPH(1.6,12,10),0xffffff,0,1.6,0,scene),z:W.z+20-i*20,sp:0.7+i*0.25});}
+ mesh(CYL(0.2,0.2,5,6),0x111111,W.x+10,2.5,W.z+58,scene);const fl2=label('🏁 Finish','#dcfce7','#14532d',384);fl2.position.set(W.x+10,6,W.z+58);scene.add(fl2);
+ inter({zone:'cool',x:W.x+10,z:W.z+58,r:3.6,lab:()=>!TEST||TEST.done?'🏁 Test done!':TEST.chase?'🏔️ Too late! Run to the Ice Glacier Mountain!':'E: 🏁 Finish the test ('+TEST.got.length+'/5 rings)',fn:()=>{if(!TEST||TEST.done)return;if(TEST.chase){toast('🧪 Run to the Ice Glacier Mountain first!');return;}if(TEST.got.length<5){toast('❄️ Grab all 5 rings first! ('+TEST.got.length+'/5)');return;}TEST.done=true;addCoins(20);SFX.yay();banner('✅ You PASSED the test! +20 🪙 Back to Candy Land!',4);toCandy();TEST=null;}});
+ inter({zone:'cool',x:W.x-12,z:W.z+56,r:3.4,lab:()=>'E: 🕛 Skip to 12 at night (now '+clockStr()+')',fn:skipNight});
+ potG=makeHuman(0x7c3aed,0x22c55e,0xfacc15,0xf1c27d);mesh(SPH(0.5,8,6),0x4ade80,0.9,2.4,0.4,potG);const pl2=label('🧪 Professor Gumdrop','#dcfce7','#14532d',512);pl2.position.set(0,6.5,0);potG.add(pl2);potG.visible=false;scene.add(potG);
+ CR.forEach(setRabLbl);}
+function updCandy(dt){if(!cBan)return;chc-=dt;if(banT>0){banT-=dt;if(banT<=0)cBan.style.display='none';}
+ if(lastDT>=0&&lastDT<225&&S.dayT>=225&&state==='play')midnight();lastDT=S.dayT;
+ cSt();const z=P.zone;
+ if(CZ[z]){const bgc={candy:[0xffc8e8,0xffe4f2],bottle:[0x7dd3fc,0xbae6fd],cool:[0xdbeafe,0xf0f9ff]}[z];scene.background.setHex(bgc[0]);scene.fog.color.setHex(bgc[1]);lastMode='candyish';}
+ // bottle
+ if(z==='bottle'){for(const b of BOBS){const x=BTL.x+Math.sin(T*b.sp+b.ph)*22;b.m.position.x=x;b.m.position.z=b.z;b.m.rotation.y+=dt;if(Math.hypot(P.x-x,P.z-b.z)<2.9&&P.y<3.5){candyHit('💦 Bonk! The bottle obstacle bumped you!');P.z+=3;}}}
+ // candy
+ for(const w of cwallG){w.position.y=6+Math.sin(T*2+w.position.x)*1.5;w.rotation.y=Math.sin(T*0.8)*0.3;}
+ CR.forEach((r,i)=>{const f=cSt().fed.includes(r.name);if(RUN&&RUN.rab===r)return;r.g.position.set(r.hx+(f?0:Math.sin(T*9+i)*0.3),0.4+(f?0:Math.abs(Math.sin(T*6+i))*1.2),r.hz);r.g.rotation.y=f?0:T*4+i;});
+ if(z==='candy'){
+  for(const w of WILD){const a=T*w.sp+w.ph;const x=CL.x+Math.sin(a)*w.r,zz=CL.z+Math.cos(a)*w.r;w.g.position.set(x,Math.abs(Math.sin(T*7+w.ph))*1.5,zz);w.g.rotation.y=T*5;if(Math.hypot(P.x-x,P.z-zz)<2.2&&P.y<3)candyHit('😵 A potion-wild rabbid crashed into you!');}
+  if(RUN){RUN.t+=dt;const g=RUN.rab.g;const dx=P.x-g.position.x,dz=P.z-g.position.z,d=Math.hypot(dx,dz);if(d>1.5){g.position.x+=dx/d*6.3*dt;g.position.z+=dz/d*6.3*dt;}g.position.y=Math.abs(Math.sin(T*8))*1;g.rotation.y=Math.atan2(dx,dz);if(d<2)candyHit('🐰 The mission rabbid bonked you! Keep running!');}
+  const inHide=inCZone(P.x,P.z,HIDE,8.5);
+  for(const s of CG){const tg=s.rt[s.wi],dx=tg[0]-s.x,dz=tg[1]-s.z,d=Math.hypot(dx,dz);if(d<1){s.wi=(s.wi+1)%s.rt.length;}else{s.x+=dx/d*dt*4;s.z+=dz/d*dt*4;const th=Math.atan2(dx,dz);let df=th-s.h;df=Math.atan2(Math.sin(df),Math.cos(df));s.h+=df*Math.min(1,dt*6);}
+   s.g.position.set(s.x,0,s.z);s.g.rotation.y=s.h;s.cone.position.set(s.x,0,s.z);s.cone.rotation.y=s.h;const w=Math.sin(T*8+s.x);s.g.userData.legs[0].rotation.x=w*0.5;s.g.userData.legs[1].rotation.x=-w*0.5;s.nl.position.set(s.x,8.5,s.z);
+   const px=P.x-s.x,pz=P.z-s.z,dist=Math.hypot(px,pz);let ad=Math.atan2(px,pz)-s.h;ad=Math.abs(Math.atan2(Math.sin(ad),Math.cos(ad)));
+   if(!cNoCatch&&!RUN&&!inHide&&dist<12&&ad<0.55&&P.y<6&&state==='play'){catchCandy(s);return;}}
+  // cereal lab
+  const inLab=inCZone(P.x,P.z,LAB,LAB.R);
+  if(inLab){labT+=dt;cerT-=dt;if(cerT<=0){cerT=0.22;const c=CEREAL.find(q=>!q.on);if(c){c.on=true;let x=P.x+Math.random()*16-8,zz=P.z+Math.random()*16-8;const d=Math.hypot(x-LAB.x,zz-LAB.z);if(d>LAB.R-1){x=LAB.x+(x-LAB.x)/d*(LAB.R-1);zz=LAB.z+(zz-LAB.z)/d*(LAB.R-1);}c.x=x;c.z=zz;c.y=26;}}}
+  const ph=labT%20;let tgt=0;if(inLab&&ph>10){tgt=ph<12?(ph-10)/2*3.2:ph<18?3.2:(20-ph)/2*3.2;}if(!inLab)tgt=Math.max(0,milkY-dt*2);
+  if(tgt>0.3&&milkY<=0.3&&floodMsg<=0){floodMsg=8;banner('🥛 MILK FLOOD! Climb a gumdrop hill or swim until it drains!',4);}floodMsg-=dt;milkY=tgt;milkM.visible=milkY>0.05;milkM.position.y=milkY;
+  if(inLab&&milkY>0.8&&P.y<milkY-0.7){P.y=milkY-0.7;P.vy=Math.max(0,P.vy);P.ground=true;}
+ }else{milkY=0;if(milkM)milkM.visible=false;}
+ for(const c of CEREAL){if(!c.on||z!=='candy'){c.m.position.y=-50;c.sh.position.y=-50;c.on=c.on&&z==='candy';continue;}c.y-=16*dt;const gg=Math.max(xgy(c.x,c.z),milkY);c.m.position.set(c.x,c.y,c.z);c.m.rotation.x+=dt*5;c.sh.position.set(c.x,gg+0.08,c.z);if(c.y<=gg+0.3){c.on=false;if(Math.hypot(P.x-c.x,P.z-c.z)<1.8&&Math.abs(P.y-gg)<2.5)candyHit('🥣 Bonk! Falling cereal!');}}
+ // volcano run arrival / wait
+ if(RUN&&onVTop())arriveTop();
+ if(WAIT){WAIT.t+=dt;brownie.visible=false;wRab.rotation.y=T*2;if(WAIT.s===0&&WAIT.t>6){WAIT.s=1;SFX.eat();banner('🍔 HE GAVE UP! HE GOT FOOD!',5);}else if(WAIT.s===1&&WAIT.t>11){WAIT=null;brownie.visible=true;wRab.visible=false;addCoins(40);SFX.yay();banner('🐻 BROWNIE FED HIM! Everyone is safe! +40 🪙',5);}}
+ // cool world
+ if(z==='cool'){for(const b of CSNOW){const x=CW.x+Math.sin(T*b.sp)*35;b.m.position.set(x,1.6,b.z);b.m.rotation.z-=dt*3;if(Math.hypot(P.x-x,P.z-b.z)<2.8&&P.y<3.5){candyHit('⛄ A snowball rolled into you!');P.z+=3;}}
+  RINGS.forEach((r,i)=>{r.rotation.y+=dt*2;if(TEST&&r.visible&&Math.hypot(P.x-r.position.x,P.z-r.position.z)<3&&P.y<6){r.visible=false;TEST.got.push(i);SFX.coin();toast('❄️ Ring '+TEST.got.length+'/5!');}});
+  if(TEST&&!TEST.done){TEST.t+=dt;if(!TEST.chase&&TEST.t>90)startChase();
+   if(TEST.chase){const onTopG=inCZone(P.x,P.z,GLA,6)&&P.y>11;let tx=onTopG?GLA.x+19:P.x,tz=onTopG?GLA.z+4:P.z;const dx=tx-potG.position.x,dz=tz-potG.position.z,d=Math.hypot(dx,dz);if(d>2){potG.position.x+=dx/d*4.5*dt;potG.position.z+=dz/d*4.5*dt;potG.rotation.y=Math.atan2(dx,dz);}
+    splashT-=dt;if(!onTopG&&Math.hypot(P.x-potG.position.x,P.z-potG.position.z)<2.5&&splashT<=0){splashT=3;toast('🧪 Splish! The silly potion missed you! Run to the glacier!',2);}
+    if(onTopG){if(TEST.w===0)banner('🐻‍❄️ You and the Shy Polar Bear wait on top of the Ice Glacier Mountain... Brownie is coming!',5.5);TEST.w+=dt;if(TEST.w>6){TEST.done=true;TEST.back=4;potG.visible=false;addCoins(30);SFX.yay();banner('🐻 BROWNIE DEFEATED PROFESSOR GUMDROP! The silly potion is gone! +30 🪙  🐻‍❄️ "Th-thank you..."',5);}}}}
+  if(TEST&&TEST.done&&TEST.back>0){TEST.back-=dt;if(TEST.back<=0){TEST=null;toCandy();}}}
+ if(z!=='cool'&&TEST&&TEST.done)TEST=null;}
+function candyWhere(){if(P.zone==='bottle')return '🍼 Inside the Giant Water Bottle';if(P.zone==='cool')return '🧊 Cool World Test';if(inCZone(P.x,P.z,LAB,LAB.R))return '🥣 Secret Cereal Rain Lab (Candy Land)';if(inCZone(P.x,P.z,HIDE,8.5))return '🏡 Secret Hideout (Candy Land)';return '🍭 Candy Land';}
+function candyQuest(){if(WAIT)return '⏳ Wait on top of the volcano with Big Bear...';if(RUN)return '🏃 RUN! 💥 Two Flying Cracked Walls (north) → Big Bear\'s volcano → climb to the top! '+Math.floor(RUN.t)+'s';
+ if(P.zone==='bottle')return '🍼 Dodge bubbles & ice cubes. Reach the far end to get to Candy Land!';
+ if(P.zone==='cool'){if(!TEST)return '🧊 Cool World';if(TEST.chase)return '🏔️ Run to the Ice Glacier Mountain and wait on top with the Shy Polar Bear!';return '❄️ TEST: grab the rings '+TEST.got.length+'/5, then go to the 🏁 finish before 12 at night!';}
+ const c=cSt();return '🍯 Feed the rabbids '+c.fed.length+'/6 before 12 at night! 🔓 Free dudes '+c.freed.length+'/8. 🥣 Cereal lab east. Don\'t let 🍬 guards see you!';}
+window.__cx3={s:()=>{const c=cSt();return{zone:P.zone,fed:c.fed.length,freed:c.freed.length,tests:c.tests,run:RUN?RUN.t:null,wait:WAIT?WAIT.s:null,test:TEST?{got:TEST.got.length,chase:TEST.chase,w:TEST.w,done:TEST.done}:null,milk:milkY,cereal:CEREAL.filter(q=>q.on).length,ban:cBan&&cBan.style.display!=='none'?cBan.textContent:'',bv:brownie.visible,hp:S.hp,clock:clockStr()};},
+ noCatch:v=>{cNoCatch=v;},flood:()=>{labT=11;},midnight:skipNight,runT:v=>{if(RUN)RUN.t=v;},guards:()=>CG.map(g=>[g.x,g.z,g.h]),rabs:()=>CR.map(r=>[r.hx,r.hz]),dudes:()=>CD.map(d=>[d.cage.position.x,d.cage.position.z]),rings:()=>RINGS.map(r=>[r.position.x,r.position.z]),catchMe:()=>catchCandy(CG[0]),startChase,LAB,HIDE,CWALL,GLA,BOT,VIN,CL,BTL,CW};
 
 /* ---- player & loop ---- */
 let curInter=null,hudT=0,saveT=0,healT=0;
@@ -751,9 +889,9 @@ function updShip(dt){const s=ship;s.t+=dt;let y=4,spin=0,wob=0;const crewPos=(i,
  s.crew.forEach((c,i)=>{const out=s.ph==='dizzy';const[x,z]=crewPos(i,out);c.g.position.set(x,out?Math.abs(Math.sin(s.t*6+i))*0.6:Math.abs(Math.sin(T*6+i))*(s.ph==='count'?0.8:0.1),z);c.g.rotation.y=out?s.t*6+i:Math.atan2(SHIP.x-x,SHIP.z-z);c.stars.visible=out;c.stars.rotation.y=T*5;c.g.rotation.z=out?Math.sin(s.t*5+i)*0.3:0;});}
 function updInter(){curInter=null;if(state!=='play'||panelOpen()){$('prompt').style.display='none';return;}let best=1e9;for(const it of INTER){if(it.zone!==P.zone)continue;if(it.on&&!it.on())continue;const d=Math.hypot(P.x-it.x,P.z-it.z);if(d<it.r&&d<best){best=d;curInter=it;}}
  const p=$('prompt');if(curInter){p.textContent=curInter.lab();p.style.display='block';}else p.style.display='none';}
-function whereName(){if(P.zone==='volc')return '🌋 Inside the Volcano';if(P.zone==='space')return '🚀 Space!';if(P.zone==='sky')return '💨 Secret Flying Area';if(onVTop())return '☄️ Volcano Top';for(const h of HOUSES)if(Math.hypot(P.x-h.x,P.z-h.z)<h.r-1)return '🏠 Inside '+h.name;if(P.x>100&&P.z<-250&&P.z>-330&&P.x<260)return '🐻 Giant Bear Neighborhood';const dm=Math.hypot(P.x-MT.x,P.z-MT.z),dv=Math.hypot(P.x-VO.x,P.z-VO.z);if(Math.hypot(P.x-HOME.x,P.z-45)<13)return '🏠 Your Cake Cave';if(dm<MT.top+2)return '❄️ Mountain Top'+(S.park?' • Snow Park':'');if(dm<MT.R)return '🏔️ Snow Mountain';if(dv<VO.lava+3)return '🌋 Lava Maze';if(dv<200&&P.z<-250)return '🏚️ Land of the Giants';if(Math.hypot(P.x-150,P.z-40)<56)return '♻️ Rabbid Junkyard';if(Math.hypot(P.x+105,P.z-40)<30)return '🌻 Honey Farm';if(Math.abs(P.x)<90&&P.z>-5&&P.z<100)return '🏘️ Cave Neighborhood';return '🌲 Nature';}
-function questText(){if(P.zone==='sky')return skyQuest();if(onVTop())return '☄️ Dodge the meteors! Stand away from the red circles. Talk to Big Bear!';if(!S.plots.some(p=>p.st>=0))return '🌻 Plant honey flowers at the farm (west) and collect honey from the 3 hives!';if(S.cooked<1)return '🔥 Cook honey treats in the log oven in your cake cave!';if(S.sold<1)return '🍯 Climb the Snow Mountain and sell to penguins at the Honey Stand!';if(!S.park)return '🐧 Climb to the very TOP and talk to Penguin Dude to build the ice park!';if(S.polar<2)return '🐻‍❄️ Make friends with the shy polar bear in the mountain (bring a honey cookie 🍪)';if(S.dude<2)return '🧥 Help Dude in the neighborhood!';if(!S.visited.volcano)return '🌋 Go to the other side of the mountain and find the ONE path through the lava maze!';return '🎉 You did it all! Sell honey, bake treats, sneak into giant houses and watch the rabbids!';}
-function updHUD(){$('hearts').textContent='❤️'.repeat(S.hp)+'🤍'.repeat(10-S.hp);$('coins').textContent='🪙 '+S.coins;$('counts').textContent='❄️ '+Math.floor(S.flakes)+(iceVis()>0?' 👥'+iceVis():'')+'  🍯 '+S.honey+'  🍞 '+S.bread+'  🎂 '+S.tr.cake+'  🍪 '+S.tr.cookie+'  🥪 '+S.tr.sandwich+'  ⚙️ '+S.junk;$('quest').textContent=questText();$('where').textContent=whereName();drawMini();}
+function whereName(){if(CZ[P.zone])return candyWhere();if(P.zone==='volc')return '🌋 Inside the Volcano';if(P.zone==='space')return '🚀 Space!';if(P.zone==='sky')return '💨 Secret Flying Area';if(onVTop())return '☄️ Volcano Top';for(const h of HOUSES)if(Math.hypot(P.x-h.x,P.z-h.z)<h.r-1)return '🏠 Inside '+h.name;if(P.x>100&&P.z<-250&&P.z>-330&&P.x<260)return '🐻 Giant Bear Neighborhood';const dm=Math.hypot(P.x-MT.x,P.z-MT.z),dv=Math.hypot(P.x-VO.x,P.z-VO.z);if(Math.hypot(P.x-HOME.x,P.z-45)<13)return '🏠 Your Cake Cave';if(dm<MT.top+2)return '❄️ Mountain Top'+(S.park?' • Snow Park':'');if(dm<MT.R)return '🏔️ Snow Mountain';if(dv<VO.lava+3)return '🌋 Lava Maze';if(dv<200&&P.z<-250)return '🏚️ Land of the Giants';if(Math.hypot(P.x-150,P.z-40)<56)return '♻️ Rabbid Junkyard';if(Math.hypot(P.x+105,P.z-40)<30)return '🌻 Honey Farm';if(Math.abs(P.x)<90&&P.z>-5&&P.z<100)return '🏘️ Cave Neighborhood';return '🌲 Nature';}
+function questText(){if(CZ[P.zone]||RUN||WAIT)return candyQuest();if(P.zone==='sky')return skyQuest();if(onVTop())return '☄️ Dodge the meteors! Stand away from the red circles. Talk to Big Bear!';if(!S.plots.some(p=>p.st>=0))return '🌻 Plant honey flowers at the farm (west) and collect honey from the 3 hives!';if(S.cooked<1)return '🔥 Cook honey treats in the log oven in your cake cave!';if(S.sold<1)return '🍯 Climb the Snow Mountain and sell to penguins at the Honey Stand!';if(!S.park)return '🐧 Climb to the very TOP and talk to Penguin Dude to build the ice park!';if(S.polar<2)return '🐻‍❄️ Make friends with the shy polar bear in the mountain (bring a honey cookie 🍪)';if(S.dude<2)return '🧥 Help Dude in the neighborhood!';if(!S.visited.volcano)return '🌋 Go to the other side of the mountain and find the ONE path through the lava maze!';return '🎉 You did it all! Sell honey, bake treats, sneak into giant houses and watch the rabbids!';}
+function updHUD(){$('hearts').textContent='❤️'.repeat(S.hp)+'🤍'.repeat(10-S.hp);$('coins').textContent='🪙 '+S.coins;$('counts').textContent='❄️ '+Math.floor(S.flakes)+(iceVis()>0?' 👥'+iceVis():'')+'  🍯 '+S.honey+'  🍞 '+S.bread+'  🎂 '+S.tr.cake+'  🍪 '+S.tr.cookie+'  🥪 '+S.tr.sandwich+'  ⚙️ '+S.junk;$('quest').textContent=questText();$('where').textContent=whereName()+'  '+clockStr();drawMini();}
 function updCam(dt){if(onVTop()){camDist=Math.max(camDist,34);camPitch=Math.max(camPitch,0.95);vtWas=true;}else if(vtWas){vtWas=false;camDist=14;camPitch=0.42;}const tx=P.x,ty=P.y+2.4,tz=P.z;let cx=tx+Math.sin(camYaw)*Math.cos(camPitch)*camDist,cz=tz+Math.cos(camYaw)*Math.cos(camPitch)*camDist,cy=ty+Math.sin(camPitch)*camDist;cy=Math.max(cy,gy(cx,cz)+1.5);
  if(state==='title'){const a=T*0.05;cx=Math.sin(a)*60;cz=40+Math.cos(a)*60;cy=35;camera.position.set(cx,cy,cz);camera.lookAt(0,20,-60);return;}camera.position.set(cx,cy,cz);camera.lookAt(tx,ty,tz);}
 /* map */
@@ -764,10 +902,10 @@ function drawMapBG(){const cv=document.createElement('canvas');cv.width=MW;cv.he
  x.fillStyle='#d1d5db';for(const k of MAZE){const[i,j]=k.split(',').map(Number);const[e,f]=m2c(MZ.x0+i*4,MZ.z0-j*4-4,MW,MH);x.fillRect(e,f,4/560*MW+0.5,4/640*MH+0.5);}
  x.font='bold 13px sans-serif';x.textAlign='center';const T2=(t,px,pz)=>{const[e,f]=m2c(px,pz,MW,MH);x.fillStyle='#000';x.fillText(t,e+1,f+1);x.fillStyle='#fff';x.fillText(t,e,f);};
  T2('🏠 Home',0,62);T2('🌻 Farm',-105,66);T2('♻️ Junkyard',150,44);T2('🏔️ Mountain',0,-200);T2('🌋 Volcano',0,-395);T2('🏚️ Giants',-125,-345);T2('🏚️',125,-370);mapBG=cv;}
-function drawMap(ctx,w,h){if(!mapBG)drawMapBG();ctx.drawImage(mapBG,0,0,w,h);let px=P.x,pz=P.z;if(P.zone==='volc'){px=VO.x;pz=VO.z;}const[a,b]=m2c(px,pz,w,h);ctx.fillStyle='#111';ctx.beginPath();ctx.arc(a,b,6,0,7);ctx.fill();ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(a,b,4,0,7);ctx.fill();
+function drawMap(ctx,w,h){if(!mapBG)drawMapBG();ctx.drawImage(mapBG,0,0,w,h);let px=P.x,pz=P.z;if(P.zone==='volc'){px=VO.x;pz=VO.z;}else if(CZ[P.zone]){px=6;pz=-191;}const[a,b]=m2c(px,pz,w,h);ctx.fillStyle='#111';ctx.beginPath();ctx.arc(a,b,6,0,7);ctx.fill();ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(a,b,4,0,7);ctx.fill();
  ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(a+Math.sin(P.h)*12,b+Math.cos(P.h)*12);ctx.stroke();}
 function drawMini(){const c=$('mini').getContext('2d');drawMap(c,150,171);}
-const PLACES=[['🏠 Home Cave',HOME.x,HOME.z+4],['🌻 Honey Farm',-90,40],['♻️ Junkyard',100,40],['🏔️ Mountain Base',0,-30],['🍯 Honey Stand',0,-80],['❄️ Mountain Top',0,-150],['🐻‍❄️ Polar Bear House',55,-60],['🌋 Lava Maze Start',MAZE_START.x,MAZE_START.z],['🏚️ Giant Houses',-125,-330],['🐻 Giant Bear Town',150,-250],['🚀 Starship',112,6],['☄️ Volcano Entrance',0,-368]];
+const PLACES=[['🏠 Home Cave',HOME.x,HOME.z+4],['🌻 Honey Farm',-90,40],['♻️ Junkyard',100,40],['🏔️ Mountain Base',0,-30],['🍯 Honey Stand',0,-80],['❄️ Mountain Top',0,-150],['🐻‍❄️ Polar Bear House',55,-60],['🌋 Lava Maze Start',MAZE_START.x,MAZE_START.z],['🏚️ Giant Houses',-125,-330],['🐻 Giant Bear Town',150,-250],['🚀 Starship',112,6],['☄️ Volcano Entrance',0,-368],['🍼 Giant Water Bottle',6,-184]];
 function openMap(){$('map').style.display='flex';drawMap($('mapC').getContext('2d'),MW,MH);$('mapG').innerHTML=PLACES.map((p,i)=>'<button class="b" data-p="'+i+'" style="font-size:16px">'+p[0]+'</button>').join('');$('mapG').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>travel(+b.dataset.p));}
 function travel(i){const p=PLACES[i];closePanels();tp(p[1],p[2],PI,'world');toast('✨ Zoom! '+p[0]);}
 /* boot */
