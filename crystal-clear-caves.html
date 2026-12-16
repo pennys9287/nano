@@ -506,7 +506,7 @@ function hideCTP(){$('ctp').style.display='none'}
 $('ctp').addEventListener('pointerdown',e=>{e.stopPropagation();hideCTP();try{canvas.focus({preventScroll:true})}catch(_){}ac()});
 window.addEventListener('pointerdown',e=>{if(isExtLink(e))return;if(!(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))){try{window.focus()}catch(_){}}hideCTP();ac()},true);
 canvas.addEventListener('pointerdown',()=>{try{canvas.focus({preventScroll:true})}catch(_){}});
-// ===== Crystal Clear Caves — data: pickaxes, zones, 236 real gems & minerals, rescued people, computer traders =====
+// ===== Crystal Clear Caves — data: pickaxes, zones, 236 real gems & minerals + 25 made-up cave gems in the five newest places, rescued people, computer traders =====
 const GAME='Crystal Clear Caves',ALL_GAMES='https://pennys9287.github.io/nano/',SAVE_KEY='crystalClearCaves_v1';
 // the 7 pickaxe tiers, in order
 const TIERS=[null,
@@ -529,7 +529,12 @@ const ZONES=[
  {id:'forest',name:'Glimmerwood Forest',short:'Glimmerwood',ic:'🌲',tier:2,fog:'#1c3a3a',dens:.016,hemi:.95,amb:'#c8ffe0',floor:'#80c090',glow:'#9affc8'},
  {id:'amber',name:'Mine 7 · Amber Root Mine',short:'Amber Root Mine',ic:'🍯',tier:6,fog:'#2a1606',dens:.028,hemi:.72,amb:'#ffcc90',floor:'#c89060',glow:'#ffb040'},
  {id:'star',name:'Mine 8 · Starfall Crystal Depths',short:'Starfall Depths',ic:'🌌',tier:7,fog:'#100828',dens:.026,hemi:.68,amb:'#d0b8ff',floor:'#9080c0',glow:'#c890ff'},
- {id:'lake',name:'Lantern Lake & Gem Island',short:'Lantern Lake',ic:'🛶',tier:4,fog:'#082440',dens:.02,hemi:.8,amb:'#b0dcff',floor:'#6a90b0',glow:'#5ae8ff'}];
+ {id:'lake',name:'Lantern Lake & Gem Island',short:'Lantern Lake',ic:'🛶',tier:4,fog:'#082440',dens:.02,hemi:.8,amb:'#b0dcff',floor:'#6a90b0',glow:'#5ae8ff'},
+ {id:'echo',name:'Echo Cave',short:'Echo Cave',ic:'📣',tier:3,fog:'#0a1830',dens:.026,hemi:.75,amb:'#b8d8ff',floor:'#8098c0',glow:'#9ad8ff'},
+ {id:'lavax',name:'Lava Crossing',short:'Lava Crossing',ic:'🔥',tier:4,fog:'#2a0c04',dens:.02,hemi:.75,amb:'#ffb080',floor:'#705048',glow:'#ff7a2a'},
+ {id:'mush',name:'Glowing Mushroom Forest',short:'Mushroom Forest',ic:'🍄',tier:2,fog:'#140a24',dens:.02,hemi:.85,amb:'#e0b8ff',floor:'#7a6a9a',glow:'#ff8ad8'},
+ {id:'deep',name:'The Deep Hollow',short:'Deep Hollow',ic:'🛝',tier:3,fog:'#04060e',dens:.028,hemi:.8,amb:'#9ab0ff',floor:'#40486a',glow:'#2ae8d0'},
+ {id:'spring',name:'Underground Hot Spring',short:'Hot Spring',ic:'♨️',tier:2,fog:'#2a2420',dens:.022,hemi:.9,amb:'#ffe0c8',floor:'#b09880',glow:'#ffd0a0'}];
 const RAR=[{n:'Common',c:'#9aa4b0',w:40,v:4},{n:'Uncommon',c:'#3ac46a',w:24,v:8},{n:'Rare',c:'#3a8aff',w:12,v:18},{n:'Epic',c:'#a050ff',w:5,v:40},{n:'Legendary',c:'#ffb000',w:2.2,v:90}];
 // name | color hex | real-life color | luster | rarity (0 common .. 4 legendary)   — every one is a real gem or mineral
 const GEM_RAW=[
@@ -542,7 +547,13 @@ const GEM_RAW=[
 [6,`Petrified Wood|#9a7a5a|wood-grain brown|dull|0;Tree Agate|#e8eee8|white with green tree patterns|waxy|0;Dendritic Agate|#d8d4c8|clear with fern-like marks|waxy|0;Green Calcite|#9ae0a8|minty green|vitreous|0;Talc|#e8f0e8|pearly pale green|pearly|0;Biotite|#3a2a1a|dark brown|pearly|0;Microcline|#f0d8c0|peach|vitreous|0;Albite|#f4f4f0|snow white|vitreous|0;Limonite|#a8702a|rusty yellow-brown|earthy|0;Goethite|#6a4020|dark brown|metallic|0;Aragonite|#f0e0c0|honey white|vitreous|0;Dolomite|#f2e8e0|pinkish white|pearly|0;Unakite|#b0786a|pink and green|vitreous|1;Epidote|#6a8a2a|pistachio green|vitreous|1;Chlorite|#3a6a3a|dark green|pearly|1;Actinolite|#4a7a4a|grass-green needles|silky|1;Fuchsite|#5aa070|sparkly green|pearly|1;Siderite|#a8805a|tan brown|vitreous|1;Picture Jasper|#c0905a|desert landscape tan|dull|1;Rhyolite|#b08a7a|speckled pink|dull|1;Chalcopyrite|#c8a83a|brassy rainbow|metallic|1;Ocean Jasper|#7ab090|green with orbs|waxy|2;Lepidolite|#b890c8|lilac sparkle|pearly|2;Staurolite|#6a3a2a|brown fairy cross|vitreous|2;Vesuvianite|#7a8a3a|olive green|vitreous|2;Diopside|#3a8a4a|bottle green|vitreous|2;Bornite|#7a4ab0|peacock purple-blue|metallic|2;Prasiolite|#b8e0a8|pale leek green|vitreous|2;Chrysoprase|#5ad08a|apple green|waxy|3;Seraphinite|#4a6a5a|green with silver feathers|silky|3;Copal|#f0c050|clear honey yellow|resinous|3;Cuprite|#a8202a|dark ruby red|adamantine|3;Ammolite|#e86a3a|rainbow shell fire|vitreous|4;Eudialyte|#c03a5a|raspberry red|vitreous|4`],
 [7,`Wulfenite|#f0901a|bright orange plates|adamantine|0;Vanadinite|#d0401a|red-orange|adamantine|0;Mimetite|#f0c040|yellow-orange|resinous|0;Crocoite|#ff6a1a|neon orange|adamantine|0;Realgar|#e0402a|ruby orange|resinous|0;Orpiment|#f0b020|golden yellow|resinous|0;Stibnite|#7a7a84|silver gray needles|metallic|0;Cinnabar|#d01a1a|scarlet red|adamantine|0;Anhydrite|#d8d0e8|pale lavender|pearly|0;Cerussite|#f0f0f0|white sparkle|adamantine|0;Hemimorphite|#9ad8e8|pale blue|vitreous|1;Adamite|#c8e02a|lime yellow|vitreous|1;Descloizite|#7a3a1a|cherry brown|greasy|1;Scheelite|#f0e0b0|creamy gold|adamantine|1;Cassiterite|#4a2a1a|dark brown|adamantine|1;Rutile|#a8401a|red-gold needles|adamantine|1;Ilmenite|#2a2a30|iron black|metallic|1;Chromite|#1a1a20|black|metallic|1;Wolframite|#3a3030|dark gray|metallic|1;Titanite|#c8c040|green-gold fire|adamantine|2;Hessonite|#d8702a|cinnamon orange|vitreous|2;Andradite|#5a4a1a|brown-green|adamantine|2;Clinohumite|#e8801a|orange|vitreous|2;Danburite|#f4f0e0|clear champagne|vitreous|2;Axinite|#8a5a3a|clove brown|vitreous|2;Scapolite|#e8d070|honey yellow|vitreous|2;Sinhalite|#b88a3a|golden brown|vitreous|3;Kornerupine|#4a8a5a|green-brown|vitreous|3;Ekanite|#5a8a4a|glowing green|vitreous|3;Hackmanite|#c8a8e0|violet that fades in light|vitreous|3;Fire Agate|#a8501a|brown with fiery colors|waxy|3;Poudretteite|#e8b8e8|pale pink|vitreous|4;Serendibite|#1a2a3a|blue-black|vitreous|4;Pezzottaite|#e05a7a|raspberry pink|vitreous|4`],
 [8,`Kamacite|#9a9aa0|meteorite iron|metallic|0;Tektite|#2a2a20|black space glass|vitreous|0;Libyan Desert Glass|#e8e0a0|pale yellow glass|vitreous|0;Wollastonite|#f0f0f4|white fibers|silky|0;Apophyllite|#e8f8f0|clear with a green glow|pearly|0;Stilbite|#f0d8c8|peach bow-ties|pearly|0;Heulandite|#f0c8a8|salmon pink|pearly|0;Natrolite|#f8f8f8|white needles|vitreous|0;Scolecite|#f4f4f8|white sprays|vitreous|0;Okenite|#f8f8ff|cotton-ball white|pearly|0;Cavansite|#2a7ad8|bright blue rosettes|vitreous|1;Pentagonite|#3a8ae8|blue|vitreous|1;Petalite|#f0eef0|clear|vitreous|1;Phenakite|#f8fcff|crystal clear|vitreous|1;Euclase|#9ad0f0|pale blue|vitreous|1;Brazilianite|#e0e05a|yellow-green|vitreous|1;Herderite|#d8e8a8|pale green|vitreous|1;Hambergite|#f8f8f0|colorless|vitreous|1;Pollucite|#f4f4f4|glassy white|vitreous|1;Hauyne|#1a5ae8|electric blue|vitreous|2;Lazulite|#3a4ab0|deep blue|vitreous|2;Afghanite|#5a8ae0|blue|vitreous|2;Dumortierite|#3a4a8a|denim blue|vitreous|2;Vivianite|#2a6a6a|blue-green|pearly|2;Astrophyllite|#b08a2a|golden star bursts|metallic|2;Moissanite|#e8f0f0|sparkly clear|adamantine|2;Tugtupite|#f05a8a|pink that glows|vitreous|3;Bismuth|#c0a0e0|rainbow steps|metallic|3;Sapphirine|#3a5ab0|sapphire blue|vitreous|3;Ametrine|#b080d0|purple and gold|vitreous|3;Red Diamond|#d0101a|red|adamantine|4;Green Diamond|#5ad06a|green|adamantine|4;Lonsdaleite|#c8d0e0|meteor diamond|adamantine|4;Carbonado|#1a1a1e|black diamond|adamantine|4`],
-[9,`Native Copper|#d9742a|orange-red metal|metallic|0;Ulexite|#f4f8f8|clear like a TV screen|silky|0;Chalcanthite|#2a8ae8|bright blue|vitreous|1;Atacamite|#1f9a50|dark green|adamantine|1;Shattuckite|#2a7aa8|deep sky blue|silky|1;Aurichalcite|#7ad8d0|pale blue-green|silky|1;Gaspeite|#8ad040|apple green|vitreous|1;Dioptase|#12c6a0|emerald green|vitreous|2;Covellite|#2a2a9a|indigo blue|metallic|2;Spectrolite|#2a3a5a|dark with a rainbow flash|vitreous|2;Native Silver|#dfe4ea|silvery white|metallic|2;Star Ruby|#d01a3a|red with a six-rayed star|vitreous|3;Native Gold|#f2c230|golden yellow|metallic|3;Sphene|#c8d84a|honey-green with rainbow fire|adamantine|4`]];
+[9,`Native Copper|#d9742a|orange-red metal|metallic|0;Ulexite|#f4f8f8|clear like a TV screen|silky|0;Chalcanthite|#2a8ae8|bright blue|vitreous|1;Atacamite|#1f9a50|dark green|adamantine|1;Shattuckite|#2a7aa8|deep sky blue|silky|1;Aurichalcite|#7ad8d0|pale blue-green|silky|1;Gaspeite|#8ad040|apple green|vitreous|1;Dioptase|#12c6a0|emerald green|vitreous|2;Covellite|#2a2a9a|indigo blue|metallic|2;Spectrolite|#2a3a5a|dark with a rainbow flash|vitreous|2;Native Silver|#dfe4ea|silvery white|metallic|2;Star Ruby|#d01a3a|red with a six-rayed star|vitreous|3;Native Gold|#f2c230|golden yellow|metallic|3;Sphene|#c8d84a|honey-green with rainbow fire|adamantine|4`],
+// zones 10-14: brand-new made-up gems found only in the five new places (original names, not real minerals)
+[10,`Whisper Quartz|#d8ecff|pale misty blue|vitreous|0;Murmurite|#8aa8e8|soft periwinkle|silky|1;Echo Opal|#bfe8ff|milky blue with rainbow flashes|waxy|2;Resonite|#5a7ae8|deep ringing blue|adamantine|3;Hollow Bell Crystal|#e8f4ff|clear as a bell|vitreous|4`],
+[11,`Emberine|#ff7a2a|glowing ember orange|vitreous|0;Cinderglass|#5a3a3a|smoky black with orange sparks|glassy|1;Magmalite|#e84a1a|molten red|adamantine|2;Flamecrest Garnet|#c81a3a|flame red|vitreous|3;Phoenix Fire Opal|#ffb03a|gold with fiery flashes|waxy|4`],
+[12,`Sporelight|#c8ff7a|glowing lime|waxy|0;Glowcap Agate|#ff8ad8|banded glowing pink|waxy|1;Mycelium Jade|#6ad8a0|soft glowing green|silky|2;Moonshroom Crystal|#b8a8ff|pale moon violet|vitreous|3;Fairy Ring Diamond|#fff0ff|sparkly pink-white|adamantine|4`],
+[13,`Abyssite|#1a2a6a|midnight blue|vitreous|0;Bottomglow|#2ae8d0|deep sea teal glow|waxy|1;Deepheart Stone|#6a1a8a|dark heart purple|adamantine|2;Nightfall Sapphire|#2a3ae8|starry night blue|adamantine|3;Coreshine Spinel|#ff4a8a|bright core pink|vitreous|4`],
+[14,`Steam Pearl|#f4f0ea|creamy white|pearly|0;Bubble Quartz|#bff4ff|clear with tiny bubbles|vitreous|1;Warmstone|#e8a070|cozy peach|waxy|2;Hot Spring Sinterite|#f4d8a0|warm sandy gold|silky|3;Mistglow Aquamarine|#7ae0e8|misty sea green|vitreous|4`]];
 const GEMS=[];for(const [z,s] of GEM_RAW)for(const e of s.split(';')){const [n,c,col,lus,r]=e.split('|');const rr=+r;GEMS.push({id:n.toLowerCase().replace(/[^a-z]+/g,'_'),n,c,col,lus,r:rr,z,tier:Math.min(7,ZONES[z].tier+(rr>=2?1:0))})}
 const GEM={};GEMS.forEach(g=>GEM[g.id]=g);const NGEM=GEMS.length;
 // trapped or lost people. need = the real rock they ask for; r2 = their second reward
@@ -795,7 +806,7 @@ const SOLIDS=[];// {x,z,r}
 function tileFree(x,z){return isOpenT(tAt(ti(x),tj(z)))}
 function walkable(x,z,pr){pr=pr==null?WALK.pr:pr;if(!tileFree(x-pr,z-pr)||!tileFree(x+pr,z-pr)||!tileFree(x-pr,z+pr)||!tileFree(x+pr,z+pr)||!tileFree(x,z))return false;for(const s of SOLIDS){if(s.off)continue;const dx=x-s.x,dz=z-s.z;if(dx*dx+dz*dz<(s.r+pr)**2)return false}return true}
 // ---------- meshes ----------
-function cornerH(ci,cj){return 2.7+vn2(ci*.6,cj*.6,5)*1.5}
+function cornerH(ci,cj){if(typeof AR!=='undefined'&&AR.lowc.size){const h=AR.lowc.get(cj*(MW+1)+ci);if(h!=null)return h+vn2(ci*.6,cj*.6,5)*.4}return 2.7+vn2(ci*.6,cj*.6,5)*1.5}
 function geoFrom(P,U,N,C,I){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));if(C)g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();return g}
 function buildRockMeshes(){const g=W3.world;const faces=ZONES.map(()=>({P:[],U:[],I:[],C:[]})),tops=Array.from({length:8},()=>({P:[],U:[],I:[],C:[]}));// 4 x-bands so off-screen caps get frustum-culled
  const SU=3,SV=4;
@@ -811,16 +822,17 @@ function buildRockMeshes(){const g=W3.world;const faces=ZONES.map(()=>({P:[],U:[
   // top cap (grass plateau near the surface valley, dark rock elsewhere)
   let zz=nz0;if(zz<0){for(let r=1;r<=3&&zz<0;r++)for(let dj=-r;dj<=r&&zz<0;dj++)for(let di=-r;di<=r;di++){const q=zAt(i+di,j+dj);if(q>=0){zz=q;break}}}
   const B=tops[Math.min(3,(i/33)|0)*2+((zz===0||zz===6)?0:1)];const b=B.P.length/3;B.P.push(x0,H00,z0,x1,H10,z0,x0,H01,z1,x1,H11,z1);for(const [x,z] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])B.U.push(x/6,z/6);const s=zz<0?.45:.8;for(let q=0;q<4;q++)B.C.push(s,s,s);B.I.push(b,b+2,b+1,b+1,b+2,b+3)}
- const WM=[pbr(TX.rock,{vc:1,color:'#f0d8b8'}),pbr(TX.rock,{vc:1}),pbr(TX.moss,{vc:1}),pbr(TX.crystalB,{vc:1,ei:1.3}),pbr(TX.basalt,{vc:1,ei:1.2}),pbr(TX.crystalW,{vc:1,ei:.9,color:'#c8d4e4'}),pbr(TX.moss,{vc:1,color:'#a8d8b0'}),pbr(TX.basalt,{vc:1,ei:.7,color:'#e0a060'}),pbr(TX.crystalP||TX.crystalB,{vc:1,ei:1.1,color:'#c8b8f0'}),pbr(TX.crystalB,{vc:1,ei:.9,color:'#a8d4f0'})];W3.wallMats=WM;
+ const WM=[pbr(TX.rock,{vc:1,color:'#f0d8b8'}),pbr(TX.rock,{vc:1}),pbr(TX.moss,{vc:1}),pbr(TX.crystalB,{vc:1,ei:1.3}),pbr(TX.basalt,{vc:1,ei:1.2}),pbr(TX.crystalW,{vc:1,ei:.9,color:'#c8d4e4'}),pbr(TX.moss,{vc:1,color:'#a8d8b0'}),pbr(TX.basalt,{vc:1,ei:.7,color:'#e0a060'}),pbr(TX.crystalP||TX.crystalB,{vc:1,ei:1.1,color:'#c8b8f0'}),pbr(TX.crystalB,{vc:1,ei:.9,color:'#a8d4f0'}),
+  pbr(TX.crystalW,{vc:1,ei:1.0,color:'#b8d0f8'}),pbr(TX.basalt,{vc:1,ei:1.6,color:'#c89080'}),pbr(TX.moss,{vc:1,color:'#b898d8'}),pbr(TX.crystalB,{vc:1,ei:1.2,color:'#6a7ab8'}),pbr(TX.rock,{vc:1,color:'#e8c8b0'})];W3.wallMats=WM;
  faces.forEach((B,z)=>{if(!B.I.length)return;const m=new T.Mesh(geoFrom(B.P,B.U,null,B.C,B.I),WM[z]);m.receiveShadow=true;m.castShadow=z===0;g.add(m)});
  const TMt=[pbr(TX.grass,{vc:1}),pbr(TX.rock,{vc:1,color:'#8a8078'})];tops.forEach((B,k)=>{if(!B.I.length)return;const m=new T.Mesh(geoFrom(B.P,B.U,null,B.C,B.I),TMt[k%2]);m.receiveShadow=true;g.add(m)});
  // floors grouped by material
  const FK={},addQ=(key,i,j,y)=>{const B=FK[key]||(FK[key]={P:[],U:[],I:[]});const x0=wx(i)-1,x1=wx(i)+1,z0=wz(j)-1,z1=wz(j)+1,b=B.P.length/3;B.P.push(x0,y,z0,x1,y,z0,x0,y,z1,x1,y,z1);const sc=key==='plank'?2.5:6;for(const [x,z] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])B.U.push(x/sc,z/sc);B.I.push(b,b+2,b+1,b+1,b+2,b+3)};
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const k=j*MW+i;const t=UNDER[k]||TM[k];if(t===0&&TM[k]===0)continue;let z=ZM[k];if(z<0)z=0;const tt=t>=10?UNDER[k]:t;
   if(tt===TL.WATER||tt===TL.BRIDGE&&(z===2||z===9)){addQ('water',i,j,-.18);if(z===9)addQ('lakebed',i,j,-1.6);if(tt===TL.BRIDGE)addQ('wood',i,j,.06);continue}if(tt===TL.LAVA||tt===TL.BRIDGE&&z===4){addQ('lava',i,j,-.12);if(tt===TL.BRIDGE)addQ('wood',i,j,.06);continue}
-  const key=ROOMT[k]?'roomf':tt===TL.GRASS?(z===6?'fgrass':'grass'):tt===TL.GRAVEL?'gravel':tt===TL.WOOD?'plank':['gravel','dirt','moss','crys','basalt','crysw','fgrass','amberf','starf','lakef'][z];addQ(key,i,j,0)}
+  const key=ROOMT[k]?'roomf':tt===TL.GRASS?(z===6?'fgrass':'grass'):tt===TL.GRAVEL?'gravel':tt===TL.WOOD?'plank':['gravel','dirt','moss','crys','basalt','crysw','fgrass','amberf','starf','lakef','echof','lavaf','mushf','deepf','springf'][z];addQ(key,i,j,0)}
  const FM={grass:pbr(TX.grass,{bump:2}),gravel:pbr(TX.gravel,{bump:3}),wood:pbr(TX.wood,{bump:2}),plank:pbr(TX.wood,{bump:1.2,color:'#e8c8a0'}),dirt:pbr(TX.dirt,{bump:3}),moss:pbr(TX.moss,{bump:2.5}),crys:pbr(TX.crystalB,{ei:.35,color:'#6a7898'}),basalt:pbr(TX.basalt,{ei:.8}),crysw:pbr(TX.crystalW,{ei:.3,color:'#9aa6b6'}),roomf:pbr(TX.moss,{bump:2.5,color:'#b8e8ff'}),fgrass:pbr(TX.grass,{bump:2,color:'#7ac898'}),amberf:pbr(TX.dirt,{bump:3,color:'#f0b070'}),starf:pbr(TX.crystalP||TX.crystalB,{ei:.35,color:'#8a7ab8'}),
-  lakef:pbr(TX.gravel,{bump:3,color:'#9ab8c8'}),lakebed:pbr(TX.dirt,{bump:2,color:'#18344a'}),water:pbr(TX.water,{rough:.25,metal:.2,ei:.55,emis:'#4ac8ff',transparent:1,opacity:.9}),lava:pbr(TX.lava,{ei:2.2,emis:'#ffffff'})};W3.floorMats=FM;
+  lakef:pbr(TX.gravel,{bump:3,color:'#9ab8c8'}),echof:pbr(TX.crystalW,{ei:.3,color:'#8aa0c8'}),lavaf:pbr(TX.basalt,{ei:.9,color:'#a87868'}),mushf:pbr(TX.moss,{bump:2.5,color:'#9a88c0'}),deepf:pbr(TX.crystalB,{ei:.4,color:'#4a5888'}),springf:pbr(TX.gravel,{bump:3,color:'#d8c0a8'}),lakebed:pbr(TX.dirt,{bump:2,color:'#18344a'}),water:pbr(TX.water,{rough:.25,metal:.2,ei:.55,emis:'#4ac8ff',transparent:1,opacity:.9}),lava:pbr(TX.lava,{ei:2.2,emis:'#ffffff'})};W3.floorMats=FM;
  for(const k in FK){const B=FK[k];const m=new T.Mesh(geoFrom(B.P,B.U,null,null,B.I),FM[k]);m.receiveShadow=true;g.add(m)}}
 function buildGateMeshes(){const g=W3.world;for(const G_ of GATES){const grp=new T.Group();g.add(grp);G_.m=grp;
  if(G_.rubble){for(const [i,j] of G_.tiles){const r=rng(hash(G_.id+i+','+j));for(let k=0;k<7;k++){const s=.45+r()*.55;const b=mk('dod',W3.rubbleMat,s,s*.8,s,wx(i)+(r()-.5)*1.4,s*.5+(k>3?.7:0),wz(j)+(r()-.5)*1.4,grp);b.rotation.set(r()*3,r()*3,r()*3)}}}
@@ -890,7 +902,7 @@ const R={scene:'boot',p:null,pm:null,dlg:null,busy:0,t:0,floats:[],spd:1,camOv:n
 function newSave(){return {v:1,coins:15,tier:1,gems:{},found:{},broken:[],rubble:[],people:{},upg:{},seen:'',flags:{},geodes:0,rainbow:0,rooms:[],stations:{0:1,1:1},stats:{mined:0,trades:0,sold:0,walls:0}}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s||s.v!==1)return null;const d=newSave();for(const k in d)if(s[k]===undefined)s[k]=d[k];return s}catch(e){return null}}
 function hasSave(){try{return !!localStorage.getItem(SAVE_KEY)}catch(e){return false}}
-let _svT=0;function save(){try{S.seen=seenStr();S.seenW=MW;if(R.p&&R.scene==="play")S.pos=(R.boat&&R.boat.on)?lakeSafePos():[+R.p.x.toFixed(2),+R.p.z.toFixed(2)];localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+let _svT=0;function save(){try{S.seen=seenStr();S.seenW=MW;if(R.p&&R.scene==="play")S.pos=(R.boat&&R.boat.on)?lakeSafePos():(R.am&&typeof areasSafePos==='function')?areasSafePos():[+R.p.x.toFixed(2),+R.p.z.toFixed(2)];localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 // ---------- explored tiles for the Cave Map ----------
 const SEEN=new Uint8Array(MW*MH);
 function seenStr(){let s='';for(let k=0;k<SEEN.length;k+=4)s+=((SEEN[k]|SEEN[k+1]<<1|SEEN[k+2]<<2|SEEN[k+3]<<3)).toString(16);return s}
@@ -906,7 +918,7 @@ function poolFor(zone,tier){return GEMS.filter(g=>g.z===zone&&g.tier<=tier)}
 function rollGem(pool){if(!pool.length)return null;const miss=pool.filter(g=>!S.found[g.id]);const src=(miss.length&&Math.random()<.45)?miss:pool;let tot=0;for(const g of src)tot+=RAR[g.r].w;let x=Math.random()*tot;for(const g of src){x-=RAR[g.r].w;if(x<=0)return g}return src[src.length-1]}
 // ---------- mining ----------
 function hitsNeed(tier,gate){return clamp(3-(S.tier-tier),1,3)+(gate?2:0)}
-function swingDur(){return .5/(1+.1*(S.tier-1))}
+function swingDur(){return .5/(1+.1*(S.tier-1))*((R.cozyUntil||0)>R.t?.75:1)}// ♨️ the Hot Spring cozy bonus: 25% faster swings for a while
 function mineTarget(it){if(!it)return;const tgt=it.vein||it.gate;if(R.swing)return;R.swing={t:0,dur:swingDur(),tgt:it,hit:false}}
 function swingAir(){if(R.swing)return;R.swing={t:0,dur:swingDur(),tgt:null,hit:false}}
 function doHit(it){const pos=it.vein?{x:it.vein.x,z:it.vein.z}:{x:it.x,z:it.z};const tier=it.vein?it.vein.tier:it.gate.tier;
@@ -996,7 +1008,7 @@ function atTC(){const p=R.p,b=W3.tcBox;return p&&p.x>b.x0-4&&p.x<b.x1+4&&p.z>b.z
 // lighting & fog follow the zone you are in
 const _c1=new T.Color(),_c2=new T.Color();
 function updAtmos(dt){const p=(R.ride&&R.ride.pos)||R.p||{x:wx(SPOT.spawn[0]),z:wz(SPOT.spawn[1])};const z=R.scene==='finale'?0:zoneAtXZ(p.x,p.z);const Z=ZONES[z];const k=Math.min(1,dt*2.5);const f=W3.world.fog;
- if(z!==R.zone&&R.scene==='play'&&!R.ride){R.zone=z;if(!R.zoneSeen[z]){R.zoneSeen[z]=1}xZoneVisit(z);banner(Z.ic+' '+Z.name,z===9?'Walk out on the pier, hop in the boat and row to Gem Island!':z?'Gems here need the '+TIERS[Z.tier].n+' or better':'Sunshine, the Trading Center and the Quarry');if((R.t-(R.lastIn[z]||-99))>20)for(const v of VEINS)if(v.zone===z&&v.dep)respawnVein(v)}
+ if(z!==R.zone&&R.scene==='play'&&!R.ride){R.zone=z;if(!R.zoneSeen[z]){R.zoneSeen[z]=1}xZoneVisit(z);banner(Z.ic+' '+Z.name,z===9?'Walk out on the pier, hop in the boat and row to Gem Island!':z>=10&&typeof areaZoneMsg==='function'?areaZoneMsg(z):z?'Gems here need the '+TIERS[Z.tier].n+' or better':'Sunshine, the Trading Center and the Quarry');if((R.t-(R.lastIn[z]||-99))>20)for(const v of VEINS)if(v.zone===z&&v.dep)respawnVein(v)}
  if(R.scene==='play')R.lastIn[z]=R.t;
  _c1.set(Z.fog);f.color.lerp(_c1,k);f.density=lerp(f.density,Z.dens,k);W3.world.background.copy(f.color);
  const sunT=z===0?2.6:z===6?1.15:0;W3.sun.intensity=lerp(W3.sun.intensity,sunT,k);W3.hemi.intensity=lerp(W3.hemi.intensity,Z.hemi,k);_c2.set(Z.amb);W3.hemi.color.lerp(_c2,k);
@@ -1023,7 +1035,7 @@ function camUpdate(dt){const p=R.p;let pos,tgt,fov=50;
  else{const sx=wx(33),sz=wz(52);const a=R.t*.06;pos=[sx+Math.sin(a)*16,11,sz+16+Math.cos(a)*4];tgt=[sx,1,sz-4]}
  const k=R.snapCam?1:Math.min(1,dt*6);R.snapCam=false;for(let i=0;i<3;i++){CAM.pos[i]=lerp(CAM.pos[i],pos[i],k);CAM.tgt[i]=lerp(CAM.tgt[i],tgt[i],k)}CAM.fov=fov;prjSetup()}
 function update(dt){R.t+=dt;if(R.scene==='play'){if(R.ride)updRide(dt);else{updPlayer(dt);updSwing(dt)}}else if(R.pm){animWalker(R.pm,false,R.t)}
- updVeins(dt);updPeople(dt);updAtmos(dt);updX(dt);updExp(dt);netTick();trTick();netUIShow();updIntro(dt);try{updLake(dt);updStationSight(dt);updTouch()}catch(e){if(ERR.length<50)ERR.push('lake upd '+e.message)}if(R.scene==='finale')updFinale(dt);
+ updVeins(dt);updPeople(dt);updAtmos(dt);updX(dt);updExp(dt);netTick();trTick();netUIShow();updIntro(dt);try{updLake(dt);try{updAreas(dt)}catch(e){if(ERR.length<50)ERR.push('areas upd '+e.message)}updStationSight(dt);updTouch()}catch(e){if(ERR.length<50)ERR.push('lake upd '+e.message)}if(R.scene==='finale')updFinale(dt);
  R.floats.forEach(f=>f.t+=dt);R.floats=R.floats.filter(f=>f.t<1.6);if(R.p&&R.scene==='play'){reveal(R.p.x,R.p.z);_svT+=dt;if(_svT>6){_svT=0;save()}}
  camUpdate(dt);UI.hud()}
 function updSwing(dt){const pm=R.pm,U=pm.userData,a=U.arms[1],sw=R.swing;
@@ -1063,7 +1075,7 @@ function interactables(){const out=[];const p=R.p||{x:0,z:0};
   out.push({id:'pp_'+o.d.id,x:o.x,z:o.z,r:2,icon:st==='saved'?'🎁':'🙋',text,fn,pr:1.3,person:o})}
  if(p.z>20){W3.kiosks.forEach((K,k)=>out.push({id:'trader_'+k,x:K.position.x,z:K.position.z,r:2.5,icon:TRADERS[k].ic,text:'Trade with '+TRADERS[k].n,fn:()=>{sfx('click');UI.openTrade(k)},pr:1.5}));
   out.push({id:'forge',x:W3.forge.position.x,z:W3.forge.position.z,r:2.7,icon:'🔨',text:'Pickaxe Forge (upgrades)',fn:()=>UI.openTrade('forge'),pr:1.5});out.push({id:'showcase',x:W3.showcase.position.x,z:W3.showcase.position.z,r:2.6,icon:'🏁',text:'Celebration Goals',fn:useShowcase,pr:1.5})}
- try{xInteractables(out,p)}catch(e){}try{xInteractables2(out,p)}catch(e){}try{xInteractablesNet(out)}catch(e){}try{lakeInteractables(out,p)}catch(e){}
+ try{xInteractables(out,p)}catch(e){}try{xInteractables2(out,p)}catch(e){}try{xInteractablesNet(out)}catch(e){}try{lakeInteractables(out,p)}catch(e){}try{areasInteractables(out,p)}catch(e){}
  return out}
 function nearOK(it,p){if(it.gate)return gateDist(it.gate,p.x,p.z)<=it.r;return Math.hypot(p.x-it.x,p.z-it.z)<=it.r}
 function setPrompt(it){const e=$('prompt');const key=it?it.id+'|'+it.text:'';if(e._k===key)return;e._k=key;if(!it){e.classList.add('hide');return}
@@ -1071,11 +1083,11 @@ function setPrompt(it){const e=$('prompt');const key=it?it.id+'|'+it.text:'';if(
 function walkTarget(gx,gz,auto){const p=R.p;const path=findPath(p.x,p.z,gx,gz);if(!path||!path.length){MV.path=null;MV.auto=null;MV.dest=null;return false}MV.path=path;MV.auto=auto||null;const l=path[path.length-1];MV.dest=auto?null:{x:l[0],z:l[1]};return true}
 function groundPoint(sx,sy,py){const P=CAM.pos,nx=(sx-CAM.W/2)/PRJ.F,ny=(CAM.H/2-sy)/PRJ.F;const dx=PRJ.f[0]+PRJ.r[0]*nx+PRJ.u[0]*ny,dy=PRJ.f[1]+PRJ.r[1]*nx+PRJ.u[1]*ny,dz=PRJ.f[2]+PRJ.r[2]*nx+PRJ.u[2]*ny;if(dy>=-1e-4)return null;const t=(py-P[1])/dy;if(t<0)return null;return {x:P[0]+dx*t,z:P[2]+dz*t}}
 function pickInteractable(sx,sy){let best=null,bd=1e9;for(const it of interactables()){const p=project(it.x,1,it.z);if(!p)continue;const d=Math.hypot(sx-p.x,sy-p.y),rad=Math.max(34,(it.pr||1)*p.s*.9);if(d<rad&&d<bd){bd=d;best=it}}return best}
-function clickWalk(sx,sy){if(!movableNow())return;if(R.boat&&R.boat.on){boatClick(sx,sy);return}const p=R.p;const it=pickInteractable(sx,sy);if(it){if(nearOK(it,p)){faceTo(it);doInteract(it);return}if(walkTarget(it.x,it.z,it))sfx('tick');return}
+function clickWalk(sx,sy){if(!movableNow())return;if(R.am)return;if(R.boat&&R.boat.on){boatClick(sx,sy);return}const p=R.p;const it=pickInteractable(sx,sy);if(it){if(nearOK(it,p)){faceTo(it);doInteract(it);return}if(walkTarget(it.x,it.z,it))sfx('tick');return}
  const g=groundPoint(sx,sy,0);if(!g)return;if(walkTarget(g.x,g.z,null))sfx('tick')}
 function faceTo(it){const p=R.p;p.rot=Math.atan2(it.x-p.x,it.z-p.z)}
 window.addEventListener('pointerdown',e=>{if(e.button!==0||e.target!==canvas)return;try{clickWalk(e.clientX,e.clientY)}catch(err){if(ERR.length<50)ERR.push('click '+err.message)}});
-function updPlayer(dt){const p=R.p;if(!p)return;p.mv=false;const pm=R.pm;if(R.boat&&R.boat.on){updBoat(dt);return}
+function updPlayer(dt){const p=R.p;if(!p)return;p.mv=false;const pm=R.pm;if(R.boat&&R.boat.on){updBoat(dt);return}if(R.am){updAM(dt);return}
  if(!movableNow()){MV.path=null;MV.auto=null;MV.dest=null;MV.near=null;setPrompt(null);$('hint').classList.add('hide');pm.position.set(p.x,0,p.z);animWalker(pm,false,R.t);return}
  const k=held;let ax=((k.ArrowRight||k.KeyD)?1:0)-((k.ArrowLeft||k.KeyA)?1:0),az=((k.ArrowDown||k.KeyS)?1:0)-((k.ArrowUp||k.KeyW)?1:0);let dx=0,dz=0,want=0;const spd=5.4*(S.upg.boots?1.35:1)*(R.swing?.35:1);
  if(ax||az){MV.path=null;MV.auto=null;MV.dest=null;const l=Math.hypot(ax,az);dx=ax/l;dz=az/l;want=spd*dt}
@@ -1102,7 +1114,7 @@ function hideHud(all){for(const id of ['topbar','nav','prompt','hint'])$(id).cla
 function showHud(){for(const id of ['topbar','nav','sbtns'])$(id).classList.remove('hide')}
 const gemIc=(c,sz,dim)=>`<span class="gic" style="--c:${c};width:${sz||34}px;height:${sz||34}px;${dim?'filter:grayscale(1) brightness(.55);opacity:.6':''}"></span>`;
 const INSTR=`<div class="instr">
- <div><b>⛏️ You are a miner.</b> Explore the Surface Valley and the caves below to collect all <b>${NGEM} real gems & minerals</b>!</div>
+ <div><b>⛏️ You are a miner.</b> Explore the Surface Valley and the caves below to collect all <b>${NGEM} gems & minerals</b> (${GEMS.filter(g=>g.z<10).length} real ones plus ${GEMS.filter(g=>g.z>=10).length} brand-new cave gems)!</div>
  <div>🚶 <b>WASD / Arrow keys</b> walk · <b>click</b> the ground to walk there</div>
  <div>⛏️ <b>Space, E or click</b> a glowing gem vein to swing your pickaxe and mine it. Veins grow back after a while.</div>
  <div>🧱 <b>Cracked walls</b> show which pickaxe breaks them. Break them to open tunnels, deeper caves and <b>secret tunnels</b>.</div>
@@ -1113,6 +1125,11 @@ const INSTR=`<div class="instr">
  <div>🪨 <b>Mystery Geodes</b> glow in every cave. Pick them up with <b>E</b> (they vanish from the cave and go in your bag) and crack them open at the workbench in the <b>Hidden Geode House</b> (a cozy secret somewhere in the Quartz Cavern) for rare gems or 🌈 Rainbow Crystals!</div>
  <div>🚃 <b>Glowing Minecarts:</b> press <b>E</b> at a station to zoom between caves. A station <b>unlocks the moment you see it</b> (walk into view of its glowing sign) and stays unlocked. Stops beside each Geode Cracker (🔨) ride you straight to the workbench.</div>
  <div>🛶 <b>Lantern Lake:</b> in the Sapphire Tunnels, follow the signpost down the side tunnel to a quiet underground lake. Walk out on the pier, press <b>E</b> (or the big button) to hop in the little boat, row with <b>WASD / arrows / the stick</b> (or tap the water) to <b>Gem Island</b> for 14 more gems, then row home!</div>
+ <div>📣 <b>Echo Cave</b> (off the Sapphire Tunnels, near Priya's cave): press <b>E</b> at the Echo Stone to <b>shout</b>, watch the glowing ripples and follow the echo through the branching tunnels. Shout again in Echo Hall 2 and the Echo Door opens to a hidden gem room.</div>
+ <div>🔥 <b>Lava Crossing</b> (Sapphire Tunnels, north-west side tunnel): press <b>E / Space</b> to <b>jump</b> stone to stone. Hold an arrow key (or the stick) while jumping to pick a direction. A slip just pops you back at the start, safe and sound.</div>
+ <div>🍄 <b>Glowing Mushroom Forest</b> (east end of Glimmerwood Forest): walk onto a glowing <b>bouncy cap</b> to boing up onto a high ledge. Walk off the edge or press <b>E</b> to hop down.</div>
+ <div>♨️ <b>Hot Spring & Cave Slide</b> (north side of Glimmerwood Forest): press <b>E</b> at the edge of the warm pool to <b>sit</b> — after a moment you feel cozy and your pickaxe swings 25% faster for 2 minutes. Step into the 🛝 <b>slide</b> to whoosh down to the <b>Deep Hollow</b>, then ride the lift (<b>E</b>) back up.</div>
+ <div>📱 On a phone, the big button changes to <b>Shout</b>, <b>Jump</b>, <b>Bounce</b>, <b>Sit</b>, <b>Slide</b>, <b>Ride lift</b>, <b>Hop down</b> or <b>Collect</b> when you are next to those things; the stick picks your jump direction.</div>
  <div>📱 <b>On a phone or tablet:</b> drag the round stick to walk, tap the big ⛏️ button to mine and interact, and tap ☰ for gems, map, trading and the All Games button.</div>
  <div>💧 <b>Hidden Waterfall Rooms</b> hide behind glowing cracked walls. Break in to find rare veins, geodes and giant glowing mushrooms.</div>
  <div>🌲 Walk east from the Surface Camp to the glowing <b>Glimmerwood Forest</b>: lost explorers, puzzles and forest gems. Mines 7 and 8 are beyond it!</div><div>🏁 <b>The Big Celebration</b> happens when you find all ${NGEM} gems, finish all ${PEOPLE.length} side quests and discover all 7 Hidden Waterfall Rooms. Check your progress in the Gem Book or the 🏁 Goals panel.</div><div>🌐 <b>Online:</b> other explorers can appear in your zone with fun made-up names. There is no chat — only 👋 🎉 ❤️ waves. 🤝 <b>Trade gems:</b> stand next to another explorer and press E (or tap their name). You both pick gems, press Ready, then Confirm. Esc cancels. Gems you trade away stay in your Gem Book.</div>
@@ -1123,9 +1140,9 @@ function openTitle(){R.scene='title';R.dlg=null;R.fin=null;$('dlg').classList.ad
  <div class="row"><button class="btn sm grey" id="tSnd">${MUTED?'🔇':'🔊'} Sound</button> <button class="btn sm grey" id="tStory">🎬 Story</button> ${sv?'<button class="btn sm grey" id="tNew">🆕 New game</button>':''} ${allBtn('tAll','pink sm')}</div><div id="tConfirm" class="row hide"><b>Start over? All your gems will be lost.</b><br><button class="btn orange sm" id="tYes">Yes</button> <button class="btn grey sm" id="tNo">No</button></div>`;
  $('tPlay').onclick=()=>{sfx('click');startPlay()};$('tSnd').onclick=()=>{toggleSnd();openTitle()};$('tStory').onclick=()=>{sfx('click');introReplay()};
  if(sv){$('tNew').onclick=()=>$('tConfirm').classList.remove('hide');$('tYes').onclick=()=>{S=newSave();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}openTitle();introReplay()};$('tNo').onclick=()=>$('tConfirm').classList.add('hide')}}
-function applySave(){xSaveDefaults();try{applyGeodeState()}catch(e){ERR.length<50&&ERR.push('geode save '+e.message)}try{lakeApplySave()}catch(e){ERR.length<50&&ERR.push('lake save '+e.message)}applyGateState();loadSeen();setPickaxe(R.pm,S.tier||1);for(const v of VEINS)respawnVein(v);placePeople();R.offers={};W3.trophy.visible=false}
+function applySave(){xSaveDefaults();try{applyGeodeState()}catch(e){ERR.length<50&&ERR.push('geode save '+e.message)}try{lakeApplySave()}catch(e){ERR.length<50&&ERR.push('lake save '+e.message)}try{areasApplySave()}catch(e){ERR.length<50&&ERR.push('areas save '+e.message)}applyGateState();loadSeen();setPickaxe(R.pm,S.tier||1);for(const v of VEINS)respawnVein(v);placePeople();R.offers={};W3.trophy.visible=false}
 function startPlay(){UI.close();R.scene='play';showHud();const sp=S.pos&&walkable(S.pos[0],S.pos[1])?S.pos:[wx(SPOT.spawn[0]),wz(SPOT.spawn[1])];R.p={x:sp[0],z:sp[1],y:0,rot:Math.PI,mv:false};R.pm.visible=true;R.pm.position.set(R.p.x,0,R.p.z);R.pm.rotation.y=Math.PI;R.snapCam=true;MV.movableT=0;MV.hintShown=false;MV.nav=null;
- try{lakeStart()}catch(e){ERR.length<50&&ERR.push('lake start '+e.message)}R.zone=zoneAtXZ(R.p.x,R.p.z);S.flags.started=1;save();playTune('mine')}
+ try{lakeStart()}catch(e){ERR.length<50&&ERR.push('lake start '+e.message)}try{areasStart()}catch(e){ERR.length<50&&ERR.push('areas start '+e.message)}R.zone=zoneAtXZ(R.p.x,R.p.z);S.flags.started=1;save();playTune('mine')}
 UI.dlg=()=>{const d=R.dlg,e=$('dlg');if(!d){e.classList.add('hide');return}const l=d.lines[d.i];e.classList.remove('hide');
  e.innerHTML=`<div class="face" style="font-size:54px;text-align:center;line-height:76px">${l[1]}</div><div style="flex:1"><div class="who">${esc(l[0])}</div><div class="txt">${esc(l[2])}</div></div><div class="btns"><button class="btn green" id="dNext">${d.i<d.lines.length-1?'Next ▶':'OK! ✔'}</button></div>`;$('dNext').onclick=()=>dlgNext()};
 function dlgNext(){const d=R.dlg;if(!d)return;sfx('tick');d.i++;if(d.i>=d.lines.length){R.dlg=null;UI.dlg();if(d.done)try{d.done()}catch(e){ERR.push('dlg '+e.message)}}else UI.dlg()}
@@ -1142,8 +1159,8 @@ UI.openBook=()=>{showOnly('book');const zf=UI.bookZ;const list=GEMS.filter(g=>zf
 UI.openMap=()=>{showOnly('map');const zs=ZONES.map((Z,i)=>{let seen=0;for(let k=0;k<SEEN.length;k++)if(SEEN[k]&&ZM[k]===i){seen=1;break}return seen});
  $('map').innerHTML=`<h2>🗺️ Cave Map & Compass</h2><div class="mapwrap"><canvas id="mapc" width="${MW*8}" height="${MH*8}" style="max-width:100%;height:auto"></canvas><div class="mlegend">${ZONES.map((Z,i)=>`<div style="opacity:${zs[i]?1:.45}">${Z.ic} <b>${zs[i]?esc(Z.name):'??? undiscovered cave'}</b><br><small>${TIERS[Z.tier].ic} ${TIERS[Z.tier].n}+ · 💎 ${GEMS.filter(g=>g.z===i&&S.found[g.id]).length}/${GEMS.filter(g=>g.z===i).length}</small></div>`).join('')}
  <div><small>🟡 you · 🏪 Trading Center · 🆘 person to rescue · 🎁 waiting for a gem · 🧱 cracked wall (color = pickaxe) · 🚃 minecart station · 🏡 Geode House · 💧 Waterfall Room</small></div></div></div><div class="row"><button class="btn grey" id="mpX">✔ Close (Esc)</button></div>`;
- drawMap($('mapc'));try{drawMapX($('mapc'))}catch(e){}try{lakeDrawMap($('mapc'))}catch(e){}$('mpX').onclick=()=>{sfx('click');UI.close()}};
-function drawMap(cv){const c=cv.getContext('2d'),s=8;c.fillStyle='#0a0a12';c.fillRect(0,0,cv.width,cv.height);const zc=['#6aa84a','#a88a6a','#3a9a6a','#3a6ad0','#a8482a','#a8c8e8','#2a8a5a','#c87a2a','#7a5ad0','#3aa8c8'];
+ drawMap($('mapc'));try{drawMapX($('mapc'))}catch(e){}try{lakeDrawMap($('mapc'))}catch(e){}try{areasDrawMap($('mapc'))}catch(e){}$('mpX').onclick=()=>{sfx('click');UI.close()}};
+function drawMap(cv){const c=cv.getContext('2d'),s=8;c.fillStyle='#0a0a12';c.fillRect(0,0,cv.width,cv.height);const zc=['#6aa84a','#a88a6a','#3a9a6a','#3a6ad0','#a8482a','#a8c8e8','#2a8a5a','#c87a2a','#7a5ad0','#3aa8c8','#7a9ae8','#e8602a','#c86ad8','#3a4ab0','#e8b890'];
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const k=j*MW+i;if(!SEEN[k])continue;const t=TM[k];if(t===0){c.fillStyle='#2a2a34'}else if(t===TL.WATER)c.fillStyle='#2a8ad8';else if(t===TL.LAVA)c.fillStyle='#ff6a1a';else if(t>=10&&t<20)c.fillStyle=TIER_COL[t-10];else if(t>=20)c.fillStyle='#8a7a6a';else if(t===TL.WOOD)c.fillStyle='#c8a070';else c.fillStyle=zc[Math.max(0,ZM[k])];c.fillRect(i*s,j*s,s,s)}
  c.font='bold 13px sans-serif';c.textAlign='center';const lab=[[33,61,'🏪'],[61,60,'⛏️ Quarry'],[33,32,'Quartz Cavern'],[12,34,'Emerald Grotto'],[11,23,'River'],[60,22,'Sapphire'],[15,7,'Obsidian Chasm'],[35,12,'Crystal Abyss'],[35,2.6,'Diamond Vault'],[95,62,'🌲 Glimmerwood Forest'],[98,32,'Mine 7 · Amber Root'],[118,18,'Mine 8 · Starfall'],[88,3.2,'🛶 Lantern Lake']];
  for(const [i,j,t] of lab){if(SEEN[Math.round(j)*MW+Math.round(i)]){c.fillStyle='#fff';c.fillText(t,i*s+4,j*s+4)}}
@@ -1199,13 +1216,13 @@ function menuKeys(){
  if(UI.open==='reward'&&tap('Enter','Space','KeyE')){used('Enter','Space','KeyE');UI.close()}
  if(R.scene==='play'&&!UI.open){if(tap('KeyG')){used('KeyG');sfx('click');UI.openBook()}if(tap('KeyM')){used('KeyM');sfx('click');UI.openMap()}if(tap('KeyT')){used('KeyT');openTradeKey()}if(tap('KeyL')){used('KeyL');sfx('click');UI.openLog()}}
  else if(UI.open==='book'&&tap('KeyG')){used('KeyG');UI.close()}else if(UI.open==='map'&&tap('KeyM')){used('KeyM');UI.close()}else if(UI.open==='trade'&&tap('KeyT')){used('KeyT');UI.close()}else if(UI.open==='log'&&tap('KeyL')){used('KeyL');UI.close()}}
-function wireButtons(){$('bSnd').onclick=()=>toggleSnd();$('bHelp').onclick=()=>{sfx('click');UI.openHelp()};$('bQuit').onclick=()=>{sfx('click');if(R.p)S.pos=[R.p.x,R.p.z];save();openTitle()};
+function wireButtons(){$('bSnd').onclick=()=>toggleSnd();$('bHelp').onclick=()=>{sfx('click');UI.openHelp()};$('bQuit').onclick=()=>{sfx('click');if(R.p)S.pos=(R.am&&typeof areasSafePos==='function'&&areasSafePos())||[R.p.x,R.p.z];R.am=null;if(R.p)R.p.y=0;save();openTitle()};
  const g=f=>()=>{if(R.dlg||R.scene!=='play')return;sfx('click');f()};$('bBook').onclick=g(UI.openBook);$('bMap').onclick=g(UI.openMap);$('bTrade').onclick=()=>{if(R.dlg||R.scene!=='play')return;openTradeKey()};$('bLog').onclick=g(UI.openLog);$('bSkip').onclick=()=>{sfx('click');finishRide()}}
 // ===== Crystal Clear Caves — scene build, render, main loop with auto quality, watchdog, boot, test hooks =====
 function buildScenes(){initGeo();const w=new T.Scene();W3.world=w;w.background=new T.Color('#a8d8f0');w.fog=new T.FogExp2('#a8d8f0',.006);
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
- buildTextures();initMats();genMap();try{xCarve2()}catch(e){ERR.push('xcarve2 '+e.message)}try{xCarve();xRails()}catch(e){ERR.push('xcarve '+e.message)}try{lakeCarve()}catch(e){ERR.push('lake carve '+e.message)}buildLights();
- try{buildRockMeshes()}catch(e){ERR.push('rock '+e.message)}buildGateMeshes();lakeMask(true);placeVeins();try{xVeins();xVeins2();placeGeodes()}catch(e){ERR.push('xveins '+e.message)}lakeMask(false);buildVeinMeshes();placeDecor();try{buildSurface()}catch(e){ERR.push('surface '+e.message)}try{xBuild()}catch(e){ERR.push('xbuild '+e.message+' '+(e.stack||'').split('\n')[1])}try{xBuild2()}catch(e){ERR.push('xbuild2 '+e.message+' '+(e.stack||'').split('\n')[1])}try{lakeBuild()}catch(e){ERR.push('lake '+e.message+' '+(e.stack||'').split('\n')[1])}
+ buildTextures();initMats();genMap();try{xCarve2()}catch(e){ERR.push('xcarve2 '+e.message)}try{xCarve();xRails()}catch(e){ERR.push('xcarve '+e.message)}try{lakeCarve()}catch(e){ERR.push('lake carve '+e.message)}try{areasCarve()}catch(e){ERR.push('areas carve '+e.message)}buildLights();
+ try{buildRockMeshes()}catch(e){ERR.push('rock '+e.message)}buildGateMeshes();lakeMask(true);areasMask(true);placeVeins();try{xVeins();xVeins2();placeGeodes()}catch(e){ERR.push('xveins '+e.message)}lakeMask(false);buildVeinMeshes();placeDecor();try{buildSurface()}catch(e){ERR.push('surface '+e.message)}try{xBuild()}catch(e){ERR.push('xbuild '+e.message+' '+(e.stack||'').split('\n')[1])}try{xBuild2()}catch(e){ERR.push('xbuild2 '+e.message+' '+(e.stack||'').split('\n')[1])}try{lakeBuild()}catch(e){ERR.push('lake '+e.message+' '+(e.stack||'').split('\n')[1])}areasMask(false);try{areasBuild();areasStations()}catch(e){ERR.push('areas '+e.message+' '+(e.stack||'').split('\n')[1])}
  buildPeople();
  W3.trophy=new T.Group();W3.trophy.visible=false;// old trophy ending removed (new celebration finale in i_expand.js)
  try{R.pm=miner3D()}catch(e){ERR.push('miner '+e.message);R.pm=person3D({suit:'#2a4a7a'});R.pm.userData.pick=new T.Group();R.pm.userData.arms[1].add(R.pm.userData.pick);R.pm.userData.lampAnchor=new T.Object3D();R.pm.userData.lampAim=new T.Object3D();R.pm.add(R.pm.userData.lampAnchor,R.pm.userData.lampAim)}
@@ -1223,14 +1240,14 @@ function frame(ts){rafId=requestAnimationFrame(frame);lastFrameAt=performance.no
   if(document.hidden||TABX.hold>performance.now()){fpsN=0;fpsT=0}else{fpsN++;fpsT+=raw}if(fpsT>2){const fps=fpsN/fpsT;window.__fps=fps;if(fps<27&&QUAL.level<2){QUAL.level++;QUAL.pr=Math.max(.75,QUAL.pr-.35);renderer.setPixelRatio(QUAL.pr);onResize();if(QUAL.level>=2){renderer.shadowMap.enabled=false;W3.sun.castShadow=false;W3.dust.visible=false;W3.world.traverse(o=>{if(o.material&&o.material.needsUpdate!==undefined)o.material.needsUpdate=true})}}fpsN=0;fpsT=0}}
  catch(e){frameErrs++;if(ERR.length<50)ERR.push('frame '+(e&&e.message))}}
 setInterval(()=>{if(!window.GAME_STARTED||document.hidden||TABX.hold>performance.now())return;try{if(document.visibilityState==='visible'&&performance.now()-lastFrameAt>3000){cancelAnimationFrame(rafId);rafId=requestAnimationFrame(frame);lastFrameAt=performance.now();if(ERR.length<50)ERR.push('watchdog restarted loop')}
- const p=R.p;if(p&&R.scene==='play'&&!R.ride&&!(R.boat&&R.boat.on)){if(![p.x,p.z].every(isFinite)||!walkable(p.x,p.z,.05)){const s=findSafe(p.x,p.z);p.x=s[0];p.z=s[1];MV.path=null;if(ERR.length<50)ERR.push('watchdog moved miner to safety')}if(R.busy&&!$('fade').classList.contains('on'))R.busy=0}
+ const p=R.p;if(p&&R.scene==='play'&&!R.ride&&!(R.boat&&R.boat.on)&&!R.am){if(![p.x,p.z].every(isFinite)||!walkable(p.x,p.z,.05)){const s=findSafe(p.x,p.z);p.x=s[0];p.z=s[1];MV.path=null;if(ERR.length<50)ERR.push('watchdog moved miner to safety')}if(R.busy&&!$('fade').classList.contains('on'))R.busy=0}
  sanity()}catch(e){if(ERR.length<50)ERR.push('watchdog '+e.message)}},1000);
 function findSafe(x,z){for(let r=0;r<12;r+=.5)for(let k=0;k<16;k++){const a=k/16*Math.PI*2;const nx=x+Math.cos(a)*r,nz=z+Math.sin(a)*r;if(isFinite(nx)&&walkable(nx,nz))return [nx,nz]}return [wx(SPOT.spawn[0]),wz(SPOT.spawn[1])]}
 function bootGame(){wireButtons();openTitle();try{introMaybe()}catch(e){}R.snapCam=true;window.GAME_STARTED=true;rafId=requestAnimationFrame(frame);if(IN_FRAME&&!document.hasFocus())showCTP()}
 window.CC={state:()=>({scene:R.scene,p:R.p&&{x:R.p.x,z:R.p.z},zone:R.zone,coins:S.coins,tier:S.tier,tierName:TIERS[S.tier].n,found:foundN(),total:NGEM,gems:Object.assign({},S.gems),extras:GEMS.reduce((a,g)=>a+extras(g.id),0),broken:S.broken.slice(),rubble:S.rubble.slice(),
   people:Object.fromEntries(PEOPLE.map(p=>[p.id,pState(p.id)])),upg:Object.assign({},S.upg),flags:Object.assign({},S.flags),open:UI.open,dlg:!!R.dlg,dlgText:R.dlg?R.dlg.lines[R.dlg.i][2]:'',near:MV.near&&MV.near.id,swing:!!R.swing,trophy:W3.trophy.visible,pickTier:R.pm.userData.tier,
   gl:GLINFO,fps:window.__fps,err:ERR.slice(),qual:QUAL.level,ctp:$('ctp').style.display,muted:MUTED,stats:Object.assign({},S.stats)}),
- S:()=>S,R:()=>R,tp:(x,z,rot)=>{const p=R.p;p.x=x;p.z=z;if(rot!=null){p.rot=rot;R.pm.rotation.y=rot}MV.path=null;R.snapCam=true},tpTile:(i,j)=>{const p=R.p;p.x=wx(i);p.z=wz(j);MV.path=null;R.snapCam=true},
+ S:()=>S,R:()=>R,tp:(x,z,rot)=>{const p=R.p;if(R.am){R.am=null;p.y=0}p.x=x;p.z=z;if(rot!=null){p.rot=rot;R.pm.rotation.y=rot}MV.path=null;R.snapCam=true},tpTile:(i,j)=>{const p=R.p;p.x=wx(i);p.z=wz(j);MV.path=null;R.snapCam=true},
  items:()=>interactables().map(i=>({id:i.id,x:i.x,z:i.z,r:i.r})),give:n=>{S.coins+=n;save()},giveGem:(id,n)=>{addGem(id,n||1,true);save()},setTier:t=>{S.tier=t;setPickaxe(R.pm,t);save()},speed:s=>{R.spd=s},look:(pos,tgt,fov)=>{R.camOv=pos?{pos,tgt,fov}:null},
  walkable:(x,z)=>walkable(x,z),proj:(x,y,z)=>project(x,y,z),veins:()=>VEINS.map(v=>({id:v.id,x:v.x,z:v.z,zone:v.zone,tier:v.tier,dep:v.dep,hits:v.hits})),gates:()=>GATES.map(g=>({id:g.id,tier:g.tier,x:g.x,z:g.z,rubble:g.rubble,secret:g.secret,open:!g.m.visible,tiles:g.tiles})),
  people:()=>R.people.map(o=>({id:o.d.id,x:o.x,z:o.z,want:o.d.want,state:pState(o.d.id)})),offers:k=>R.offers[k],gemList:()=>GEMS.map(g=>({id:g.id,n:g.n,z:g.z,tier:g.tier,r:g.r})),tiers:()=>TIERS.slice(1).map(t=>t.n),
@@ -2118,6 +2135,283 @@ const STSIGHT={t:0};
 Object.assign(window.CC,{lake:{info:()=>({built:LAKE.built,zone:LAKE.zone,boat:R.boat&&{on:R.boat.on,x:R.boat.x,z:R.boat.z,rot:R.boat.rot,at:R.boat.at,sp:R.boat.sp||0,tgt:R.boat.tgt,trips:R.boat.trips},pier:lakeOut(LAKE.pier),pierMoor:lakeMoor(LAKE.pier),islandPier:lakeOut(LAKE.ipier),islandMoor:lakeMoor(LAKE.ipier),gems:LAKE.gems.map(q=>({id:q.id,x:q.x,z:q.z,taken:q.taken,vis:q.m.visible})),islandTiles:LAKE.island.size,done:!!(S.lake&&S.lake.done),taken:S.lake?Object.keys(S.lake.taken).length:0}),
  board:()=>boardBoat(),leave:()=>leaveBoat(),isl:(x,z)=>lakeIsland(x,z),water:(x,z)=>tAt(ti(x),tj(z))===TL.WATER,boatOK:(x,z)=>boatOK(x,z),
  click:(x,y)=>boatClick(x,y)},stationsSeenTest:()=>STATIONS.map(s=>({k:s.k,open:!!S.stations[s.k]}))});
+// ===== Crystal Clear Caves — five new places, each with its own brand-new (made-up, original) gems =====
+// 📣 Echo Cave: shout in the Echo Halls and follow the echo through branching tunnels to a hidden room.
+// 🔥 Lava Crossing: jump across cooled-rock stepping stones; a slip just puts you safely back at the start.
+// 🍄 Glowing Mushroom Forest: bouncy mushroom caps launch you up onto high rock ledges.
+// 🛝 Cave Slide: a long twisty slide down to the Deep Hollow, and a lift back up.
+// ♨️ Underground Hot Spring: sit in the warm water for a cozy bonus (faster pickaxe swings for 2 minutes).
+// Like Lantern Lake, all of it is carved last, into solid rock, so nothing old moves (veins/geodes are placed as if it were not there).
+const AR={Z:{echo:10,lava:11,mush:12,deep:13,spring:14},lowc:new Map(),undo:null,carved:false,built:false,tiles:[],gems:[],root:null,
+ echo:{A:[78.3,21.5],B:[84.8,20.2],door:[86.75,22.7],room:[88,25.2,2.4,1.4],good:{A:[82.1,20.95],B:[86.3,21.6]},
+  bad:[[80.7,17.3,0],[80.7,25.5,0],[82.3,24.4,0],[86.2,16.6,1]],stone:{A:[79.6,22.2],B:[84.6,21.2]},
+  mouths:{A1:[79.9,19.9],A2:[80.8,21.0],A3:[78.7,23.2],B1:[85.4,18.9],B2:[86.0,21.2]},
+  route:{A:[[78.3,21.5],[80.4,21.2],[82.1,20.9],[83.6,20.6]],B:[[84.8,20.2],[85.9,21.0],[86.4,21.8],[86.8,22.7]]},
+  step:0,heard:null,solid:null,doorM:null,rip:[],lamps:{},hintT:{},open:0},
+ lava:{x0:51,x1:58,start:[60.7,4.6],edgeE:[59.5,4.6],edgeW:[49.9,4.7],stones:[[58.0,4.0],[56.7,5.2],[55.4,4.1],[54.1,5.2],[52.8,4.1],[51.4,5.1]],m:[]},
+ mush:{ctr:[124.6,42.4],ledges:[[127.6,39.9,1],[128.2,44.9,2],[121.5,40.0,2]],H:3.4,R:1.75,L:[],shrooms:[]},
+ deep:{arrive:[78.3,38.0],lift:[85.2,38.0]},
+ spring:{pool:[86.4,44.7,2.2,1.05],mouth:[80.4,45.0],lift:[82.7,43.5],chan:[[80.2,45],[77.6,44.7],[75.4,43.7],[74.2,41.9],[74.8,39.9],[76.6,38.7]]},
+ stations:[{z:10,t:[77.2,21.6],n:'Echo Cave Station',fee:150},{z:11,t:[62.2,5.4],n:'Lava Crossing Station',fee:150},{z:12,t:[121.2,44.6],n:'Mushroom Forest Station',fee:40},{z:14,t:[90.6,44.9],n:'Hot Spring Station',fee:40}],
+ signs:[{t:[61.5,14.6],s:'📣 Echo Cave ➜',bg:'#1a2a5a',fg:'#cfe6ff',c:'#9ad8ff'},{t:[66.3,10.5],s:'🔥 Lava Crossing ➜',bg:'#5a1a08',fg:'#ffd8b0',c:'#ff8a3a'},
+  {t:[114.6,50.2],s:'🍄 Mushroom Forest ➜',bg:'#3a1a5a',fg:'#ffd0f4',c:'#ff8ad8'},{t:[89.6,50.2],s:'♨️ Hot Spring & Slide ➜',bg:'#5a3a2a',fg:'#fff0d8',c:'#ffd0a0'}]};
+const AW=P=>[wx(P[0]),wz(P[1])];
+// ---------- carving ----------
+function areasCarve(){if(AR.carved)return;AR.carved=true;const T0=TM.slice(),Z0=ZM.slice(),U0=UNDER.slice();const Z=AR.Z;
+ // Echo Cave: entry tunnel → Echo Hall A → (A1 dead end · A3 loop · A2 right way) → Echo Hall B → (B1 dead end · B2 right way) → Echo Door → hidden room
+ carveC([[62.6,14.9],[66,15.6],[70,15.7],[74.2,15.9],[75.6,16.6],[76.6,18.6],[77.4,20.2]],.72,Z.echo);carveE(78.2,21.4,2.6,2.0,Z.echo);
+ carveC([[79.2,19.8],[80.4,17.8]],.85,Z.echo);carveE(80.6,16.9,1.3,.9,Z.echo);
+ carveC([[80.6,21.0],[83.4,20.6]],.85,Z.echo);carveE(85,20.3,1.9,1.5,Z.echo);
+ carveC([[77.6,23.2],[78.6,25.3],[80.8,25.8],[81.9,24.8],[81.1,23.3],[80.0,22.6]],.75,Z.echo);
+ carveC([[85.5,18.9],[86.3,17.0]],.75,Z.echo);carveE(86.5,16.3,1.1,.85,Z.echo);
+ carveC([[86.2,21.2],[86.9,24.2]],.62,Z.echo);{const [a,b,c,d]=AR.echo.room;carveE(a,b,c,d,Z.echo)}
+ // Lava Crossing: tunnel from the Sapphire Tunnels, a long cavern, and a river of lava across the middle
+ carveC([[64.6,10.6],[63.6,8.6],[62.6,6.4]],.8,Z.lava);carveE(55,4.6,8,2.4,Z.lava);carveE(48.6,4.8,2.3,2.0,Z.lava);carveE(61.6,5.0,1.9,1.7,Z.lava);
+ for(let k=0;k<TM.length;k++){if(ZM[k]!==Z.lava||Z0[k]===Z.lava||TM[k]!==TL.FLOOR)continue;const i=k%MW;if(i>=AR.lava.x0&&i<=AR.lava.x1){TM[k]=TL.LAVA;UNDER[k]=TL.LAVA}}
+ // Glowing Mushroom Forest: tunnel from Glimmerwood Forest's east nook, then a round cavern
+ carveC([[115,49.3],[115.5,47.6],[117.4,45.9],[119.6,44.9]],.85,Z.mush);carveE(124.6,42.4,5.4,3.8,Z.mush);
+ // Hot Spring cavern (tunnel from the forest), its warm pool, the slide channel (water, not walkable) and the Deep Hollow at the bottom
+ carveC([[89,49.3],[88.7,47.7],[88.1,46.5]],.8,Z.spring);carveE(85.4,44.6,6.2,2.5,Z.spring);
+ {const [px,py,rx,ry]=AR.spring.pool;for(let j=Math.floor(py-ry-2);j<=py+ry+2;j++)for(let i=Math.floor(px-rx-2);i<=px+rx+2;i++){const k=j*MW+i;if(ZM[k]!==Z.spring||TM[k]!==TL.FLOOR||Z0[k]===Z.spring)continue;if(((i-px)/rx)**2+((j-py)/ry)**2<1){TM[k]=TL.WATER;UNDER[k]=TL.WATER}}}
+ carveE(80.6,38.0,5.6,1.9,Z.deep);carveC(AR.spring.chan,.72,Z.deep,TL.WATER);
+ AR.undo=[];AR.tiles=[];for(let k=0;k<TM.length;k++)if(TM[k]!==T0[k]||ZM[k]!==Z0[k]||UNDER[k]!==U0[k]){AR.undo.push([k,T0[k],Z0[k],U0[k],TM[k],ZM[k],UNDER[k]]);AR.tiles.push(k)}
+ // the camera looks from the south, so rock just south of the new (narrower) caves is kept low and you can always see your miner.
+ // Only rock that does not touch any old tunnel is lowered, so the old caves look exactly the same.
+ const isNew=new Set(AR.tiles);const oldOpen=k=>!isNew.has(k)&&(isOpenT(T0[k])||T0[k]>=4);
+ for(const k of AR.tiles){if(TM[k]===0)continue;const i=k%MW,j=(k/MW)|0;for(let dj=1;dj<=2;dj++)for(let di=-1;di<=1;di++){const ri=i+di,rj=j+dj,rk=rj*MW+ri;if(ri<1||rj<1||ri>=MW-1||rj>=MH-1||TM[rk]!==0)continue;let touch=false;for(let b=-1;b<=1&&!touch;b++)for(let a2=-1;a2<=1;a2++)if(oldOpen((rj+b)*MW+ri+a2)){touch=true;break}if(touch)continue;
+  const h=dj===1?1.05:1.9;for(const [ci,cj] of [[ri,rj],[ri+1,rj],[ri,rj+1],[ri+1,rj+1]]){const ck=cj*(MW+1)+ci;const o=AR.lowc.get(ck);if(o==null||h<o)AR.lowc.set(ck,h)}}}}
+function areasMask(hide){if(!AR.undo)return;for(const u of AR.undo){if(hide){TM[u[0]]=u[1];ZM[u[0]]=u[2];UNDER[u[0]]=u[3]}else{TM[u[0]]=u[4];ZM[u[0]]=u[5];UNDER[u[0]]=u[6]}}}
+// ---------- helpers ----------
+function arCands(z,ok,mo){const out=[];for(const k of AR.tiles){if(ZM[k]!==z||TM[k]!==TL.FLOOR)continue;const i=k%MW,j=(k/MW)|0;let open=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(isOpenT(tAt(i+di,j+dj)))open++;if(open<(mo||8))continue;const x=wx(i),z_=wz(j);if(!walkable(x,z_,.55))continue;if(ok&&!ok(x,z_,i,j))continue;out.push([x,z_])}return out}
+function arSpread(c,n,near){const pos=[];if(!c.length)return pos;let f=c[0];if(near)for(const q of c)if(Math.hypot(q[0]-near[0],q[1]-near[1])<Math.hypot(f[0]-near[0],f[1]-near[1]))f=q;pos.push(f);
+ while(pos.length<n){let best=null,bd=-1;for(const q of c){let d=1e9;for(const p of pos)d=Math.min(d,Math.hypot(p[0]-q[0],p[1]-q[1]));if(d>bd){bd=d;best=q}}if(!best||bd<1.2)break;pos.push(best)}return pos}
+const arFar=(pts,r)=>(x,z)=>pts.every(P=>Math.hypot(x-P[0],z-P[1])>r);
+function arSnd(kind){const a=ac();if(!a)return;try{const t=a.currentTime;switch(kind){
+ case 'shout':for(let e=0;e<5;e++){const v=.12*Math.pow(.55,e),d=e*.42;osc(SFXG,'triangle',392,t+d,.22,v,{to:523});osc(SFXG,'sine',523,t+d+.2,.3,v*.8,{to:440});nz(SFXG,t+d,.25,v*.25,'bandpass',900,2)}break;
+ case 'solve':[523,659,784,1047,1319].forEach((f,k)=>osc(SFXG,'sine',f,t+k*.11,.5,.07,{sus:.3}));nz(SFXG,t,.8,.04,'lowpass',400);break;
+ case 'hop':osc(SFXG,'sine',300,t,.18,.08,{to:620});break;
+ case 'land':osc(SFXG,'triangle',180,t,.1,.07,{to:120});nz(SFXG,t,.08,.04,'lowpass',800);break;
+ case 'sizzle':nz(SFXG,t,.9,.06,'highpass',3000);osc(SFXG,'sine',520,t,.4,.05,{to:260});break;
+ case 'boing':osc(SFXG,'sine',160,t,.45,.12,{to:640});osc(SFXG,'triangle',320,t+.05,.3,.05,{to:900});break;
+ case 'whee':nz(SFXG,t,2.2,.05,'bandpass',1200,1.5);osc(SFXG,'sine',880,t,.9,.06,{to:330});osc(SFXG,'sine',660,t+.9,.8,.05,{to:990});break;
+ case 'lift':osc(SFXG,'sawtooth',90,t,1.8,.025,{to:140});nz(SFXG,t,1.8,.02,'lowpass',300);break;
+ case 'splash':nz(SFXG,t,.5,.06,'lowpass',1400);osc(SFXG,'sine',600,t,.2,.04,{to:200});break;
+ case 'cozy':[392,494,587,784].forEach((f,k)=>osc(SFXG,'sine',f,t+k*.18,.7,.05,{sus:.4}));break}}catch(e){}}
+function arHint(key,msg,cd){const H=AR.echo.hintT;if((H[key]||-99)+(cd||5)>R.t)return;H[key]=R.t;toast(msg)}
+// ---------- 3D ----------
+function areasBuild(){const g=W3.world;XW.cull=XW.cull||[];const root=new T.Group();g.add(root);AR.root=root;const rr=rng(5150);const Z=AR.Z;
+ const cull=m=>{XW.cull.push(m);return m};
+ // signposts in the old tunnels, pointing the way in
+ for(const s of AR.signs){const [sx,sz]=AW(s.t);mk('cyl',W3.woodMat,.08,2.7,.08,sx,1.35,sz,root);signMesh(s.s,s.bg,s.fg,3.7,.84,root,sx+.2,2.7,sz,0);LIGHTS.push({x:sx,y:2.2,z:sz,c:s.c,i:30,d:12})}
+ // ---- Echo Cave: echo stones, tunnel lamps, the Echo Door and ripple rings
+ {const E=AR.echo;for(const h of ['A','B']){const [x,z]=AW(E.stone[h]);const gp=new T.Group();gp.position.set(x,0,z);root.add(gp);cull(gp);
+   mk('dod',M('#4a5a7a',{roughness:.7}),.7,.45,.7,0,.25,0,gp);const horn=mk('cone',glowMat('#9ad8ff',.9),.32,1.2,.32,0,1.1,0,gp);horn.rotation.z=.5;
+   signMesh(h==='A'?'📣 Echo Hall':'📣 Echo Hall 2','#1a2a5a','#cfe6ff',2.4,.6,gp,0,2.3,0,0);LIGHTS.push({x,y:1.6,z,c:'#9ad8ff',i:22,d:10});E['st'+h]={x,z}}
+  for(const [k,P] of Object.entries(E.mouths)){const [x,z]=AW(P);const mat=glowMat('#7ab8ff',.25);const gp=new T.Group();gp.position.set(x,0,z);root.add(gp);cull(gp);
+   for(let q=0;q<4;q++){const c=mk('cone4',mat,.12,.5+q*.12,.12,Math.cos(q*1.7)*.25,.3,Math.sin(q*1.7)*.25,gp,true);c.rotation.z=(q-1.5)*.25}E.lamps[k]={mat,x,z}}
+  const dj=Math.floor(E.door[1]);const dt=[];for(let i=Math.floor(E.door[0])-3;i<=Math.floor(E.door[0])+3;i++){const k=dj*MW+i;if(ZM[k]===Z.echo&&isOpenT(TM[k]))dt.push(i)}if(!dt.length)dt.push(Math.floor(E.door[0]));
+  const dx=dt.reduce((a,i)=>a+wx(i),0)/dt.length,dz=wz(dj);const DW=dt.length*2;const D=new T.Group();D.position.set(dx,0,dz);root.add(D);cull(D);const dm=M('#6a8ad8',{emissive:'#2a4aa8',emissiveIntensity:.7,roughness:.25,metalness:.2});
+  const dmL=Math.max(2,Math.round(DW/.9));for(let q=0;q<=dmL;q++){const o=q/dmL-.5,c=mk('cone4',dm,.5,3.2-Math.abs(o)*1.4,.5,o*DW,1.5-Math.abs(o)*.6,0,D);c.rotation.y=q}
+  mk('box',dm,DW+.4,.4,.7,0,.2,0,D);signMesh('🚪 Echo Door','#1a2a5a','#cfe6ff',2,.5,D,0,3.4,.5,0);E.doorM=D;E.solids=dt.map(i=>({x:wx(i),z:dz,r:1.25,echoDoor:1}));E.solid={x:dx,z:dz,get off(){return E.solids[0].off},set off(v){for(const q of E.solids)q.off=v}};for(const q of E.solids)SOLIDS.push(q);
+  const rm=new T.MeshBasicMaterial({color:'#bfe8ff',transparent:true,opacity:.0,depthWrite:false,fog:false});for(let k=0;k<6;k++){const r=mk('thin',rm.clone(),.5,.5,.5,0,1.3,0,root,true);r.visible=false;r.userData.t=99;E.rip.push(r)}
+  // hidden-room sparkle crystals on the walls
+  for(let q=0;q<6;q++){const a=q/6*Math.PI*2;const x=wx(87+Math.cos(a)*1.5),z=wz(24.4+Math.sin(a)*1.0);if(!walkable(x,z,.3))continue;const c=crystal3D('#bfe8ff',.5,99+q);c.position.set(x,0,z);root.add(c);cull(c)}}
+ // ---- Lava Crossing: cooled stepping stones, a glow light, warning sign
+ {const L=AR.lava;const sm=M('#3a3230',{roughness:.9}),cr=glowMat('#ff8a3a',.8);for(const s of L.stones){const [x,z]=AW(s);const gp=new T.Group();gp.position.set(x,0,z);root.add(gp);cull(gp);
+   mk('cyl',sm,.95,.5,.95,0,0,0,gp);mk('cyl',M('#4a403c',{roughness:.85}),.8,.12,.8,0,.27,0,gp,true);for(let q=0;q<3;q++){const c=mk('box',cr,.06,.02,.7,Math.cos(q*2.1)*.35,.34,Math.sin(q*2.1)*.35,gp,true);c.rotation.y=q*1.2}L.m.push(gp)}
+  for(let q=0;q<4;q++){const i=AR.lava.x0+1+q*2,x=wx(i),z=wz(4.6);LIGHTS.push({x,y:1,z,c:'#ff6a1a',i:40,d:14})}
+  const [ex,ez]=AW(L.edgeE);signMesh('🦘 Jump stone to stone!','#5a1a08','#ffe0c0',2.8,.62,root,ex+1.2,2.6,ez-1.6,0);LIGHTS.push({x:ex,y:2,z:ez,c:'#ffb070',i:20,d:10});
+  const [wx_,wz_]=AW(L.edgeW);signMesh('🔥 Fire gems ahead!','#5a1a08','#ffe0c0',2.6,.6,root,wx_-1.6,2.6,wz_-1.6,0)}
+ // ---- Mushroom Forest: rock ledges, bouncy caps, giant glowing mushrooms
+ {const Mu=AR.mush;const [cx,cz]=AW(Mu.ctr);const rock=M('#4a3a5a',{roughness:.85}),moss=M('#5a8a5a',{roughness:.8,emissive:'#1a3a1a',emissiveIntensity:.4});
+  Mu.L=Mu.ledges.map((d,k)=>{const [x,z]=AW(d);const gp=new T.Group();gp.position.set(x,0,z);root.add(gp);cull(gp);
+   mk('cyl',rock,Mu.R,Mu.H,Mu.R,0,Mu.H/2,0,gp);mk('cyl',moss,Mu.R*1.03,.12,Mu.R*1.03,0,Mu.H+.02,0,gp,true);for(let q=0;q<5;q++){const a=q/5*6.28+k;const m=mushroom3D(['#ff8ad8','#7af0ff','#c8ff7a'][q%3],.5+rr()*.3,k*10+q);m.position.set(Math.cos(a)*Mu.R*.85,Mu.H,Math.sin(a)*Mu.R*.85);gp.add(m)}
+   SOLIDS.push({x,z,r:Mu.R});let dx=cx-x,dz=cz-z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;let cap=null;
+   for(const da of [0,.35,-.35,.7,-.7,1.05,-1.05,1.4,-1.4]){const ca=Math.cos(da),sa=Math.sin(da);const ux=dx*ca-dz*sa,uz=dx*sa+dz*ca;const px=x+ux*(Mu.R+1.5),pz=z+uz*(Mu.R+1.5);if(walkable(px,pz,.7)){cap=[px,pz,ux,uz];break}}
+   if(!cap)cap=[x+dx*(Mu.R+1.5),z+dz*(Mu.R+1.5),dx,dz];
+   const cg=new T.Group();cg.position.set(cap[0],0,cap[1]);root.add(cg);cull(cg);mk('cyl',M('#f4ead8',{roughness:.5}),.22,.5,.22,0,.25,0,cg);const cm=glowMat(['#ff6ad0','#5ae8ff','#b8ff5a'][k%3],1.0);const capM=mk('dome',cm,.95,.45,.95,0,.48,0,cg);
+   for(let q=0;q<6;q++){const a=q/6*6.28;mk('sph',glowMat('#ffffff',.9),.1,.05,.1,Math.cos(a)*.55,.78,Math.sin(a)*.55,cg,true)}signMesh('⬆️ Bounce!','#3a1a5a','#ffd0f4',1.5,.42,cg,0,1.8,0,0);
+   LIGHTS.push({x:cap[0],y:1,z:cap[1],c:cm.color.getStyle(),i:26,d:10});
+   return {x,z,k,n:d[2],cap:[cap[0],cap[1]],ux:cap[2],uz:cap[3],capM,arm:true,gp}});
+  // giant mushrooms (decoration; their stems are solid)
+  const keep=[...Mu.L.map(L=>[L.x,L.z,Mu.R+1.4]),...Mu.L.map(L=>[L.cap[0],L.cap[1],2]),[wx(121.2),wz(44.6),3.2]];let nM=0;const tun=[[115.5,47.6],[117.4,45.9],[119.6,44.9]].map(AW);
+  for(let t=0;t<400&&nM<10;t++){const i=119+rr()*11,j=38.6+rr()*7.6;const x=wx(i),z=wz(j);if(!walkable(x,z,1.1))continue;if(keep.some(q=>Math.hypot(x-q[0],z-q[1])<q[2]+1.2))continue;if(tun.some(q=>Math.hypot(x-q[0],z-q[1])<2.4))continue;if(Mu.shrooms.some(q=>Math.hypot(x-q.x,z-q.z)<2.6))continue;
+   const h=1.5+rr()*.9;const m=mushroom3D(['#ff8ad8','#7af0ff','#c8ff7a','#ffb05a','#b08aff'][nM%5],h,77+nM);m.position.set(x,0,z);root.add(m);cull(m);SOLIDS.push({x,z,r:.18*h});Mu.shrooms.push({x,z,m});if(nM%2===0)LIGHTS.push({x,y:h,z,c:m.userData.cm.color.getStyle(),i:24,d:11});nM++}}
+ // ---- Hot Spring: steam, rocks, a slide and the lift (both ends)
+ {const Sp=AR.spring;const [px,pz]=AW(Sp.pool);LIGHTS.push({x:px,y:1.5,z:pz,c:'#ffd0a0',i:40,d:14});
+  const wm=new T.MeshStandardMaterial({color:'#7ae0e8',emissive:'#2a8a9a',emissiveIntensity:.5,transparent:true,opacity:.78,roughness:.15});const pool=mk('disc',wm,Sp.pool[2]*2.05,Sp.pool[3]*2.1,1,px,-.1,pz,root,true);pool.rotation.x=-Math.PI/2;AR.poolM=pool;cull(pool);
+  for(let q=0;q<14;q++){const a=q/14*Math.PI*2;const x=px+Math.cos(a)*Sp.pool[2]*2.25,z=pz+Math.sin(a)*Sp.pool[3]*2.35;if(!walkable(x,z,.2))continue;mk('dod',M('#a08878',{roughness:.9}),.35+rr()*.2,.2,.35+rr()*.2,x,.05,z,root,true)}
+  signMesh('♨️ Hot Spring · sit for a cozy bonus','#5a3a2a','#fff0d8',3.6,.7,root,px,3.2,pz-3.2,0);
+  // the slide (a glowing half-pipe from the spring down to the Deep Hollow)
+  const pts=[[...AW(Sp.mouth),1.0],...Sp.chan.slice(1).map((c,k,a)=>[...AW(c),.9-.85*(k+1)/a.length]),[...AW(AR.deep.arrive),0]].map(q=>new T.Vector3(q[0],q[2],q[1]));AR.slideCurve=new T.CatmullRomCurve3(pts,false,'centripetal');
+  const C=AR.slideCurve,N=90,P=[],I=[];for(let q=0;q<=N;q++){const u=q/N,c=C.getPointAt(u),t=C.getTangentAt(u);const l=new T.Vector3(-t.z,0,t.x).normalize();for(let s=0;s<=8;s++){const th=s/8*Math.PI;P.push(c.x+l.x*Math.cos(th)*.85,c.y+.05-Math.sin(th)*.4,c.z+l.z*Math.cos(th)*.85)}}
+  for(let q=0;q<N;q++)for(let s=0;s<8;s++){const a=q*9+s,b=a+9;I.push(a,b,a+1,a+1,b,b+1)}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(P,3));geo.setIndex(I);geo.computeVertexNormals();
+  const slide=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#5ae0f0',emissive:'#1a8aa8',emissiveIntensity:.55,roughness:.2,side:T.DoubleSide}));root.add(slide);
+  const [mx,mz]=AW(Sp.mouth);signMesh('🛝 Cave Slide! Step in to ride','#0a3a5a','#bff4ff',3.0,.66,root,mx+1.4,2.7,mz-1.4,0);LIGHTS.push({x:mx,y:1.5,z:mz,c:'#5ae0f0',i:30,d:12});
+  for(let q=1;q<6;q++){const c=C.getPointAt(q/6);LIGHTS.push({x:c.x,y:c.y+1,z:c.z,c:'#5ae0f0',i:18,d:9})}
+  for(const [i,c] of [[76.5,'#2ae8d0'],[80.5,'#8a6aff'],[84.5,'#2a8aff']])LIGHTS.push({x:wx(i),y:2.2,z:wz(38),c,i:34,d:13});
+  const [ax,az]=AW(AR.deep.arrive);signMesh('🕳️ The Deep Hollow','#0a1030','#bfe0ff',2.8,.6,root,ax+1.2,2.6,az-1.5,0);
+  // lifts
+  AR.lifts={};for(const [key,P,label] of [['down',AR.deep.lift,'⬆️ Lift up to the Hot Spring'],['up',Sp.lift,'⬇️ Lift down to the Deep Hollow']]){const [x,z]=AW(P);const gp=new T.Group();gp.position.set(x,0,z);root.add(gp);cull(gp);
+   for(const [ox,oz] of [[-.9,-.9],[.9,-.9],[-.9,.9],[.9,.9]])mk('box',W3.woodMat,.16,6,.16,ox,3,oz,gp);mk('box',W3.woodMat,2,.12,2,0,6,0,gp);const plat=mk('box',M('#8a6a4a',{roughness:.8}),1.7,.12,1.7,0,.06,0,gp);
+   const rope=mk('cyl',M('#d8c8a0'),.03,6,.03,0,3,0,gp,true);signMesh(label,'#3a2a1a','#ffe8c8',2.8,.58,gp,0,3.0,1.0,0);LIGHTS.push({x,y:2,z,c:'#ffd08a',i:22,d:9});AR.lifts[key]={gp,plat,x,z}}}
+ // ---- new gems: glowing clusters in each area
+ {const Z_=AR.Z;const sts=AR.stations.map(s=>AW(s.t));const mk5=(z,pos)=>{GEMS.filter(q=>q.z===z).sort((a,b)=>b.r-a.r||(a.n<b.n?-1:1)).forEach((gm,k)=>{const q=pos[k];if(!q)return;const m=lakeCluster(gm,hash(gm.id));m.position.set(q[0],q[2]||0,q[1]);m.rotation.y=rr()*6;root.add(m);cull(m);
+   AR.gems.push({id:gm.id,z,x:q[0],z_:q[1],y:q[2]||0,m,taken:0,L:q[3]});if(k<3)LIGHTS.push({x:q[0],y:(q[2]||0)+1.2,z:q[1],c:gm.c,i:20,d:9})})};
+  const E=AR.echo;{const [a,b,c,d]=E.room;const cc=arCands(Z_.echo,(x,z,i,j)=>((i-a)/c)**2+((j-b)/d)**2<1.2&&j>=24,6);mk5(Z_.echo,arSpread(cc,5,AW([a,b+.6])))}
+  {const cc=arCands(Z_.lava,(x,z,i)=>i<AR.lava.x0-0&&Math.hypot(x-wx(AR.lava.edgeW[0]),z-wz(AR.lava.edgeW[1]))>1.6,6);mk5(Z_.lava,arSpread(cc,5,AW([48,4.6])))}
+  {const Mu=AR.mush;const pos=[];for(const L of Mu.L){const lx=-L.uz,lz=L.ux;if(L.n===1)pos.push([L.x,L.z,Mu.H,L]);else{pos.push([L.x+lx*.75,L.z+lz*.75,Mu.H,L]);pos.push([L.x-lx*.75,L.z-lz*.75,Mu.H,L])}}mk5(Z_.mush,pos)}
+  {const cc=arCands(Z_.deep,arFar([AW(AR.deep.arrive),AW(AR.deep.lift)],2.4),6);mk5(Z_.deep,arSpread(cc,5,AW([81,37.6])))}
+  {const Sp=AR.spring;const far=arFar([AW(Sp.mouth),AW(Sp.lift),...sts,AW([88.6,47.6])],2.6);const cc=arCands(Z_.spring,(x,z)=>far(x,z)&&springNear({x,z}).d>1.75,6);mk5(Z_.spring,arSpread(cc,5,AW([84,43])))}}
+ AR.built=true}
+// ---------- minecart stations (added after everything else is placed, so old stations/veins don't move) ----------
+function areasStations(){const base=STATIONS.length;const N=MW*MH,main=new Uint8Array(N);for(const G_ of GATES)if(!G_.secret&&!G_.rubble)for(const [i,j] of G_.tiles)main[j*MW+i]=1;
+ const pass=k=>{const t=TM[k];return (isOpenT(t)&&!ROOMT[k])||main[k]===1};
+ const cost=k=>{if(TM[k]===TL.WOOD)return 60;const i=k%MW,j=(k/MW)|0;if(typeof railAvoid==='function'&&railAvoid(i,j))return 50;let n=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(tAt(i+di,j+dj)===0)n++;return 1+(n?2+n*.4:0)};
+ const dist=new Float64Array(N).fill(1e9),par=new Int32Array(N).fill(-1);const h=[];const push=(d,k)=>{h.push([d,k]);let i=h.length-1;while(i>0){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}};
+ const pop=()=>{const top=h[0],last=h.pop();if(h.length){h[0]=last;let i=0;for(;;){const l=i*2+1,r=l+1;let m=i;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===i)break;[h[m],h[i]]=[h[i],h[m]];i=m}}return top};
+ // each new branch leaves the existing rail network at the closest old rail tile
+ for(const k of XW.railTiles){dist[k]=0;push(0,k)}
+ while(h.length){const [d,k]=pop();if(d>dist[k])continue;const i=k%MW,j=(k/MW)|0;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=MW||nj>=MH)continue;const nk=nj*MW+ni;if(!pass(nk))continue;const nd=d+cost(nk);if(nd<dist[nk]){dist[nk]=nd;par[nk]=k;push(nd,nk)}}}
+ // the path from the hub: old rail path to the junction tile, then the new branch
+ const owner=new Map();for(const s of STATIONS)s.path.forEach((k,q)=>{if(!owner.has(k))owner.set(k,[s,q])});
+ const g=new T.Group();W3.world.add(g);AR.rails=g;const ties=[];const P=[],I=[];
+ const flush=()=>{if(!I.length)return;const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(P.slice(),3));geo.setIndex(I.slice());geo.computeVertexNormals();g.add(new T.Mesh(geo,XW.railMat));P.length=0;I.length=0};
+ const addRail=(pts)=>{if(pts.length<2)return;const curve=new T.CatmullRomCurve3(pts,false,'centripetal');const L=curve.getLength();const n=Math.max(2,Math.ceil(L/.5));
+  const fr=[];for(let q=0;q<=n;q++){const u=q/n,p=curve.getPointAt(u),t=curve.getTangentAt(u);fr.push([p,new T.Vector3(-t.z,0,t.x).normalize(),t])}
+  for(const side of [-.46,.46]){const b=P.length/3;for(const [p,l] of fr){for(const [o,y] of [[-.05,.17],[.05,.17],[-.06,.04],[.06,.04]])P.push(p.x+l.x*(side+o),y,p.z+l.z*(side+o))}
+   for(let q=0;q<n;q++){const a=b+q*4,c=a+4;I.push(a,c,a+1,a+1,c,c+1, a+2,c+2,a,a,c+2,c, a+1,c+1,a+3,a+3,c+1,c+3)}}
+  for(let d=.4;d<L;d+=.9){const u=d/L;const p=curve.getPointAt(u),t=curve.getTangentAt(u);ties.push([p.x,p.z,Math.atan2(t.x,t.z)])}};
+ AR.stations.forEach((d,q)=>{let best=null,bd=1e9;for(let j=Math.round(d.t[1])-4;j<=Math.round(d.t[1])+4;j++)for(let i=Math.round(d.t[0])-4;i<=Math.round(d.t[0])+4;i++){const k=j*MW+i;if(ZM[k]!==d.z||TM[k]!==TL.FLOOR)continue;let open=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(isOpenT(tAt(i+di,j+dj)))open++;if(open<9)continue;const dd=Math.hypot(i-d.t[0],j-d.t[1]);if(dd<bd){bd=dd;best=[i,j]}}
+  if(!best)best=[Math.round(d.t[0]),Math.round(d.t[1])];const k0=best[1]*MW+best[0];const branch=[];let k=k0;if(dist[k]>=1e9){ERR.push('no rail to '+d.n);return}while(k>=0){branch.push(k);if(dist[k]===0)break;k=par[k]}branch.reverse();
+  const jn=owner.get(branch[0]);const head=jn?jn[0].path.slice(0,jn[1]):[];const path=head.concat(branch);const s={k:base+q,z:d.z,n:d.n,i:best[0],j:best[1],x:wx(best[0]),z_:wz(best[1]),crack:null,path,area:1};STATIONS.push(s);STATION_FEE[s.k]=d.fee;
+  const st=Math.max(0,head.length-1);const idx=sampleIdx(path.length).filter(q2=>q2>=st);if(idx[0]!==st)idx.unshift(st);addRail(idx.map(q2=>tileW(path[q2])));flush();
+  const m=station3D(s);m.position.set(s.x,0,s.z_);if(path.length>1){const a=tileW(path[path.length-1]),b=tileW(path[path.length-2]);m.rotation.y=Math.atan2(a.x-b.x,a.z-b.z)}XW.stG?XW.stG.add(m):W3.world.add(m);s.m=m;XW.cull.push(m);LIGHTS.push({x:s.x+1,y:2,z:s.z_+1,c:'#ffb45a',i:30,d:12});for(const t of path)XW.railTiles.add(t)});
+ const tm=new T.InstancedMesh(G.box,W3.woodMat,Math.max(1,ties.length));const m4=new T.Matrix4(),qq=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),sc=new T.Vector3(1.3,.08,.26);
+ ties.forEach(([x,z,ry],k)=>{qq.setFromEuler(e.set(0,ry+Math.PI/2,0));m4.compose(v.set(x,.04,z),qq,sc);tm.setMatrixAt(k,m4)});tm.count=ties.length;tm.receiveShadow=true;g.add(tm)}
+// ---------- save + start ----------
+function areasApplySave(){if(!S)return;if(!S.areas||typeof S.areas!=='object')S.areas={};const A=S.areas;for(const k of ['taken','seen','done'])if(!A[k]||typeof A[k]!=='object')A[k]={};
+ for(const q of AR.gems){q.taken=A.taken[q.id]?1:0;q.m.userData.gone=q.taken?1:0;q.m.visible=!q.taken}
+ const E=AR.echo;E.step=0;E.heard=null;E.open=A.echo?1:0;if(E.solid){E.solid.off=!!A.echo;E.doorM.position.y=A.echo?-3.6:0;E.doorM.visible=!A.echo;E.doorM.userData.gone=A.echo?1:0}if(typeof MV!=='undefined')MV.nav=null}
+function areasStart(){R.am=null;R.cozyUntil=0;if(R.p)R.p.y=0;AR.slideCD=0;for(const L of AR.mush.L)L.arm=true}
+function areasSafePos(){const a=R.am;if(!a)return null;let P;if(a.k==='stone'||a.k==='jump'||a.k==='sink')P=AW(AR.lava.start);else if(a.k==='ledge'||a.k==='air')P=a.L?a.L.cap.slice():AW(AR.mush.ctr);else if(a.k==='slide')P=AW(AR.deep.arrive);else if(a.k==='lift')P=a.dir==='up'?AW(AR.spring.lift):AW(AR.deep.lift);else if(a.k==='sit')P=a.from.slice();else P=[R.p.x,R.p.z];
+ if(!walkable(P[0],P[1]))P=findSafe(P[0],P[1]);return [+P[0].toFixed(2),+P[1].toFixed(2)]}
+// ---------- collecting ----------
+function collectAreaGem(q){if(q.taken)return;q.taken=1;S.areas.taken[q.id]=1;q.m.userData.gone=1;q.m.visible=false;const g=GEM[q.id];const isNew=addGem(g.id,1,true);sfx('gem');xsfx('chime');burst(q.x,q.y+.9,q.z_,g.c,34,2.8);sparkle(q.x,q.y+1.1,q.z_,'#ffffff',12);R.floats.push({x:q.x,y:q.y+1.6,z:q.z_,t:0,txt:'💎 '+g.n+'!'});
+ const mine=AR.gems.filter(o=>o.z===q.z);const left=mine.filter(o=>!o.taken).length;const Z=ZONES[q.z];
+ banner((isNew?'✨ NEW! ':'💎 ')+g.n+'!',RAR[g.r].n+' gem from '+Z.short+' · '+(mine.length-left)+'/'+mine.length+' here'+(isNew?' · '+foundN()+'/'+NGEM:''));
+ if(!left&&!S.areas.done[q.z]){S.areas.done[q.z]=1;S.coins+=60;setTimeout(()=>{banner(Z.ic+' '+Z.short+' cleared!','Every gem here collected · +60 🪙');confetti(q.x,q.z_,40);sfx('fanfare')},1700)}
+ try{checkAllGems()}catch(e){}save()}
+// ---------- Echo Cave ----------
+function echoShout(h){const E=AR.echo;const p=R.p;arSnd('shout');E.heard={h,t:R.t};S.areas.shouts=(S.areas.shouts||0)+1;
+ const U=R.pm.userData;if(U.arms){U.arms[0].rotation.x=-2.4;U.arms[1].rotation.x=-2.4}R.am_arm=R.t+.8;
+ const pts=E.route[h].map(AW);E.ripPath=pts;E.ripT=0;E.rip.forEach((r,k)=>{r.userData.t=-k*.28;r.visible=false});E.lit=h==='A'?'A2':'B2';E.litT=R.t;
+ if(S.areas.echo)toast('📣 HELLOOO… the Echo Door is already open!');else if(h==='B'&&E.step<1)toast('📣 HELLOOO… a faint echo drifts toward the glowing tunnel — but the Echo Door only listens to explorers who followed the echo from the first hall!');
+ else toast('📣 HELLOOO… listen! The echo rolls away down the tunnel with the glowing crystals. Follow it!')}
+function echoSolve(){const E=AR.echo;if(S.areas.echo)return;S.areas.echo=1;E.open=1;E.opening=0;arSnd('solve');sfx('fanfare');banner('🚪 The Echo Door opens!','You followed the echo all the way · a hidden room of gems!');sparkle(E.solid.x,1.5,E.solid.z,'#bfe8ff',40);save()}
+function updEcho(dt){const E=AR.echo;const p=R.p;
+ // ripple rings: fly along the right tunnel
+ if(E.ripPath){E.ripT+=dt;let any=false;for(const r of E.rip){r.userData.t+=dt;const t=r.userData.t;if(t<0||t>2.2){r.visible=false;if(t<0)any=true;continue}any=true;const u=t/2.2;const P=E.ripPath;const f=u*(P.length-1);const a=Math.min(P.length-2,Math.floor(f)),w=f-a;
+   const x=P[a][0]+(P[a+1][0]-P[a][0])*w,z=P[a][1]+(P[a+1][1]-P[a][1])*w;r.position.set(x,1.3,z);r.rotation.y=Math.atan2(P[a+1][0]-P[a][0],P[a+1][1]-P[a][1]);const s=.45+u*.9;r.scale.set(s,s,s);r.material.opacity=.75*(1-u);r.visible=true}if(!any)E.ripPath=null}
+ for(const [k,L] of Object.entries(E.lamps)){const lit=(E.lit===k&&R.t-E.litT<12)||(S.areas.echo&&(k==='A2'||k==='B2'));L.mat.emissiveIntensity+=((lit?2.2+Math.sin(R.t*6)*.5:.25)-L.mat.emissiveIntensity)*Math.min(1,dt*4)}
+ if(E.open&&E.doorM&&E.doorM.visible){E.opening=(E.opening||0)+dt;E.doorM.position.y=-Math.min(3.6,E.opening*2.4);if(E.opening>.4&&!E.solid.off){E.solid.off=true;MV.nav=null}if(E.opening>1.6){E.doorM.visible=false;E.doorM.userData.gone=1}}
+ if(R.am||S.areas.echo||R.zone!==AR.Z.echo)return;const near=(P,r)=>Math.hypot(p.x-wx(P[0]),p.z-wz(P[1]))<r;
+ if(near(E.good.A,1.5)){if(E.heard&&E.heard.h==='A'){E.step=1;E.heard=null;arSnd('hop');sparkle(p.x,1.4,p.z,'#bfe8ff',14);toast('🔊 The echo is louder here! Follow it to the next big hall and shout again.')}else if(E.step<1)arHint('qa','🤫 Shh… it is very quiet here. Shout at the Echo Stone in the big hall to hear which way the echo goes!')}
+ if(near(E.good.B,1.5)){if(E.step>=1&&E.heard&&E.heard.h==='B')echoSolve();else arHint('qb',E.step>=1?'🤫 Shout at the Echo Stone in this hall first, then follow the echo!':'🚪 The Echo Door is shut tight. Go back to the first Echo Hall, shout, and follow the echo from there!')}
+ for(const b of E.bad)if(near(b,1.6)){if(b[2]===0&&(E.step||E.heard)){E.step=0;E.heard=null}else if(b[2]===1&&E.heard)E.heard=null;arHint('bad'+b[0],b[2]===0?'🌀 Only a tiny echo here… this way just loops around. Go back to the first Echo Hall and shout again!':'🌀 Only a tiny echo here… a dead end. Go back to Echo Hall 2 and shout again!',6)}}
+// ---------- Lava Crossing ----------
+function lavaPts(){const L=AR.lava;return [AW(L.edgeE),...L.stones.map(AW),AW(L.edgeW)]}
+function lavaJump(from,toIdx,dir,fall){const p=R.p;const P=lavaPts();const f=[p.x,p.z,p.y||0];let to;if(fall)to=[fall[0],fall[1],-.2];else{const q=P[toIdx];to=[q[0],q[1],toIdx===0||toIdx===P.length-1?0:.32]}
+ R.am={k:'jump',f,to,t:0,dur:.5,h:1.3,ti:fall?-1:toIdx,dir,fall:!!fall};p.rot=Math.atan2(to[0]-f[0],to[1]-f[1]);arSnd('hop')}
+function lavaStep(a){const P=lavaPts();const i=a.i;let ax=((held.ArrowRight||held.KeyD)?1:0)-((held.ArrowLeft||held.KeyA)?1:0),az=((held.ArrowDown||held.KeyS)?1:0)-((held.ArrowUp||held.KeyW)?1:0);
+ if(!ax&&!az){const t=Math.max(0,Math.min(P.length-1,i+a.dir));lavaJump(i,t,a.dir);return}
+ const l=Math.hypot(ax,az);ax/=l;az/=l;const c=P[i];let best=-1,bd=1e9;P.forEach((q,k)=>{if(k===i)return;const dx=q[0]-c[0],dz=q[1]-c[1],d=Math.hypot(dx,dz);if(d>4.4)return;if((dx*ax+dz*az)/d<Math.cos(.95))return;if(d<bd){bd=d;best=k}});
+ if(best>=0)lavaJump(i,best,best>i?1:best<i?-1:a.dir);else{const fx=c[0]+ax*2.4,fz=c[1]+az*2.4;const t=tAt(ti(fx),tj(fz));if(t===TL.LAVA)lavaJump(i,-1,a.dir,[fx,fz]);else if(isOpenT(t)&&walkable(fx,fz)){R.am={k:'jump',f:[R.p.x,R.p.z,.32],to:[fx,fz,0],t:0,dur:.5,h:1.2,ti:-2,dir:a.dir,fall:false,ground:true};arSnd('hop')}else{arSnd('land');arHint('bonk','🪨 Bonk! That way is solid rock. Pick another stone.',2)}}}
+function lavaLand(a){const P=lavaPts();const p=R.p;if(a.fall){R.am={k:'sink',t:0,x:p.x,z:p.z};arSnd('sizzle');burst(p.x,.3,p.z,'#ffffff',26,1.6);burst(p.x,.2,p.z,'#ff8a3a',14,1.4);S.areas.lavaFalls=(S.areas.lavaFalls||0)+1;return}
+ arSnd('land');const last=P.length-1;if(a.ground){R.am=null;p.y=0;return}if(a.ti===0||a.ti===last){R.am=null;p.y=0;if(a.ti===last&&!S.areas.lavaX){S.areas.lavaX=1;banner('🔥 You crossed the lava!','The fire gems are right here · jump back the same way when you are done');sfx('fanfare');save()}return}
+ R.am={k:'stone',i:a.ti,dir:a.dir};AR.lava.m[a.ti-1].userData.dip=.25}
+function lavaRespawn(){const p=R.p;const s=AW(AR.lava.start);const q=walkable(s[0],s[1])?s:findSafe(s[0],s[1]);R.am=null;p.x=q[0];p.z=q[1];p.y=0;p.rot=Math.PI/2*-1;sparkle(p.x,1,p.z,'#ffd0a0',16);toast('🔥 Ooh, too toasty! You hopped right back to the start, safe and sound. Try again!');sfx('click')}
+// ---------- Mushroom Forest ----------
+function mushBounce(L,down,to){const p=R.p;const Mu=AR.mush;if(down){R.am={k:'air',f:[p.x,p.z,Mu.H],to:[to[0],to[1],0],t:0,dur:.6,h:.9,then:'ground',L};arSnd('hop');return}
+ const top=[L.x+L.ux*Mu.R*.35,L.z+L.uz*Mu.R*.35];R.am={k:'air',f:[p.x,p.z,0],to:[top[0],top[1],Mu.H],t:0,dur:.85,h:2.2,then:'ledge',L};L.squash=0;arSnd('boing');burst(L.cap[0],.9,L.cap[1],'#ffd0f4',14,2);S.areas.bounces=(S.areas.bounces||0)+1}
+function mushHopDown(L,dx,dz){const Mu=AR.mush;if(dx==null){dx=L.ux;dz=L.uz;const a=.9;const c=Math.cos(a),s=Math.sin(a);[dx,dz]=[dx*c-dz*s,dx*s+dz*c]}const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+ let t=[L.x+dx*(Mu.R+1.2),L.z+dz*(Mu.R+1.2)];if(!walkable(t[0],t[1])){let ok=null;for(const da of [.4,-.4,.8,-.8,1.2,-1.2,1.6,-1.6,2.2,-2.2,3.14]){const c=Math.cos(da),s=Math.sin(da);const ux=dx*c-dz*s,uz=dx*s+dz*c;const q=[L.x+ux*(Mu.R+1.2),L.z+uz*(Mu.R+1.2)];if(walkable(q[0],q[1])&&Math.hypot(q[0]-L.cap[0],q[1]-L.cap[1])>1.2){ok=q;break}}t=ok||findSafe(t[0],t[1])}
+ L.arm=false;mushBounce(L,true,t)}
+// ---------- Slide + lift + spring ----------
+function slideStart(){if(R.am)return;const C=AR.slideCurve;R.am={k:'slide',t:0,dur:Math.max(3.6,Math.min(6,C.getLength()/7))};MV.path=null;arSnd('whee');S.areas.slides=(S.areas.slides||0)+1;toast('🛝 Wheeeee!')}
+function liftStart(dir){if(R.am)return;R.am={k:'lift',dir,t:0,dur:2.4};arSnd('lift')}
+function springNear(p){const [px,pz]=AW(AR.spring.pool);const rx=AR.spring.pool[2]*2,rz=AR.spring.pool[3]*2;const d=Math.hypot((p.x-px)/rx,(p.z-pz)/rz);return {d,px,pz}}
+function springSit(){if(R.am)return;const p=R.p;const {d,px,pz}=springNear(p);const f=.55/Math.max(d,.01);const seat=[px+(p.x-px)*f,pz+(p.z-pz)*f];R.am={k:'sit',t:0,from:[p.x,p.z],seat,f:[p.x,p.z],cozy:false};arSnd('splash');burst(seat[0],.1,seat[1],'#bff4ff',16,1.4)}
+function springOut(){const a=R.am;if(!a||a.k!=='sit')return;const p=R.p;p.x=a.from[0];p.z=a.from[1];p.y=0;R.am=null;arSnd('splash');toast(R.cozyUntil>R.t?'♨️ Warm and cozy! Your pickaxe swings faster for a little while.':'♨️ Out you hop!')}
+// ---------- the special movement modes (lava stones, ledges, slide, lift, sitting) ----------
+function updAM(dt){const a=R.am,p=R.p,pm=R.pm,U=pm.userData;const can=movableNow();MV.path=null;MV.auto=null;MV.dest=null;$('hint').classList.add('hide');
+ const place=(y)=>{pm.position.set(p.x,y,p.z);pm.rotation.y=p.rot||0};
+ const prompt=it=>{MV.near=can?it:null;setPrompt(can?it:null);if(can&&it&&tap('KeyE','Enter','NumpadEnter','Space')){used('KeyE','Enter','NumpadEnter','Space');doInteract(it)}};
+ if(!can&&(a.k==='stone'||a.k==='ledge'||a.k==='sit')){place(p.y||0);MV.near=null;setPrompt(null);return}
+ if(a.k==='jump'||a.k==='air'){a.t+=dt;const u=Math.min(1,a.t/a.dur);p.x=a.f[0]+(a.to[0]-a.f[0])*u;p.z=a.f[1]+(a.to[1]-a.f[1])*u;p.y=a.f[2]+(a.to[2]-a.f[2])*u+Math.sin(u*Math.PI)*a.h;p.rot=Math.atan2(a.to[0]-a.f[0],a.to[1]-a.f[1]);
+  if(U.legs){U.legs[0].rotation.x=-.6;U.legs[1].rotation.x=.4}if(U.arms){U.arms[0].rotation.x=-2.2;U.arms[1].rotation.x=-2.2}place(p.y);MV.near=null;setPrompt(null);
+  if(u>=1){if(a.k==='jump')lavaLand(a);else if(a.then==='ledge'){R.am={k:'ledge',L:a.L};arSnd('land');if(!S.areas.mushUp){S.areas.mushUp=1;banner('🍄 Boing! You are up on a ledge!','Grab the gems, then walk off the edge or press E to hop down');save()}}else{R.am=null;p.y=0;arSnd('land')}}
+  return}
+ if(a.k==='stone'){const P=lavaPts();const c=P[a.i];p.x=c[0];p.z=c[1];p.y=.32;const ax=((held.ArrowRight||held.KeyD)?1:0)-((held.ArrowLeft||held.KeyA)?1:0),az=((held.ArrowDown||held.KeyS)?1:0)-((held.ArrowUp||held.KeyW)?1:0);if(ax||az)p.rot=Math.atan2(ax,az);
+  if(U.legs)for(const l of U.legs)l.rotation.x=0;if(U.arms){U.arms[0].rotation.x=-.3;U.arms[1].rotation.x=-.3}place(.32);
+  const last=P.length-1;const nx=a.i+a.dir;const txt=nx===last?'Jump to the far ledge':nx===0?'Jump back to the start ledge':'Jump to the next stone';prompt({id:'lava_jump',x:p.x,z:p.z,icon:'🦘',text:txt,tw:'Jump',fn:()=>lavaStep(R.am)});return}
+ if(a.k==='sink'){a.t+=dt;place(.3-a.t*1.1);if(Math.random()<.4)burst(a.x,.2,a.z,'#ffffff',2,1.2);MV.near=null;setPrompt(null);if(a.t>.75)lavaRespawn();return}
+ if(a.k==='ledge'){const L=a.L,Mu=AR.mush;let ax=((held.ArrowRight||held.KeyD)?1:0)-((held.ArrowLeft||held.KeyA)?1:0),az=((held.ArrowDown||held.KeyS)?1:0)-((held.ArrowUp||held.KeyW)?1:0);p.y=Mu.H;
+  if(ax||az){const l=Math.hypot(ax,az);ax/=l;az/=l;const nx=p.x+ax*4*dt,nz=p.z+az*4*dt;p.rot=Math.atan2(ax,az);if(Math.hypot(nx-L.x,nz-L.z)>Mu.R-.35){mushHopDown(L,ax,az);return}p.x=nx;p.z=nz;p.mv=true}
+  place(Mu.H);animWalker(pm,!!(ax||az),R.t);pm.position.y=Mu.H;
+  const g=AR.gems.filter(q=>q.L===L&&!q.taken).sort((x,y)=>Math.hypot(x.x-p.x,x.z_-p.z)-Math.hypot(y.x-p.x,y.z_-p.z))[0];
+  if(g&&Math.hypot(g.x-p.x,g.z_-p.z)<1.5)prompt({id:'ag_'+g.id,x:g.x,z:g.z_,icon:'💎',text:'Collect '+GEM[g.id].n,tw:'Collect',fn:()=>collectAreaGem(g),agem:g});
+  else prompt({id:'mush_down',x:p.x,z:p.z,icon:'⬇️',text:'Hop down',tw:'Hop down',fn:()=>mushHopDown(L)});return}
+ if(a.k==='slide'){a.t+=dt;const u=Math.min(1,a.t/a.dur);const e=u<.5?2*u*u:1-2*(1-u)*(1-u);const C=AR.slideCurve;const c=C.getPointAt(Math.min(.999,e)),t=C.getTangentAt(Math.min(.999,e));p.x=c.x;p.z=c.z;p.y=c.y+.05;p.rot=Math.atan2(t.x,t.z);
+  place(p.y);pm.rotation.z=Math.sin(R.t*7)*.12;if(U.legs)for(const l of U.legs)l.rotation.x=-1.45;if(U.arms){U.arms[0].rotation.x=-2.6;U.arms[1].rotation.x=-2.6}if(Math.random()<.5)burst(p.x,p.y+.1,p.z,'#bff4ff',1,1.2);MV.near=null;setPrompt(null);
+  if(u>=1){R.am=null;p.y=0;pm.rotation.z=0;const q=AW(AR.deep.arrive);p.x=q[0];p.z=q[1];arSnd('splash');AR.slideCD=R.t+2;if(!S.areas.slid){S.areas.slid=1;banner('🛝 Whoosh! The Deep Hollow','Find the deep gems · the lift takes you back up to the Hot Spring');save()}}return}
+ if(a.k==='lift'){a.t+=dt;const Lf=AR.lifts[a.dir==='up'?'down':'up'];const u=Math.min(1,a.t/a.dur);p.x=Lf.x;p.z=Lf.z;const up=a.dir==='up';const y=up?u*5.6:(1-u)*0+u*0;const yy=up?y:Math.max(0,(1-u))*0;
+  Lf.plat.position.y=.06+(up?y:0);place(up?y+.1:0);if(!up){pm.position.y=-u*2.5;Lf.plat.position.y=.06-u*2.5}MV.near=null;setPrompt(null);
+  if(u>=1){Lf.plat.position.y=.06;const dst=AR.lifts[up?'up':'down'];const q=findSafe(dst.x+(up?0:0),dst.z+1.6);R.am=null;p.x=q[0];p.z=q[1];p.y=0;place(0);arSnd('land');toast(up?'⬆️ Back up at the Hot Spring!':'⬇️ Down in the Deep Hollow!')}return}
+ if(a.k==='sit'){a.t+=dt;const u=Math.min(1,a.t/.45);p.x=a.f[0]+(a.seat[0]-a.f[0])*u;p.z=a.f[1]+(a.seat[1]-a.f[1])*u;const [px,pz]=AW(AR.spring.pool);p.rot=Math.atan2(px-p.x,pz-p.z)+Math.PI;p.y=0;
+  place(-.42*u);if(U.legs)for(const l of U.legs)l.rotation.x=-1.3*u;if(U.arms){U.arms[0].rotation.x=-.4;U.arms[1].rotation.x=-.4}if(Math.random()<.25)burst(p.x+rand(-.6,.6),.2,p.z+rand(-.6,.6),'#ffffff',1,.6);
+  if(a.t>2.5&&!a.cozy){a.cozy=true;R.cozyUntil=R.t+120;arSnd('cozy');sparkle(p.x,1.2,p.z,'#ffd0a0',18);const first=!S.areas.sat;S.areas.sat=(S.areas.sat||0)+1;if(first)S.coins+=25;banner('♨️ Ahhh… so cozy!','Your pickaxe swings 25% faster for 2 minutes'+(first?' · +25 🪙 first-soak bonus':''));save()}
+  const ax=held.ArrowRight||held.ArrowLeft||held.ArrowUp||held.ArrowDown||held.KeyW||held.KeyA||held.KeyS||held.KeyD;if(ax&&a.t>.6){springOut();return}
+  prompt({id:'spring_out',x:p.x,z:p.z,icon:'🚶',text:a.cozy?'Climb out (cozy bonus on!)':'Relax… (climb out)',tw:'Climb out',fn:()=>springOut()});return}
+ R.am=null}
+// ---------- per-frame ----------
+function updAreas(dt){if(!AR.built||!R.p||R.scene!=='play')return;const p=R.p;
+ updEcho(dt);
+ for(const s of AR.lava.m){const d=s.userData.dip||0;s.position.y=Math.sin(R.t*1.3+s.position.x)*.03-d;s.userData.dip=d*Math.max(0,1-dt*4)}
+ for(const L of AR.mush.L){if(L.squash!=null){L.squash+=dt;const k=Math.max(0,1-L.squash*2.5);L.capM.scale.set(.95*(1+.25*k),.45*(1-.5*k),.95*(1+.25*k));if(k<=0)L.squash=null}if(!L.arm&&Math.hypot(p.x-L.cap[0],p.z-L.cap[1])>1.4&&!R.am)L.arm=true}
+ for(const m of AR.mush.shrooms)if(m.m.visible&&m.m.userData.cm)m.m.userData.cm.emissiveIntensity=1+Math.sin(R.t*1.5+m.m.userData.ph)*.35;
+ for(const q of AR.gems)if(!q.taken&&q.m.visible&&q.m.userData.sp)q.m.userData.sp.position.y=1.5+Math.sin(R.t*2+q.x)*.15;
+ if(AR.poolM&&AR.poolM.visible&&Math.random()<dt*6){const [px,pz]=AW(AR.spring.pool);burst(px+rand(-3.5,3.5),0,pz+rand(-1.5,1.5),'#ffffff',1,.5)}
+ // zone welcome banners (once per zone, then the normal zone banner)
+ const z=R.zone;if(z>=10&&z<=14&&!S.areas.seen[z]&&!R.ride){S.areas.seen[z]=1;const msg={10:'Shout at the Echo Stone (E) and follow the echo to the hidden room!',11:'Jump across the cooled stepping stones to reach the fire gems!',12:'Step on a bouncy mushroom cap to jump up onto the high ledges!',13:'The lift takes you back up to the Hot Spring',14:'Sit in the warm water for a cozy bonus · step into the slide for a ride!'}[z];setTimeout(()=>{if(R.zone===z)banner(ZONES[z].ic+' '+ZONES[z].name,msg)},1400)}
+ if(R.am||!movableNow())return;
+ // walking onto a bouncy cap / into the slide starts the ride
+ for(const L of AR.mush.L)if(L.arm&&Math.hypot(p.x-L.cap[0],p.z-L.cap[1])<.8){mushBounce(L);return}
+ const [mx,mz]=AW(AR.spring.mouth);if(Math.hypot(p.x-mx,p.z-mz)<.95&&R.t>(AR.slideCD||0))slideStart()}
+function areasInteractables(out,p){if(!AR.built||R.am)return;const near=(x,z,d)=>Math.abs(x-p.x)<(d||16)&&Math.abs(z-p.z)<(d||16);const E=AR.echo;
+ for(const h of ['A','B']){const s=E['st'+h];if(s&&near(s.x,s.z))out.push({id:'echo'+h,x:s.x,z:s.z,r:2.6,icon:'📣',text:'Shout into the cave!',tw:'Shout',shout:1,fn:()=>echoShout(h),pr:1.6})}
+ if(!S.areas.echo&&E.solid&&near(E.solid.x,E.solid.z))out.push({id:'echo_door',x:E.solid.x,z:E.solid.z,r:2.2,icon:'🚪',text:'Echo Door · follow the echo to open it',tw:'Look',fn:()=>toast(E.step>=1?'🚪 Shout at the Echo Stone in Echo Hall 2, then follow the echo here!':'🚪 It is shut tight. Shout in the first Echo Hall and follow the echo!'),pr:.6});
+ const P=lavaPts(),last=P.length-1;if(near(P[0][0],P[0][1]))out.push({id:'lava_jumpE',x:P[0][0],z:P[0][1],r:2.1,icon:'🦘',text:'Jump onto the stepping stones',tw:'Jump',jump:1,fn:()=>lavaJump(0,1,1),pr:1.4});
+ if(near(P[last][0],P[last][1]))out.push({id:'lava_jumpW',x:P[last][0],z:P[last][1],r:2.1,icon:'🦘',text:'Jump back across the stones',tw:'Jump',jump:1,fn:()=>lavaJump(last,last-1,-1),pr:1.4});
+ for(const L of AR.mush.L)if(near(L.x,L.z)&&AR.gems.some(q=>q.L===L&&!q.taken))out.push({id:'mush_high'+L.k,x:L.x,z:L.z,r:AR.mush.R+1.3,icon:'🍄',text:'Too high! Bounce on the glowing mushroom cap',tw:'Bounce',fn:()=>{const q=L.cap;MV.path=findPath?findPath(p.x,p.z,q[0],q[1]):null;toast('🍄 Walk onto the glowing mushroom cap to bounce up!')},pr:.4});
+ const [mx,mz]=AW(AR.spring.mouth);if(near(mx,mz))out.push({id:'slide',x:mx,z:mz,r:2.2,icon:'🛝',text:'Ride the Cave Slide!',tw:'Slide',slide:1,fn:()=>slideStart(),pr:1.5});
+ for(const [k,L] of Object.entries(AR.lifts||{}))if(near(L.x,L.z))out.push({id:'lift_'+k,x:L.x,z:L.z,r:2.2,icon:k==='down'?'⬆️':'⬇️',text:k==='down'?'Ride the lift up to the Hot Spring':'Ride the lift down to the Deep Hollow',tw:'Ride lift',lift:1,fn:()=>liftStart(k==='down'?'up':'down'),pr:1.5});
+ {const s=springNear(p);if(s.d<1.6&&s.d>.6)out.push({id:'spring_sit',x:p.x,z:p.z,r:1,icon:'♨️',text:'Sit in the warm spring',tw:'Sit',sit:1,fn:()=>springSit(),pr:1.3})}
+ for(const q of AR.gems){if(q.taken||q.L||!near(q.x,q.z_,14))continue;out.push({id:'ag_'+q.id,x:q.x,z:q.z_,r:1.9,icon:'💎',text:'Collect '+GEM[q.id].n,tw:'Collect',fn:()=>collectAreaGem(q),pr:1.2,agem:q})}}
+// ---------- map ----------
+function areasDrawMap(cv){if(!AR.built)return;const c=cv.getContext('2d'),s=8;c.textAlign='center';const seen=(i,j)=>SEEN[Math.round(j)*MW+Math.round(i)];
+ const lab=[[80.8,15.2,'📣 Echo Cave','#cfe6ff',[78.4,21.5]],[55,1.6,'🔥 Lava Crossing','#ffd0a0',[60,4.6]],[124.6,37.4,'🍄 Mushroom Forest','#ffd0f4',[121,44.5]],[80.6,35.2,'🛝 Deep Hollow','#bfe0ff',[80.6,37.6]],[85.6,48.6,'♨️ Hot Spring','#fff0d8',[85.6,44.8]]];
+ c.font='bold 11px sans-serif';for(const [i,j,t,col,a] of lab){if(!seen(a[0],a[1]))continue;c.fillStyle='rgba(0,0,0,.55)';c.fillText(t,i*s+5,j*s+5);c.fillStyle=col;c.fillText(t,i*s+4,j*s+4)}
+ c.font='14px sans-serif';const ic=[[AR.echo.door,S.areas&&S.areas.echo?'🔓':'🚪'],[AR.spring.mouth,'🛝'],[AR.deep.lift,'⬆️'],[AR.spring.lift,'⬇️']];for(const [P,t] of ic)if(seen(P[0],P[1]))c.fillText(t,P[0]*s+4,P[1]*s+9);
+ for(const L of AR.mush.L)if(seen(ti(L.x),tj(L.z)))c.fillText('🍄',ti(L.cap[0])*s+4,tj(L.cap[1])*s+9)}
+// ---------- test hooks ----------
+Object.assign(window.CC,{areas:{info:()=>({built:AR.built,tiles:AR.tiles.length,gems:AR.gems.map(q=>({id:q.id,z:q.z,x:q.x,zz:q.z_,y:q.y,taken:q.taken,ledge:q.L?q.L.k:null})),
+  stations:STATIONS.filter(s=>s.area).map(s=>({k:s.k,n:s.n,zone:s.z,x:s.x,z:s.z_,open:!!(S&&S.stations[s.k])})),mode:R.am?R.am.k:null,y:R.p?R.p.y:0,
+  echo:{step:AR.echo.step,heard:AR.echo.heard?AR.echo.heard.h:null,solved:!!(S&&S.areas&&S.areas.echo),doorOff:!!(AR.echo.solid&&AR.echo.solid.off),stA:AR.echo.stA,stB:AR.echo.stB,good:{A:AW(AR.echo.good.A),B:AW(AR.echo.good.B)},room:AW(AR.echo.room)},
+  lava:{pts:lavaPts(),start:AW(AR.lava.start),stone:R.am&&R.am.k==='stone'?R.am.i:null},mush:AR.mush.L.map(L=>({k:L.k,x:L.x,z:L.z,cap:L.cap,arm:L.arm})),
+  spring:{pool:AW(AR.spring.pool),mouth:AW(AR.spring.mouth),lift:AW(AR.spring.lift)},deep:{arrive:AW(AR.deep.arrive),lift:AW(AR.deep.lift)},cozy:Math.max(0,(R.cozyUntil||0)-R.t),swing:typeof swingDur==='function'?swingDur():0,
+  save:S&&S.areas?JSON.parse(JSON.stringify(S.areas)):null,signs:AR.signs.map(s=>AW(s.t))}),
+ sitSpot:()=>{const [px,pz]=AW(AR.spring.pool);for(let a=0;a<64;a++){const t=Math.PI/2+(a%2?1:-1)*Math.ceil(a/2)*.1;for(let d=.9;d<1.5;d+=.05){const x=px+Math.cos(t)*AR.spring.pool[2]*2*d,z=pz+Math.sin(t)*AR.spring.pool[3]*2*d;if(walkable(x,z))return [x,z]}}return null},tiles:()=>AR.tiles.slice(),zones:()=>({...AR.Z}),reset:()=>{R.am=null;if(R.p)R.p.y=0}}});
 // ===== Crystal Clear Caves — phone / touch controls: a big thumb joystick, one big action button, quick Gem Book / Map buttons and a roomy menu sheet.
 // Everything feeds the same key state the keyboard uses, so walking, mining, rescuing, rowing the boat and the cutscene all work with a thumb. Desktop play is unchanged. =====
 const TCH={on:false,forced:/[?&]touch\b/.test(location.search),joy:null,sheet:false,key:'',act:false};
@@ -2140,7 +2434,7 @@ function tcBuild(){const J=$('tcJoy'),A=$('tcAct');
  // touch switches the layout on; a real mouse switches it back off (unless ?touch=1)
  window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen')setTouch(true);else if(e.pointerType==='mouse'&&!TCH.forced&&!matchMedia('(pointer:coarse)').matches)setTouch(false)},true);
  setTouch(touchWanted())}
-function tcLabel(n){if(!n)return ['⛏️','Swing'];const t=(n.text||'').replace(/^[^A-Za-z]+/,'');const w=n.vein?'Mine':n.gate?(n.gate.rubble?'Clear':'Break'):n.person?'Talk':n.lakegem?'Collect':n.id==='boat'?'Hop in':n.id==='boat_out'?'Hop out':/^Pick up/.test(t)?'Pick up':/^Board/.test(t)?'Ride':/^Trade/.test(t)?'Trade':t.split(' ').slice(0,2).join(' ');return [n.icon||'⛏️',w]}
+function tcLabel(n){if(!n)return ['⛏️','Swing'];const t=(n.text||'').replace(/^[^A-Za-z]+/,'');const w=n.tw?n.tw:n.vein?'Mine':n.gate?(n.gate.rubble?'Clear':'Break'):n.person?'Talk':n.lakegem?'Collect':n.id==='boat'?'Hop in':n.id==='boat_out'?'Hop out':/^Pick up/.test(t)?'Pick up':/^Board/.test(t)?'Ride':/^Trade/.test(t)?'Trade':t.split(' ').slice(0,2).join(' ');return [n.icon||'⛏️',w]}
 function updTouch(){if(!TCH.on){return}const xs=R.scene==='play'&&!!UI.open&&!TCH.sheet&&!R.dlg;$('tcX').classList.toggle('hide',!xs);const show=R.scene==='play'&&!UI.open&&!R.dlg&&!R.ride&&!R.crack&&!TCH.sheet&&!(R.fin&&R.fin.on);const tc=$('tc');tc.classList.toggle('hide',!show);if(!show){if(TCH.joy||TCH.act)tcRelease();return}
  const [ic,tx]=tcLabel(MV.near);const key=ic+'|'+tx+'|'+(MV.near?1:0);if(key!==TCH.key){TCH.key=key;$('tcActI').textContent=ic;$('tcActT').textContent=tx;$('tcAct').classList.toggle('hot',!!MV.near)}}
 Object.assign(window.CC,{touch:{on:()=>TCH.on,set:v=>setTouch(!!v),sheet:()=>TCH.sheet,joy:()=>({l:!!held.ArrowLeft,r:!!held.ArrowRight,u:!!held.ArrowUp,d:!!held.ArrowDown}),act:()=>$('tcActT').textContent}});
