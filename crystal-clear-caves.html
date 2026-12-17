@@ -245,6 +245,7 @@ body{background:#07070c}
 #tcSheet .in{background:#fffdf4;border-radius:24px;box-shadow:0 8px 0 rgba(0,0,0,.2),0 0 0 6px #ffd34d;padding:14px;width:min(430px,94vw);max-height:94vh;overflow:auto;color:#1e4a6e;text-align:center}
 #tcSheet h2{margin:2px 0 10px;color:#1aa6c9;font-size:22px}
 #tcSheet .g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-height:520px){#tcSheet .in{padding:8px 12px}#tcSheet h2{margin:0 0 6px;font-size:19px}#tcSheet .g{grid-template-columns:repeat(4,1fr);gap:7px}#tcSheet .g .btn,#tcSheet .g a.btn{min-height:58px;font-size:14px}#tcSheet .row{margin-top:6px}}
 #tcSheet .g .btn,#tcSheet .g a.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:78px;font-size:15px;padding:6px 4px;gap:2px;text-decoration:none;line-height:1.15}
 #tcSheet .g .btn .e{font-size:30px;line-height:1}
 body.touch #nav{display:none!important}body.touch #hint{display:none!important}
@@ -929,7 +930,7 @@ function hitsNeed(tier,gate){return clamp(3-(S.tier-tier),1,3)+(gate?2:0)}
 function swingDur(){return .5/(1+.1*(S.tier-1))*((R.cozyUntil||0)>R.t?.75:1)}// ♨️ the Hot Spring cozy bonus: 25% faster swings for a while
 function mineTarget(it){if(!it)return;const tgt=it.vein||it.gate;if(R.swing)return;R.swing={t:0,dur:swingDur(),tgt:it,hit:false}}
 function swingAir(){if(R.swing)return;R.swing={t:0,dur:swingDur(),tgt:null,hit:false}}
-function doHit(it){const pos=it.vein?{x:it.vein.x,z:it.vein.z}:{x:it.x,z:it.z};const tier=it.vein?it.vein.tier:it.gate.tier;
+function doHit(it){if(it.daily){dailyHit();return}const pos=it.vein?{x:it.vein.x,z:it.vein.z}:{x:it.x,z:it.z};const tier=it.vein?it.vein.tier:it.gate.tier;
  if(S.tier<tier){sfx('no');sparkle(pos.x,1,pos.z,'#ffffff',6);toast('🔒 Needs the '+TIERS[tier].n+'! Upgrade at the Pickaxe Forge.');return}
  sfx('mine');const col=it.vein?it.vein.col:'#d8c8b0';burst(pos.x,1,pos.z,col,10,1.6);
  if(it.vein){const v=it.vein;v.hits++;v.m.userData.rock.position.x=(Math.random()-.5)*.06;if(v.hits>=hitsNeed(v.tier))breakVein(v)}
@@ -1043,12 +1044,12 @@ function camUpdate(dt){const p=R.p;let pos,tgt,fov=50;
  else{const sx=wx(33),sz=wz(52);const a=R.t*.06;pos=[sx+Math.sin(a)*16,11,sz+16+Math.cos(a)*4];tgt=[sx,1,sz-4]}
  const k=R.snapCam?1:Math.min(1,dt*6);R.snapCam=false;for(let i=0;i<3;i++){CAM.pos[i]=lerp(CAM.pos[i],pos[i],k);CAM.tgt[i]=lerp(CAM.tgt[i],tgt[i],k)}CAM.fov=fov;prjSetup()}
 function update(dt){R.t+=dt;if(R.scene==='play'){if(R.ride)updRide(dt);else{updPlayer(dt);updSwing(dt)}}else if(R.pm){animWalker(R.pm,false,R.t)}
- updVeins(dt);updPeople(dt);updAtmos(dt);updX(dt);updExp(dt);netTick();trTick();netUIShow();updIntro(dt);try{updLake(dt);try{updAreas(dt)}catch(e){if(ERR.length<50)ERR.push('areas upd '+e.message)}try{updRing(dt)}catch(e){if(ERR.length<50)ERR.push('ring upd '+e.message)}try{updClimb(dt)}catch(e){if(ERR.length<50)ERR.push('climb upd '+e.message)}try{updOutfit(dt)}catch(e){if(ERR.length<50)ERR.push('outfit upd '+e.message)}try{updZoneMusic(dt);updSounds(dt)}catch(e){if(ERR.length<50)ERR.push('music upd '+e.message)}try{updWeather(dt)}catch(e){if(ERR.length<50)ERR.push('weather upd '+e.message)}updStationSight(dt);updTouch()}catch(e){if(ERR.length<50)ERR.push('lake upd '+e.message)}if(R.scene==='finale')updFinale(dt);
+ updVeins(dt);updPeople(dt);updAtmos(dt);updX(dt);updExp(dt);netTick();trTick();netUIShow();updIntro(dt);try{updLake(dt);try{updAreas(dt)}catch(e){if(ERR.length<50)ERR.push('areas upd '+e.message)}try{updRing(dt)}catch(e){if(ERR.length<50)ERR.push('ring upd '+e.message)}try{updClimb(dt)}catch(e){if(ERR.length<50)ERR.push('climb upd '+e.message)}try{updOutfit(dt)}catch(e){if(ERR.length<50)ERR.push('outfit upd '+e.message)}try{updZoneMusic(dt);updSounds(dt)}catch(e){if(ERR.length<50)ERR.push('music upd '+e.message)}try{updWeather(dt)}catch(e){if(ERR.length<50)ERR.push('weather upd '+e.message)}try{updDaily(dt)}catch(e){if(ERR.length<50)ERR.push('daily upd '+e.message)}try{updPhoto(dt)}catch(e){if(ERR.length<50)ERR.push('photo upd '+e.message)}try{updGear(dt)}catch(e){if(ERR.length<50)ERR.push('gear upd '+e.message)}updStationSight(dt);updTouch()}catch(e){if(ERR.length<50)ERR.push('lake upd '+e.message)}if(R.scene==='finale')updFinale(dt);
  R.floats.forEach(f=>f.t+=dt);R.floats=R.floats.filter(f=>f.t<1.6);if(R.p&&R.scene==='play'){reveal(R.p.x,R.p.z);_svT+=dt;if(_svT>6){_svT=0;save()}}
  camUpdate(dt);UI.hud()}
 function updSwing(dt){const pm=R.pm,U=pm.userData,a=U.arms[1],sw=R.swing;if(R.am&&(R.am.k==='climb'||R.am.k==='cfloat')&&!sw)return;
  if(sw){sw.t+=dt;const f=sw.t/sw.dur;a.rotation.x=f<.45?lerp(-.5,-2.9,f/.45):lerp(-2.9,-.7,Math.min(1,(f-.45)/.25));if(!sw.hit&&f>=.62){sw.hit=true;if(sw.tgt)doHit(sw.tgt);else sfx('whoosh')}
-  if(f>=1){R.swing=null;const n=MV.near;if((held.Space||held.KeyE)&&n&&(n.vein||n.gate)&&movableNow()&&!(n.vein&&n.vein.dep))mineTarget(n)}}
+  if(f>=1){R.swing=null;const n=MV.near;if((held.Space||held.KeyE)&&n&&movableNow()){if((n.vein||n.gate)&&!(n.vein&&n.vein.dep))mineTarget(n);else if(n.id==='daily_vein'&&n.fn)n.fn()}}}
  else{a.rotation.x=lerp(a.rotation.x,R.p&&R.p.mv?-.5+Math.sin(R.t*10)*.2:-.5,Math.min(1,dt*8))}
  U.arms[0].rotation.x=R.p&&R.p.mv?Math.sin(R.t*10)*.6:0;if(U.pickGlow)U.pickGlow.material.opacity=.6+Math.sin(R.t*4)*.25}
 function sanity(){if(UI.open&&$(UI.open)&&$(UI.open).classList.contains('hide'))UI.open=null;const p=R.p;if(p&&![p.x,p.y,p.z].every(isFinite)){p.x=wx(SPOT.spawn[0]);p.z=wz(SPOT.spawn[1]);p.y=0}}
@@ -1072,7 +1073,7 @@ function findPath(sx,sz,gx,gz){if(!MV.nav||MV.nav.key!==navKey())buildNav();cons
  const los=(ax,az,bx,bz)=>{const l=Math.hypot(bx-ax,bz-az),n=Math.ceil(l/.2);for(let i=1;i<=n;i++){const t=i/n;if(!free(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true};
  const out=[];let cx=sx,cz=sz,i=0;while(i<pts.length){let j=Math.min(pts.length-1,i+40);while(j>i&&!los(cx,cz,pts[j][0],pts[j][1]))j--;out.push(pts[j]);cx=pts[j][0];cz=pts[j][1];i=j+1}return out}
 function doInteract(it){if(!it||!it.fn)return;MV.path=null;MV.auto=null;MV.dest=null;try{it.fn()}catch(e){if(ERR.length<50)ERR.push('interact '+it.id+' '+e.message)}}
-function movableNow(){return R.scene==='play'&&!!R.p&&!R.dlg&&!UI.open&&!(R.busy>0)&&!R.ride&&!R.crack}
+function movableNow(){return R.scene==='play'&&!!R.p&&!R.dlg&&!UI.open&&!(R.busy>0)&&!R.ride&&!R.crack&&!(typeof PM!=='undefined'&&PM.on)}
 function gateDist(G_,x,z){let d=1e9;for(const [i,j] of G_.tiles)d=Math.min(d,Math.max(Math.abs(wx(i)-x),Math.abs(wz(j)-z)));return d}
 function interactables(){const out=[];const p=R.p||{x:0,z:0};
  for(const v of VEINS){if(v.dep)continue;if(Math.abs(v.x-p.x)>14||Math.abs(v.z-p.z)>14)continue;const G=v.tier;out.push({id:v.id,x:v.x,z:v.z,r:1.95,icon:'⛏️',text:(S.tier<G?'🔒 Gem Vein · needs '+TIERS[G].n:'Mine Gem Vein'+(S.tier>=G?' ('+(hitsNeed(G)-v.hits)+' hits)':'')),fn:()=>mineTarget(out.find(o=>o.vein===v)||{vein:v}),vein:v,pr:1.2})}
@@ -1083,7 +1084,7 @@ function interactables(){const out=[];const p=R.p||{x:0,z:0};
   out.push({id:'pp_'+o.d.id,x:o.x,z:o.z,r:2,icon:st==='saved'?'🎁':'🙋',text,fn,pr:1.3,person:o})}
  if(p.z>20){W3.kiosks.forEach((K,k)=>out.push({id:'trader_'+k,x:K.position.x,z:K.position.z,r:2.5,icon:TRADERS[k].ic,text:'Trade with '+TRADERS[k].n,fn:()=>{sfx('click');UI.openTrade(k)},pr:1.5}));
   out.push({id:'forge',x:W3.forge.position.x,z:W3.forge.position.z,r:2.7,icon:'🔨',text:'Pickaxe Forge (upgrades)',fn:()=>UI.openTrade('forge'),pr:1.5});out.push({id:'showcase',x:W3.showcase.position.x,z:W3.showcase.position.z,r:2.6,icon:'🏁',text:'Celebration Goals',fn:useShowcase,pr:1.5})}
- try{xInteractables(out,p)}catch(e){}try{xInteractables2(out,p)}catch(e){}try{xInteractablesNet(out)}catch(e){}try{lakeInteractables(out,p)}catch(e){}try{areasInteractables(out,p)}catch(e){}try{ringInteractables(out,p)}catch(e){}try{climbInteractables(out,p)}catch(e){}try{outfitInteractables(out,p)}catch(e){}
+ try{xInteractables(out,p)}catch(e){}try{xInteractables2(out,p)}catch(e){}try{xInteractablesNet(out)}catch(e){}try{lakeInteractables(out,p)}catch(e){}try{areasInteractables(out,p)}catch(e){}try{ringInteractables(out,p)}catch(e){}try{climbInteractables(out,p)}catch(e){}try{outfitInteractables(out,p)}catch(e){}try{dailyInteractables(out,p)}catch(e){}
  return out}
 function nearOK(it,p){if(it.gate)return gateDist(it.gate,p.x,p.z)<=it.r;return Math.hypot(p.x-it.x,p.z-it.z)<=it.r}
 function setPrompt(it){const e=$('prompt');const key=it?it.id+'|'+it.text:'';if(e._k===key)return;e._k=key;if(!it){e.classList.add('hide');return}
@@ -1138,11 +1139,14 @@ const INSTR=`<div class="instr">
  <div>🍄 <b>Glowing Mushroom Forest</b> (east end of Glimmerwood Forest): walk onto a glowing <b>bouncy cap</b> to boing up onto a high ledge. Walk off the edge or press <b>E</b> to hop down.</div>
  <div>♨️ <b>Hot Spring & Cave Slide</b> (north side of Glimmerwood Forest): press <b>E</b> at the edge of the warm pool to <b>sit</b> — after a moment you feel cozy and your pickaxe swings 25% faster for 2 minutes. Step into the 🛝 <b>slide</b> to whoosh down to the <b>Deep Hollow</b>, then ride the lift (<b>E</b>) back up.</div>
  <div>💍 <b>Crystal Ring Dash:</b> in the south-east of <b>Glimmerwood Forest</b>, follow the signpost into the side tunnel. At the glowing <b>START</b> arch press <b>E</b> (phone: <b>Start Dash</b>). Race through the obstacle tunnel, steer around the crystal pillars and zoom through the glowing rings before time runs out — each ring gives a speed boost! Reach the 🏁 finish to open the <b>Bonus Gem Chest</b> with 5 new gems. Run out of time? You just go back to the start, nothing is lost. Race again any time to beat your ⭐ best time for bonus coins. The 🌀 crystal at the end warps you back to the start.</div>
+ <div>🧤🚣 <b>Gear Upgrades:</b> at the <b>Pickaxe Forge</b> in the Trading Center you can also buy <b>Speedy Climbing Gloves</b> (80 🪙, climb every climbing wall twice as fast with glowing sparkly gloves) and <b>Turbo Boat Oars</b> (100 🪙, row the Lantern Lake boat twice as fast with glowing crystal oars and a rainbow sparkle wake). Your gear is saved.</div>
  <div>🧗 <b>Climbing walls:</b> look for rock walls with glowing colorful handholds, crystal rungs or vines and a little 🧗 sign. Stand at the bottom and press <b>E</b> (phone: <b>Climb</b>) to grab on, hold <b>W / ↑</b> (phone stick up) to climb and <b>S / ↓</b> to climb down. At the top you step onto a secret cliff ledge with a surprise and a new gem! Walk back to the front edge to climb down, or press <b>E</b> / <b>Hop down</b> to float safely to the ground. There are 5: in the Quartz Cavern, Glimmerwood Forest, Sapphire Tunnels, Amber Root Mine and beside the Hot Spring.</div>
  <div>🎢 The <b>Cave Slide</b> from the Hot Spring is now a long <b>roller-coaster ride</b> with hills, dips and banked swooping turns, zooming faster on the drops, down to the Deep Hollow.</div>
  <div>📱 On a phone, the big button changes to <b>Shout</b>, <b>Jump</b>, <b>Bounce</b>, <b>Sit</b>, <b>Slide</b>, <b>Ride lift</b>, <b>Hop down</b> or <b>Collect</b> when you are next to those things; the stick picks your jump direction.</div>
  <div>📱 <b>On a phone or tablet:</b> drag the round stick to walk, tap the big ⛏️ button to mine and interact, and tap ☰ for gems, map, trading and the All Games button.</div>
  <div>👕 <b>Outfit Stand</b> (on the grass just east of the Trading Center): press <b>E</b> (phone: <b>Outfits</b>) to buy and wear fun <b>vest colors</b>, <b>hard hats</b>, <b>backpacks</b> and <b>pickaxe sparkle trails</b> with your Gold Coins. Online explorers see your outfit too!</div>
+ <div>✨ <b>Daily Mystery Vein:</b> Once a day, a shimmering rainbow crystal vein hides in one of the caves! Check the <b>Cave Map (M)</b> for today's zone hint — mine it for a bonus rare/unfound gem + coins!</div>
+ <div>📷 <b>Photo Mode & Shared Album:</b> Press <b>P</b> (or click <b>📷</b>) to hide the HUD, orbit & zoom the camera, strike a pose, and snap pictures into your <b>🖼️ Album</b>! Download them or share them live with online explorers in your room.</div>
  <div>🎵 Every cave has its <b>own music</b>, and your footsteps, boat rowing and the slide all have their own sounds. Some caves have cozy <b>weather</b>: starlight snow, steam, fireflies, glowing pollen, embers and lake sparkles.</div>
  <div>💧 <b>Hidden Waterfall Rooms</b> hide behind glowing cracked walls. Break in to find rare veins, geodes and giant glowing mushrooms.</div>
  <div>🌲 Walk east from the Surface Camp to the glowing <b>Glimmerwood Forest</b>: lost explorers, puzzles and forest gems. Mines 7 and 8 are beyond it!</div><div>🏁 <b>The Big Celebration</b> happens when you find all ${NGEM} gems, finish all ${PEOPLE.length} side quests and discover all 7 Hidden Waterfall Rooms. Check your progress in the Gem Book or the 🏁 Goals panel.</div><div>🌐 <b>Online:</b> other explorers can appear in your zone with fun made-up names. There is no chat — only 👋 🎉 ❤️ waves. 🤝 <b>Trade gems:</b> stand next to another explorer and press E (or tap their name). You both pick gems, press Ready, then Confirm. Esc cancels. Gems you trade away stay in your Gem Book.</div>
@@ -1153,7 +1157,7 @@ function openTitle(){R.scene='title';R.dlg=null;R.fin=null;$('dlg').classList.ad
  <div class="row"><button class="btn sm grey" id="tSnd">${MUTED?'🔇':'🔊'} Sound</button> <button class="btn sm grey" id="tStory">🎬 Story</button> ${sv?'<button class="btn sm grey" id="tNew">🆕 New game</button>':''} ${allBtn('tAll','pink sm')}</div><div id="tConfirm" class="row hide"><b>Start over? All your gems will be lost.</b><br><button class="btn orange sm" id="tYes">Yes</button> <button class="btn grey sm" id="tNo">No</button></div>`;
  $('tPlay').onclick=()=>{sfx('click');startPlay()};$('tSnd').onclick=()=>{toggleSnd();openTitle()};$('tStory').onclick=()=>{sfx('click');introReplay()};
  if(sv){$('tNew').onclick=()=>$('tConfirm').classList.remove('hide');$('tYes').onclick=()=>{S=newSave();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}openTitle();introReplay()};$('tNo').onclick=()=>$('tConfirm').classList.add('hide')}}
-function applySave(){xSaveDefaults();try{applyGeodeState()}catch(e){ERR.length<50&&ERR.push('geode save '+e.message)}try{lakeApplySave()}catch(e){ERR.length<50&&ERR.push('lake save '+e.message)}try{areasApplySave()}catch(e){ERR.length<50&&ERR.push('areas save '+e.message)}try{ringApplySave()}catch(e){ERR.length<50&&ERR.push('ring save '+e.message)}try{climbApplySave()}catch(e){ERR.length<50&&ERR.push('climb save '+e.message)}try{outfitApplySave()}catch(e){ERR.length<50&&ERR.push('outfit save '+e.message)}applyGateState();loadSeen();setPickaxe(R.pm,S.tier||1);for(const v of VEINS)respawnVein(v);placePeople();R.offers={};W3.trophy.visible=false}
+function applySave(){xSaveDefaults();try{applyGeodeState()}catch(e){ERR.length<50&&ERR.push('geode save '+e.message)}try{lakeApplySave()}catch(e){ERR.length<50&&ERR.push('lake save '+e.message)}try{areasApplySave()}catch(e){ERR.length<50&&ERR.push('areas save '+e.message)}try{ringApplySave()}catch(e){ERR.length<50&&ERR.push('ring save '+e.message)}try{climbApplySave()}catch(e){ERR.length<50&&ERR.push('climb save '+e.message)}try{outfitApplySave()}catch(e){ERR.length<50&&ERR.push('outfit save '+e.message)}try{dailyApplySave()}catch(e){ERR.length<50&&ERR.push('daily save '+e.message)}try{gearApplySave()}catch(e){ERR.length<50&&ERR.push('gear save '+e.message)}applyGateState();loadSeen();setPickaxe(R.pm,S.tier||1);for(const v of VEINS)respawnVein(v);placePeople();R.offers={};W3.trophy.visible=false}
 function startPlay(){UI.close();R.scene='play';showHud();const sp=S.pos&&walkable(S.pos[0],S.pos[1])?S.pos:[wx(SPOT.spawn[0]),wz(SPOT.spawn[1])];R.p={x:sp[0],z:sp[1],y:0,rot:Math.PI,mv:false};R.pm.visible=true;R.pm.position.set(R.p.x,0,R.p.z);R.pm.rotation.y=Math.PI;R.snapCam=true;MV.movableT=0;MV.hintShown=false;MV.nav=null;
  try{lakeStart()}catch(e){ERR.length<50&&ERR.push('lake start '+e.message)}try{areasStart()}catch(e){ERR.length<50&&ERR.push('areas start '+e.message)}R.zone=zoneAtXZ(R.p.x,R.p.z);S.flags.started=1;save();playTune('mine')}
 UI.dlg=()=>{const d=R.dlg,e=$('dlg');if(!d){e.classList.add('hide');return}const l=d.lines[d.i];e.classList.remove('hide');
@@ -1170,9 +1174,9 @@ UI.openBook=()=>{showOnly('book');const zf=UI.bookZ;const list=GEMS.filter(g=>zf
  <div class="row"><button class="btn grey" id="bkX">✔ Close (Esc)</button></div>`;wire('book','[data-z]',e=>{UI.bookZ=+e.dataset.z;sfx('click');UI.openBook()});$('bkX').onclick=()=>{sfx('click');UI.close()}};
 // ---------- Cave Map / Compass ----------
 UI.openMap=()=>{showOnly('map');const zs=ZONES.map((Z,i)=>{let seen=0;for(let k=0;k<SEEN.length;k++)if(SEEN[k]&&ZM[k]===i){seen=1;break}return seen});
- $('map').innerHTML=`<h2>🗺️ Cave Map & Compass</h2><div class="mapwrap"><canvas id="mapc" width="${MW*8}" height="${MH*8}" style="max-width:100%;height:auto"></canvas><div class="mlegend">${ZONES.map((Z,i)=>i===16?'':`<div style="opacity:${zs[i]?1:.45}">${Z.ic} <b>${zs[i]?esc(Z.name):'??? undiscovered cave'}</b><br><small>${TIERS[Z.tier].ic} ${TIERS[Z.tier].n}+ · 💎 ${GEMS.filter(g=>g.z===i&&S.found[g.id]).length}/${GEMS.filter(g=>g.z===i).length}</small></div>`).join('')}${typeof climbLegend==='function'?climbLegend():''}
- <div><small>🟡 you · 🏪 Trading Center · 🆘 person to rescue · 🎁 waiting for a gem · 🧱 cracked wall (color = pickaxe) · 🚃 minecart station · 🏡 Geode House · 💧 Waterfall Room · 👕 Outfit Stand · 🧗 climbing wall</small></div></div></div><div class="row"><button class="btn grey" id="mpX">✔ Close (Esc)</button></div>`;
- drawMap($('mapc'));try{drawMapX($('mapc'))}catch(e){}try{lakeDrawMap($('mapc'))}catch(e){}try{areasDrawMap($('mapc'))}catch(e){}try{ringDrawMap($('mapc'))}catch(e){}try{climbDrawMap($('mapc'))}catch(e){}try{outfitDrawMap($('mapc'))}catch(e){}$('mpX').onclick=()=>{sfx('click');UI.close()}};
+ $('map').innerHTML=`<h2>🗺️ Cave Map & Compass</h2><div class="mapwrap"><canvas id="mapc" width="${MW*8}" height="${MH*8}" style="max-width:100%;height:auto"></canvas><div class="mlegend">${ZONES.map((Z,i)=>i===16?'':`<div style="opacity:${zs[i]?1:.45}">${Z.ic} <b>${zs[i]?esc(Z.name):'??? undiscovered cave'}</b><br><small>${TIERS[Z.tier].ic} ${TIERS[Z.tier].n}+ · 💎 ${GEMS.filter(g=>g.z===i&&S.found[g.id]).length}/${GEMS.filter(g=>g.z===i).length}</small></div>`).join('')}${typeof dailyMapHtml==='function'?dailyMapHtml():''}${typeof climbLegend==='function'?climbLegend():''}
+ <div><small>🟡 you · 🏪 Trading Center · 🆘 person to rescue · 🎁 waiting for a gem · 🧱 cracked wall (color = pickaxe) · 🚃 minecart station · 🏡 Geode House · 💧 Waterfall Room · 👕 Outfit Stand · 🧗 climbing wall · ✨ Daily Mystery Vein</small></div></div></div><div class="row"><button class="btn grey" id="mpX">✔ Close (Esc)</button></div>`;
+ drawMap($('mapc'));try{drawMapX($('mapc'))}catch(e){}try{lakeDrawMap($('mapc'))}catch(e){}try{areasDrawMap($('mapc'))}catch(e){}try{ringDrawMap($('mapc'))}catch(e){}try{climbDrawMap($('mapc'))}catch(e){}try{outfitDrawMap($('mapc'))}catch(e){}try{dailyDrawMap($('mapc'))}catch(e){}$('mpX').onclick=()=>{sfx('click');UI.close()}};
 function drawMap(cv){const c=cv.getContext('2d'),s=8;c.fillStyle='#0a0a12';c.fillRect(0,0,cv.width,cv.height);const zc=['#6aa84a','#a88a6a','#3a9a6a','#3a6ad0','#a8482a','#a8c8e8','#2a8a5a','#c87a2a','#7a5ad0','#3aa8c8','#7a9ae8','#e8602a','#c86ad8','#3a4ab0','#e8b890','#8a8ae8','#ffe9a0'];
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const k=j*MW+i;if(!SEEN[k])continue;const t=TM[k];if(t===0){c.fillStyle='#2a2a34'}else if(t===TL.WATER)c.fillStyle='#2a8ad8';else if(t===TL.LAVA)c.fillStyle='#ff6a1a';else if(t>=10&&t<20)c.fillStyle=TIER_COL[t-10];else if(t>=20)c.fillStyle='#8a7a6a';else if(t===TL.WOOD)c.fillStyle='#c8a070';else c.fillStyle=zc[Math.max(0,ZM[k])];c.fillRect(i*s,j*s,s,s)}
  c.font='bold 13px sans-serif';c.textAlign='center';const lab=[[33,61,'🏪'],[61,60,'⛏️ Quarry'],[33,32,'Quartz Cavern'],[12,34,'Emerald Grotto'],[11,23,'River'],[60,22,'Sapphire'],[15,7,'Obsidian Chasm'],[35,12,'Crystal Abyss'],[35,2.6,'Diamond Vault'],[95,62,'🌲 Glimmerwood Forest'],[98,32,'Mine 7 · Amber Root'],[118,18,'Mine 8 · Starfall'],[88,3.2,'🛶 Lantern Lake']];
@@ -1182,7 +1186,7 @@ function drawMap(cv){const c=cv.getContext('2d'),s=8;c.fillStyle='#0a0a12';c.fil
  c.fillStyle='#fff';c.font='bold 14px sans-serif';c.fillText('N ▲',cv.width-24,18)}
 // ---------- Trading Center: 4 computer traders + Pickaxe Forge ----------
 UI.openTrade=k=>{if(k!=null)UI.tab=k;const t=UI.tab;showOnly('trade');const tabs=TRADERS.map((T_,i)=>`<button class="btn sm ${t===i?'blue':'grey'}" data-tt="${i}">${T_.ic} ${T_.n}</button>`).join('')+`<button class="btn sm ${t==='forge'?'orange':'grey'}" data-tt="forge">🔨 Pickaxe Forge</button>`;let body='';
- if(t==='forge'){body=`<div class="forge">${TIERS.slice(1).map((D,i)=>{const n=i+1;return `<div class="brow ${n<=S.tier?'own':''}"><span class="bic" style="color:${TIER_COL[n]}">${D.ic}</span><div class="bt"><b>${n}. ${D.n}</b><br><small>${n===1?'Your starting pickaxe':`Mines faster · breaks ${D.n.split(' ')[0]} veins & walls`}</small></div>${n<=S.tier?(n===S.tier?'<span class="ok">✔ In hand</span>':'<span class="ok">✔</span>'):n===S.tier+1?`<button class="btn sm ${S.coins>=D.cost?'green':'grey'}" id="fBuy">${D.cost} 🪙</button>`:`<span class="lock">🔒 ${D.cost} 🪙</span>`}</div>`}).join('')}</div>`}
+ if(t==='forge'){body=`<div class="forge">${TIERS.slice(1).map((D,i)=>{const n=i+1;return `<div class="brow ${n<=S.tier?'own':''}"><span class="bic" style="color:${TIER_COL[n]}">${D.ic}</span><div class="bt"><b>${n}. ${D.n}</b><br><small>${n===1?'Your starting pickaxe':`Mines faster · breaks ${D.n.split(' ')[0]} veins & walls`}</small></div>${n<=S.tier?(n===S.tier?'<span class="ok">✔ In hand</span>':'<span class="ok">✔</span>'):n===S.tier+1?`<button class="btn sm ${S.coins>=D.cost?'green':'grey'}" id="fBuy">${D.cost} 🪙</button>`:`<span class="lock">🔒 ${D.cost} 🪙</span>`}</div>`}).join('')}</div>`+(typeof gearShopHTML==='function'?gearShopHTML():'')}
  else{const T_=TRADERS[t];genOffers(t);const of=R.offers[t];const bag=bagTotal(),exAny=hasExtras();body=`<div class="tdesc">${T_.ic} <b>${T_.n}</b> — ${esc(T_.desc)}. <i>${exAny?'You always keep at least 1 of every gem while you have extras.':bag>0?'No extra gems yet, so you can trade gems you own — they stay discovered in your Gem Book!':'Mine gems to trade them here.'}</i></div>`;
   if(bag<=0)body+=`<div class="empty big">⛏️ <b>Mine a gem first!</b><br>You have no gems to trade yet. Find a glowing gem vein and swing your pickaxe.</div>`;
   if(T_.coins&&S.rainbow>0)body+=`<div class="tcards"><div class="tcard"><div class="side"><span style="font-size:34px">🌈</span><b>1× Rainbow Crystal</b><small>you have ${S.rainbow}</small></div><div class="arr">➜</div><div class="side"><span style="font-size:30px">🪙</span><b>150 coins</b></div><button class="btn sm green" data-rbw="1">Sell 1</button></div></div>`;
@@ -1193,7 +1197,7 @@ UI.openTrade=k=>{if(k!=null)UI.tab=k;const t=UI.tab;showOnly('trade');const tabs
  $('trade').innerHTML=`<h2>🏪 Trading Center · 🪙 ${S.coins} · 💎 ${foundN()}/${NGEM}</h2><div class="row tabs">${tabs}</div>${body}<div class="row"><button class="btn grey" id="trX">✔ Close (Esc)</button></div>`;
  wire('trade','[data-tt]',e=>{const v=e.dataset.tt;UI.tab=v==='forge'?'forge':+v;sfx('click');UI.openTrade()});wire('trade','[data-trade]',e=>{doTrade(UI.tab,+e.dataset.trade);UI.openTrade()});
  wire('trade','[data-rbw]',e=>{if(S.rainbow>0){S.rainbow--;S.coins+=150;sfx('sold');for(const c of ['#ff4a6a','#ffe04a','#4ad8ff','#ff6ad8'])sparkle(R.p.x,1.5,R.p.z,c,8);toast('🌈 Sold a Rainbow Crystal for 150 🪙');save()}else{sfx('no');toast('No Rainbow Crystals left')}UI.openTrade()});wire('trade','[data-sell1]',e=>{sellExtra(e.dataset.sell1,false,true);UI.openTrade()});wire('trade','[data-sell]',e=>{sellExtra(e.dataset.sell);genOffers(UI.tab);UI.openTrade()});wire('trade','[data-sella]',e=>{sellExtra(e.dataset.sella,true);genOffers(UI.tab);UI.openTrade()});
- if($('tSellAll'))$('tSellAll').onclick=()=>{sellAllExtras();genOffers(UI.tab);UI.openTrade()};if($('tRef'))$('tRef').onclick=()=>{sfx('think');genOffers(UI.tab);UI.openTrade()};if($('fBuy'))$('fBuy').onclick=()=>{buyPickaxe();UI.openTrade()};$('trX').onclick=()=>{sfx('click');UI.close()}};
+ if($('tSellAll'))$('tSellAll').onclick=()=>{sellAllExtras();genOffers(UI.tab);UI.openTrade()};if($('tRef'))$('tRef').onclick=()=>{sfx('think');genOffers(UI.tab);UI.openTrade()};if($('fBuy'))$('fBuy').onclick=()=>{buyPickaxe();UI.openTrade()};wire('trade','[data-gearbuy]',e=>{gearBuy(e.dataset.gearbuy);UI.openTrade()});$('trX').onclick=()=>{sfx('click');UI.close()}};
 // ---------- Rescue Log ----------
 UI.openLog=()=>{showOnly('log');$('log').innerHTML=`<h2>📜 Rescue Log · ${PEOPLE.filter(p=>['saved','done'].includes(S.people[p.id])).length}/${PEOPLE.length} rescued · ${PEOPLE.filter(p=>S.people[p.id]==='done').length}/${PEOPLE.length} side quests done</h2>${goalsHTML()}<div class="blist">${PEOPLE.map(d=>{const st=pState(d.id);const z=ZONES[zoneAtXZ(wx(PEOPLE_POS[d.id][0]),wz(PEOPLE_POS[d.id][1]))];
  const s=st==='done'?`✅ Rewarded! (${R2TXT[d.r2.t](d.r2)})`:st==='saved'?`🎁 Waiting at the ${d.forest?'Forest':'Surface'} Camp for: ${questLabel(d,20)} ${questReady(d)?'— <b style="color:#2fc47a">ready to give!</b>':`(${esc(questWhere(d))})`}`:`🆘 ${d.kind==='lost'?'Lost — look for a red flare':'Trapped behind a rockfall'} somewhere in the ${esc(z.short)}`;
@@ -1207,23 +1211,24 @@ UI.endWin=()=>{showOnly('endbox');sfx('fanfare');$('endbox').innerHTML=`<div cla
  <div class="row"><button class="btn big green" id="eKeep">⛏️ Keep mining</button> <button class="btn blue" id="eTitle">🏠 Title</button> ${allBtn('eAll')}</div>`;
  $('eKeep').onclick=()=>{sfx('click');UI.close();R.scene='play';R.fin=null;showHud();placePeople();playTune('mine')};$('eTitle').onclick=()=>{sfx('click');openTitle()}};
 function toggleSnd(){MUTED=!MUTED;if(MUTED){if(AC)try{AC.suspend()}catch(e){}}else{ac();if(AC)try{AC.resume()}catch(e){}}$('bSnd').textContent=MUTED?'🔇':'🔊';if(!MUTED)sfx('click')}
-UI.hud=()=>{if(R.scene!=='play')return;const Z=ZONES[R.zone];const resc=PEOPLE.filter(p=>['saved','done'].includes(S.people[p.id])).length;const h=`<span class="pill money">🪙 ${S.coins}</span><span class="pill" style="color:${TIER_COL[S.tier]}">${TIERS[S.tier].ic} ${TIERS[S.tier].n}</span><span class="pill">💎 ${foundN()}/${NGEM}</span><span class="pill">🆘 ${resc}/${PEOPLE.length}</span><span class="pill wh">${Z.ic} ${Z.short}</span><span class="pill opt" style="color:#8a5ad0">🪨 ${S.geodes} geode${S.geodes===1?'':'s'}</span>${S.rainbow?`<span class="pill opt">🌈 ${S.rainbow}</span>`:''}${HOUSES.some(H=>S.flags[H.flag])?`<span class="pill opt">🏡 ${HOUSES.filter(H=>S.flags[H.flag]).length}/${HOUSES.length}</span>`:''}${goalsPill()}`;
+UI.hud=()=>{if(R.scene!=='play')return;const Z=ZONES[R.zone];const resc=PEOPLE.filter(p=>['saved','done'].includes(S.people[p.id])).length;const h=`<span class="pill money">🪙 ${S.coins}</span><span class="pill" style="color:${TIER_COL[S.tier]}">${TIERS[S.tier].ic} ${TIERS[S.tier].n}</span><span class="pill">💎 ${foundN()}/${NGEM}</span><span class="pill">🆘 ${resc}/${PEOPLE.length}</span><span class="pill wh">${Z.ic} ${Z.short}</span>${typeof dailyHudPill==='function'?dailyHudPill():''}<span class="pill opt" style="color:#8a5ad0">🪨 ${S.geodes} geode${S.geodes===1?'':'s'}</span>${S.rainbow?`<span class="pill opt">🌈 ${S.rainbow}</span>`:''}${HOUSES.some(H=>S.flags[H.flag])?`<span class="pill opt">🏡 ${HOUSES.filter(H=>S.flags[H.flag]).length}/${HOUSES.length}</span>`:''}${goalsPill()}`;
  const tb=$('topbar');if(tb._h!==h){tb._h=h;tb.innerHTML=h}}
 const LBL={};
 function lbl(key,html,cls,x,y,z,maxD){let e=LBL[key];if(!e){e=document.createElement('div');e.className='lbl';$('labels').appendChild(e);LBL[key]=e}const p=project(x,y,z);
  if(!p||p.d>(maxD||30)||p.x<-60||p.x>CAM.W+60||p.y<-60||p.y>CAM.H+60){e.style.display='none';return}if(e._h!==html+cls){e._h=html+cls;e.innerHTML=`<span class="${cls}">${html}</span>`}e.style.display='block';e.style.left=p.x+'px';e.style.top=p.y+'px';e._u=1}
-function updLabels(){for(const k in LBL)LBL[k]._u=0;const p=R.p;
+function updLabels(){if(typeof PM!=='undefined'&&PM.on)return;for(const k in LBL)LBL[k]._u=0;const p=R.p;
  if(R.scene==='play'&&p){for(const G_ of GATES){if(!G_.m.visible)continue;const d=Math.hypot(G_.x-p.x,G_.z-p.z);if(G_.vine){if(d<12)lbl('g'+G_.id,'🌿 Enchanted vines · solve the nearby puzzle','tag',G_.x,3.4,G_.z,26);continue}if(d<12)lbl('g'+G_.id,(G_.rubble?'🪨 Rockfall':G_.room?'💧 Glowing cracked wall':G_.secret?'🧱 Cracked wall (secret?)':'🧱 Cracked wall')+' · '+TIERS[G_.tier].ic+' '+TIERS[G_.tier].n,S.tier>=G_.tier?'tag st':'tag bad',G_.x,3.1,G_.z,26)}
   for(const o of R.people){const st=pState(o.d.id);const d=Math.hypot(o.x-p.x,o.z-p.z);if(d>15)continue;
    lbl('p'+o.d.id,st==='trapped'?'🆘 Help! I\'m trapped!':st==='lost'?'🆘 Over here! I\'m lost!':st==='saved'?`🎁 ${esc(o.d.n.split(' ')[0])} wants: ${questLabel(o.d,16)}`:'😊 '+esc(o.d.n.split(' ')[0]),st==='saved'?'tag gold':st==='done'?'tag':'tag bad',o.x,2.3,o.z,30)}
   if(p.z>20){W3.kiosks.forEach((K,k)=>lbl('k'+k,TRADERS[k].ic+' '+TRADERS[k].n,'tag npc',K.position.x,3.3,K.position.z,26));lbl('forge','🔨 Pickaxe Forge','tag npc',W3.forge.position.x,3.3,W3.forge.position.z,26);lbl('show','🏁 Celebration Goals '+goalsShort(),'tag gold',W3.showcase.position.x,2.4,W3.showcase.position.z,24);lbl('camp','🏕️ Surface Camp','tag st',wx(SPOT.camp[0]),2,wz(SPOT.camp[1]),30)}
   const n=MV.near;if(n&&n.vein&&!n.vein.dep&&n.vein.hits>0){const v=n.vein;const need=hitsNeed(v.tier);lbl('vh',`<span class="meter2"><i style="width:${v.hits/need*100}%"></i></span>`,'tag',v.x,1.9,v.z,30)}
   if(n&&n.gate&&n.gate.hits>0){const G_=n.gate;lbl('gh',`<span class="meter2"><i style="width:${G_.hits/hitsNeed(G_.tier,true)*100}%"></i></span>`,'tag',G_.x,2.4,G_.z,30)}}
- try{netLabels()}catch(e){}R.floats.forEach((f,i)=>{if(f.t<0)return;lbl('f'+i,f.txt,'flt',f.x,f.y+f.t*1.4,f.z,80)});for(const k in LBL)if(!LBL[k]._u)LBL[k].style.display='none'}
+ try{dailyLabels()}catch(e){}try{netLabels()}catch(e){}R.floats.forEach((f,i)=>{if(f.t<0)return;lbl('f'+i,f.txt,'flt',f.x,f.y+f.t*1.4,f.z,80)});for(const k in LBL)if(!LBL[k]._u)LBL[k].style.display='none'}
 function openTradeKey(){if(R.scene!=='play')return;if(atTC()){sfx('click');UI.tab=(UI.tab==='forge')?0:UI.tab;UI.openTrade()}else toast('🏪 Walk to the Trading Center at the Surface Camp, then press T (or walk up to a computer trader).')}
 function menuKeys(){
  if(R.scene==='intro'){if(tap('Escape','Enter','Space','NumpadEnter')){used('Escape','Enter','Space','NumpadEnter');introEnd(true)}return}
  if(R.dlg){if(tap('KeyE','Enter','Space','NumpadEnter')){used('KeyE','Enter','Space','NumpadEnter');dlgNext()}else if(tap('Escape')){used('Escape');dlgSkip()}return}
+ if(typeof photoMenuKeys==='function'&&photoMenuKeys())return;
  if(tap('Escape')){used('Escape');if(UI.open==='endbox')$('eKeep').click();else if(UI.open&&UI.open!=='title'){sfx('click');if(R.scene==='title')openTitle();else UI.close()}}
  if(UI.open==='title'&&tap('Enter')){used('Enter');$('tPlay').click()}
  if(UI.open==='reward'&&tap('Enter','Space','KeyE')){used('Enter','Space','KeyE');UI.close()}
@@ -1239,7 +1244,7 @@ function buildScenes(){initGeo();const w=new T.Scene();W3.world=w;w.background=n
  buildPeople();
  W3.trophy=new T.Group();W3.trophy.visible=false;// old trophy ending removed (new celebration finale in i_expand.js)
  try{R.pm=miner3D()}catch(e){ERR.push('miner '+e.message);R.pm=person3D({suit:'#2a4a7a'});R.pm.userData.pick=new T.Group();R.pm.userData.arms[1].add(R.pm.userData.pick);R.pm.userData.lampAnchor=new T.Object3D();R.pm.userData.lampAim=new T.Object3D();R.pm.add(R.pm.userData.lampAnchor,R.pm.userData.lampAim)}
- R.pm.visible=false;w.add(R.pm);try{outfitBuild()}catch(e){ERR.push('outfit '+e.message+' '+(e.stack||'').split('\n')[1])}try{weatherBuild()}catch(e){ERR.push('weather '+e.message)}
+ R.pm.visible=false;w.add(R.pm);try{outfitBuild()}catch(e){ERR.push('outfit '+e.message+' '+(e.stack||'').split('\n')[1])}try{weatherBuild()}catch(e){ERR.push('weather '+e.message)}try{dailyBuild()}catch(e){ERR.push('daily '+e.message)}try{photoBuild()}catch(e){ERR.push('photo '+e.message)}try{gearBuild()}catch(e){ERR.push('gear '+e.message+' '+(e.stack||'').split('\n')[1])}
  const NP=900;const pm=new T.InstancedMesh(new T.OctahedronGeometry(1,0),new T.MeshBasicMaterial({color:'#ffffff'}),NP);pm.instanceMatrix.setUsage(T.DynamicDrawUsage);pm.instanceColor=new T.InstancedBufferAttribute(new Float32Array(NP*3).fill(1),3);pm.frustumCulled=false;W3.parts={m:pm,p:[]};w.add(pm)}
 function render3D(dt){const P_=W3.parts,mm=new T.Matrix4(),q4=new T.Quaternion(),e3=new T.Euler(),v3=new T.Vector3(),s3=new T.Vector3();P_.p=P_.p.filter(q=>q.t<1.8);if(P_.p.length>P_.m.count)P_.p.splice(0,P_.p.length-P_.m.count);
  for(let i=0;i<P_.m.count;i++){const q=P_.p[i];if(q){q.t+=dt;q.vy-=7*(q.g==null?1:q.g)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(q.y<.05&&q.g>0){q.y=.05;q.vy*=-.3;q.vx*=.7;q.vz*=.7}const s=q.s*(1-q.t/1.8);e3.set(q.t*5+i,q.t*3,0);q4.setFromEuler(e3);mm.compose(v3.set(q.x,q.y,q.z),q4,s3.set(s,s*1.4,s));P_.m.setColorAt(i,q.c)}else mm.makeScale(0,0,0);P_.m.setMatrixAt(i,mm)}
@@ -1757,7 +1762,7 @@ function netScan(){if(!NET.peer||NET.slot<0||NET.peer.disconnected)return;const 
   try{nlog('connect '+id);const c=NET.peer.connect(id,{serialization:'json'});if(c){NET.pending[id]={c,t:now};netSetup(c)}}catch(e){}}}
 // ---------- data ----------
 function netMsg(){const p=R.p||{x:0,z:0,rot:0};return {v:1,x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+(p.rot||0).toFixed(2),a:netArea(),t:S.tier|0,m:R.p&&R.p.mv?1:0,e:NET.emo,es:NET.es,to:NET.trOff?1:0,s:R.swing?1:0,n:NET.nick,o:(typeof outfitNetCode==='function'?outfitNetCode():undefined)}}
-function netRecv(id,d){if(!d||typeof d!=='object'||d.v!==1)return;if(typeof d.tr==='string'){try{trRecv(id,d)}catch(e){}return}const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):null;
+function netRecv(id,d){if(!d||typeof d!=='object'||d.v!==1)return;if(typeof d.tr==='string'){try{trRecv(id,d)}catch(e){}return}if(d.t==='photo'){try{photoNetRecv(id,d)}catch(e){}return}const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):null;
  const x=num(d.x,-OX*TS,(MW-OX)*TS),z=num(d.z,-OZ*TS,(MH-OZ)*TS),r=num(d.r,-50,50);if(x==null||z==null)return;
  const a=typeof d.a==='string'&&/^(x|tc|[0-8])$/.test(d.a)?d.a:'x';if(!validNick(d.n))return;
  let A=NET.av[id];if(!A){A=netMakeAv(id,d.n);if(!A)return}
@@ -2106,7 +2111,7 @@ function boatClick(sx,sy){const b=R.boat;const g=groundPoint(sx,sy,0);if(!g)retu
 function updBoat(dt){const b=R.boat,p=R.p,pm=R.pm,U=pm.userData;const can=movableNow();let ax=0,az=0;
  if(can){const k=held;ax=((k.ArrowRight||k.KeyD)?1:0)-((k.ArrowLeft||k.KeyA)?1:0);az=((k.ArrowDown||k.KeyS)?1:0)-((k.ArrowUp||k.KeyW)?1:0);if(ax||az)b.tgt=null}else b.tgt=null;
  const manual=!!(ax||az);if(!manual&&b.tgt){const dx=b.tgt.x-b.x,dz=b.tgt.z-b.z,d=Math.hypot(dx,dz);if(d<.35)b.tgt=null;else{const s=Math.min(1,d/1.8);ax=dx/d*s;az=dz/d*s}}
- const l=Math.hypot(ax,az);const MAXV=3.6;let tvx=0,tvz=0;if(l>.02){const n=Math.min(1,l);tvx=ax/l*MAXV*n;tvz=az/l*MAXV*n}
+ const l=Math.hypot(ax,az);const MAXV=3.6*(typeof gearHas==='function'&&gearHas('oars')?2:1);let tvx=0,tvz=0;if(l>.02){const n=Math.min(1,l);tvx=ax/l*MAXV*n;tvz=az/l*MAXV*n}
  const near=nearMoor(b,1.5);if(!l&&near){const m=lakeMoor(near);tvx=(m[0]-b.x)*1.6;tvz=(m[1]-b.z)*1.6}// gentle pull into the berth
  const kk=Math.min(1,dt*(l>.02?3.2:2.2));b.vx+=(tvx-b.vx)*kk;b.vz+=(tvz-b.vz)*kk;
  const sx=b.x,sz=b.z;let left=Math.hypot(b.vx,b.vz)*dt;const sv=Math.hypot(b.vx,b.vz)||1;const dx=b.vx/sv,dz=b.vz/sv;
@@ -2719,7 +2724,7 @@ function clPrompt(it){const can=movableNow();MV.near=can?it:null;setPrompt(can?i
 function updClimbAM(dt,a){const p=R.p,pm=R.pm,U=pm.userData;const can=movableNow();const W=a.w;const place=y=>{pm.position.set(p.x,y,p.z);pm.rotation.y=p.rot||0};
  const up=!!(held.ArrowUp||held.KeyW),down=!!(held.ArrowDown||held.KeyS);
  if(a.k==='climb'){p.x=W.x0;p.z=W.fz+.42;p.rot=Math.PI;if(!can){place(a.y);MV.near=null;setPrompt(null);return}
-  let dir=0;if(up)dir=1;else if(down)dir=-1;const sp=1.9;const ny=Math.max(0,Math.min(CL.H,a.y+dir*sp*dt));if(dir){a.acc+=Math.abs(ny-a.y);if(a.acc>.45){a.acc=0;clSnd('grab',Math.round(ny*2));if(Math.random()<.5)burst(p.x,ny+1,p.z+.1,W.hold[0],3,1)}}a.y=ny;p.y=ny;
+  let dir=0;if(up)dir=1;else if(down)dir=-1;const sp=1.9*(typeof gearHas==='function'&&gearHas('gloves')?2:1);const ny=Math.max(0,Math.min(CL.H,a.y+dir*sp*dt));if(dir){a.acc+=Math.abs(ny-a.y);if(a.acc>.45){a.acc=0;if(typeof gearHas==='function'&&gearHas('gloves')){gearSnd('climb',Math.round(ny*3));gearClimbSpark(W,ny)}else clSnd('grab',Math.round(ny*2));if(Math.random()<.5)burst(p.x,ny+1,p.z+.1,W.hold[0],3,1)}}a.y=ny;p.y=ny;
   const ph=a.y*4.2;if(U.arms){U.arms[0].rotation.x=-2.7+Math.sin(ph)*.45;U.arms[1].rotation.x=-2.7-Math.sin(ph)*.45}if(U.legs){U.legs[0].rotation.x=-.5+Math.sin(ph)*.5;U.legs[1].rotation.x=-.5-Math.sin(ph)*.5}place(a.y);
   if(a.y>=CL.H-1e-3&&dir>0){climbTop(W);return}
   if(a.y<=0&&dir<0){R.am=null;p.y=0;p.x=W.base[0];p.z=W.base[1]+.1;p.rot=0;clSnd('land');pm.position.set(p.x,0,p.z);return}
@@ -3038,6 +3043,802 @@ function updWeather(dt){if(!WX.pts)return;const c0=wxCenter();const z=R.ride&&R.
  WX.pts.geometry.attributes.position.needsUpdate=true;WX.pts.geometry.attributes.color.needsUpdate=true}
 Object.assign(window.CC,{weather:{state:()=>({cur:WX.cur,name:WX.cur?WX_CFG[WX.cur].n:null,op:+WX.op.toFixed(2),visible:WX.pts?WX.pts.visible:false,n:WX.N,frames:WX.frames,zones:Object.keys(WX_CFG),
  inView:WX.pts&&WX.cur&&R.p?(()=>{let q=0;for(let k=0;k<WX.N;k++)if(Math.hypot(WX.pos[k*3]-R.p.x,WX.pos[k*3+2]-R.p.z)<WX.R*1.5)q++;return q})():0})}});
+// ===== Crystal Clear Caves — 🧤 Speedy Climbing Gloves + 🚣 Turbo Boat Oars (gear upgrades bought with coins at the Pickaxe Forge) =====
+// Saves: S.gear = {gloves:0|1, oars:0|1}. Old saves simply have no S.gear, so both start unowned.
+const GEAR_DEF=[{id:'gloves',ic:'🧤',n:'Speedy Climbing Gloves',cost:80,desc:'Climb all 5 climbing walls twice as fast, up and down, with glowing gloves and sparkly hands!'},
+ {id:'oars',ic:'🚣',n:'Turbo Boat Oars',cost:100,desc:'Row the Lantern Lake boat twice as fast with glowing crystal oars and a rainbow sparkle wake!'}];
+const GG={built:false,gloves:[],sparks:0,oarsOn:null,wake:0,snd:0,rip:[],rcol:0};
+const gearS=()=>{if(!S.gear||typeof S.gear!=='object')S.gear={};const g=S.gear;g.gloves=g.gloves?1:0;g.oars=g.oars?1:0;return g};
+const gearHas=id=>!!(S&&S.gear&&S.gear[id]);
+function gearBuild(){if(!R.pm)return;const U=R.pm.userData;
+ if(U.arms&&U.arms.length>=2)for(const a of U.arms){const gl=new T.Group();gl.position.set(0,-.42,0);a.add(gl);
+  mk('sph',glowMat('#ff6ad8',1.1),.105,.1,.105,0,0,0,gl,true);mk('cyl',glowMat('#7ae8ff',.9),.085,.07,.085,0,.08,0,gl,true);for(let k=0;k<3;k++)mk('dod',glowMat(['#ffe04a','#7affc8','#ff9a3a'][k],1.6),.028,.028,.028,(k-1)*.055,-.02,.09,gl,true);
+  gl.visible=false;GG.gloves.push(gl)}
+ // turbo oars + bow orbs on the boat (hidden until owned)
+ if(typeof LAKE!=='undefined'&&LAKE.boat){const B=LAKE.boat;const T_=new T.Group();B.add(T_);GG.turbo=T_;T_.visible=false;
+  for(const o of B.userData.oars||[]){const sd=o.position.x<0?-1:1;const shaft=mk('cyl',glowMat('#5ae8ff',1.2),.034,1.9,.034,sd*.55,0,0,o,true);shaft.rotation.z=Math.PI/2;
+   mk('box',glowMat('#ff7ad8',1.3),.36,.05,.22,sd*1.5,0,0,o,true);mk('dod',glowMat('#ffe04a',2),.07,.07,.07,sd*1.68,.02,0,o,true);const orb=mk('sph',glowMat('#9afff0',2.2),.06,.06,.06,sd*.62,.07,0,o,true);T_.userData.orbs=(T_.userData.orbs||[]).concat([orb])}
+  for(const sd of [-1,1]){const o=mk('sph',glowMat(sd<0?'#7affea':'#ff9ad8',2.2),.1,.1,.1,sd*.22,.62,1.42,B,true);(T_.userData.bow=T_.userData.bow||[]).push(o);o.visible=false}
+  GG.bow=T_.userData.bow;
+  const cols=['#ff5a7a','#ffa03a','#ffe04a','#5aff8a','#4ad8ff','#8a6aff','#ff6ad8'];const par=B.parent||W3.world;
+  for(let k=0;k<18;k++){const r=mk('thin',new T.MeshBasicMaterial({color:cols[k%7],transparent:true,opacity:.6,depthWrite:false,blending:T.AdditiveBlending}),1,1,1,0,-.12,0,par,true);r.rotation.x=Math.PI/2;r.visible=false;r.userData.t=9;GG.rip.push(r)}}
+ GG.built=true;gearApply()}
+function gearApply(){const on=gearHas('gloves');for(const gl of GG.gloves)gl.visible=on;const to=gearHas('oars');if(GG.turbo)GG.turbo.visible=to;if(GG.bow)for(const o of GG.bow)o.visible=to;
+ if(!to)for(const r of GG.rip){r.visible=false;r.userData.t=9}}
+function gearApplySave(){if(!S)return;gearS();gearApply()}
+function gearBuy(id){const D=GEAR_DEF.find(q=>q.id===id);if(!D)return false;const g=gearS();if(g[id]){toast(D.ic+' You already have the '+D.n+'!');return false}
+ if(S.coins<D.cost){sfx('no');toast('🪙 The '+D.n+' cost '+D.cost+' coins. You need '+(D.cost-S.coins)+' more. Mine some veins!');return false}
+ S.coins-=D.cost;g[id]=1;gearApply();sfx('buy');gearSnd('buy');if(R.p){sparkle(R.p.x,1.5,R.p.z,'#7ae8ff',20);sparkle(R.p.x,1.2,R.p.z,'#ff9ad8',14)}
+ banner(D.ic+' '+D.n+'!','Bought for '+D.cost+' 🪙 · '+D.desc);save();return true}
+function gearShopHTML(){const g=gearS();return `<div class="gearshop"><h3 style="margin:10px 0 4px">✨ Gear Upgrades</h3><div class="forge">${GEAR_DEF.map(D=>{const own=!!g[D.id];
+ return `<div class="brow ${own?'own':''}" data-gear="${D.id}"><span class="bic">${D.ic}</span><div class="bt"><b>${D.n}</b><br><small>${esc(D.desc)}</small></div>${own?`<span class="ok" data-gearown="${D.id}">✔ Yours</span>`:`<button class="btn sm ${S.coins>=D.cost?'green':'grey'}" data-gearbuy="${D.id}">${D.cost} 🪙</button>`}</div>`}).join('')}</div></div>`}
+function gearSnd(kind,n){const a=ac();if(!a)return;try{const t=a.currentTime;if(kind==='climb'){const f=[1568,1760,2093,2349][(n||0)%4];osc(SFXG,'sine',f,t,.16,.035);osc(SFXG,'triangle',f*1.5,t+.02,.1,.018)}
+ else if(kind==='row'){nz(SFXG,t,.22,.045,'bandpass',1100+Math.random()*600,1.1);nz(SFXG,t,.3,.02,'highpass',3500);osc(SFXG,'sine',520,t,.18,.025,{to:1040});osc(SFXG,'triangle',784,t+.08,.14,.02)}
+ else if(kind==='buy'){[784,988,1175,1568].forEach((f,k)=>osc(SFXG,'sine',f,t+k*.07,.3,.04))}}catch(e){}}
+// ---------- climbing gloves: sparks + snappier chimes ----------
+function gearClimbSpark(W,y){if(!gearHas('gloves')||!R.pm)return;const U=R.pm.userData;for(const a of U.arms||[]){const wp=new T.Vector3();a.localToWorld(wp.set(0,-.42,0));const c=['#ff6ad8','#7ae8ff','#ffe04a','#7affc8'][GG.sparks++%4];
+  burst(wp.x,wp.y,wp.z,c,4,1.1);sparkle(wp.x,wp.y+.1,wp.z,'#ffffff',2)}GG.sparks++;}
+// ---------- turbo oars: rainbow wake ----------
+function gearBoatWake(b,dt){if(!GG.built||!GG.rip.length)return;const on=gearHas('oars');
+ if(on&&b.on&&(b.sp||0)>.6){GG.wake-=dt;if(GG.wake<=0){GG.wake=.11;const r=GG.rip.find(q=>q.userData.t>=1);if(r){r.userData.t=0;r.userData.c=GG.rcol++;const cols=['#ff5a7a','#ffa03a','#ffe04a','#5aff8a','#4ad8ff','#8a6aff','#ff6ad8'];r.material.color.set(cols[r.userData.c%7]);
+    const sd=(r.userData.c%2?1:-1)*.7;r.position.set(b.x-Math.sin(b.rot)*1.3+Math.cos(b.rot)*sd,-.11,b.z-Math.cos(b.rot)*1.3-Math.sin(b.rot)*sd);r.visible=true}
+   if(Math.random()<.7)burst(b.x-Math.sin(b.rot)*1.4,.08,b.z-Math.cos(b.rot)*1.4,['#ffd34d','#7ae8ff','#ff9ad8','#7affc8'][(Math.random()*4)|0],2,.7)}
+  GG.snd-=dt;if(GG.snd<=0){GG.snd=.42;gearSnd('row')}}
+ for(const r of GG.rip){if(r.userData.t<1){r.userData.t+=dt*.8;const s=.4+r.userData.t*2.2;r.scale.set(s,s,s);r.material.opacity=.65*(1-r.userData.t);if(r.userData.t>=1)r.visible=false}}}
+function updGear(dt){if(!GG.built)return;if(GG.turbo&&GG.turbo.visible&&GG.turbo.userData.orbs)for(const o of GG.turbo.userData.orbs)o.material.emissiveIntensity=1.6+Math.sin(R.t*6)*.6;
+ if(GG.bow)for(const o of GG.bow)if(o.visible)o.material.emissiveIntensity=1.8+Math.sin(R.t*5)*.5;
+ if(gearHas('gloves'))for(const gl of GG.gloves)gl.children.forEach((c,k)=>{if(c.material&&c.material.emissiveIntensity!==undefined)c.material.emissiveIntensity=(k===0?1:.9)+Math.sin(R.t*7+k)*.35});
+ if(R.boat)gearBoatWake(R.boat,dt)}
+Object.assign(window.CC,{gear:{info:()=>({built:GG.built,save:S&&S.gear?JSON.parse(JSON.stringify(gearS())):null,glovesVis:GG.gloves.map(g=>g.visible),turboVis:GG.turbo?GG.turbo.visible:null,
+  ripples:GG.rip.filter(r=>r.visible).length,sparks:GG.sparks,costs:Object.fromEntries(GEAR_DEF.map(d=>[d.id,d.cost]))}),buy:id=>gearBuy(id)}});
+// ===== Crystal Clear Caves — Daily Mystery Vein =====
+// One special rainbow crystal vein spawns each local calendar day (deterministic from YYYY-MM-DD)
+// in a reachable, open cave spot. Mining it grants an unfound/rare gem + bonus coins and marks today claimed.
+const DAILY_ZONES=[1,2,3,4,5,6,7,8,10,12,14];
+const DAILY={built:false,date:'',zone:1,x:0,z:0,hits:0,need:3,m:null,spT:0,dateOv:null,cands:null};
+
+function dailyDateStr(){
+ if(DAILY.dateOv)return DAILY.dateOv;
+ const d=new Date();
+ const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dy=String(d.getDate()).padStart(2,'0');
+ return y+'-'+m+'-'+dy;
+}
+function dailyS(){
+ if(!S.daily||typeof S.daily!=='object')S.daily={last:'',total:0};
+ if(typeof S.daily.last!=='string')S.daily.last='';
+ if(typeof S.daily.total!=='number'||!isFinite(S.daily.total))S.daily.total=0;
+ return S.daily;
+}
+function dailyClaimed(){return dailyS().last===dailyDateStr()}
+
+// Find valid open, reachable candidate spots in each eligible cave zone (largest connected walkable component)
+function dailyScanSpots(){
+ if(DAILY.cands)return DAILY.cands;
+ const out={};
+ const blocked=(x,z)=>{
+  if(!walkable(x,z,.55))return true;
+  if(typeof nearSpecial==='function'&&nearSpecial(x,z,3.2))return true;
+  for(const v of VEINS)if(Math.hypot(x-v.x,z-v.z)<3.2)return true;
+  for(const G_ of GATES)if(Math.hypot(x-G_.x,z-G_.z)<4.0)return true;
+  for(const o of R.people)if(Math.hypot(x-o.x,z-o.z)<3.5)return true;
+  if(typeof STATIONS!=='undefined')for(const s of STATIONS)if(Math.hypot(x-s.x,z-(s.z_!=null?s.z_:s.z))<4.5)return true;
+  if(typeof GEODES!=='undefined')for(const g of GEODES)if(Math.hypot(x-g.x,z-g.z)<2.8)return true;
+  if(typeof HOUSES!=='undefined')for(const h of HOUSES)if(Math.hypot(x-h.x,z-h.z)<5.5)return true;
+  if(typeof OF!=='undefined'&&OF.built&&Math.hypot(x-OF.x,z-OF.z)<4.5)return true;
+  // Require at least 4 nearby standable directions so it never blocks a narrow path
+  let okN=0;for(let k=0;k<8;k++){const a=k/8*Math.PI*2;if(walkable(x+Math.cos(a)*1.15,z+Math.sin(a)*1.15))okN++}
+  return okN<5;
+ };
+ for(const z of DAILY_ZONES){
+  // Collect open walkable tiles in zone z and keep the largest connected component
+  const open=new Set();
+  for(let j=2;j<MH-2;j++)for(let i=2;i<MW-2;i++){
+   const k=j*MW+i;if(ZM[k]!==z)continue;
+   const t=TM[k];if(t===TL.FLOOR||t===TL.GRASS||t===TL.GRAVEL)open.add(k);
+  }
+  const seen=new Set();let bestComp=[];
+  for(const start of open){
+   if(seen.has(start))continue;
+   const q=[start],comp=[];seen.add(start);
+   for(let qi=0;qi<q.length;qi++){
+    const cur=q[qi];comp.push(cur);
+    const ci=cur%MW,cj=(cur/MW)|0;
+    for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+     const nk=(cj+dj)*MW+(ci+di);
+     if(open.has(nk)&&!seen.has(nk)){seen.add(nk);q.push(nk)}
+    }
+   }
+   if(comp.length>bestComp.length)bestComp=comp;
+  }
+  const list=[];
+  for(const k of bestComp){
+   const i=k%MW,j=(k/MW)|0;
+   if(!freeAround(i,j,7))continue;
+   const x=wx(i),zz=wz(j);
+   if(blocked(x,zz))continue;
+   list.push([x,zz]);
+  }
+  if(list.length)out[z]=list;
+ }
+ DAILY.cands=out;
+ return out;
+}
+
+function dailyPick(dateStr){
+ const cands=dailyScanSpots();
+ const avail=DAILY_ZONES.filter(z=>cands[z]&&cands[z].length>0);
+ if(!avail.length)return {zone:1,x:wx(33),z:wz(32)};
+ const h=hash('ccc-daily-vein-v1:'+dateStr);
+ const r=rng(h);
+ const z=avail[Math.floor(r()*avail.length)];
+ const list=cands[z];
+ const spot=list[Math.floor(r()*list.length)];
+ return {zone:z,x:spot[0],z:spot[1]};
+}
+
+function dailyMesh(){
+ const g=new T.Group();
+ const base=new T.Group();g.add(base);
+ // Dark shimmering quartz base rocks
+ const rm=new T.MeshStandardMaterial({color:'#362c48',roughness:.55,metalness:.25,emissive:'#2a1844',emissiveIntensity:.35});
+ for(let k=0;k<5;k++){
+  const a=k/5*Math.PI*2;const s=.42+(k%2)*.14;
+  const b=mk('dod',rm,s,s*.7,s,Math.cos(a)*.32,s*.35,Math.sin(a)*.32,base);
+  b.rotation.set(k*.7,k*1.1,k*.4);
+ }
+ // 7 prismatic rainbow crystal spires
+ const cr=new T.Group();g.add(cr);
+ const cols=['#ff5a8a','#ff9a3a','#ffe04a','#4ae88a','#4ac8ff','#7a7aff','#e06aff'];
+ const mats=[];
+ for(let k=0;k<7;k++){
+  const a=k/7*Math.PI*2;const rad=k===0?0:.34;const h=k===0?.95:.52+(k%3)*.14;
+  const cm=gemMat(cols[k],.85);mats.push(cm);
+  const c=mk(oct(),cm,k===0?.19:.13,h,k===0?.19:.13,Math.cos(a)*rad,.5+h*.45,Math.sin(a)*rad,cr);
+  if(k>0){c.rotation.z=-Math.cos(a)*.28;c.rotation.x=Math.sin(a)*.28}
+ }
+ // Soft vertical rainbow beacon beam
+ const bm=new T.MeshBasicMaterial({color:'#ffe8ff',transparent:true,opacity:.18,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+ const beam=mk('cyl',bm,.32,4.4,.32,0,2.3,0,g,true);
+ // Glowing ground ring
+ const ringM=new T.MeshBasicMaterial({color:'#ff9af0',transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false});
+ const ring=new T.Mesh(new T.RingGeometry(.85,1.15,24),ringM);ring.rotation.x=-Math.PI/2;ring.position.y=.05;g.add(ring);
+ g.userData={base,cr,mats,beam,bm,ring,ringM};
+ return g;
+}
+
+function dailyPlace(){
+ const d=dailyDateStr();
+ const pick=dailyPick(d);
+ DAILY.date=d;DAILY.zone=pick.zone;DAILY.x=pick.x;DAILY.z=pick.z;DAILY.hits=0;
+ if(DAILY.m){
+  DAILY.m.position.set(DAILY.x,0,DAILY.z);
+  DAILY.m.visible=!dailyClaimed();
+ }
+}
+
+function dailyBuild(){
+ if(DAILY.built)return;
+ DAILY.m=dailyMesh();
+ W3.world.add(DAILY.m);
+ dailyPlace();
+ DAILY.built=true;
+}
+
+function dailyApplySave(){
+ dailyS();
+ if(!DAILY.built)return;
+ dailyPlace();
+}
+
+function dailySwing(){
+ if(dailyClaimed()||!movableNow()||R.swing)return;
+ faceTo({x:DAILY.x,z:DAILY.z});
+ R.swing={t:0,dur:swingDur(),tgt:{daily:true},hit:false};
+}
+
+function dailyHit(){
+ if(dailyClaimed())return;
+ DAILY.hits++;
+ sfx('mine');
+ const cols=['#ff5a8a','#ffe04a','#4ae88a','#4ac8ff','#e06aff'];
+ burst(DAILY.x,1.1,DAILY.z,cols[DAILY.hits%cols.length],16,2.2);
+ if(DAILY.m)DAILY.m.userData.base.position.x=(Math.random()-.5)*.14;
+ if(DAILY.hits>=DAILY.need)dailyBreak();
+}
+
+function dailyPickReward(z){
+ // 1) Unfound gem in today's zone (prefer rarer ones)
+ const zUnfound=GEMS.filter(g=>g.z===z&&!S.found[g.id]);
+ if(zUnfound.length){
+  const rare=zUnfound.filter(g=>g.r>=2);
+  const pool=rare.length?rare:zUnfound;
+  return {gem:pool[Math.floor(Math.random()*pool.length)],rainbow:false,coins:50+ZONES[z].tier*10};
+ }
+ // 2) Unfound gem from any zone
+ const anyUnfound=GEMS.filter(g=>!S.found[g.id]);
+ if(anyUnfound.length){
+  const rare=anyUnfound.filter(g=>g.r>=2);
+  const pool=rare.length?rare:anyUnfound;
+  return {gem:pool[Math.floor(Math.random()*pool.length)],rainbow:false,coins:60+ZONES[z].tier*10};
+ }
+ // 3) All gems already found -> Rainbow Crystal + big coin bonus
+ return {gem:null,rainbow:true,coins:125};
+}
+
+function dailyBreak(){
+ const d=dailyS();
+ d.last=dailyDateStr();
+ d.total=(d.total||0)+1;
+ DAILY.hits=0;
+ if(DAILY.m)DAILY.m.visible=false;
+ sfx('fanfare');
+ const cols=['#ff5a8a','#ff9a3a','#ffe04a','#4ae88a','#4ac8ff','#e06aff'];
+ for(let k=0;k<cols.length;k++)burst(DAILY.x,1.2,DAILY.z,cols[k],12,2.8);
+ sparkle(DAILY.x,1.5,DAILY.z,'#ffffff',22);
+ const rw=dailyPickReward(DAILY.zone);
+ S.coins+=rw.coins;
+ R.floats.push({x:DAILY.x,y:1.5,z:DAILY.z,t:0,txt:'+'+rw.coins+' 🪙'});
+ if(rw.gem){
+  addGem(rw.gem.id,1);
+  R.floats.push({x:DAILY.x,y:2.2,z:DAILY.z,t:0,txt:'💎 '+rw.gem.n+'!'});
+  banner('✨ Daily Mystery Vein!', 'Bonus '+RAR[rw.gem.r].n+' '+rw.gem.n+' + '+rw.coins+' 🪙!');
+  toast('✨ Found today\'s Mystery Vein! +1 '+rw.gem.n+' & +'+rw.coins+' 🪙');
+ }else{
+  S.rainbow=(S.rainbow||0)+1;
+  R.floats.push({x:DAILY.x,y:2.2,z:DAILY.z,t:0,txt:'🌈 Rainbow Crystal!'});
+  banner('✨ Daily Mystery Vein!', '🌈 Rainbow Crystal + '+rw.coins+' 🪙!');
+  toast('✨ Found today\'s Mystery Vein! +1 🌈 Rainbow Crystal & +'+rw.coins+' 🪙');
+ }
+ try{checkAllGems()}catch(e){}
+ save();
+}
+
+function updDaily(dt){
+ if(!DAILY.built||!DAILY.m)return;
+ // If local calendar date rolled over while playing, respawn in tomorrow's new spot
+ const today=dailyDateStr();
+ if(today!==DAILY.date)dailyPlace();
+ const claimed=dailyClaimed();
+ if(claimed){DAILY.m.visible=false;return}
+ const p=R.p;
+ const dx=p?DAILY.x-p.x:99,dz=p?DAILY.z-p.z:99,d2=dx*dx+dz*dz;
+ DAILY.m.visible=d2<36*36;
+ if(!DAILY.m.visible)return;
+ const U=DAILY.m.userData;
+ U.base.position.x*=.8;
+ U.cr.rotation.y+=dt*.65;
+ U.cr.position.y=Math.sin(R.t*2.4)*.08;
+ const pulse=.5+.5*Math.sin(R.t*3.2);
+ U.bm.opacity=.11+.12*pulse;
+ U.beam.scale.set(.9+.15*pulse,1,.9+.15*pulse);
+ const hue=(R.t*.18)%1;
+ U.bm.color.setHSL(hue,.85,.78);
+ U.ringM.color.setHSL((hue+.5)%1,.9,.72);
+ U.ringM.opacity=.4+.35*pulse;
+ U.ring.scale.setScalar(.95+.12*pulse);
+ for(let k=0;k<U.mats.length;k++)U.mats[k].emissiveIntensity=.65+.45*Math.sin(R.t*3.5+k*.9);
+ DAILY.spT-=dt;
+ if(d2<18*18&&DAILY.spT<=0){
+  DAILY.spT=.85;
+  const cols=['#ff7ab8','#ffe066','#5affaa','#66d8ff','#d88aff'];
+  sparkle(DAILY.x+(Math.random()-.5)*.9,1.1+Math.random()*.9,DAILY.z+(Math.random()-.5)*.9,cols[(Math.random()*cols.length)|0],3);
+ }
+}
+
+function dailyInteractables(out,p){
+ if(!DAILY.built||dailyClaimed())return;
+ if(Math.abs(DAILY.x-p.x)>14||Math.abs(DAILY.z-p.z)>14)return;
+ const left=Math.max(1,DAILY.need-DAILY.hits);
+ out.push({id:'daily_vein',x:DAILY.x,z:DAILY.z,r:2.15,icon:'✨',tw:'Mystery Vein',text:'Mine Daily Mystery Vein ('+left+' hit'+(left===1?'':'s')+')',fn:dailySwing,pr:1.45});
+}
+
+function dailyLabels(){
+ if(!DAILY.built||dailyClaimed()||R.scene!=='play'||!R.p)return;
+ const d=Math.hypot(DAILY.x-R.p.x,DAILY.z-R.p.z);
+ if(d<14)lbl('daily_vein','✨ Daily Mystery Vein','tag gold',DAILY.x,2.35,DAILY.z,28);
+}
+
+function dailyMapHtml(){
+ if(!DAILY.built)return '';
+ const Z=ZONES[DAILY.zone]||ZONES[1];
+ if(dailyClaimed()){
+  return '<div style="background:rgba(90,232,150,.15);border:1px solid #4ae88a;border-radius:10px;padding:6px 8px;margin-bottom:6px">✨ <b>Daily Mystery Vein</b><br><small>✅ Found today! A new one appears tomorrow.</small></div>';
+ }
+ return '<div style="background:rgba(255,160,240,.16);border:1px solid #ff9af0;border-radius:10px;padding:6px 8px;margin-bottom:6px">✨ <b>Daily Mystery Vein</b><br><small>Hiding today in: '+Z.ic+' <b>'+esc(Z.name)+'</b>!</small></div>';
+}
+
+function dailyDrawMap(cv){
+ if(!DAILY.built||dailyClaimed())return;
+ const i=ti(DAILY.x),j=tj(DAILY.z);
+ if(!SEEN[j*MW+i])return;
+ const c=cv.getContext('2d'),s=8;
+ c.font='16px sans-serif';c.textAlign='center';
+ c.fillText('✨',i*s+4,j*s+8);
+}
+
+function dailyHudPill(){
+ if(!DAILY.built||dailyClaimed()||R.zone!==DAILY.zone)return '';
+ return '<span class="pill" style="background:linear-gradient(90deg,#fff0fb,#eef8ff);color:#a030b8;border:1px solid #f090e8">✨ Mystery Vein here!</span>';
+}
+
+Object.assign(window.CC,{daily:{
+ info:()=>({built:DAILY.built,date:DAILY.date,zone:DAILY.zone,zoneId:ZONES[DAILY.zone]&&ZONES[DAILY.zone].id,zoneName:ZONES[DAILY.zone]&&ZONES[DAILY.zone].name,x:DAILY.x,z:DAILY.z,hits:DAILY.hits,need:DAILY.need,claimed:dailyClaimed(),total:dailyS().total,visible:!!(DAILY.m&&DAILY.m.visible)}),
+ setDate:d=>{DAILY.dateOv=d||null;dailyPlace();return CC.daily.info()},
+ pick:d=>dailyPick(d||dailyDateStr())
+}});
+// ===== Crystal Clear Caves — Photo Mode & Shared Player Album =====
+// Press P (or click 📷) to enter Photo Mode: hides HUD, lets you orbit/zoom/pose,
+// snap real WebGL screenshots into a separate localStorage album (ccc_album_v1),
+// download/delete them, and share compact snapshots live with online explorers via PeerJS.
+const PHOTO_KEY='ccc_album_v1';
+const PHOTO_MAX=24;
+const PHOTO_SHARE_MAX_BYTES=82000;
+const PHOTO_POSES=[['none','🙂 Idle'],['wave','👋 Wave'],['cheer','🎉 Cheer'],['heart','❤️ Heart'],['mine','⛏️ Mine']];
+const PM={built:false,on:false,yaw:0.35,pitch:0.28,dist:5.2,pose:'none',drag:null,album:[],tab:'mine',viewId:null,lastShareAt:0,peerAt:{},savedPose:null,heartT:0,recvCount:0,rejectCount:0};
+
+function photoMyName(){
+ if(typeof NET!=='undefined'&&NET.nick&&typeof nickStr==='function')return nickStr(NET.nick);
+ return 'Explorer';
+}
+function photoDateStr(ts){
+ const d=ts?new Date(ts):new Date();
+ const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dy=String(d.getDate()).padStart(2,'0');
+ return y+'-'+m+'-'+dy;
+}
+function photoLoadAlbum(){
+ try{
+  const raw=localStorage.getItem(PHOTO_KEY);
+  if(!raw){PM.album=[];return}
+  const arr=JSON.parse(raw);
+  if(!Array.isArray(arr)){PM.album=[];return}
+  PM.album=arr.filter(p=>p&&typeof p.id==='string'&&typeof p.dataUrl==='string'&&p.dataUrl.indexOf('data:image/')===0).slice(0,PHOTO_MAX);
+ }catch(e){PM.album=[]}
+}
+function photoSaveAlbum(){
+ while(PM.album.length>PHOTO_MAX)PM.album.pop();
+ for(let tries=0;tries<8;tries++){
+  try{localStorage.setItem(PHOTO_KEY,JSON.stringify(PM.album));return true}
+  catch(e){
+   // QuotaExceededError: drop oldest photo and retry gracefully
+   if(PM.album.length>1)PM.album.pop();
+   else return false;
+  }
+ }
+ return false;
+}
+
+function photoShutterSnd(){
+ const a=ac();if(!a||MUTED)return;
+ try{
+  const t=a.currentTime;
+  nz(SFXG,t,.045,.16,'bandpass',2600,1.4);
+  osc(SFXG,'triangle',920,t,.035,.09,{to:340});
+  nz(SFXG,t+.055,.04,.11,'bandpass',1800,1.6);
+ }catch(e){}
+}
+
+function photoBuild(){
+ if(PM.built)return;
+ PM.built=true;
+ photoLoadAlbum();
+ // Inject compact styles
+ const st=document.createElement('style');
+ st.textContent=`
+#photoFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:90;transition:opacity .26s ease-out}
+#photoFlash.on{opacity:.85;transition:none}
+#photoBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:65;background:rgba(20,16,38,.88);backdrop-filter:blur(8px);border:2px solid rgba(255,190,245,.55);border-radius:18px;padding:8px 12px;color:#fff;display:flex;flex-direction:column;gap:6px;align-items:center;max-width:96vw;box-shadow:0 8px 26px rgba(0,0,0,.45)}
+#photoBar.hide{display:none}
+#photoBar .prow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+#photoBar .phint{font-size:11px;opacity:.82;text-align:center}
+#photoBar .btn.on{outline:2px solid #fff;transform:scale(1.04)}
+.albgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;max-height:54vh;overflow:auto;padding:4px}
+.albcard{background:rgba(255,255,255,.92);border:2px solid #e4d4f8;border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .12s}
+.albcard:hover{transform:translateY(-2px);border-color:#ff78c8}
+.albcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#10101e}
+.albcard .ameta{padding:6px 8px;font-size:12px;color:#302048;display:flex;flex-direction:column;gap:2px}
+.albcard .ameta b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.albcard .ameta small{opacity:.78;font-size:11px}
+.alblight{display:flex;flex-direction:column;align-items:center;gap:8px}
+.alblight img{width:100%;max-width:720px;aspect-ratio:16/9;object-fit:contain;border-radius:14px;border:3px solid #f0c8f8;background:#0c0c18;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.alblight .ameta{font-size:13px;color:#302048;text-align:center}
+`;
+ document.head.appendChild(st);
+
+ // Flash overlay
+ const fl=document.createElement('div');fl.id='photoFlash';document.body.appendChild(fl);
+
+ // Photo Mode bottom bar
+ const bar=document.createElement('div');bar.id='photoBar';bar.className='hide';
+ bar.innerHTML=`
+  <div class="prow">
+   <button class="btn sm blue" id="pmL" title="Orbit Left">↺</button>
+   <button class="btn sm blue" id="pmR" title="Orbit Right">↻</button>
+   <button class="btn sm blue" id="pmZi" title="Zoom In">➕</button>
+   <button class="btn sm blue" id="pmZo" title="Zoom Out">➖</button>
+   <button class="btn sm grey" id="pmReset" title="Reset Angle">🔄 Reset</button>
+   <button class="btn pink" id="pmSnap">📸 Snap (Space)</button>
+   <button class="btn sm purple" id="pmAlb">🖼️ Album (<span id="pmCnt">0</span>)</button>
+   <button class="btn sm grey" id="pmExit">✖ Exit (Esc)</button>
+  </div>
+  <div class="prow" id="pmPoses">${PHOTO_POSES.map(([k,n])=>'<button class="btn sm grey" data-pose="'+k+'">'+n+'</button>').join('')}</div>
+  <div class="phint">Drag or WASD / Arrows to orbit & tilt · Scroll or ➕/➖ to zoom · Space to snap</div>
+ `;
+ document.body.appendChild(bar);
+
+ // Album panel
+ const alb=document.createElement('div');alb.id='album';alb.className='panel hide';alb.style.width='min(880px,97vw)';
+ const ref=$('trreq')||$('endbox');
+ if(ref&&ref.parentNode)ref.parentNode.insertBefore(alb,ref);else document.body.appendChild(alb);
+ if(PANELS.indexOf('album')<0)PANELS.push('album');
+
+ // HUD buttons in #sbtns
+ const sb=$('sbtns');
+ if(sb&&!$('bPhoto')){
+  const bp=document.createElement('button');bp.className='btn sm pink';bp.id='bPhoto';bp.title='Photo Mode (P)';bp.textContent='📷';
+  bp.onclick=()=>{if(R.scene==='play'&&!R.dlg){sfx('click');photoEnter()}};
+  const ba=document.createElement('button');ba.className='btn sm purple';ba.id='bAlbum';ba.title='Photo Album';ba.textContent='🖼️';
+  ba.onclick=()=>{if(R.scene==='play'&&!R.dlg){sfx('click');photoOpenAlbum()}};
+  sb.insertBefore(ba,sb.firstChild);sb.insertBefore(bp,sb.firstChild);
+ }
+ // Mobile menu sheet buttons
+ const tg=$('tcSheet')&&$('tcSheet').querySelector('.g');
+ if(tg&&!tg.querySelector('[data-b="bPhoto"]')){
+  const mp=document.createElement('button');mp.className='btn pink';mp.dataset.b='bPhoto';mp.innerHTML='<span class="e">📷</span>Photo';
+  mp.onclick=()=>{if(typeof tcSheetShow==='function')tcSheetShow(false);setTimeout(()=>photoEnter(),30)};
+  const ma=document.createElement('button');ma.className='btn purple';ma.dataset.b='bAlbum';ma.innerHTML='<span class="e">🖼️</span>Album';
+  ma.onclick=()=>{if(typeof tcSheetShow==='function')tcSheetShow(false);setTimeout(()=>photoOpenAlbum(),30)};
+  tg.appendChild(mp);tg.appendChild(ma);
+ }
+
+ // Wire Photo Mode bar controls
+ $('pmL').onclick=()=>{PM.yaw-=.32;sfx('tick')};
+ $('pmR').onclick=()=>{PM.yaw+=.32;sfx('tick')};
+ $('pmZi').onclick=()=>{PM.dist=clamp(PM.dist-.8,2.2,14);sfx('tick')};
+ $('pmZo').onclick=()=>{PM.dist=clamp(PM.dist+.8,2.2,14);sfx('tick')};
+ $('pmReset').onclick=()=>{PM.yaw=(R.p?R.p.rot:0)+.35;PM.pitch=.28;PM.dist=5.2;PM.pose='none';photoSyncBar();sfx('click')};
+ $('pmSnap').onclick=()=>photoSnap();
+ $('pmAlb').onclick=()=>{sfx('click');photoExit(true)};
+ $('pmExit').onclick=()=>{sfx('click');photoExit(false)};
+ $('pmPoses').querySelectorAll('[data-pose]').forEach(b=>b.onclick=()=>{PM.pose=b.dataset.pose;photoSyncBar();sfx('tick')});
+
+ // Pointer drag & wheel on canvas while in Photo Mode
+ canvas.addEventListener('pointerdown',e=>{
+  if(!PM.on)return;
+  PM.drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+  try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+  e.stopImmediatePropagation();
+ },true);
+ window.addEventListener('pointermove',e=>{
+  if(!PM.on||!PM.drag||e.pointerId!==PM.drag.id)return;
+  const dx=e.clientX-PM.drag.x,dy=e.clientY-PM.drag.y;
+  PM.drag.x=e.clientX;PM.drag.y=e.clientY;
+  PM.yaw-=dx*.008;
+  PM.pitch=clamp(PM.pitch+dy*.006,.06,1.18);
+ });
+ const endDrag=e=>{if(PM.drag&&e.pointerId===PM.drag.id)PM.drag=null};
+ window.addEventListener('pointerup',endDrag);
+ window.addEventListener('pointercancel',endDrag);
+ canvas.addEventListener('wheel',e=>{
+  if(!PM.on)return;
+  e.preventDefault();
+  PM.dist=clamp(PM.dist+(e.deltaY>0?.55:-.55),2.2,14);
+ },{passive:false});
+}
+
+function photoSyncBar(){
+ const c=$('pmCnt');if(c)c.textContent=String(PM.album.length);
+ const p=$('pmPoses');if(!p)return;
+ p.querySelectorAll('[data-pose]').forEach(b=>b.classList.toggle('on',b.dataset.pose===PM.pose));
+}
+
+function photoEnter(){
+ if(!PM.built)photoBuild();
+ if(PM.on||R.scene!=='play'||!R.p||R.dlg||R.ride||R.crack)return false;
+ UI.close();
+ clearHeld();
+ MV.path=null;MV.auto=null;MV.dest=null;
+ PM.on=true;
+ PM.yaw=(R.p.rot||0)+.35;
+ PM.pitch=.28;
+ PM.dist=5.2;
+ PM.pose='none';
+ hideHud(true);
+ if($('labels'))$('labels').style.display='none';
+ if($('banner'))$('banner').style.display='none';
+ if($('netBadge'))$('netBadge').style.display='none';
+ if($('tc'))$('tc').classList.add('hide');
+ $('photoBar').classList.remove('hide');
+ photoSyncBar();
+ photoApplyCam();
+ R.snapCam=true;
+ return true;
+}
+
+function photoExit(openAlbum){
+ if(!PM.on)return;
+ PM.on=false;PM.drag=null;
+ R.camOv=null;
+ $('photoBar').classList.add('hide');
+ if($('labels'))$('labels').style.display='';
+ if($('banner'))$('banner').style.display='';
+ if($('netBadge'))$('netBadge').style.display='';
+ if(R.pm&&R.pm.userData&&R.pm.userData.arms){
+  R.pm.userData.arms[0].rotation.set(0,0,0);
+  R.pm.userData.arms[1].rotation.set(-.5,0,0);
+ }
+ if(R.scene==='play')showHud();
+ if(openAlbum)photoOpenAlbum();
+}
+
+function photoApplyCam(){
+ const p=R.p;if(!p)return;
+ const ty=(p.y||0)+1.15;
+ const hd=Math.cos(PM.pitch)*PM.dist;
+ const dy=Math.sin(PM.pitch)*PM.dist;
+ const px=p.x+Math.sin(PM.yaw)*hd;
+ const py=Math.max(.35,ty+dy);
+ const pz=p.z+Math.cos(PM.yaw)*hd;
+ R.camOv={pos:[px,py,pz],tgt:[p.x,ty,p.z],fov:46};
+}
+
+function updPhoto(dt){
+ if(!PM.on)return;
+ if(R.scene!=='play'||!R.p){photoExit(false);return}
+ // Keyboard orbit & zoom
+ const rs=1.8*dt,zs=4.5*dt;
+ if(held.ArrowLeft||held.KeyA)PM.yaw-=rs;
+ if(held.ArrowRight||held.KeyD)PM.yaw+=rs;
+ if(held.ArrowUp||held.KeyW)PM.pitch=clamp(PM.pitch+rs*.7,.06,1.18);
+ if(held.ArrowDown||held.KeyS)PM.pitch=clamp(PM.pitch-rs*.7,.06,1.18);
+ if(held.Equal||held.NumpadAdd)PM.dist=clamp(PM.dist-zs,2.2,14);
+ if(held.Minus||held.NumpadSubtract)PM.dist=clamp(PM.dist+zs,2.2,14);
+ photoApplyCam();
+ // Miner pose
+ const U=R.pm&&R.pm.userData;
+ if(U&&U.arms&&U.arms.length>1){
+  const a0=U.arms[0],a1=U.arms[1];
+  a0.rotation.z=0;a1.rotation.z=0;
+  if(PM.pose==='wave'){a0.rotation.x=-2.55+Math.sin(R.t*8)*.35;a0.rotation.z=.45;a1.rotation.x=-.5}
+  else if(PM.pose==='cheer'){a0.rotation.x=-2.85+Math.sin(R.t*7)*.18;a1.rotation.x=-2.85-Math.sin(R.t*7)*.18;a0.rotation.z=.22;a1.rotation.z=-.22}
+  else if(PM.pose==='heart'){a0.rotation.x=-1.15;a1.rotation.x=-1.15;a0.rotation.z=-.3;a1.rotation.z=.3;PM.heartT-=dt;if(PM.heartT<=0){PM.heartT=.7;sparkle(R.p.x,(R.p.y||0)+1.9,R.p.z,'#ff70b8',3)}}
+  else if(PM.pose==='mine'){a0.rotation.x=.45;a1.rotation.x=-2.35}
+ }
+}
+
+function photoMenuKeys(){
+ if(!PM.built)return false;
+ if(PM.on){
+  if(tap('Escape','KeyP')){used('Escape','KeyP');sfx('click');photoExit(false);return true}
+  if(tap('Space','Enter','NumpadEnter')){used('Space','Enter','NumpadEnter');photoSnap();return true}
+  return true;
+ }
+ if(R.scene==='play'&&!UI.open&&!R.dlg&&tap('KeyP')){
+  used('KeyP');sfx('click');photoEnter();return true;
+ }
+ return false;
+}
+
+function photoCaptureCanvas(w,h,q){
+ // Render immediately right before drawImage so WebGL drawing buffer is never cleared/blank
+ camUpdate(0);
+ render3D(0);
+ const off=document.createElement('canvas');
+ off.width=w;off.height=h;
+ const ctx=off.getContext('2d');
+ const sw=canvas.width||1,sh=canvas.height||1;
+ const sr=sw/sh,dr=w/h;
+ let sx=0,sy=0,cw=sw,ch=sh;
+ if(sr>dr){cw=Math.round(sh*dr);sx=Math.round((sw-cw)/2)}
+ else{ch=Math.round(sw/dr);sy=Math.round((sh-ch)/2)}
+ ctx.drawImage(canvas,sx,sy,cw,ch,0,0,w,h);
+ return off.toDataURL('image/jpeg',q);
+}
+
+function photoSnap(){
+ if(!PM.built)photoBuild();
+ if(R.scene!=='play'||!R.p)return null;
+ let dataUrl='';
+ try{dataUrl=photoCaptureCanvas(640,360,.82)}
+ catch(e){if(ERR.length<50)ERR.push('photo snap '+e.message);return null}
+ if(!dataUrl||dataUrl.indexOf('data:image/')!==0)return null;
+ photoShutterSnd();
+ const fl=$('photoFlash');
+ if(fl){fl.classList.add('on');setTimeout(()=>fl.classList.remove('on'),40)}
+ const entry={
+  id:'ph_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6),
+  dataUrl,
+  zoneName:(ZONES[R.zone]&&ZONES[R.zone].name)||'Crystal Clear Caves',
+  playerName:photoMyName(),
+  date:photoDateStr(),
+  ts:Date.now(),
+  shared:false,
+  from:null
+ };
+ PM.album.unshift(entry);
+ photoSaveAlbum();
+ photoSyncBar();
+ toast('📸 Photo saved to Album!');
+ return entry;
+}
+
+// Compress a photo dataUrl to a compact ~420x236 JPEG for PeerJS WebRTC sharing
+function photoMakeCompact(dataUrl){
+ return new Promise(resolve=>{
+  const img=new Image();
+  img.onload=()=>{
+   try{
+    const off=document.createElement('canvas');off.width=420;off.height=236;
+    off.getContext('2d').drawImage(img,0,0,420,236);
+    let out=off.toDataURL('image/jpeg',.7);
+    if(out.length>48000)out=off.toDataURL('image/jpeg',.5);
+    if(out.length>PHOTO_SHARE_MAX_BYTES)out=off.toDataURL('image/jpeg',.35);
+    resolve(out);
+   }catch(e){resolve(dataUrl.length<=PHOTO_SHARE_MAX_BYTES?dataUrl:null)}
+  };
+  img.onerror=()=>resolve(dataUrl.length<=PHOTO_SHARE_MAX_BYTES?dataUrl:null);
+  img.src=dataUrl;
+ });
+}
+
+async function photoShare(id){
+ const ph=PM.album.find(p=>p.id===id);
+ if(!ph)return {ok:false,reason:'not_found'};
+ const now=performance.now();
+ if(now-PM.lastShareAt<3000){toast('⏳ Wait a moment before sharing another photo.');return {ok:false,reason:'rate_limit'}}
+ const peers=(typeof NET!=='undefined'&&NET.conns)?Object.values(NET.conns).filter(c=>c&&c.open):[];
+ if(!peers.length){
+  toast('📡 No other explorers are online right now — photos share live with anyone in your online room!');
+  return {ok:false,reason:'no_peers'};
+ }
+ const compact=await photoMakeCompact(ph.dataUrl);
+ if(!compact||compact.length>PHOTO_SHARE_MAX_BYTES){toast('⚠️ Could not compress photo for sharing.');return {ok:false,reason:'too_big'}}
+ const msg={v:1,t:'photo',id:ph.id,from:photoMyName(),zone:ph.zoneName,ts:ph.ts||Date.now(),img:compact};
+ let sent=0;
+ for(const c of peers){try{c.send(msg);sent++}catch(e){}}
+ if(sent>0){
+  PM.lastShareAt=now;
+  ph.shared=true;
+  photoSaveAlbum();
+  sfx('happy');
+  toast('📤 Photo shared with '+sent+' online explorer'+(sent===1?'':'s')+'!');
+  if(UI.open==='album')photoRenderAlbum();
+  return {ok:true,sent,bytes:compact.length};
+ }
+ toast('⚠️ Could not reach online explorers.');
+ return {ok:false,reason:'send_failed'};
+}
+
+function photoNetRecv(peerId,d){
+ if(!PM.built)photoBuild();
+ if(!d||typeof d!=='object'||d.t!=='photo')return false;
+ if(typeof d.id!=='string'||d.id.length<3||d.id.length>64){PM.rejectCount++;return false}
+ if(typeof d.img!=='string'||d.img.length<64||d.img.length>PHOTO_SHARE_MAX_BYTES){PM.rejectCount++;return false}
+ if(!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d.img)){PM.rejectCount++;return false}
+ // Per-peer rate limit
+ const now=performance.now();
+ if(now-(PM.peerAt[peerId]||-1e9)<1200){PM.rejectCount++;return false}
+ PM.peerAt[peerId]=now;
+ // Dedupe
+ if(PM.album.some(p=>p.id===d.id))return false;
+ // Kid-safe sender name (prefer validated peer nickname, else sanitize)
+ let sender='Explorer';
+ if(typeof NET!=='undefined'&&NET.av&&NET.av[peerId]&&NET.av[peerId].n&&typeof nickStr==='function'){
+  sender=nickStr(NET.av[peerId].n);
+ }else if(typeof d.from==='string'){
+  const cl=d.from.replace(/[^A-Za-z0-9 \-]/g,'').trim().slice(0,32);
+  if(cl)sender=cl;
+ }
+ // Kid-safe zone name (must match a known game zone)
+ let zName='Crystal Clear Caves';
+ if(typeof d.zone==='string'){
+  const m=ZONES.find(z=>z.name===d.zone||z.short===d.zone);
+  if(m)zName=m.name;
+ }
+ const ts=(typeof d.ts==='number'&&isFinite(d.ts)&&d.ts>1e12&&d.ts<4e12)?d.ts:Date.now();
+ PM.album.unshift({
+  id:d.id,
+  dataUrl:d.img,
+  zoneName:zName,
+  playerName:sender,
+  date:photoDateStr(ts),
+  ts,
+  shared:true,
+  from:sender
+ });
+ PM.recvCount++;
+ photoSaveAlbum();
+ photoSyncBar();
+ try{sfx('pop')}catch(_){}
+ toast('📷 '+sender+' shared a photo from '+zName+'!');
+ if(UI.open==='album')photoRenderAlbum();
+ return true;
+}
+
+function photoDelete(id){
+ const i=PM.album.findIndex(p=>p.id===id);
+ if(i<0)return false;
+ PM.album.splice(i,1);
+ if(PM.viewId===id)PM.viewId=null;
+ photoSaveAlbum();
+ photoSyncBar();
+ if(UI.open==='album')photoRenderAlbum();
+ return true;
+}
+
+function photoDownload(id){
+ const ph=PM.album.find(p=>p.id===id);
+ if(!ph)return false;
+ const a=document.createElement('a');
+ a.href=ph.dataUrl;
+ a.download='crystal-clear-caves-'+(ph.date||'photo')+'.jpg';
+ document.body.appendChild(a);a.click();a.remove();
+ toast('⬇️ Photo downloaded!');
+ return true;
+}
+
+function photoOpenAlbum(){
+ if(!PM.built)photoBuild();
+ PM.viewId=null;
+ showOnly('album');
+ photoRenderAlbum();
+}
+
+function photoRenderAlbum(){
+ const el=$('album');if(!el)return;
+ const mine=PM.album.filter(p=>!p.from);
+ const friends=PM.album.filter(p=>!!p.from);
+ if(PM.viewId){
+  const ph=PM.album.find(p=>p.id===PM.viewId);
+  if(!ph){PM.viewId=null;photoRenderAlbum();return}
+  const isFriend=!!ph.from;
+  el.innerHTML=`
+   <h2>🖼️ Photo Viewer</h2>
+   <div class="alblight">
+    <img src="${ph.dataUrl}" alt="Cave snapshot">
+    <div class="ameta"><b>${esc(ph.zoneName)}</b> · 📷 ${esc(isFriend?ph.from:ph.playerName+' (You)')} · 📅 ${esc(ph.date)}${ph.shared?' · ✨ Shared':''}</div>
+    <div class="row">
+     <button class="btn sm blue" id="albBack">← Back</button>
+     <button class="btn sm green" id="albDl">⬇️ Download JPG</button>
+     ${!isFriend?'<button class="btn sm pink" id="albShare">📤 Share with Online Players</button>':''}
+     <button class="btn sm orange" id="albDel">🗑️ Delete</button>
+     <button class="btn sm grey" id="albX">✖ Close (Esc)</button>
+    </div>
+   </div>`;
+  $('albBack').onclick=()=>{sfx('click');PM.viewId=null;photoRenderAlbum()};
+  $('albDl').onclick=()=>{sfx('click');photoDownload(ph.id)};
+  if($('albShare'))$('albShare').onclick=()=>{sfx('click');photoShare(ph.id)};
+  $('albDel').onclick=()=>{sfx('click');photoDelete(ph.id);toast('🗑️ Photo deleted.')};
+  $('albX').onclick=()=>{sfx('click');UI.close()};
+  return;
+ }
+ const list=PM.tab==='mine'?mine:PM.tab==='friends'?friends:PM.album;
+ el.innerHTML=`
+  <h2>🖼️ Photo Album</h2>
+  <div class="row tabs">
+   <button class="btn sm ${PM.tab==='mine'?'pink':'grey'}" data-at="mine">📷 My Photos (${mine.length})</button>
+   <button class="btn sm ${PM.tab==='friends'?'pink':'grey'}" data-at="friends">💌 Shared by Friends (${friends.length})</button>
+   <button class="btn sm ${PM.tab==='all'?'pink':'grey'}" data-at="all">✨ All (${PM.album.length})</button>
+   <button class="btn sm blue" id="albCam">📷 Take a Photo (P)</button>
+  </div>
+  ${list.length?('<div class="albgrid">'+list.map(p=>`<div class="albcard" data-pid="${esc(p.id)}"><img src="${p.dataUrl}" alt="Snapshot"><div class="ameta"><b>${esc(p.zoneName)}</b><small>📷 ${esc(p.from?p.from:'You')} · ${esc(p.date)}${p.shared?' · 📤':''}</small></div></div>`).join('')+'</div>'):('<div class="empty big">'+(PM.tab==='friends'?'💌 <b>No friend photos yet!</b><br>When explorers in your online room share a picture, it pops right into this tab.':'📷 <b>No photos yet!</b><br>Press <b>P</b> (or tap 📷) to enter Photo Mode and snap a picture of the caves!')+'</div>')}
+  <div class="row"><button class="btn grey" id="albX">✔ Close (Esc)</button></div>`;
+ wire('album','[data-at]',b=>{PM.tab=b.dataset.at;sfx('click');photoRenderAlbum()});
+ wire('album','[data-pid]',c=>{PM.viewId=c.dataset.pid;sfx('click');photoRenderAlbum()});
+ $('albCam').onclick=()=>{sfx('click');UI.close();photoEnter()};
+ $('albX').onclick=()=>{sfx('click');UI.close()};
+}
+
+Object.assign(window.CC,{photo:{
+ state:()=>({built:PM.built,on:PM.on,yaw:+PM.yaw.toFixed(2),pitch:+PM.pitch.toFixed(2),dist:+PM.dist.toFixed(2),pose:PM.pose,count:PM.album.length,mine:PM.album.filter(p=>!p.from).length,friends:PM.album.filter(p=>!!p.from).length,tab:PM.tab,viewId:PM.viewId,recvCount:PM.recvCount,rejectCount:PM.rejectCount}),
+ enter:()=>photoEnter(),
+ exit:a=>photoExit(!!a),
+ snap:()=>photoSnap(),
+ album:()=>PM.album.map(p=>({id:p.id,zoneName:p.zoneName,playerName:p.playerName,date:p.date,shared:!!p.shared,from:p.from,len:p.dataUrl.length})),
+ openAlbum:()=>photoOpenAlbum(),
+ share:id=>photoShare(id),
+ del:id=>photoDelete(id),
+ netRecv:(pid,d)=>photoNetRecv(pid,d)
+}});
 // ===== Crystal Clear Caves — phone / touch controls: a big thumb joystick, one big action button, quick Gem Book / Map buttons and a roomy menu sheet.
 // Everything feeds the same key state the keyboard uses, so walking, mining, rescuing, rowing the boat and the cutscene all work with a thumb. Desktop play is unchanged. =====
 const TCH={on:false,forced:/[?&]touch\b/.test(location.search),joy:null,sheet:false,key:'',act:false};
