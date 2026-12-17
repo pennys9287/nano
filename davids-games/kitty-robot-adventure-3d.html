@@ -29,7 +29,7 @@
 <button class="b" id="restoreB" style="display:block;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:40;font-size:23px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff3d00,#ff7b00);border:3px solid #fff;box-shadow:0 0 18px #ff7b00,0 4px 0 rgba(0,0,0,.35);text-shadow:0 2px 3px rgba(0,0,0,.4)">🏠 Restore Home &amp; Free Play</button><div id="tr"><button class="b" id="mapB" style="background:#0ea5e9">🗺️ Map (M)</button><button class="b" id="unB" style="background:#dc2626">🆘 Unstuck</button></div>
 <div id="banner"></div><div id="prompt"></div>
 <div id="help">WASD/Arrows move · Space jump/swim up · E talk/climb/enter · Hold F laser · Mouse drag camera · M map</div>
-<div id="dlg"><div id="dlgN"></div><div id="dlgT"></div><button class="b" id="dlgB">Next ▶ (E)</button></div>
+<div id="dlg"><img id="dlgImg" style="display:none;float:left;width:88px;height:88px;border-radius:16px;border:3px solid #f59e0b;margin-right:14px;object-fit:cover"><div id="dlgN"></div><div id="dlgT"></div><button class="b" id="dlgB">Next ▶ (E)</button></div>
 <div class="panel" id="title"><div class="card"><h1>🤖🐱 Kitty Robot Adventure 3D</h1>
 <p style="font-size:20px">You are a <b>Kitty Robot</b> — a box with tiny kitty legs and paws! Your <b>Orange Cat</b> buddy comes too.<br>Talk to everyone to <b>CODE yourself</b> with upgrades, play 3 games, and find <b>Big Bear</b> on the super high mountain!</p>
 <div class="ctl"><span>⌨️ WASD / Arrows</span><span>Move</span><span>␣ Space</span><span>Jump / swim up / glide</span><span>E</span><span>Talk, climb, enter</span><span>Hold F</span><span>Laser!</span><span>🖱️ Drag</span><span>Turn camera</span><span>M</span><span>Map &amp; World Jump</span></div>
@@ -39,6 +39,49 @@
 <div class="panel" id="winP"><div class="card"><h1 style="font-size:64px;color:#f59e0b;text-shadow:0 4px 0 #b45309;margin:0">🏆 YOU WIN! 🏆</h1><p style="font-size:34px;font-weight:900;color:#db2777;margin:6px 0">David is awesome and amazing and the best game maker! 🌟</p><p style="font-size:24px">You bought <b>House Supplies</b> and your <b>Minecraft House</b> is restocked and upgraded! 🏠 Big Bear, Santa, Mr. Bear and everyone are celebrating! 🐻🎅</p><p style="font-size:22px">They gave you the <b>🌈 GLITCH SAVER</b>! It spins around you so NO bad guy can ever get you!</p><button class="b" id="restartB" style="font-size:26px;background:#f59e0b">🔁 Restart Game (keep Glitch Saver)</button> <button class="b" id="keepB" style="font-size:26px;background:#16a34a">🌈 Keep Exploring</button></div></div>
 <div class="panel" id="err"><div class="card"><h1>Oops!</h1><p>The 3D could not start. Try reloading the page.</p></div></div>
 <div class="panel" id="shopP"><div class="card" style="min-width:min(600px,94vw)"><h1>🛒 House Upgrades</h1><p id="shopMoney" style="font-size:22px;font-weight:900"></p><div id="shopBtns" style="display:flex;flex-direction:column;gap:10px"></div><br><button class="b" id="shopX">Close</button></div></div>
+
+<div id="tvOverlay" style="display:none;position:fixed;inset:0;pointer-events:none;z-index:12;border:18px solid #1e293b;box-shadow:inset 0 0 60px rgba(56,189,248,.45),inset 0 0 14px #000;border-radius:26px"><div style="position:absolute;right:14px;bottom:14px;background:rgba(15,23,42,.82);color:#fde047;padding:5px 12px;border-radius:12px;font-weight:900;font-size:15px;border:2px solid #38bdf8">📺 CH 06 · INSIDE THE TV</div></div>
+<button class="b" id="mindB" style="display:none;position:fixed;right:10px;top:106px;z-index:35;font-size:19px;background:linear-gradient(135deg,#ec4899,#8b5cf6);border:3px solid #fff">🎮 Mind Game</button>
+<div class="panel" id="mindP" style="z-index:50"><div class="card" style="width:min(640px,95vw)">
+<h1>🧠 Game in Your Mind! 🎮</h1>
+<div id="mindSetup">
+ <p style="font-size:18px;font-weight:700;margin:4px 0 10px">Pick your buttons &amp; launch your own game right inside the TV!</p>
+ <div style="text-align:left;display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+  <div><b>1. Game Style:</b><div id="mStyle" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"></div></div>
+  <div><b>2. Hero:</b><div id="mHero" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"></div></div>
+  <div><b>3. World Theme:</b><div id="mTheme" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"></div></div>
+  <div><b>4. Bad Guys:</b><div id="mEnemy" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"></div></div>
+  <div><b>5. Game Name (optional — or tap a preset!):</b>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center">
+    <input id="mName" type="text" placeholder="My Awesome Game" style="font-size:18px;font-weight:700;padding:6px 10px;border-radius:10px;border:2px solid #7c3aed;width:200px">
+    <div id="mPresets" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+   </div>
+  </div>
+ </div>
+ <button class="b" id="mindGo" style="font-size:26px;padding:12px 26px;background:linear-gradient(135deg,#16a34a,#0ea5e9);border:3px solid #fde047">⚡ Make &amp; Play My Game!</button>
+ <button class="b" id="mindX" style="font-size:18px;background:#64748b;margin-left:8px">Close</button>
+</div>
+<div id="mindBuild" style="display:none;padding:34px 10px">
+ <div style="font-size:48px">⚡🧠🎮⚡</div>
+ <p style="font-size:28px;font-weight:900;color:#7c3aed">Building your game... READY! ⚡</p>
+</div>
+<div id="mindPlay" style="display:none">
+ <div id="miniTitle" style="font-size:22px;font-weight:900;color:#7c3aed"></div>
+ <div id="miniStat" style="font-size:18px;font-weight:900;color:#0f172a;margin:4px 0 8px"></div>
+ <canvas id="miniCanvas" width="520" height="320" style="border:4px solid #1e293b;border-radius:14px;max-width:86vw;background:#7dd3fc"></canvas>
+ <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px">
+  <button class="b" id="mcL" style="background:#0ea5e9">⬅️</button>
+  <button class="b" id="mcU" style="background:#0ea5e9">⬆️</button>
+  <button class="b" id="mcD" style="background:#0ea5e9">⬇️</button>
+  <button class="b" id="mcR" style="background:#0ea5e9">➡️</button>
+  <button class="b" id="mcF" style="background:#ef4444">🔫 Laser / Jump</button>
+ </div>
+ <div style="margin-top:10px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+  <button class="b" id="miniEscB" style="display:none;font-size:24px;background:linear-gradient(135deg,#22c55e,#16a34a);border:3px solid #fde047">📺💥 ESCAPE THE TV!</button>
+  <button class="b" id="miniBackB" style="background:#7c3aed">🎨 Edit Game</button>
+ </div>
+</div>
+</div></div>
 <script type="text/plain" id="three-src">
 /**
  * @license
@@ -262,7 +305,7 @@ function buildMountain(){const w=mkWorld('mountain','⛰️ Super High Floating 
 function winGame(){if(ST.mtnDone){say('🐻 Big Bear',['I climbed even higher! Meet me in the Sky Levels! ☁️'],()=>enter('sky'));return;}
  say('🐻 Big Bear',['You made it ALL the way up the super duper high mountain! 🏔️','I\'m Big Bear, and this is Baby Bear! 🧸','But WAIT... I\'m going to climb even HIGHER, up the Sky Waterfalls! 🌊☁️','Oops! I left my SHIRT behind! 👕 Bring it to me at the very top — 10 more levels!'],()=>{ST.mtnDone=true;save();tune([523,659,784,1046]);enter('sky');});}
 
-// ================= PART 2: Sky Levels, Snowmen, Rainbow World, Workshop, Blackworld =================
+// ================= PART 2: Sky Levels, Snowmen, Rainbow World, Workshop, Block World =================
 const GL={on:false},RK={on:0,cd:0},TW={up:false,t:0,g:null,n:0};let flame=null,shirtHeld=null,gliderM=null,bursts=[];
 const RBW=[0xef4444,0xf97316,0xfacc15,0x22c55e,0x3b82f6,0x8b5cf6],FC=[0xf472b6,0xfacc15,0xffffff,0xa78bfa,0xf87171,0x60a5fa];
 function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
@@ -354,11 +397,11 @@ function buildWorkshop(){const w=mkWorld('workshop','🎄 Santa\'s Workshop',0x3
  for(let k=0;k<12;k++)mesh(BOX(0.8,0.8,0.8),G(FC[k%6]),rnd(-12,12),0.4,rnd(-4,12),w.group);
  npc(w,makeSanta(),-5,0,2,'Santa','🎅 Santa',()=>say('🎅 Santa',['Welcome to my Workshop! 🎄','That glowing DARK PORTAL goes to BLACKWORLD — your home! 🌑','Thank you for finding my presents! HO HO HO!']));
  const pg=new THREE.Group();pg.position.set(0,0,-11);w.group.add(pg);mesh(new THREE.TorusGeometry(2.2,0.3,10,30),G(0x7c3aed),0,2.5,0,pg);mesh(new THREE.CircleGeometry(2,30),G(0x000000),0,2.5,0.02,pg);w.pg=pg;
- w.portalN=npc(w,new THREE.Group(),0,0,-11,'Dark Portal','🌑 Dark Portal to Blackworld',()=>enter('black'),2.6);w.portalN.lab.position.y=5.4;
- w.goal=()=>({t:'Jump into the glowing DARK PORTAL to Blackworld! 🌑',p:w.portalN.obj.position});
+ w.portalN=npc(w,new THREE.Group(),0,0,-11,'Dark Portal','🌑 Portal to Block World',()=>enter('black'),2.6);w.portalN.lab.position.y=5.4;
+ w.goal=()=>({t:'Jump into the glowing DARK PORTAL to Block World! 🌑',p:w.portalN.obj.position});
  w.update=dt=>{pg.rotation.z+=dt;pg.children[0].material.color.setHSL(0.75,1,0.4+Math.sin(performance.now()/300)*0.15);if(!dlg&&Math.hypot(P.pos.x-0,P.pos.z+11)<1.4)enter('black');};return w;}
 // ---- BLACKWORLD
-function buildBlack(){const w=mkWorld('black','🌑 Blackworld',0x0b0b14);w.spawn=V3(0,0,10);w.bounds=[-60,60,-60,60];
+function buildBlack(){const w=mkWorld('black','🧱 Block World',0x0b0b14);w.spawn=V3(0,0,10);w.bounds=[-60,60,-60,60];
  const cv=document.createElement('canvas');cv.width=64;cv.height=64;const x=cv.getContext('2d');x.fillStyle='#1c1c24';x.fillRect(0,0,64,64);x.fillStyle='#24242e';x.fillRect(0,0,32,32);x.fillRect(32,32,32,32);x.strokeStyle='#33334a';x.lineWidth=2;x.strokeRect(0,0,64,64);const gt=new THREE.CanvasTexture(cv);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.repeat.set(60,60);gt.magFilter=THREE.NearestFilter;
  const gr=mesh(new THREE.PlaneGeometry(140,140),new THREE.MeshToonMaterial({map:gt,gradientMap:grad}),0,0,0,w.group);gr.rotation.x=-PI/2;
  const bc=[0x18181b,0x27272a,0x3f3f46,0x1e1b4b];for(let k=0;k<60;k++){const bx=Math.round(rnd(-28,28))*2,bz=Math.round(rnd(-28,28))*2;if(Math.hypot(bx,bz+12)<14||Math.hypot(bx-28,bz-8)<10||Math.hypot(bx,bz-10)<6)continue;const hh=k%4===0?4:2;boxSolid(w,bx,bz,2,2,hh,bc[k%4]);if(k%5===0)mesh(BOX(0.5,0.5,0.1),G([0x22d3ee,0xa855f7,0xfacc15][k%3]),bx,1,bz+1.02,w.group);}
@@ -367,13 +410,13 @@ function buildBlack(){const w=mkWorld('black','🌑 Blackworld',0x0b0b14);w.spaw
  mesh(BOX(2.2,0.6,3.2),0xdc2626,-4.5,0.3,-15.5,w.group);mesh(BOX(2.2,0.3,0.9),0xffffff,-4.5,0.75,-16.6,w.group);w.bed=npc(w,new THREE.Group(),-4.5,0,-14,'Bed','🛏️ Bed',()=>sleepBed(),3);
  w.furn=new THREE.Group();w.group.add(w.furn);mesh(BOX(2.2,0.2,1.4),0x78350f,2,1.1,-13,w.furn);[[-0.9,-0.5],[0.9,-0.5],[-0.9,0.5],[0.9,0.5]].forEach(p=>mesh(BOX(0.2,1,0.2),0x78350f,2+p[0],0.5,-13+p[1],w.furn));[0.6,3.4].forEach(cx=>mesh(BOX(0.8,0.9,0.8),0xa16207,cx,0.45,-11.6,w.furn));mesh(BOX(1.6,1,1),0x92400e,5.4,0.5,-17,w.furn);mesh(BOX(1.62,0.15,1.02),0xfacc15,5.4,0.75,-17,w.furn);mesh(BOX(3,0.8,1.2),0x7c3aed,-4,0.4,-8,w.furn);mesh(BOX(3,0.8,0.4),0x6d28d9,-4,1,-7.4,w.furn);mesh(BOX(0.3,1.6,0.3),0x52525b,5.8,0.8,-8,w.furn);mesh(BOX(0.6,0.6,0.6),G(0xfde047),5.8,1.9,-8,w.furn);mesh(BOX(2.4,3,0.6),0x78350f,1,1.5,-17.4,w.furn);for(let q=0;q<4;q++)mesh(BOX(0.4,0.6,0.4),G(FC[q]),0.1+q*0.6,2.2,-17.1,w.furn);
  w.upg=new THREE.Group();w.group.add(w.upg);mesh(BOX(2.6,1.6,0.2),0x111111,-1,2.6,-17.5,w.upg);mesh(BOX(2.3,1.3,0.05),G(0x38bdf8),-1,2.6,-17.38,w.upg);mesh(BOX(1.6,1,1),G(0xfacc15),-5.8,0.5,-9.5,w.upg);for(let k=0;k<6;k++)mesh(BOX(0.4,0.4,0.4),G(RBW[k]),6.2,0.3+k*0.45,-14,w.upg);mesh(BOX(0.6,0.8,0.6),0x16a34a,-6.2,0.4,-17.2,w.upg);mesh(SPH(0.6,8,6),0x22c55e,-6.2,1.3,-17.2,w.upg);const rug=mesh(new THREE.PlaneGeometry(4,3),new THREE.MeshToonMaterial({map:rainbowTex(),gradientMap:grad}),0,0.05,-11,w.upg);rug.rotation.x=-PI/2;
- const fr=makeRobot();w.friend=npc(w,fr,3,0,-9.5,'Kitty Robot Friend','🤖 Kitty Robot Friend',()=>say('🤖 Kitty Robot Friend',ST.bw===1?['Beep boop! Minecraft Dude took EVERYTHING! 😿','Find $100 bills around Blackworld and buy House Supplies at the Shop!']:ST.bw===3?['Our house is the BEST house in Blackworld! 🏠🌈']:['Beep boop MEOW! Welcome home! 🏠','We live together here in Blackworld!','It\'s late... go to bed 🛏️ and sleep!']));
+ const fr=makeRobot();w.friend=npc(w,fr,3,0,-9.5,'Kitty Robot Friend','🤖 Kitty Robot Friend',()=>say('🤖 Kitty Robot Friend',ST.bw===1?['Beep boop! Minecraft Dude took EVERYTHING! 😿','Find $100 bills around Block World and buy House Supplies at the Shop!']:ST.bw===3?['Our house is the BEST house in Block World! 🏠🌈']:['Beep boop MEOW! Welcome home! 🏠','We live together here in Block World!','It\'s late... go to bed 🛏️ and sleep!']));
  const SX=28,SZ=8;mesh(BOX(1.5,1.2,7),0x3f3f46,SX-2,0.6,SZ,w.group);w.solids.push({t:'b',x0:SX-2.75,x1:SX-1.25,z0:SZ-3.5,z1:SZ+3.5,y0:0,y1:1.2});[[-2.5,-3.5],[-2.5,3.5],[2.5,-3.5],[2.5,3.5]].forEach(p=>mesh(BOX(0.4,4.5,0.4),0x52525b,SX+p[0],2.25,SZ+p[1],w.group));mesh(BOX(6,0.4,8),0x7c3aed,SX,4.6,SZ,w.group);const shl=label('🛒 SHOP — House Supplies $1,000');shl.position.set(SX,6.2,SZ);shl.scale.set(7,1.75,1);w.group.add(shl);
  w.str=npc(w,makeStranger(),SX,0,SZ,'Stranger with Glasses','🕶️ Stranger with Glasses',()=>talkShop(),4.6);
  w.mc=makeMC();w.mc.visible=false;w.group.add(w.mc);const mcl=label('😈 Minecraft Dude');mcl.position.y=3.3;w.mc.add(mcl);
  const bcv=document.createElement('canvas');bcv.width=128;bcv.height=64;const b=bcv.getContext('2d');b.fillStyle='#16a34a';b.fillRect(0,0,128,64);b.strokeStyle='#bbf7d0';b.lineWidth=5;b.strokeRect(4,4,120,56);b.fillStyle='#fff';b.font='bold 36px Verdana';b.textAlign='center';b.textBaseline='middle';b.fillText('$100',64,34);const bm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bcv),side:THREE.DoubleSide});
  w.bills=[];const bp=[[10,4],[-12,6],[18,-8],[-20,-4],[14,22],[-8,24],[30,-20],[-30,16],[36,4],[-36,-14],[4,32],[-18,-28],[22,30],[40,-30],[-42,30],[0,20]];bp.forEach(p=>{const m=mesh(new THREE.PlaneGeometry(1.6,0.8),bm,p[0],1.1,p[1],w.group);w.bills.push({m,got:0});});
- w.afterEnter=()=>{w.money=ST.bw===0?500:0;w.furn.visible=ST.bw!==1;w.upg.visible=ST.bw===3;w.mc.visible=false;w.sleepT=0;w.mcRun=0;w.bills.forEach(b=>{b.got=0;b.m.visible=ST.bw===1||ST.bw===3;});w.guardT=0;w.guardRun=false;applyUpgrades();if(ST.bw===0)setTimeout(()=>{if(cur===w&&!dlg&&ST.bw===0&&!(w.sleepT>0))say('🤖 Kitty Robot Friend',['Beep boop! Welcome HOME to Blackworld! 🌑🏠','Everything here is blocky, like Minecraft!','It\'s night time. Let\'s go to bed! 🛏️']);},400);};
+ w.afterEnter=()=>{w.money=ST.bw===0?500:0;w.furn.visible=ST.bw!==1;w.upg.visible=ST.bw===3;w.mc.visible=false;w.sleepT=0;w.mcRun=0;w.bills.forEach(b=>{b.got=0;b.m.visible=ST.bw===1||ST.bw===3;});w.guardT=0;w.guardRun=false;applyUpgrades();if(ST.bw===0)setTimeout(()=>{if(cur===w&&!dlg&&ST.bw===0&&!(w.sleepT>0))say('🤖 Kitty Robot Friend',['Beep boop! Welcome HOME to Block World! 🧱🏠','Everything here is blocky, like Minecraft!','It\'s night time. Let\'s go to bed! 🛏️']);},400);};
  w.goal=()=>{if(w.sleepT>0)return{t:'💤 Zzz...',p:null};if(ST.bw===0)return{t:'Go to your bed 🛏️ in the Minecraft House and press E to sleep',p:w.bed.obj.position};
   if(ST.bw===1&&w.money<1000){const s=w.bills.filter(b=>!b.got);let bb=null,bd=1e9;for(const q of s){const d=q.m.position.distanceTo(P.pos);if(d<bd){bd=d;bb=q;}}return{t:'Minecraft Dude stole everything! Grab $100 bills 💵 ($'+w.money+' / $1,000)',p:bb?bb.m.position:null};}
   if(ST.bw===1)return{t:'Go to the Shop 🛒 — buy House Supplies from the Stranger with Glasses! 🕶️',p:w.str.obj.position};
@@ -385,10 +428,10 @@ function buildBlack(){const w=mkWorld('black','🌑 Blackworld',0x0b0b14);w.spaw
  return w;}
 function sleepBed(){const w=W.black;if(ST.bw===3){if(hasGuard()){banner('💤 Zzz... a sneaky noise... 💤',1.4);setTimeout(()=>{if(cur===w){if(window.__forceSneak===true||(window.__forceSneak!==false&&Math.random()>=0.6))sneakPast();else nightGuard();newDayRescue();}},1500);}else{banner('💤 Zzz... 💤',1.5);newDayRescue();say('🛏️ Bed',['Sweet dreams! 😴','Tip: upgrade your house at the Shop 🛒 and Big Bear will come guard it at night! 🐻']);}return;}if(ST.bw!==0){say('🛏️ Bed',['No time to sleep — get your stuff back!']);return;}w.sleepT=3.2;banner('💤 Zzz... Zzz... 💤',1.6);P.pos.set(-4.5,0.7,-15.5);tune([392,330,262]);}
 function rob(){const w=W.black;ST.bw=1;save();w.money=0;w.furn.visible=false;w.bills.forEach(b=>{b.got=0;b.m.visible=true;});w.mc.position.set(0,0,-4);w.mc.visible=true;sfx(150,0.4,'sawtooth',0.07);
- say('😈 Minecraft Dude',['Hehehe! I\'m MINECRAFT DUDE!','I sneaked in while you were sleeping...','I took ALL your money and ALL your furniture! Bye bye! 🏃💨'],()=>{w.mcRun=4;say('🤖 Kitty Robot Friend',['NOOO! Our stuff! 😿','Look! There are $100 bills all around Blackworld! 💵','Get $1,000 and buy HOUSE SUPPLIES at the Shop from the Stranger with Glasses! 🕶️']);});}
+ say('😈 Minecraft Dude',['Hehehe! I\'m MINECRAFT DUDE!','I sneaked in while you were sleeping...','I took ALL your money and ALL your furniture! Bye bye! 🏃💨'],()=>{w.mcRun=4;say('🤖 Kitty Robot Friend',['NOOO! Our stuff! 😿','Look! There are $100 bills all around Block World! 💵','Get $1,000 and buy HOUSE SUPPLIES at the Shop from the Stranger with Glasses! 🕶️']);});}
 function talkShop(){const w=W.black;if(ST.bw===3){say('🕶️ Stranger with Glasses',['...Nice house. Want HOUSE UPGRADES? 🏠','Click the buttons to build them! 🌈'],()=>openShop());return;}
  if(ST.bw===0){say('🕶️ Stranger with Glasses',['...Hello. I am a stranger. With glasses. 🕶️','All I sell is HOUSE SUPPLIES. $1,000.']);return;}
- if(w.money<1000){say('🕶️ Stranger with Glasses',['...HOUSE SUPPLIES cost $1,000.','You have $'+w.money+'. Find more $100 bills around Blackworld. 💵']);return;}
+ if(w.money<1000){say('🕶️ Stranger with Glasses',['...HOUSE SUPPLIES cost $1,000.','You have $'+w.money+'. Find more $100 bills around Block World. 💵']);return;}
  say('🕶️ Stranger with Glasses',['...Ah. You have $1,000.','HOUSE SUPPLIES. Deal. 🤝','*You bought HOUSE SUPPLIES!* 🛋️🛏️📺🌈'],()=>{w.money-=1000;ST.bw=3;ST.won=true;ST.glitch=true;save();w.furn.visible=true;w.upg.visible=true;
   for(let k=0;k<160;k++){const m=mesh(BOX(0.25,0.25,0.05),G([0xef4444,0xfacc15,0x22c55e,0x3b82f6,0xec4899][k%5]),P.pos.x+rnd(-7,7),P.pos.y+rnd(4,12),P.pos.z+rnd(-7,7),scene);confetti.push({m,v:V3(rnd(-2,2),rnd(-3,1),rnd(-2,2)),t:6});}tune([523,659,784,1046,784,1046,1318,1568]);saveWon();banner('🏠 HOUSE RESTOCKED & UPGRADED! 🏠',3);setTimeout(()=>{$('winP').style.display='flex';},1200);});}
 window.__kt2={GL,RK,TW,rocket,multiplyCat,catJump,findSnow,searchSpot,rob};
@@ -397,8 +440,8 @@ window.__kt2={GL,RK,TW,rocket,multiplyCat,catJump,findSnow,searchSpot,rob};
 function enter(name){if(cur){cur.group.visible=false;}cur=W[name];cur.group.visible=true;scene.background=new THREE.Color(cur.sky);scene.fog=new THREE.Fog(cur.sky,60,name==='hub'?260:220);
  robot.visible=true;robot.rotation.set(0,0,0);P.vy=0;bolts.forEach(b=>scene.remove(b.m));bolts=[];if(cur.onEnter)cur.onEnter();
  if(name==='mountain'&&ST.ck>0&&cur.plats[ST.ck]){const p=cur.plats[ST.ck];P.pos.set(p.x,p.y+0.1,p.z);}else P.pos.copy(cur.spawn);
- cam.yaw=name==='honey'?-PI/2-0.6:0;cam.pitch=0.5;GL.on=false;TW.up=false;if(cur.afterEnter)cur.afterEnter();buddy.position.set(P.pos.x+1.5,P.pos.y,P.pos.z+1.5);banner(cur.title,2);$('mapP').style.display='none';}
-function unstuck(){P.vy=0;if(cur.name==='hub'){const i=clamp(Math.round(P.pos.x/CS)+4,0,8),j=clamp(Math.round(P.pos.z/CS)+4,0,8);P.pos.set(cxy(i),0,cxy(j));}
+ cam.yaw=name==='honey'?-PI/2-0.6:0;cam.pitch=0.5;GL.on=false;TW.up=false;if(typeof MIR!=='undefined'){MIR.side=1;MIR.flip=0;robot.rotation.z=0;camera.up.set(0,1,0);}if(cur.afterEnter)cur.afterEnter();buddy.position.set(P.pos.x+1.5,P.pos.y,P.pos.z+1.5);banner(cur.title,2);$('mapP').style.display='none';}
+function unstuck(){P.vy=0;if(typeof MIR!=='undefined'){MIR.side=1;MIR.flip=0;robot.rotation.z=0;camera.up.set(0,1,0);}if(cur.name==='hub'){const i=clamp(Math.round(P.pos.x/CS)+4,0,8),j=clamp(Math.round(P.pos.z/CS)+4,0,8);P.pos.set(cxy(i),0,cxy(j));}
  else if(cur.name==='mountain'){const p=cur.plats[ST.ck];if(p&&ST.ck>0)P.pos.set(p.x,p.y+0.1,p.z);else P.pos.copy(cur.spawn);}
  else if(cur.name==='sky'){const p=cur.lv[ST.skyCk||0];if(p&&ST.skyCk>0)P.pos.set(p.x,p.y+0.1,p.z);else P.pos.copy(cur.spawn);}else if(cur.name==='rainbow'){GL.on=false;P.pos.copy(cur.spawn);}else if(cur.name==='ship'){if(cur.flying()){cur.ship.position.x=0;cur.ship.position.y=22;}else P.pos.copy(cur.spawn);}
  else P.pos.copy(cur.spawn);banner('🆘 Unstuck!',1.2);}
@@ -407,16 +450,16 @@ function hurt(){if(ST.glitch||P.inv>0)return;P.hp--;P.inv=ST.up.shield?2.2:1.3;P
 function over(s,x,z,m){if(s.t==='c')return Math.hypot(x-s.x,z-s.z)<s.r+m;return x>s.x0-m&&x<s.x1+m&&z>s.z0-m&&z<s.z1+m;}
 function pushOut(p,rad,solids){for(const s of solids){if(p.y>=s.y1-0.05||p.y+1.2<=s.y0)continue;if(s.t==='c'){const dx=p.x-s.x,dz=p.z-s.z,d=Math.hypot(dx,dz),m=s.r+rad;if(d<m){if(d<1e-4)p.x+=m;else{p.x=s.x+dx/d*m;p.z=s.z+dz/d*m;}}}
  else{const qx=clamp(p.x,s.x0,s.x1),qz=clamp(p.z,s.z0,s.z1),dx=p.x-qx,dz=p.z-qz,d=Math.hypot(dx,dz);if(d<rad){if(d>1e-4){p.x=qx+dx/d*rad;p.z=qz+dz/d*rad;}else{const l=p.x-s.x0,r=s.x1-p.x,b=p.z-s.z0,f=s.z1-p.z,mn=Math.min(l,r,b,f);if(mn===l)p.x=s.x0-rad;else if(mn===r)p.x=s.x1+rad;else if(mn===b)p.z=s.z0-rad;else p.z=s.z1+rad;}}}}}
-function doJump(){if(dlg)return;if(cur.name==='ship'&&cur.phase!=='ground')return;const maxJ=1+(ST.up.dbl?1:0)+(ST.cape?1:0);if(P.onG){P.vy=ST.up.jump?13:10.5;P.onG=false;P.jumps=1;sfx(500,0.08,'triangle');}else if(P.jumps<maxJ){P.vy=11.5;P.jumps++;sfx(700,0.08,'triangle');}}
+function doJump(){if(dlg)return;if(cur.name==='ship'&&cur.phase!=='ground')return;const maxJ=1+(ST.up.dbl?1:0)+(ST.cape?1:0);if(P.onG){const gs=(cur.name==='black'&&typeof MIR!=='undefined'&&MIR.side===-1)?-1:1;P.vy=(ST.up.jump?13:10.5)*gs;P.onG=false;P.jumps=1;sfx(500,0.08,'triangle');}else if(P.jumps<maxJ){P.vy=11.5;P.jumps++;sfx(700,0.08,'triangle');}}
 function walkUpdate(dt){const w=cur,p=P.pos;const f=((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0),r=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0);
  const sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);let mx=-sy*f+cy*r,mz=-cy*f-sy*r;const len=Math.hypot(mx,mz);const sp=(ST.up.speed?11:7.5)*(GL.on?1.8:1)*(RK.on>0?1.3:1);
  if(len>0&&!dlg){mx/=len;mz/=len;P.face=Math.atan2(mx,mz);p.x+=mx*sp*dt;p.z+=mz*sp*dt;P.walkT+=dt*10;}
  pushOut(p,0.6,w.solids);if(w.bounds){p.x=clamp(p.x,w.bounds[0],w.bounds[1]);p.z=clamp(p.z,w.bounds[2],w.bounds[3]);}
  const prevY=p.y;let inF=null;if(w.falls)for(const q of w.falls){if(Math.hypot(p.x-q.x,p.z-q.z)<q.r+0.5&&p.y>q.y0&&p.y<q.y1+1.5){inF=q;break;}}
  if(inF){if(ST.zola){P.vy=9;P.jumps=0;if(p.y<=inF.qy-0.5){const ex=p.x-inF.x,ez=p.z-inF.z,ed=Math.hypot(ex,ez),mr=inF.r*0.85;if(ed>mr){p.x=inF.x+ex/ed*mr;p.z=inF.z+ez/ed*mr;}}else if(p.y>=inF.qy+0.2){p.x=inF.qx+(inF.x-inF.qx)*0.35;p.z=inF.qz+(inF.z-inF.qz)*0.35;p.y=inF.qy+0.3;P.vy=1;sfx(880,0.1,'triangle',0.05);}if(Math.random()<0.1)sfx(300+Math.random()*200,0.05,'sine',0.02);}else{P.vy=Math.max(P.vy-25*dt,-3);hint('🌊 You need ZOLA ARMOR to swim up! Talk to the Armor Builder 🛠️ at the bottom.');}}
- else{P.vy-=25*dt;if(RK.on>0&&keys.Space)P.vy=Math.max(P.vy,13);else if(P.vy<0&&keys.Space&&!GL.on&&ST.cape){if(ST.shirt)hint('👕 You can\'t glide with your cape while holding Big Bear\'s Shirt!');else P.vy=Math.max(P.vy,-2.5);}if(GL.on&&P.vy<-8)P.vy=-8;}
+ else{const gs=(w.name==='black'&&typeof MIR!=='undefined'&&MIR.side===-1)?-1:1;P.vy-=25*gs*dt;if(RK.on>0&&keys.Space&&gs===1)P.vy=Math.max(P.vy,13);else if(P.vy<0&&keys.Space&&!GL.on&&ST.cape){if(ST.shirt)hint('👕 You can\'t glide with your cape while holding Big Bear\'s Shirt!');else P.vy=Math.max(P.vy,-2.5);}if(GL.on&&P.vy<-8)P.vy=-8;}
  p.y+=P.vy*dt;let sup=w.floor==null?-1e9:w.floor,ss=null;for(const s of w.solids){if(s.y1>prevY+0.25)continue;if(over(s,p.x,p.z,0.3)&&s.y1>sup){sup=s.y1;ss=s;}}
- P.onG=false;if(p.y<=sup){p.y=sup;if(P.vy<=0){P.vy=0;P.onG=true;P.jumps=0;if(GL.on)landGlide();if(ss&&ss.rock)rockWarp();else if(PG.on&&!(ss&&ss.bounce)&&cur.name!=='ship')pogoBounce();if(ss&&ss.sk!=null&&ss.sk>(ST.skyCk||0)){ST.skyCk=ss.sk;save();}if(ss&&ss.bounce){P.vy=23;P.onG=false;P.jumps=1;sfx(300,0.15,'sine',0.08);sfx(600,0.15,'sine',0.05);}if(ss&&ss.idx!=null&&ss.idx>ST.ck){ST.ck=ss.idx;save();}}}
+ P.onG=false;if(!(w.name==='black'&&typeof MIR!=='undefined'&&MIR.side===-1)&&p.y<=sup){p.y=sup;if(P.vy<=0){P.vy=0;P.onG=true;P.jumps=0;if(GL.on)landGlide();if(ss&&ss.rock)rockWarp();else if(PG.on&&!(ss&&ss.bounce)&&cur.name!=='ship')pogoBounce();if(ss&&ss.sk!=null&&ss.sk>(ST.skyCk||0)){ST.skyCk=ss.sk;save();}if(ss&&ss.bounce){P.vy=23;P.onG=false;P.jumps=1;sfx(300,0.15,'sine',0.08);sfx(600,0.15,'sine',0.05);}if(ss&&ss.idx!=null&&ss.idx>ST.ck){ST.ck=ss.idx;save();}}}
  if(p.y<-30){P.hp=Math.max(1,P.hp);unstuck();}
  robot.position.copy(p);robot.rotation.y+=(((P.face-robot.rotation.y+PI*3)%(PI*2))-PI)*Math.min(1,dt*12);
  const ud=robot.userData;ud.legs.forEach((l,i)=>{l.position.y=len>0&&P.onG?Math.max(0,Math.sin(P.walkT+i*PI/2))*0.12:0;});ud.inner.position.y=len>0&&P.onG?Math.abs(Math.sin(P.walkT))*0.06:0;ud.tail.rotation.z=Math.sin(performance.now()/200)*0.4;
@@ -437,7 +480,7 @@ function boot(m){THREE=m;const gd=new Uint8Array([110,110,110,255,185,185,185,25
  robot=makeRobot();scene.add(robot);buddy=makeCat(0xf97316,0xc2410c);buddy.scale.setScalar(0.85);scene.add(buddy);const bl=label('🧡 Orange Cat');bl.position.y=2.3;bl.scale.set(2.6,0.65,1);buddy.add(bl);
  arrow=new THREE.Group();const ac=mesh(new THREE.ConeGeometry(0.35,0.9,10),G(0xfacc15),0,0,0.3,arrow);ac.rotation.x=PI/2;const ab=mesh(CYL(0.12,0.12,0.7,8),G(0xfacc15),0,0,-0.35,arrow);ab.rotation.x=PI/2;scene.add(arrow);
  shadowM=mesh(new THREE.CircleGeometry(0.8,16),G(0x000000,0.25),0,0,0,scene);shadowM.rotation.x=-PI/2;
- P.pos=V3(0,0,10);buildHub();buildHoney();buildShip();buildMountain();buildSky();buildRainbow();buildWorkshop();buildBlack();initExtras();initSee();init5();enter('hub');$('banner').style.opacity=0;
+ P.pos=V3(0,0,10);buildHub();buildHoney();buildShip();buildMountain();buildSky();buildRainbow();buildWorkshop();buildBlack();initExtras();initSee();init5();init6();enter('hub');$('banner').style.opacity=0;
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
  $('loadTxt').textContent='Ready! Press PLAY!';window.__ktReady=true;requestAnimationFrame(loop);}
 let last=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(0.05,(t-last)/1000||0.016);last=t;if(started)step(dt);renderer.render(scene,camera);}
@@ -445,7 +488,7 @@ function step(dt){const w=cur;if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner'
  if(P.hurtT>3&&P.hp<10){P.regT+=dt;if(P.regT>2){P.regT=0;P.hp++;}}
  const flying=w.name==='ship'&&w.flying();
  if(!flying&&!(w.name==='ship'&&w.phase==='climb'))walkUpdate(dt);
- if(w.update)w.update(dt);if(w.name==='hub')hubUpdate(dt);step2(dt);step3(dt);step5(dt);
+ if(w.update)w.update(dt);if(w.name==='hub')hubUpdate(dt);step2(dt);step3(dt);step5(dt);step6(dt);
  // bolts
  bolts=bolts.filter(b=>{b.t-=dt;b.m.position.addScaledVector(b.v,dt);let hit=false;if(w.fish)for(const fi of w.fish){if(fi.dead>0)continue;if(b.m.position.distanceTo(fi.g.position.clone().add(V3(0,0.9,0)))<1.3){fi.dead=0.4;poof(fi.g.position.clone().add(V3(0,1,0)));sfx(300,0.08,'square',0.04);hit=true;break;}}
   if(w.solids.some(s=>s.t==='b'&&b.m.position.y<s.y1&&over(s,b.m.position.x,b.m.position.z,0)))hit=true;if(hit||b.t<=0){scene.remove(b.m);return false;}return true;});
@@ -472,14 +515,14 @@ function step(dt){const w=cur;if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner'
  // HUD
  $('hearts').textContent='❤️'.repeat(P.hp)+'🤍'.repeat(10-P.hp);
  $('info').textContent=w.title+(w.name==='honey'?'  💰 $'+w.money.toLocaleString():'')+(w.name==='ship'?'  👾 '+w.kills+'/100':'')+(w.name==='black'?'  💰 $'+w.money:'')+(w.name==='rainbow'?'  🎁 '+ST.presents+'/2,000':'')+'   🐱 Coded: '+ST.catN+'/6';
- $('badges').textContent=[ST.honeyDone?'🍯':'',ST.shipDone?'🚀':'',ST.gang?'🐻 Gang':'',ST.zola?'🌊 Zola':'',ST.cape?'🦸 Cape':'',ST.glitch?'🌈 Glitch Saver':''].filter(Boolean).concat(extraBadges(),extraBadges5()).join('  ');}
+ $('badges').textContent=[ST.honeyDone?'🍯':'',ST.shipDone?'🚀':'',ST.gang?'🐻 Gang':'',ST.zola?'🌊 Zola':'',ST.cape?'🦸 Cape':'',ST.glitch?'🌈 Glitch Saver':''].filter(Boolean).concat(extraBadges(),extraBadges5(),extraBadges6()).join('  ');}
 function interact(){if(dlg){nextDlg();return;}if(!started)return;const n=window.__near;if(n)n.onTalk();}
 // map
 function openMap(){if($('mapP').style.display==='flex'){$('mapP').style.display='none';return;}$('mapP').style.display='flex';const c=$('mapC').getContext('2d'),w=W.hub,s=360/(N*CS+4),o=v=>(v+N*CS/2+2)*s;c.fillStyle='#bbf7d0';c.fillRect(0,0,360,360);c.fillStyle='#7c3aed';w.solids.forEach(q=>c.fillRect(o(q.x0),o(q.z0),(q.x1-q.x0)*s,(q.z1-q.z0)*s));
  const dot=(x,z,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(o(x),o(z),r||6,0,7);c.fill();};w.npcs.forEach(n=>dot(n.obj.position.x,n.obj.position.z,n.up!=null?(ST.cats[n.up]?'#22c55e':'#f97316'):n.name==='Honey Guide'?'#facc15':n.name==='Pilot'?'#38bdf8':'#a855f7'));if(cur.name==='hub')dot(P.pos.x,P.pos.z,'#ef4444',8);
  const b=$('mapBtns');b.innerHTML='';const add=(t,col,fn)=>{const e=document.createElement('button');e.className='b';e.style.background=col;e.textContent=t;e.onclick=()=>{fn();};b.appendChild(e);};
  add('🧩 Maze World','#7c3aed',()=>enter('hub'));add('🍯 Honey Farm','#f59e0b',()=>enter('honey'));add('🚀 Flying Ship','#0ea5e9',()=>enter('ship'));add(ST.gang?'⛰️ Floating Mountain':'🔒 Mountain (join Bears\' Gang)',ST.gang?'#16a34a':'#64748b',()=>{if(ST.gang)enter('mountain');else{enter('hub');P.pos.set(0,0,5);banner('Talk to Mr. Bear & Rabbid TWICE each!',2.5);}});
- add('☁️ Sky Levels','#0284c7',()=>{ST.mtnDone=true;save();enter('sky');});add('⛄ Snowmen Level','#0369a1',()=>{ST.mtnDone=true;ST.shirt=false;ST.shirtBack=true;ST.boots=true;ST.keys=true;ST.skyCk=11;save();enter('sky');});add('🌈 Rainbow World','#db2777',()=>{ST.glider=true;ST.boots=true;W.rainbow.glideStart=!ST.ring;save();enter('rainbow');});add('🎄 Santa\'s Workshop','#b91c1c',()=>enter('workshop'));add('🌑 Blackworld','#111827',()=>enter('black'));add('⛏️ Minecraft World','#16a34a',()=>enter('mc'));add('🔒 Robber Jail','#475569',()=>goJail(false));add('➡️ Take me to my next goal','#dc2626',()=>{$('mapP').style.display='none';const g=cur.goal&&cur.goal();if(g&&g.p){if(cur.name==='mountain'&&!(ST.zola===false)){unstuck();}else{P.pos.set(g.p.x+1.8,g.p.y,g.p.z+1.8);P.vy=0;}}});}
+ add('☁️ Sky Levels','#0284c7',()=>{ST.mtnDone=true;save();enter('sky');});add('⛄ Snowmen Level','#0369a1',()=>{ST.mtnDone=true;ST.shirt=false;ST.shirtBack=true;ST.boots=true;ST.keys=true;ST.skyCk=11;save();enter('sky');});add('🌈 Rainbow World','#db2777',()=>{ST.glider=true;ST.boots=true;W.rainbow.glideStart=!ST.ring;save();enter('rainbow');});add('🎄 Santa\'s Workshop','#b91c1c',()=>enter('workshop'));add('🧱 Block World','#111827',()=>enter('black'));add('⛏️ Minecraft World','#16a34a',()=>enter('mc'));add('🔒 Robber Jail','#475569',()=>goJail(false));add('🦌 Moosey World','#0284c7',()=>enter('moosey'));add('🟦 Square World (TV)','#c026d3',()=>enter('square'));add('➡️ Take me to my next goal','#dc2626',()=>{$('mapP').style.display='none';const g=cur.goal&&cur.goal();if(g&&g.p){if(cur.name==='mountain'&&!(ST.zola===false)){unstuck();}else{P.pos.set(g.p.x+1.8,g.p.y,g.p.z+1.8);P.vy=0;}}});}
 // input
 addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Backspace'].includes(e.code))e.preventDefault();if(e.repeat){keys[e.code]=true;return;}keys[e.code]=true;if(!started)return;
  if(e.code==='KeyE'||e.code==='Enter'){interact();}else if(e.code==='Space'){if(dlg)nextDlg();else doJump();}else if(e.code==='KeyM')openMap();else if(e.code==='ShiftLeft'||e.code==='ShiftRight')rocket();else if(e.code==='Backspace')multiplyCat();else if(e.code==='KeyX')catJump();else if(e.code==='KeyP')togglePogo();});
@@ -531,7 +574,7 @@ function nightGuard(){const w=W.black;w.sleepT=0;w.mc.position.set(0,0,-1);w.mc.
 window.__kt3={MK,restoreHome,openShop,buyUpg,UPGS,saveWon};
 
 
-// ================= PART 5: Multiplayer, Giant Blackworld, more upgrades, Minecraft World, Pogo, Jail, Rescue =================
+// ================= PART 5: Multiplayer, Giant Block World, more upgrades, Minecraft World, Pogo, Jail, Rescue =================
 const PG={on:false,n:0},PH=[3,12,24,40,60,80];let J={s:0,roof:false},R5={last:null},CAGE={},pogoM=null,davidF=null;
 function tintRobot(r,col){const base=MC[0x9fb4c7];r.traverse(o=>{if(o.isMesh&&o.material===base)o.material=M(col);});return r;}
 function tagSprite(text,bg){const s=label(text,bg);s.renderOrder=999;s.material.depthTest=false;s.material.depthWrite=false;return s;}
@@ -570,8 +613,11 @@ function mpStep(dt){MP.sendT-=dt;MP.hbT-=dt;const l=MP.last;const moved=!l||l.wo
 // ---------- POGO
 function togglePogo(){if(!started||dlg)return;if(!ST.pogo){hint('🦘 Find the POGO STICK in Minecraft Dude\'s Hideout first!');return;}PG.on=!PG.on;PG.n=0;banner(PG.on?'🦘 POGO STICK ON!<br><span style="font-size:24px">Hold Space when you land to bounce HIGHER!</span>':'🦘 Pogo Stick OFF',2);sfx(PG.on?600:300,0.15,'sine',0.08);}
 function pogoBounce(){if(dlg)return;if(keys.Space)PG.n=Math.min(5,PG.n+1);else PG.n=0;const h=PH[PG.n];P.vy=Math.sqrt(2*25*h);P.onG=false;P.jumps=1;sfx(180+PG.n*110,0.2,'sine',0.09);if(PG.n>=2)banner('🦘 BOING! '+h+'m!',0.9);}
+// ---------- POGO BUTTON (top)
+function syncPogoBtn(){const b=$('pogoB');if(!b)return;const show=!!(ST&&ST.pogo)&&started;const d=show?'block':'none';if(b.style.display!==d)b.style.display=d;if(!show)return;const t=PG.on?'🦘 Take Off Pogo':'🦘 Put On Pogo';if(b.textContent!==t)b.textContent=t;const bg=PG.on?'linear-gradient(135deg,#fde047,#f59e0b)':'linear-gradient(135deg,#c4b5fd,#8b5cf6)';if(b.style.background!==bg){b.style.background=bg;b.style.color=PG.on?'#1f2937':'#fff';}}
+function pogoBtnClick(){if(!started||!ST.pogo)return;const was=dlg;dlg=null;try{togglePogo();}finally{if(was&&!dlg)dlg=was;}PG.n=0;syncPogoBtn();}
 function pickPogo(){if(ST.pogo)return;ST.pogo=true;PG.on=true;PG.n=0;save();W.mc.pogoItem.visible=false;banner('🦘 YOU GOT THE POGO STICK! 🦘<br><span style="font-size:24px">Hold Space when you land to bounce HIGHER & HIGHER! (P = on/off)</span>',3.5);tune([523,659,784,1046,1318]);}
-function rockWarp(){if(cur.name!=='mc'||R5.warp)return;R5.warp=true;PG.n=0;banner('🪨 YOU LANDED ON THE GIANT FLOATING ROCK! 🎉<br><span style="font-size:24px">Warping back to Blackworld...</span>',2.5);tune([523,659,784,1046,1318,1568]);for(let k=0;k<100;k++){const m=mesh(BOX(0.25,0.25,0.05),G(RBW[k%6]),P.pos.x+rnd(-6,6),P.pos.y+rnd(2,9),P.pos.z+rnd(-6,6),scene);confetti.push({m,v:V3(rnd(-2,2),rnd(-3,1),rnd(-2,2)),t:3});}setTimeout(()=>{R5.warp=false;if(cur.name==='mc'){enter('black');P.pos.set(0,0,85);banner('🏠 Back home in Blackworld!',2);}},1600);}
+function rockWarp(){if(cur.name!=='mc'||R5.warp)return;R5.warp=true;PG.n=0;banner('🪨 YOU LANDED ON THE GIANT FLOATING ROCK! 🎉<br><span style="font-size:24px">Warping back to Block World...</span>',2.5);tune([523,659,784,1046,1318,1568]);for(let k=0;k<100;k++){const m=mesh(BOX(0.25,0.25,0.05),G(RBW[k%6]),P.pos.x+rnd(-6,6),P.pos.y+rnd(2,9),P.pos.z+rnd(-6,6),scene);confetti.push({m,v:V3(rnd(-2,2),rnd(-3,1),rnd(-2,2)),t:3});}setTimeout(()=>{R5.warp=false;if(cur.name==='mc'){enter('black');P.pos.set(0,0,85);banner('🏠 Back home in Block World!',2);}},1600);}
 // ---------- models
 function makeCreeper(){const g=new THREE.Group();const C=0x4ade80;const legs=[];[[-0.25,0.2],[0.25,0.2],[-0.25,-0.2],[0.25,-0.2]].forEach(p=>legs.push(mesh(BOX(0.35,0.5,0.35),0x16a34a,p[0],0.25,p[1],g)));mesh(BOX(0.7,1.3,0.45),C,0,1.15,0,g);mesh(BOX(0.85,0.85,0.85),C,0,2.2,0,g);[-0.2,0.2].forEach(x=>mesh(BOX(0.18,0.18,0.02),0x111111,x,2.35,0.43,g));mesh(BOX(0.2,0.3,0.02),0x111111,0,2.05,0.43,g);return g;}
 function makeZombie(){const g=new THREE.Group();[-0.22,0.22].forEach(x=>mesh(BOX(0.38,0.9,0.38),0x1e3a8a,x,0.45,0,g));mesh(BOX(0.85,0.9,0.45),0x06b6d4,0,1.35,0,g);[-0.6,0.6].forEach(x=>mesh(BOX(0.3,0.3,0.9),0x65a30d,x,1.6,0.4,g));mesh(BOX(0.75,0.75,0.75),0x65a30d,0,2.2,0,g);[-0.17,0.17].forEach(x=>mesh(BOX(0.15,0.1,0.02),0x111111,x,2.28,0.38,g));return g;}
@@ -595,7 +641,7 @@ function expandBlack(){const w=W.black;w.bounds=[-128,128,-128,128];
  npc(w,new THREE.Group(),0,0,96.5,'Giant Block',null,()=>goMC(),3.6);
  // other box kitty robots living here
  w.vill=[];const vc=[0xf97316,0xa855f7,0x22c55e,0xfacc15,0xec4899,0x06b6d4],vn=['Pixel Bot','Gizmo Bot','Moxie Bot','Sparky','Bolt','Whisker Bot'];
- vn.forEach((n,k)=>{const r=tintRobot(makeRobot(),vc[k]);let px=rnd(-35,35),pz=rnd(15,45);if(Math.abs(px)<9)px+=px<0?-10:10;const v=npc(w,r,px,0,pz,n,'🤖 '+n,()=>say('🤖 '+n,['Beep boop MEOW! I\'m '+n+'! 🤖🐱','We\'re Box Kitty Robots too! We live in Blackworld!','Some of our friends got CAPTURED! Free them from the cages! 🆘']),3);v.home=V3(px,0,pz);v.t=V3(px,0,pz);w.vill.push(v);});
+ vn.forEach((n,k)=>{const r=tintRobot(makeRobot(),vc[k]);let px=rnd(-35,35),pz=rnd(15,45);if(Math.abs(px)<9)px+=px<0?-10:10;const v=npc(w,r,px,0,pz,n,'🤖 '+n,()=>say('🤖 '+n,['Beep boop MEOW! I\'m '+n+'! 🤖🐱','We\'re Box Kitty Robots too! We live in Block World!','Some of our friends got CAPTURED! Free them from the cages! 🆘']),3);v.home=V3(px,0,pz);v.t=V3(px,0,pz);w.vill.push(v);});
  w.friendsG=new THREE.Group();w.group.add(w.friendsG);}
 function goMC(){if(cur.name==='mc')return;enter('mc');banner('⛏️ MINECRAFT WORLD! ⛏️<br><span style="font-size:24px">Find the robbers\' houses & the POGO STICK!</span>',3);tune([392,523,659,784]);}
 function moreUpgrades(){const bl=W.black;UPGS.push({k:'pool',n:'🏊 Swimming Pool',p:300},{k:'floor2',n:'🏢 Second Floor & Balcony',p:500},{k:'arcade',n:'🕹️ Super Arcade Room',p:400},{k:'statue',n:'🐱 Giant Kitty Robot Statue',p:600},{k:'diamond',n:'💎 Diamond Fortress Walls',p:700});
@@ -676,23 +722,23 @@ function jailEscape(){J.roof=false;J.s=6;GL.on=false;ST.davidFriend=true;ST.jail
 const CCOL=[0xf97316,0xa855f7,0x22c55e,0xfacc15,0xec4899,0x06b6d4,0xef4444];
 function ensureRescue(){if(!ST.rescue||!ST.rescue.cages){ST.rescue={freed:0,friends:[],day:'',cages:[{id:'c1',world:'black',x:-30,z:30,c:0xf97316},{id:'c2',world:'black',x:40,z:-40,c:0xa855f7},{id:'c3',world:'mc',x:-20,z:50,c:0x22c55e}]};}
  const today=new Date().toDateString();if(ST.rescue.day!==today){if(ST.rescue.day)addCage(true);ST.rescue.day=today;}save();}
-function addCage(show){const wn=Math.random()<0.5?'black':'mc';let x,z,t=0;do{x=rnd(-60,60);z=rnd(-60,60);t++;}while((Math.abs(x)<20&&Math.abs(z)<30||Math.abs(x)<8)&&t<40);const c={id:'c'+Date.now().toString(36)+Math.floor(Math.random()*999),world:wn,x,z,c:CCOL[Math.floor(Math.random()*CCOL.length)]};ST.rescue.cages.push(c);save();if(R5.built)buildCage(c);if(show!==false)setTimeout(()=>banner('🆘 A NEW Kitty Robot got captured in '+(wn==='mc'?'Minecraft World':'Blackworld')+'!<br><span style="font-size:24px">Find the cage and free it!</span>',3),300);}
+function addCage(show){const wn=Math.random()<0.5?'black':'mc';let x,z,t=0;do{x=rnd(-60,60);z=rnd(-60,60);t++;}while((Math.abs(x)<20&&Math.abs(z)<30||Math.abs(x)<8)&&t<40);const c={id:'c'+Date.now().toString(36)+Math.floor(Math.random()*999),world:wn,x,z,c:CCOL[Math.floor(Math.random()*CCOL.length)]};ST.rescue.cages.push(c);save();if(R5.built)buildCage(c);if(show!==false)setTimeout(()=>banner('🆘 A NEW Kitty Robot got captured in '+(wn==='mc'?'Minecraft World':'Block World')+'!<br><span style="font-size:24px">Find the cage and free it!</span>',3),300);}
 function newDayRescue(){addCage(true);}
 function buildCage(c){const w=W[c.world];if(!w||CAGE[c.id])return;const g=new THREE.Group();g.position.set(c.x,0,c.z);w.group.add(g);const r=tintRobot(makeRobot(),c.c);g.add(r);for(let k=0;k<10;k++){const a=k/10*PI*2;mesh(CYL(0.06,0.06,2.6,5),0x111827,Math.cos(a)*1.3,1.3,Math.sin(a)*1.3,g);}mesh(CYL(1.45,1.45,0.2,12),0x374151,0,2.65,0,g);mesh(CYL(1.45,1.45,0.2,12),0x374151,0,0.1,0,g);
  const n=npc(w,g,c.x,0,c.z,'Captured Kitty Robot','🆘 Free me! (E or F)',()=>freeCage(c.id),3.2);CAGE[c.id]={g,n,w};}
 function freeCage(id){const k=CAGE[id];if(!k)return;const c=ST.rescue.cages.find(q=>q.id===id);k.w.group.remove(k.g);if(k.n.lab)k.w.group.remove(k.n.lab);const i=k.w.npcs.indexOf(k.n);if(i>=0)k.w.npcs.splice(i,1);delete CAGE[id];ST.rescue.cages=ST.rescue.cages.filter(q=>q.id!==id);ST.rescue.freed++;ST.rescue.friends.push(c?c.c:0xf97316);save();saveWonIfDone();poof(k.g.position.clone().add(V3(0,1,0)));tune([523,659,784,1046,1318]);
- say('🤖 Freed Kitty Robot',['BEEP BOOP MEOW! You FREED me! 🎉','Thank you! I\'ll be your friend and hang out at your Blackworld house! 🏠'],()=>banner('🤖 Friends Freed: '+ST.rescue.freed+' 🎉',2.5));rebuildFriends();}
+ say('🤖 Freed Kitty Robot',['BEEP BOOP MEOW! You FREED me! 🎉','Thank you! I\'ll be your friend and hang out at your Block World house! 🏠'],()=>banner('🤖 Friends Freed: '+ST.rescue.freed+' 🎉',2.5));rebuildFriends();}
 function saveWonIfDone(){try{if(ST.won)saveWon();}catch(e){}}
 function rebuildCages(){for(const id in CAGE){const k=CAGE[id];k.w.group.remove(k.g);if(k.n.lab)k.w.group.remove(k.n.lab);const i=k.w.npcs.indexOf(k.n);if(i>=0)k.w.npcs.splice(i,1);delete CAGE[id];}ST.rescue.cages.forEach(buildCage);}
 function rebuildFriends(){const g=W.black.friendsG;while(g.children.length)g.remove(g.children[0]);(ST.rescue.friends||[]).slice(0,16).forEach((c,i)=>{const r=tintRobot(makeRobot(),c);r.scale.setScalar(0.85);r.position.set(-12+(i%8)*3.4,0,-0.5+Math.floor(i/8)*3.2);r.userData.ph=i;g.add(r);});}
 function extraBadges5(){const a=[];if(ST.pogo)a.push(PG.on?'🦘 Pogo Stick: ON (Hold/Tap Space to Bounce Higher!)':'🦘 Pogo: P to use');if(cur&&cur.name==='black'&&ST.rescue)a.push('🤖 Friends Freed: '+ST.rescue.freed+(ST.rescue.cages.length?' · 🆘 '+ST.rescue.cages.length+' captured':''));if(ST.davidFriend)a.push('😎 David');if(cur&&cur.name==='jail')a.push(['🔒','🛏️','🛏️🍴','🛏️🍴💥','🛏️🍴🐰🪠','🛏️🪂','🎉'][Math.min(6,J.s)]);return a;}
 // ---------- night surprise
-function sneakPast(){const w=W.black;w.sleepT=0;const lost=w.money;w.money=0;w.mc.position.set(0,0,-1);w.mc.visible=true;w.mcRun=3.5;sfx(150,0.3,'sawtooth',0.06);
- say('😈 Minecraft Dude',['Hehehe! I sneaked RIGHT PAST Big Bear! 🤫','I took your money'+(lost?' ($'+lost+')':'')+'! Your house upgrades are still safe though! 🏃💨'],()=>say('🐻 Big Bear',['Oops! I fell asleep... 😴 I\'ll catch him next time! 🐾','Grab more $100 bills around Blackworld!']));}
+function sneakPast(){const w=W.black;w.sleepT=0;const lost=w.money;w.stolenCash=(w.stolenCash||0)+lost;w.money=0;w.mc.position.set(0,0,-1);w.mc.visible=true;w.mcRun=3.5;sfx(150,0.3,'sawtooth',0.06);
+ say('😈 Minecraft Dude',['Hehehe! I sneaked RIGHT PAST Big Bear! 🤫','I took your money'+(lost?' ($'+lost+')':'')+'! Your house upgrades are still safe though! 🏃💨'],()=>say('🐻 Big Bear',['Oops! I fell asleep... 😴 I\'ll catch him next time! 🐾','Grab more $100 bills around Block World!']));}
 // ---------- per-frame
 function step5(dt){const tt=performance.now()/1000,w=cur;if(ST.rescue!==R5.last){ensureRescue();rebuildCages();rebuildFriends();R5.last=ST.rescue;}
- mpStep(dt);pogoM.visible=PG.on&&!(w.name==='ship'&&w.flying&&w.flying());
- if(w.name==='black'){if(Math.abs(P.pos.x)<7.6&&Math.abs(P.pos.z-105)<7.6&&P.pos.y<12&&!dlg)goMC();W.black.giantG.rotation.y=0;W.black.vill.forEach(v=>{const o=v.obj.position;if(o.distanceTo(v.t)<0.5)v.t.set(v.home.x+rnd(-8,8),0,v.home.z+rnd(-8,8));const d=V3(v.t.x-o.x,0,v.t.z-o.z);if(Math.hypot(P.pos.x-o.x,P.pos.z-o.z)>3.5){o.addScaledVector(d.normalize(),dt*1.8);}o.y=Math.abs(Math.sin(tt*6+v.home.x))*0.15;if(v.lab)v.lab.position.set(o.x,o.y+3.3,o.z);});W.black.friendsG.children.forEach(r=>{r.position.y=Math.abs(Math.sin(tt*4+r.userData.ph))*0.4;r.rotation.y=Math.sin(tt+r.userData.ph)*0.8;});}
+ mpStep(dt);syncPogoBtn();pogoM.visible=PG.on&&!(w.name==='ship'&&w.flying&&w.flying());
+ if(w.name==='black'){if((typeof MIR==='undefined'||MIR.side===1)&&Math.abs(P.pos.x)<7.6&&Math.abs(P.pos.z-105)<7.6&&P.pos.y>=0&&P.pos.y<12&&!dlg)goMC();W.black.giantG.rotation.y=0;W.black.vill.forEach(v=>{const o=v.obj.position;if(o.distanceTo(v.t)<0.5)v.t.set(v.home.x+rnd(-8,8),0,v.home.z+rnd(-8,8));const d=V3(v.t.x-o.x,0,v.t.z-o.z);if(Math.hypot(P.pos.x-o.x,P.pos.z-o.z)>3.5){o.addScaledVector(d.normalize(),dt*1.8);}o.y=Math.abs(Math.sin(tt*6+v.home.x))*0.15;if(v.lab)v.lab.position.set(o.x,o.y+3.3,o.z);});W.black.friendsG.children.forEach(r=>{r.position.y=Math.abs(Math.sin(tt*4+r.userData.ph))*0.4;r.rotation.y=Math.sin(tt+r.userData.ph)*0.8;});}
  if(keys.KeyF&&!dlg){for(const id in CAGE){const k=CAGE[id];if(k.w===w&&k.g.position.distanceTo(P.pos)<3.2){freeCage(id);break;}}}
  const fl=!(w.name==='ship'&&w.flying&&w.flying());davidF.visible=!!ST.davidFriend&&fl;if(davidF.visible){const f=P.face,tx=P.pos.x-Math.cos(f)*1.8-Math.sin(f)*1.2,tz=P.pos.z+Math.sin(f)*1.8-Math.cos(f)*1.2,m=davidF.position;if(m.distanceTo(P.pos)>14)m.set(tx,P.pos.y,tz);const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);if(d>0.4){m.x+=dx*Math.min(1,dt*4);m.z+=dz*Math.min(1,dt*4);davidF.rotation.y=Math.atan2(dx,dz);}m.y+=(P.pos.y+(d>0.6?Math.abs(Math.sin(tt*9))*0.3:0)-m.y)*Math.min(1,dt*8);davidF.userData.tag.position.set(m.x,m.y+3.2,m.z);}davidF.userData.tag.visible=davidF.visible;}
 function init5(){pogoM=makePogo();pogoM.position.set(0,0,0.75);robot.add(pogoM);pogoM.visible=false;
@@ -700,9 +746,806 @@ function init5(){pogoM=makePogo();pogoM.position.set(0,0,0.75);robot.add(pogoM);
  expandBlack();moreUpgrades();buildMC();buildJail();R5.built=true;const og=W.black.goal;W.black.goal=()=>{if(ST.bw===3){let b=null,bd=1e9;for(const id in CAGE){const k=CAGE[id];if(k.w!==W.black)continue;const d=k.g.position.distanceTo(P.pos);if(d<bd){bd=d;b=k;}}if(b&&bd<45)return{t:'🆘 Free the captured Kitty Robot! (E or F) — then follow the road 🟩 to the GIANT BLOCK!',p:b.g.position};return{t:'Follow the road 🟩 to the GIANT BLOCK → Minecraft World! ⛏️',p:V3(0,0,96)};}return og?og():null;};mpInit();}
 window.__kt5={ev:s=>eval(s),MP,MQ,PG,J:()=>J,CAGE,mpRecv,mpSend,goMC,goJail,togglePogo,pickPogo,freeCage,addCage,sneakPast,smashVent};
 
+
+// ================= PART 6 (v6): Block World, Big Bear Portrait, Lock Houses & Safe, Mirror-Flip, Moosey World, Square World & Mind Game =================
+const MIR={side:1,flip:0,cd:0};
+let bbImgUrl='',bbTex=null,mShieldM=null,miniRun=null;
+const MIND={style:'collect',hero:'kitty',theme:'block',enemy:'fishy',name:'Super Kitty'};
+
+// ---------- 1. Big Bear Portrait (256x256 canvas: brown plush teddy, white inner ears & muzzle, orange shirt with dark orange pirate ship & "Arr, mate")
+function makeBigBearPortrait(){
+ const cv=document.createElement('canvas');cv.width=256;cv.height=256;const x=cv.getContext('2d');
+ // bright cozy sky/wood backdrop
+ const bg=x.createLinearGradient(0,0,0,256);bg.addColorStop(0,'#fef08a');bg.addColorStop(1,'#fdba74');
+ x.fillStyle=bg;x.fillRect(0,0,256,256);
+ x.strokeStyle='#b45309';x.lineWidth=10;x.strokeRect(5,5,246,246);
+ // ears
+ [[72,62],[184,62]].forEach(([ex,ey])=>{
+  x.fillStyle='#7c4a21';x.beginPath();x.arc(ex,ey,32,0,PI*2);x.fill();
+  x.fillStyle='#fff7ed';x.beginPath();x.arc(ex,ey,18,0,PI*2);x.fill();
+ });
+ // plush body & orange shirt
+ x.fillStyle='#7c4a21';x.beginPath();x.ellipse(128,205,74,64,0,0,PI*2);x.fill();
+ // arms
+ x.fillStyle='#7c4a21';
+ x.beginPath();x.ellipse(54,195,22,36,0.35,0,PI*2);x.fill();
+ x.beginPath();x.ellipse(202,195,22,36,-0.35,0,PI*2);x.fill();
+ // orange shirt
+ x.fillStyle='#f97316';x.beginPath();x.roundRect(68,150,120,96,24);x.fill();
+ x.fillStyle='#ea580c';x.beginPath();x.arc(128,150,24,0,PI);x.fill();
+ // darker orange pirate ship on shirt
+ x.fillStyle='#9a3412';
+ x.beginPath();x.moveTo(92,216);x.lineTo(164,216);x.lineTo(154,232);x.lineTo(102,232);x.closePath();x.fill();
+ x.fillRect(125,184,6,34);
+ x.fillStyle='#c2410c';
+ x.beginPath();x.moveTo(131,186);x.lineTo(158,204);x.lineTo(131,210);x.closePath();x.fill();
+ x.beginPath();x.moveTo(125,190);x.lineTo(102,206);x.lineTo(125,210);x.closePath();x.fill();
+ // white "Arr, mate" text on shirt
+ x.fillStyle='#ffffff';x.font='bold 20px "Trebuchet MS",sans-serif';x.textAlign='center';
+ x.fillText('Arr, mate',128,179);
+ // head
+ x.fillStyle='#8b5a2b';x.beginPath();x.arc(128,108,58,0,PI*2);x.fill();
+ // white muzzle
+ x.fillStyle='#fff7ed';x.beginPath();x.ellipse(128,124,28,22,0,0,PI*2);x.fill();
+ // eyes
+ [[104,96],[152,96]].forEach(([ex,ey])=>{
+  x.fillStyle='#1c1917';x.beginPath();x.arc(ex,ey,8.5,0,PI*2);x.fill();
+  x.fillStyle='#ffffff';x.beginPath();x.arc(ex-2.5,ey-2.5,3,0,PI*2);x.fill();
+ });
+ // dark brown nose & happy mouth
+ x.fillStyle='#3b1d0a';x.beginPath();x.ellipse(128,116,12,8.5,0,0,PI*2);x.fill();
+ x.strokeStyle='#3b1d0a';x.lineWidth=4;x.lineCap='round';
+ x.beginPath();x.moveTo(128,124);x.lineTo(128,133);x.stroke();
+ x.beginPath();x.arc(120,133,8,0.1,PI-0.2);x.stroke();
+ x.beginPath();x.arc(136,133,8,0.2,PI-0.1);x.stroke();
+ bbImgUrl=cv.toDataURL('image/jpeg',0.88);
+ bbTex=new THREE.CanvasTexture(cv);
+ return bbTex;
+}
+
+function attachBigBearPortrait(){
+ makeBigBearPortrait();
+ const bl=W.black;if(!bl||!bl.guard)return;
+ const sm=new THREE.SpriteMaterial({map:bbTex,transparent:true});
+ const sp=new THREE.Sprite(sm);sp.position.set(0,3.8,0);sp.scale.set(3.2,3.2,1);bl.guard.add(sp);bl.guardPortrait=sp;
+ // Also framed guard post sign right by the house so Big Bear's exact picture is always visible in Block World!
+ const sg=new THREE.Group();sg.position.set(6.5,0,-4);bl.group.add(sg);
+ mesh(BOX(0.35,4.2,0.35),0x78350f,0,2.1,0,sg);
+ mesh(BOX(3.4,3.4,0.25),0xf59e0b,0,4.2,0,sg);
+ mesh(new THREE.PlaneGeometry(3.0,3.0),new THREE.MeshBasicMaterial({map:bbTex}),0,4.2,0.15,sg);
+ mesh(new THREE.PlaneGeometry(3.0,3.0),new THREE.MeshBasicMaterial({map:bbTex}),0,4.2,-0.15,sg).rotation.y=PI;
+ const sl=label('🐻 Big Bear!');sl.position.set(0,6.4,0);sl.scale.set(3.2,0.8,1);sg.add(sl);
+ bl.bbSign=sg;
+}
+
+// ---------- 2. Restyle Block World into Vibrant Colorful Toy Blocks + Mirror-Flip Underside + Lockable Robber Houses & Safe + Rocket Crystals
+function toyBlockTex(){
+ const cv=document.createElement('canvas');cv.width=128;cv.height=128;const x=cv.getContext('2d');
+ const cols=['#ef4444','#3b82f6','#facc15','#22c55e','#a855f7','#f97316','#ec4899','#06b6d4'];
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+  x.fillStyle=cols[(r*3+c*5)%cols.length];x.fillRect(c*32,r*32,32,32);
+  x.strokeStyle='rgba(255,255,255,0.45)';x.lineWidth=2;x.strokeRect(c*32+1,r*32+1,30,30);
+  // toy block stud circle
+  x.fillStyle='rgba(255,255,255,0.25)';x.beginPath();x.arc(c*32+16,r*32+16,7,0,PI*2);x.fill();
+ }
+ const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(42,42);return t;
+}
+
+function addLockableRobberHouse(w,cx,cz,col,name,id,withSafe){
+ const H=5;
+ boxSolid(w,cx,cz-5,12,1,H,col);boxSolid(w,cx-6,cz,1,10,H,col);boxSolid(w,cx+6,cz,1,10,H,col);
+ boxSolid(w,cx-3.75,cz+5,4.5,1,H,col);boxSolid(w,cx+3.75,cz+5,4.5,1,H,col);
+ mesh(BOX(3,1.2,1),col,cx,H-0.6,cz+5,w.group);
+ const roof=mesh(BOX(13,0.8,11),0xfacc15,cx,H+0.4,cz,w.group);
+ const f=mesh(new THREE.PlaneGeometry(11,9),0xfef3c7,cx,0.05,cz,w.group);f.rotation.x=-PI/2;
+ const l=label('🦹 '+name);l.position.set(cx,H+2.4,cz+5);l.scale.set(5.4,1.35,1);w.group.add(l);
+ // lock bars + padlock (hidden until locked)
+ const lkG=new THREE.Group();lkG.position.set(cx,0,cz+5.2);lkG.visible=false;w.group.add(lkG);
+ for(let k=-1;k<=1;k++)mesh(CYL(0.09,0.09,3.8,6),0xfacc15,k*0.9,1.9,0,lkG);
+ mesh(BOX(0.9,0.9,0.35),G(0xfacc15),0,2.1,0.18,lkG);
+ const lockSolid={t:'b',x0:cx-1.6,x1:cx+1.6,z0:cz+4.5,z1:cz+5.6,y0:0,y1:4.2};
+ const lLab=label('🔒 Lock Door (E)','rgba(254,240,138,.95)');lLab.position.set(cx+3.4,2.8,cz+6.4);lLab.scale.set(3.4,0.85,1);w.group.add(lLab);
+ const hRec={id,name,cx,cz,lkG,lockSolid,lLab,locked:false};
+ w.lockHouses.push(hRec);
+ npc(w,new THREE.Group(),cx+2.6,0,cz+6.2,'Lock '+name,null,()=>lockRobberHouse(w,hRec),3.2);
+ if(withSafe){
+  const sg=new THREE.Group();sg.position.set(cx,0,cz-2.5);w.group.add(sg);
+  mesh(BOX(2.4,2.6,2.0),0x334155,0,1.3,0,sg);
+  mesh(BOX(2.0,2.2,0.12),0x64748b,0,1.3,1.02,sg);
+  const dial=mesh(CYL(0.45,0.45,0.16,12),G(0xfacc15),0,1.4,1.1,sg);dial.rotation.x=PI/2;
+  const sLab=label('💰 Robbers\' Safe! (E)','rgba(187,247,208,.95)');sLab.position.set(0,3.8,0);sLab.scale.set(4.2,1.05,1);sg.add(sLab);
+  w.safeObj={g:sg,dial,sLab,opened:false};
+  npc(w,new THREE.Group(),cx,0,cz-1.2,'Robbers\' Safe',null,()=>crackSafe(w),3.4);
+ }
+}
+
+function lockRobberHouse(w,h){
+ if(h.locked){hint('🔒 '+h.name+' is already locked tight!');return;}
+ h.locked=true;h.lkG.visible=true;
+ if(!w.solids.includes(h.lockSolid))w.solids.push(h.lockSolid);
+ ST.lockedH=ST.lockedH||{};ST.lockedH[h.id]=1;
+ if(w.name==='black')w.money=(w.money||0)+200;
+ save();
+ const nLocked=w.lockHouses.filter(q=>q.locked).length;
+ sfx(660,0.12,'triangle',0.08);sfx(880,0.16,'triangle',0.08);
+ if(nLocked>=w.lockHouses.length){
+  banner('🔒 ALL ROBBER HOUSES LOCKED! +$500 BONUS! 🎉<br><span style="font-size:24px">The robber guys are locked inside!</span>',3.2);
+  if(w.name==='black')w.money=(w.money||0)+500;
+  tune([523,659,784,1046]);
+ }else{
+  banner('🔒 Locked '+h.name+'! (+$200) · '+nLocked+'/'+w.lockHouses.length+' locked!',2.4);
+ }
+}
+
+function crackSafe(w){
+ const s=w.safeObj;if(!s)return;
+ if(s.opened){say('💰 Robbers\' Safe',['The Safe is already empty — you got ALL the money and ALL your stuff back! 🎉']);return;}
+ s.opened=true;ST.safeDone=true;
+ const bonus=1000+(W.black.stolenCash||0);
+ W.black.stolenCash=0;
+ W.black.money=(W.black.money||0)+bonus;
+ if(W.black.furn)W.black.furn.visible=true;
+ if(ST.bw===1){ST.bw=2;}
+ save();
+ // Burst out $100 bills & confetti!
+ const pos=s.g.position;
+ for(let k=0;k<40;k++){
+  const m=mesh(BOX(0.8,0.4,0.06),G(k%2?0x22c55e:0xfacc15),pos.x+rnd(-1,1),pos.y+1.8,pos.z+1,scene);
+  confetti.push({m,v:V3(rnd(-5,5),rnd(3,9),rnd(-5,5)),t:2.8});
+ }
+ tune([523,659,784,1046,1318,1568]);
+ banner('💰 SAFE CRACKED! +$'+bonus+' & ALL YOUR STUFF IS BACK! 🎉',3.5);
+ say('💰 Robbers\' Safe',['CLICK-CLACK-OPEN! 💰💵💵','You took ALL the money (+$'+bonus+') out of the Robbers\' Safe!','AND you got ALL your house stuff back! 🏠✨']);
+}
+
+function upgradeBlockWorldV6(){
+ const w=W.black;
+ w.title='🧱 Block World';w.sky=0x7dd3fc;
+ // Colorful toy-block floor covering the floating island
+ const bt=toyBlockTex();
+ const topG=mesh(new THREE.PlaneGeometry(244,244),new THREE.MeshToonMaterial({map:bt,gradientMap:grad}),0,0.015,0,w.group);topG.rotation.x=-PI/2;
+ // Glowing rainbow rim around the floating Block World island so David sees where it wraps around!
+ const rimC=0xfacc15;
+ [[0,122,244,2],[0,-122,244,2],[122,0,2,244],[-122,0,2,244]].forEach(([rx,rz,sx,sz])=>{
+  mesh(BOX(sx,1.2,sz),G(rimC),rx,-0.2,rz,w.group);
+ });
+ // Vibrant colorful toy-block towers & arches around Block World (distinct from Minecraft!)
+ const toyCols=[0xef4444,0x3b82f6,0xfacc15,0x22c55e,0xa855f7,0xf97316,0xec4899,0x06b6d4];
+ [[-24,18],[24,22],[-46,-18],[48,-24],[-52,48],[52,52],[26,64],[-28,68]].forEach(([tx,tz],i)=>{
+  const c=toyCols[i%toyCols.length];
+  solidBox(w,tx,0,tz,4,3,4,c);
+  mesh(CYL(0.55,0.55,0.4,10),c,tx-1,3.2,tz-1,w.group);
+  mesh(CYL(0.55,0.55,0.4,10),c,tx+1,3.2,tz+1,w.group);
+  mesh(BOX(2.6,2.2,2.6),toyCols[(i+3)%toyCols.length],tx,4.1,tz,w.group);
+ });
+ // Rocket Recharge Crystals in Block World + Moosey World sky sign!
+ w.rkCrys=[];
+ [[12,14],[-14,14],[0,42],[-34,4],[34,-6]].forEach(([cx,cz])=>{
+  const cr=mesh(new THREE.OctahedronGeometry(0.9),G(0x38bdf8),cx,1.6,cz,w.group);
+  w.rkCrys.push(cr);
+ });
+ const skySign=label('🚀 Fly SUPER HIGH with Rocket (Shift + Space) → 🦌 MOOSEY WORLD!','rgba(224,242,254,.95)');
+ skySign.position.set(12,6.5,14);skySign.scale.set(9.5,2.2,1);w.group.add(skySign);
+ const rimSign=label('🪞 Walk past the YELLOW EDGE to flip to the MIRROR UNDERSIDE!','rgba(254,240,138,.95)');
+ rimSign.position.set(-18,4.2,108);rimSign.scale.set(9,2,1);w.group.add(rimSign);
+
+ // Lockable Robber Houses + Robbers' Safe in Block World!
+ w.lockHouses=[];
+ addLockableRobberHouse(w,-44,10,0xef4444,'Robber Guy\'s Hideout','bw_h1',true);
+ addLockableRobberHouse(w,46,16,0x3b82f6,'Sneaky Guy\'s House','bw_h2',false);
+ addLockableRobberHouse(w,-48,-46,0xa855f7,'Night Bandit House','bw_h3',false);
+
+ // Also add lock prompts & safe to Minecraft World!
+ W.mc.lockHouses=[];
+ [[-35,30,'Minecraft Dude\'s Hideout','mc_h1'],[35,30,'Robber\'s House','mc_h2'],[-45,-40,'Zombie Robber Shack','mc_h3'],[45,-40,'Creeper Bandit Base','mc_h4']].forEach(([cx,cz,nm,id])=>{
+  const lkG=new THREE.Group();lkG.position.set(cx,0,cz+5.2);lkG.visible=false;W.mc.group.add(lkG);
+  for(let k=-1;k<=1;k++)mesh(CYL(0.09,0.09,3.8,6),0xfacc15,k*0.9,1.9,0,lkG);
+  mesh(BOX(0.9,0.9,0.35),G(0xfacc15),0,2.1,0.18,lkG);
+  const lockSolid={t:'b',x0:cx-1.6,x1:cx+1.6,z0:cz+4.5,z1:cz+5.6,y0:0,y1:4.2};
+  const lLab=label('🔒 Lock Door (E)','rgba(254,240,138,.95)');lLab.position.set(cx+3.4,2.8,cz+6.4);lLab.scale.set(3.2,0.8,1);W.mc.group.add(lLab);
+  const rec={id,name:nm,cx,cz,lkG,lockSolid,lLab,locked:false};
+  W.mc.lockHouses.push(rec);
+  npc(W.mc,new THREE.Group(),cx+2.6,0,cz+6.2,'Lock '+nm,null,()=>lockRobberHouse(W.mc,rec),3.2);
+ });
+
+ // MIRRORED UNDERSIDE of Block World! (y < 0, everything mirrored upside-down!)
+ const ug=new THREE.Group();w.group.add(ug);w.underG=ug;
+ const ubt=toyBlockTex();
+ const botG=mesh(new THREE.PlaneGeometry(244,244),new THREE.MeshToonMaterial({map:ubt,gradientMap:grad}),0,-0.45,0,ug);
+ botG.rotation.x=PI/2; // faces downward!
+ // Mirrored upside-down house silhouette on the bottom of Block World
+ const uh=new THREE.Group();uh.position.set(0,-0.45,-12);uh.scale.set(1,-1,1);ug.add(uh);
+ mesh(BOX(14,5,12),0xec4899,0,2.5,0,uh);
+ const uhl=label('🪞 Mirrored Underside House!');uhl.position.set(0,-7.5,-12);uhl.scale.set(6,1.5,1);ug.add(uhl);
+ // Colorful upside-down toy blocks & gems on the underside
+ w.underGems=[];
+ for(let k=0;k<24;k++){
+  const ux=rnd(-95,95),uz=rnd(-95,95),c=toyCols[k%toyCols.length];
+  mesh(BOX(3,3,3),c,ux,-1.95,uz,ug);
+  if(k<12){
+   const gm=mesh(new THREE.OctahedronGeometry(0.9),G(0x4ade80),ux,-1.8,uz+3,ug);
+   w.underGems.push({m:gm,got:0});
+  }
+ }
+ // Remove tight bounds clamp in Block World so player can walk past rim and mirror-flip!
+ w.bounds=null;
+ attachBigBearPortrait();
+}
+
+function mirrorFlip(newSide){
+ MIR.side=newSide;MIR.cd=1.2;P.vy=0;
+ if(newSide===-1){
+  P.pos.y=-0.5;
+  P.pos.x=clamp(P.pos.x,-112,112);P.pos.z=clamp(P.pos.z,-112,112);
+  banner('🪞 MIRROR FLIP! You\'re walking on the BOTTOM of Block World! 🙃<br><span style="font-size:22px">Walk past the edge again to flip back up!</span>',3);
+ }else{
+  P.pos.y=0.1;
+  P.pos.x=clamp(P.pos.x,-112,112);P.pos.z=clamp(P.pos.z,-112,112);
+  banner('🧱 Back on TOP of Block World! 🙂',2.2);
+ }
+ tune(newSide===-1?[523,440,392,523]:[392,523,659,784]);
+}
+
+// ---------- 3. MOOSEY WORLD (Shielded Mooseys, Shooting Maze, Moosey Elder -> Protective Shield, Sky Launch Path & Wind Cracks)
+function makeMoosey(){
+ const g=new THREE.Group();
+ const B=0x78350f,B2=0x92400e;
+ // legs
+ [[-0.35,0.4],[0.35,0.4],[-0.35,-0.4],[0.35,-0.4]].forEach(([x,z])=>mesh(CYL(0.11,0.1,1.1,7),B,x,0.55,z,g));
+ // body & head & big snout
+ mesh(BOX(1.0,0.9,1.5),B2,0,1.35,0,g);
+ mesh(BOX(0.7,0.7,0.9),B2,0,1.95,0.8,g);
+ mesh(BOX(0.65,0.45,0.5),0xb45309,0,1.8,1.35,g);
+ [-0.22,0.22].forEach(x=>mesh(SPH(0.09,6,5),0x111111,x,2.1,1.22,g));
+ // big funny antlers!
+ [-1,1].forEach(s=>{
+  const a=new THREE.Group();a.position.set(s*0.35,2.35,0.7);a.rotation.z=-s*0.6;g.add(a);
+  mesh(CYL(0.08,0.08,1.1,6),0xfde68a,0,0.5,0,a);
+  mesh(BOX(0.6,0.15,0.35),0xfde68a,s*0.2,0.95,0,a);
+  mesh(CYL(0.05,0.05,0.45,5),0xfde68a,s*0.35,1.2,0,a);
+ });
+ // glowing translucent Protective Shield bubble!
+ const sh=mesh(SPH(1.9,14,10),G(0x38bdf8,0.28),0,1.4,0.2,g);
+ const sr=mesh(new THREE.TorusGeometry(1.9,0.06,8,24),G(0x7dd3fc),0,1.4,0.2,g);sr.rotation.x=PI/2;
+ g.userData.shield=sh;
+ return g;
+}
+
+function buildMoosey(){
+ const w=mkWorld('moosey','🦌 Moosey World',0xbae6fd);
+ w.spawn=V3(0,0,58);w.bounds=[-90,90,-90,90];
+ // Sky meadow ground
+ const gr=mesh(new THREE.PlaneGeometry(190,190),0x4ade80,0,0,0,w.group);gr.rotation.x=-PI/2;
+ // Decorative floating clouds
+ for(let k=0;k<18;k++)mesh(BOX(rnd(8,16),2,rnd(5,10)),0xffffff,rnd(-80,80),rnd(35,65),rnd(-80,80),w.group);
+ // Welcome sign
+ const wl=label('🦌 Welcome to MOOSEY WORLD! Dodge shots & reach the Moosey Elder!');wl.position.set(0,5,52);wl.scale.set(10,2.2,1);w.group.add(wl);
+
+ // MOOSEY SHOOTING MAZE (z from 42 down to -18, glowing colorful lanes!)
+ const mc=0x6366f1;
+ // Outer maze walls (open entrance at z=42, exit at z=-18)
+ boxSolid(w,-26,12,2,62,5,mc);boxSolid(w,26,12,2,62,5,mc);
+ boxSolid(w,-16,42,20,2,5,mc);boxSolid(w,16,42,20,2,5,mc);
+ boxSolid(w,-16,-18,20,2,5,mc);boxSolid(w,16,-18,20,2,5,mc);
+ // Inner dodging walls (staggered lanes)
+ boxSolid(w,-8,30,28,2,4.5,0x8b5cf6);
+ boxSolid(w,8,18,28,2,4.5,0xec4899);
+ boxSolid(w,-8,6,28,2,4.5,0x06b6d4);
+ boxSolid(w,8,-6,28,2,4.5,0xf59e0b);
+ const ml=label('🎯 MOOSEY SHOOTING MAZE →');ml.position.set(0,6.5,42);ml.scale.set(7,1.6,1);w.group.add(ml);
+
+ // Friendly Moosey Elder at the end of the maze (gives Protective Shield!)
+ const elder=makeMoosey();elder.scale.setScalar(1.35);
+ w.elder=npc(w,elder,0,0,-26,'Moosey Elder','🦌 Moosey Elder (Talk for Shield!)',()=>{
+  if(!ST.mShield){
+   ST.mShield=true;save();
+   tune([523,659,784,1046,1318]);
+   banner('🛡️ YOU GOT THE PROTECTIVE SHIELD! 🛡️<br><span style="font-size:24px">Moosey hole-blasts bounce right off you!</span>',3.5);
+   say('🦌 Moosey Elder',['MOOOO-HEY! You made it through our Moosey Shooting Maze! 🦌','Here is your very own PROTECTIVE SHIELD! 🛡️','Now climb the glowing SKY LAUNCH PATH or step on the WIND CRACKS to fly super high to SQUARE WORLD! 🟦']);
+  }else{
+   say('🦌 Moosey Elder',['Your Protective Shield is shining bright! 🛡️','Take the glowing Launch Path or Wind Cracks behind me to fly up to Square World! 🟦']);
+  }
+ },4);
+
+ // Tons of shielded Mooseys (both in the maze & roaming outside!)
+ w.mooseys=[];w.mBolts=[];w.holes=[];
+ const mPos=[[-14,35],[14,24],[-14,12],[14,0],[-14,-12],[-38,20],[38,20],[-42,-15],[42,-15],[-35,44],[35,44],[0,-40]];
+ mPos.forEach(([mx,mz],i)=>{
+  const g=makeMoosey();g.position.set(mx,0,mz);w.group.add(g);
+  w.mooseys.push({g,hx:mx,hz:mz,ph:i*0.9,cd:rnd(1.2,3.0)});
+ });
+
+ // SKY LAUNCH PATH (elevated glowing rainbow/gold ramp that lifts & rockets you super high!)
+ w.launchPads=[];
+ for(let k=0;k<8;k++){
+  const py=1.2+k*3.2,pz=-38-k*5.5;
+  const col=RBW[k%6];
+  solidBox(w,0,py-0.8,pz,9,0.8,5.2,G(col));
+  w.launchPads.push({x:0,y:py,z:pz,r:4.8});
+ }
+ const lpLab=label('🚀 SKY LAUNCH PATH → Fly to SQUARE WORLD!','rgba(254,240,138,.95)');
+ lpLab.position.set(0,8,-38);lpLab.scale.set(9.5,2.2,1);w.group.add(lpLab);
+
+ // WIND CRACKS (standing on a crack SOMETIMES blasts upward wind + particles that sends you flying super high!)
+ w.cracks=[];w.windP=[];
+ [[16,-34],[-16,-34],[18,-48],[-18,-48],[0,-80],[12,-62],[-12,-62]].forEach(([cx,cz],i)=>{
+  const cg=new THREE.Group();cg.position.set(cx,0.06,cz);w.group.add(cg);
+  mesh(BOX(3.4,0.08,0.45),0x1e293b,0,0,0,cg).rotation.y=0.3;
+  mesh(BOX(2.4,0.08,0.38),0x0f172a,0.4,0.01,0.5,cg).rotation.y=-0.5;
+  mesh(CYL(1.8,1.8,0.05,12),G(0x38bdf8,0.35),0,0.02,0,cg);
+  if(i<2){const cl=label('💨 Wind Crack (sometimes blows UP!)');cl.position.set(0,2.8,0);cl.scale.set(5.5,1.3,1);cg.add(cl);}
+  w.cracks.push({x:cx,z:cz,t:0});
+ });
+
+ // Rocket recharge crystals
+ w.rkCrys=[];
+ [[0,48],[18,48],[-18,48],[0,-32]].forEach(([cx,cz])=>w.rkCrys.push(mesh(new THREE.OctahedronGeometry(0.9),G(0x38bdf8),cx,1.6,cz,w.group)));
+
+ w.afterEnter=()=>{if(!ST.keys){ST.keys=true;save();}RK.cd=0;};
+ w.goal=()=>{
+  if(!ST.mShield)return{t:'Dodge the Moosey Shooting Maze & talk to the Moosey Elder 🦌 for your Protective Shield!',p:w.elder.obj.position};
+  return{t:'🚀 Take the SKY LAUNCH PATH or step on WIND CRACKS 💨 (or fly Rocket!) up to SQUARE WORLD! 🟦',p:V3(0,26,-76)};
+ };
+ w.update=dt=>{
+  const tt=performance.now()/1000;
+  // Rocket recharge crystals
+  w.rkCrys.forEach(cr=>{cr.rotation.y+=dt*2;if(cr.position.distanceTo(P.pos)<2.2&&RK.cd>0){RK.cd=0;sfx(880,0.12,'sine',0.06);banner('💎 Rocket Recharged!',1.2);}});
+  // Shielded Mooseys patrol & shoot hole-blasts!
+  for(const m of w.mooseys){
+   const p=m.g.position;
+   p.x=m.hx+Math.sin(tt*1.3+m.ph)*4.5;
+   const dx=P.pos.x-p.x,dz=P.pos.z-p.z,d=Math.hypot(dx,dz);
+   m.g.rotation.y=Math.atan2(dx,dz);
+   m.cd-=dt;
+   if(m.cd<=0&&d<34&&!dlg){
+    m.cd=rnd(2.0,3.4);
+    const bm=mesh(SPH(0.45,8,6),G(0xf43f5e),p.x,1.6,p.z,w.group);
+    const v=V3(dx/(d||1)*14,0,dz/(d||1)*14);
+    w.mBolts.push({m:bm,v,t:2.6});
+   }
+  }
+  // Check player laser bolts bouncing off Moosey Protective Shields!
+  for(const b of bolts){
+   for(const m of w.mooseys){
+    if(b.m.position.distanceTo(m.g.position.clone().add(V3(0,1.4,0)))<2.1){
+     b.t=0;poof(b.m.position.clone());sfx(980,0.08,'sine',0.06);
+     hint('🛡️ Can\'t hurt Mooseys — they have a Protective Shield! Talk to the Moosey Elder!');
+     break;
+    }
+   }
+  }
+  // Moosey hole-blasts
+  w.mBolts=w.mBolts.filter(b=>{
+   b.t-=dt;b.m.position.addScaledVector(b.v,dt);
+   let hit=false;
+   if(b.m.position.distanceTo(P.pos.clone().add(V3(0,1,0)))<1.5){
+    hit=true;
+    // leave a dark hole ring on the ground!
+    const h=mesh(new THREE.RingGeometry(0.4,1.5,14),G(0x0f172a,0.85),b.m.position.x,0.08,b.m.position.z,w.group);
+    h.rotation.x=-PI/2;w.holes.push({m:h,t:5});
+    if(ST.mShield||ST.glitch){
+     poof(b.m.position.clone());sfx(880,0.1,'triangle',0.06);
+    }else{
+     hurt();const d=Math.hypot(b.v.x,b.v.z)||1;P.pos.x+=b.v.x/d*2.2;P.pos.z+=b.v.z/d*2.2;P.vy=6;
+    }
+   }
+   if(!hit&&w.solids.some(s=>s.t==='b'&&b.m.position.y<s.y1&&over(s,b.m.position.x,b.m.position.z,0.2))){
+    hit=true;
+    const h=mesh(new THREE.RingGeometry(0.3,1.2,12),G(0x0f172a,0.8),b.m.position.x,0.08,b.m.position.z,w.group);
+    h.rotation.x=-PI/2;w.holes.push({m:h,t:4});
+   }
+   if(hit||b.t<=0){w.group.remove(b.m);return false;}
+   return true;
+  });
+  w.holes=w.holes.filter(h=>{h.t-=dt;if(h.t<=0){w.group.remove(h.m);return false;}return true;});
+
+  // Sky Launch Path boost!
+  for(const lp of w.launchPads){
+   if(Math.hypot(P.pos.x-lp.x,P.pos.z-lp.z)<lp.r&&Math.abs(P.pos.y-lp.y)<1.4){
+    P.vy=Math.max(P.vy,18);P.pos.z-=dt*10;
+    if(Math.random()<0.15)sfx(520+lp.y*12,0.09,'sine',0.05);
+   }
+  }
+  // Wind Cracks (sometimes blow you flying super high!)
+  for(const cr of w.cracks){
+   if(Math.hypot(P.pos.x-cr.x,P.pos.z-cr.z)<2.3&&P.pos.y<1.5){
+    cr.t+=dt;
+    if(cr.t>=0.55){
+     cr.t=0;
+     if(window.__forceWind===true||(window.__forceWind!==false&&Math.random()<0.42)){
+      P.vy=38;P.onG=false;
+      sfx(240,0.45,'sine',0.08);sfx(680,0.35,'triangle',0.06);
+      banner('💨 WHOOOOSH! A Wind Crack blasted you SUPER HIGH! 🚀',2.2);
+      for(let k=0;k<18;k++){
+       const wm=mesh(BOX(0.35,1.2,0.35),G(0xe0f2fe,0.85),cr.x+rnd(-1.6,1.6),0.5+rnd(0,2),cr.z+rnd(-1.6,1.6),w.group);
+       w.windP.push({m:wm,vy:rnd(18,32),t:1.4});
+      }
+     }else{
+      hint('💨 The crack rumbled... wait a moment — it only blows wind SOMETIMES!');
+     }
+    }
+   }else cr.t=0;
+  }
+  w.windP=w.windP.filter(q=>{q.t-=dt;q.m.position.y+=q.vy*dt;q.m.rotation.y+=dt*8;if(q.t<=0){w.group.remove(q.m);return false;}return true;});
+
+  // Flying super high transitions to Square World!
+  if(P.pos.y>=56&&!dlg){
+   enter('square');
+   banner('🟦 YOU FLEW INTO SQUARE WORLD! 📺<br><span style="font-size:24px">Whoa — you\'re TRAPPED INSIDE THE GIANT TV!</span>',3.5);
+   tune([523,659,784,1046,1318]);
+  }
+ };
+ return w;
+}
+
+// ---------- 4. SQUARE WORLD & TRAPPED INSIDE THE TV + LOST CONTROLLERS + GAME IN YOUR MIND BUILDER
+function makeController(){
+ const g=new THREE.Group();
+ mesh(BOX(1.3,0.45,0.75),0x1e293b,0,0.8,0,g);
+ mesh(BOX(0.32,0.12,0.1),G(0x38bdf8),-0.35,1.06,0,g);
+ mesh(BOX(0.1,0.12,0.32),G(0x38bdf8),-0.35,1.06,0,g);
+ mesh(SPH(0.1,6,5),G(0x22c55e),0.32,1.06,-0.12,g);
+ mesh(SPH(0.1,6,5),G(0xef4444),0.46,1.06,0.06,g);
+ mesh(SPH(0.1,6,5),G(0xfacc15),0.18,1.06,0.06,g);
+ mesh(CYL(0.6,0.6,22,10,1,true),G(0xf472b6,0.22),0,11,0,g);
+ return g;
+}
+
+function buildSquare(){
+ const w=mkWorld('square','🟦 Square World (Inside the TV!)',0xf0abfc);
+ w.spawn=V3(0,0,18);w.bounds=[-34,34,-34,34];
+ // Neon-pastel geometric square floor
+ const cv=document.createElement('canvas');cv.width=128;cv.height=128;const x=cv.getContext('2d');
+ x.fillStyle='#fdf4ff';x.fillRect(0,0,128,128);
+ x.strokeStyle='#c026d3';x.lineWidth=4;x.strokeRect(4,4,120,120);
+ x.strokeStyle='#38bdf8';x.lineWidth=3;x.strokeRect(20,20,88,88);
+ x.fillStyle='#f5d0fe';x.fillRect(42,42,44,44);
+ const st=new THREE.CanvasTexture(cv);st.wrapS=st.wrapT=THREE.RepeatWrapping;st.repeat.set(14,14);
+ const gr=mesh(new THREE.PlaneGeometry(76,76),new THREE.MeshToonMaterial({map:st,gradientMap:grad}),0,0,0,w.group);gr.rotation.x=-PI/2;
+
+ // Floating geometric squares & neon frames
+ const sc=[0x38bdf8,0xf472b6,0xfacc15,0x4ade80,0xa78bfa];
+ for(let k=0;k<18;k++){
+  const sx=rnd(-30,30),sz=rnd(-30,30),sy=rnd(8,26);
+  const f=mesh(BOX(4,4,0.4),G(sc[k%5],0.75),sx,sy,sz,w.group);f.rotation.y=rnd(0,PI);
+ }
+
+ // GIANT 3D TV BEZEL AROUND THE ENTIRE ARENA (so you're visibly INSIDE the TV!)
+ const TVC=0x1e293b;
+ mesh(BOX(78,4,4),TVC,0,26,35,w.group);
+ mesh(BOX(78,4,4),TVC,0,26,-35,w.group);
+ mesh(BOX(4,28,4),TVC,-36,14,35,w.group);
+ mesh(BOX(4,28,4),TVC,36,14,35,w.group);
+ // Giant bunny-ear antennae & channel knobs on the TV frame!
+ [-1,1].forEach(s=>{
+  const an=mesh(CYL(0.35,0.45,18,8),0x94a3b8,s*12,34,-35,w.group);an.rotation.z=-s*0.45;
+  mesh(SPH(1.3,10,8),G(0xfacc15),s*19,42,-35,w.group);
+ });
+ [18,12].forEach((ky,i)=>mesh(CYL(1.5,1.5,1.4,14),i?0xf59e0b:0xef4444,36,ky,33,w.group).rotation.z=PI/2);
+ // Front TV Glass Wall (translucent cyan glass you bounce off until you escape!)
+ w.tvGlass=mesh(BOX(70,26,0.5),G(0x7dd3fc,0.22),0,13,34.5,w.group);
+ const tvLab=label('📺 GIANT TV GLASS — Find 3 Lost Controllers to Escape!','rgba(254,240,138,.95)');
+ tvLab.position.set(0,6.5,33.5);tvLab.scale.set(11,2.2,1);w.group.add(tvLab);
+
+ // 3 Lost Controllers to collect!
+ w.ctrls=[];
+ [[-22,8],[22,4],[0,-22]].forEach(([cx,cz],i)=>{
+  const g=makeController();g.position.set(cx,0.4,cz);w.group.add(g);
+  const cl=label('🎮 Lost Controller #'+(i+1));cl.position.set(0,3.2,0);cl.scale.set(4.4,1.1,1);g.add(cl);
+  const rec={i,g,got:false};w.ctrls.push(rec);
+  npc(w,new THREE.Group(),cx,0,cz,'Lost Controller #'+(i+1),null,()=>pickCtrl(rec),3.2);
+ });
+
+ // TV Plug-In Screen Console (opens "Game in Your Mind" builder!)
+ const cg=new THREE.Group();cg.position.set(0,0,-8);w.group.add(cg);
+ mesh(BOX(7,5,1.2),0x312e81,0,2.5,0,cg);
+ mesh(BOX(6,3.8,0.15),G(0x38bdf8),0,2.7,0.65,cg);
+ const cLab=label('🎮 Plug In Controllers → GAME IN YOUR MIND! (E)','rgba(187,247,208,.95)');
+ cLab.position.set(0,6.6,0);cLab.scale.set(9,2,1);cg.add(cLab);
+ w.consoleN=npc(w,new THREE.Group(),0,0,-6.5,'TV Mind-Game Screen',null,()=>openMindGame(),4);
+
+ // Big 3D TV Escape Button (lights up after playing your Mind Game!)
+ const eg=new THREE.Group();eg.position.set(0,0,25);w.group.add(eg);
+ mesh(CYL(2.6,3.0,1.0,16),0x334155,0,0.5,0,eg);
+ w.escCap=mesh(CYL(2.1,2.1,0.7,16),G(0xef4444),0,1.2,0,eg);
+ w.escLab=label('🔒 Play a Mind Game to unlock TV ESCAPE!','rgba(254,202,202,.95)');
+ w.escLab.position.set(0,3.8,0);w.escLab.scale.set(7.5,1.6,1);eg.add(w.escLab);
+ w.escN=npc(w,new THREE.Group(),0,0,25,'TV Escape Button',null,()=>escapeTV(),3.8);
+
+ w.afterEnter=()=>{
+  ST.ctrls=ST.ctrls||{};
+  w.ctrls.forEach(c=>{c.got=!!ST.ctrls[c.i];c.g.visible=!c.got;});
+  w.tvGlass.visible=!ST.tvEscaped;
+  syncTVOverlay();
+ };
+ w.goal=()=>{
+  const n=Object.keys(ST.ctrls||{}).length;
+  if(n<3){const nx=w.ctrls.find(c=>!c.got);return{t:'1) Find the 3 Lost Controllers 🎮 ('+n+'/3) in Square World!',p:nx?nx.g.position:null};}
+  if(!ST.mindPlayed)return{t:'2) Plug your Controllers into the TV Screen 🎮 & build a GAME IN YOUR MIND!',p:w.consoleN.obj.position};
+  if(!ST.tvEscaped)return{t:'3) Smash the glowing TV ESCAPE BUTTON 📺 to break out of the TV!',p:w.escN.obj.position};
+  return{t:'🎉 You escaped the TV! Play another Mind Game 🎮 anytime or warp anywhere (M)!',p:w.consoleN.obj.position};
+ };
+ w.update=dt=>{
+  w.ctrls.forEach(c=>{
+   if(c.got)return;c.g.rotation.y+=dt*2.4;
+   if(c.g.position.distanceTo(P.pos)<2.2)pickCtrl(c);
+  });
+  // Bounce off the TV glass if not escaped yet!
+  if(!ST.tvEscaped&&P.pos.z>31.5){
+   P.pos.z=30.5;P.vy=6;sfx(180,0.2,'sawtooth',0.07);
+   banner('📺 BONK! You\'re trapped inside the TV!<br><span style="font-size:22px">Find the 3 Lost Controllers & build a Mind Game to escape!</span>',2.5);
+  }
+  w.escCap.material=G(ST.mindPlayed?0x22c55e:0xef4444);
+ };
+ return w;
+}
+
+function pickCtrl(c){
+ if(c.got)return;c.got=true;c.g.visible=false;
+ ST.ctrls=ST.ctrls||{};ST.ctrls[c.i]=1;save();
+ const n=Object.keys(ST.ctrls).length;
+ tune([523,659,784,1046]);
+ if(n>=3){
+  banner('🎮 ALL 3 LOST CONTROLLERS FOUND! 🎉<br><span style="font-size:24px">Walk to the TV Screen (or click 🎮 Mind Game) to make your own game!</span>',3.5);
+ }else{
+  banner('🎮 Found Lost Controller '+n+'/3!',2);
+ }
+}
+
+function escapeTV(){
+ if(!ST.mindPlayed){hint('🎮 Find all 3 Controllers & play a Game in Your Mind first!');return;}
+ ST.tvEscaped=true;save();
+ if(W.square&&W.square.tvGlass)W.square.tvGlass.visible=false;
+ syncTVOverlay();
+ for(let k=0;k<110;k++){
+  const m=mesh(BOX(0.3,0.3,0.08),G(RBW[k%6]),P.pos.x+rnd(-6,6),P.pos.y+rnd(2,10),P.pos.z+rnd(-6,6),scene);
+  confetti.push({m,v:V3(rnd(-4,4),rnd(2,8),rnd(-4,4)),t:3.5});
+ }
+ tune([523,659,784,1046,1318,1568]);
+ banner('📺💥 YOU BROKE OUT OF THE TV! 🎉🏆<br><span style="font-size:24px">You conquered Square World!</span>',4);
+ say('📺 TV Escape!',['CRASH! SMASH! BOOM! 💥📺','You broke right out of the Giant TV! 🎉','You can still jump back in and build new Games in Your Mind anytime! 🎮']);
+}
+
+function syncTVOverlay(){
+ const ov=$('tvOverlay');if(ov)ov.style.display=(cur&&cur.name==='square'&&!ST.tvEscaped&&started)?'block':'none';
+ const mb=$('mindB');if(mb){const ok=Object.keys(ST.ctrls||{}).length>=3;mb.style.display=(ok&&started)?'block':'none';}
+}
+
+// ---------- 5. "GAME IN YOUR MIND" MODAL + INSTANT PLAYABLE MINI-GAME (instant built-in!)
+function openMindGame(){
+ const n=Object.keys(ST.ctrls||{}).length;
+ if(n<3){hint('🎮 You have '+n+'/3 Lost Controllers — find all 3 in Square World first!');return;}
+ $('mindP').style.display='flex';
+ $('mindSetup').style.display='block';
+ $('mindPlay').style.display='none';
+ $('mindBuild').style.display='none';
+ stopMini();
+ renderMindChips();
+}
+
+function renderMindChips(){
+ const sets=[
+  ['mStyle','style',[['collect','⭐ Collector Rush'],['laser','🔫 Laser Blaster'],['jump','🦘 Obstacle Jump'],['maze','🧩 Maze Dash']]],
+  ['mHero','hero',[['kitty','🤖 Box Kitty Robot'],['bigbear','🐻 Big Bear'],['mrbear','🍯 Mr. Bear'],['moosey','🦌 Moosey']]],
+  ['mTheme','theme',[['block','🧱 Block World'],['moosey','🦌 Moosey Sky'],['square','🟦 Square Neon'],['rainbow','🌈 Rainbow']]],
+  ['mEnemy','enemy',[['fishy','🐟 Fishy Dudes'],['robber','🦹 Robbers'],['moosey','🦌 Mooseys'],['rabbid','🐰 Rabbids']]]
+ ];
+ sets.forEach(([elId,key,opts])=>{
+  const el=$(elId);if(!el)return;el.innerHTML='';
+  opts.forEach(([v,lbl])=>{
+   const b=document.createElement('button');b.className='b';
+   const on=MIND[key]===v;
+   b.style.cssText='font-size:17px;padding:7px 12px;background:'+(on?'#16a34a':'#475569')+';border:'+(on?'3px solid #fde047':'2px solid transparent');
+   b.textContent=lbl;
+   b.onclick=()=>{MIND[key]=v;sfx(520,0.06,'triangle',0.05);renderMindChips();};
+   el.appendChild(b);
+  });
+ });
+ const np=$('mPresets');if(np){
+  np.innerHTML='';
+  ['Super Kitty','Bear Blast','Moosey Run','Square Hero'].forEach(nm=>{
+   const b=document.createElement('button');b.className='b';b.style.cssText='font-size:15px;padding:5px 10px;background:#0ea5e9';
+   b.textContent=nm;b.onclick=()=>{MIND.name=nm;if($('mName'))$('mName').value=nm;sfx(600,0.06,'triangle',0.05);};
+   np.appendChild(b);
+  });
+ }
+ if($('mName')&&!$('mName').value)$('mName').value=MIND.name;
+}
+
+function launchMindGame(){
+ if($('mName')&&$('mName').value.trim())MIND.name=$('mName').value.trim().slice(0,24);
+ $('mindSetup').style.display='none';
+ $('mindBuild').style.display='block';
+ sfx(440,0.1,'triangle',0.07);
+ setTimeout(()=>{
+  if($('mindP').style.display!=='flex')return;
+  $('mindBuild').style.display='none';
+  $('mindPlay').style.display='block';
+  startMini();
+ },700);
+}
+
+function stopMini(){if(miniRun){cancelAnimationFrame(miniRun.raf);miniRun=null;}}
+
+function startMini(){
+ stopMini();
+ const cv=$('miniCanvas');if(!cv)return;const ctx=cv.getContext('2d');
+ const themes={
+  block:{bg:'#7dd3fc',grid:'#38bdf8',accent:'#facc15'},
+  moosey:{bg:'#bbf7d0',grid:'#4ade80',accent:'#38bdf8'},
+  square:{bg:'#f5d0fe',grid:'#c026d3',accent:'#22d3ee'},
+  rainbow:{bg:'#fef08a',grid:'#f472b6',accent:'#a855f7'}
+ };
+ const heroEmo={kitty:'🤖',bigbear:'🐻',mrbear:'🍯',moosey:'🦌'}[MIND.hero]||'🤖';
+ const foeEmo={fishy:'🐟',robber:'🦹',moosey:'🦌',rabbid:'🐰'}[MIND.enemy]||'🐟';
+ const th=themes[MIND.theme]||themes.block;
+ const st={
+  px:260,py:170,vy:0,score:0,t:0,unlocked:false,
+  items:[],foes:[],shots:[],walls:[],raf:0,
+  dir:{l:0,r:0,u:0,d:0,fire:0}
+ };
+ // Maze walls for maze style
+ if(MIND.style==='maze'){
+  st.walls=[[120,60,20,170],[260,110,20,180],[390,40,20,170]];
+ }
+ for(let k=0;k<6;k++)st.items.push({x:40+Math.random()*440,y:40+Math.random()*240});
+ for(let k=0;k<4;k++)st.foes.push({x:60+k*115,y:50+(k%2)*190,vx:(k%2?1:-1)*95,vy:(k%2?-1:1)*65});
+ $('miniTitle').textContent='🎮 '+MIND.name+' ('+heroEmo+' vs '+foeEmo+')';
+ $('miniEscB').style.display='none';
+ miniRun=st;
+ let prev=performance.now();
+ function tick(now){
+  if(miniRun!==st)return;
+  st.raf=requestAnimationFrame(tick);
+  const dt=Math.min(0.05,(now-prev)/1000||0.016);prev=now;st.t+=dt;
+  const mvL=keys.KeyA||keys.ArrowLeft||st.dir.l, mvR=keys.KeyD||keys.ArrowRight||st.dir.r;
+  const mvU=keys.KeyW||keys.ArrowUp||st.dir.u, mvD=keys.KeyS||keys.ArrowDown||st.dir.d;
+  const sp=210;
+  if(MIND.style==='jump'){
+   if(mvL)st.px-=sp*dt;if(mvR)st.px+=sp*dt;
+   if((keys.Space||mvU)&&st.py>=268){st.vy=-420;sfx(560,0.08,'triangle',0.06);}
+   st.vy+=980*dt;st.py+=st.vy*dt;if(st.py>270){st.py=270;st.vy=0;}
+  }else{
+   let nx=st.px+((mvR?1:0)-(mvL?1:0))*sp*dt;
+   let ny=st.py+((mvD?1:0)-(mvU?1:0))*sp*dt;
+   const hitW=st.walls.some(([wx,wy,ww,wh])=>nx>wx-16&&nx<wx+ww+16&&ny>wy-16&&ny<wy+wh+16);
+   if(!hitW){st.px=nx;st.py=ny;}
+  }
+  st.px=clamp(st.px,24,496);st.py=clamp(st.py,24,296);
+  // Laser shooting
+  if((keys.KeyF||keys.Space||st.dir.fire)&&MIND.style!=='jump'){
+   if(!st.cd||st.cd<=0){st.cd=0.22;st.shots.push({x:st.px+18,y:st.py,vx:360});sfx(880,0.05,'square',0.04);}
+  }
+  if(st.cd>0)st.cd-=dt;
+  st.shots=st.shots.filter(s=>{s.x+=s.vx*dt;return s.x<525;});
+  // Enemies move
+  st.foes.forEach(f=>{
+   f.x+=f.vx*dt;f.y+=f.vy*dt;
+   if(f.x<24||f.x>496)f.vx*=-1;if(f.y<24||f.y>296)f.vy*=-1;
+   if(Math.hypot(f.x-st.px,f.y-st.py)<26){st.px=260;st.py=MIND.style==='jump'?270:170;sfx(180,0.12,'sawtooth',0.05);}
+   st.shots.forEach(s=>{if(Math.hypot(f.x-s.x,f.y-s.y)<24){s.x=999;f.x=40+Math.random()*440;f.y=40+Math.random()*220;st.score++;sfx(740,0.07,'triangle',0.06);}});
+  });
+  // Collect stars
+  st.items.forEach(it=>{
+   if(Math.hypot(it.x-st.px,it.y-st.py)<28){st.score++;it.x=40+Math.random()*440;it.y=40+Math.random()*220;sfx(880,0.08,'sine',0.06);}
+  });
+  // Unlock TV Escape after 4s or 3 points!
+  if(!st.unlocked&&(st.t>=4||st.score>=3)){
+   st.unlocked=true;ST.mindPlayed=true;save();
+   $('miniEscB').style.display='inline-block';
+   tune([523,659,784,1046]);
+  }
+  $('miniStat').textContent='⭐ Score: '+st.score+'  ·  ⏱️ '+Math.floor(st.t)+'s'+(st.unlocked?'  ·  ✅ TV ESCAPE READY!':'');
+  // Draw
+  ctx.fillStyle=th.bg;ctx.fillRect(0,0,520,320);
+  ctx.strokeStyle=th.grid;ctx.lineWidth=1;
+  for(let gx=0;gx<520;gx+=32){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,320);ctx.stroke();}
+  for(let gy=0;gy<320;gy+=32){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(520,gy);ctx.stroke();}
+  ctx.fillStyle=th.accent;st.walls.forEach(([wx,wy,ww,wh])=>ctx.fillRect(wx,wy,ww,wh));
+  ctx.fillStyle='#ef4444';st.shots.forEach(s=>ctx.fillRect(s.x-6,s.y-3,14,6));
+  ctx.font='26px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  st.items.forEach(it=>ctx.fillText('⭐',it.x,it.y));
+  st.foes.forEach(f=>ctx.fillText(foeEmo,f.x,f.y));
+  ctx.font='32px sans-serif';ctx.fillText(heroEmo,st.px,st.py);
+ }
+ st.raf=requestAnimationFrame(tick);
+}
+
+// ---------- 6. Per-frame v6 step & initialization
+function extraBadges6(){
+ const a=[];
+ if(ST.mShield)a.push('🛡️ Protective Shield');
+ if(cur&&cur.name==='black'&&MIR.side===-1)a.push('🪞 Underside');
+ if(cur&&cur.name==='square')a.push('🎮 Controllers: '+Object.keys(ST.ctrls||{}).length+'/3');
+ return a;
+}
+
+function step6(dt){
+ const w=cur;if(!w)return;
+ // Player Protective Shield bubble
+ if(mShieldM){
+  mShieldM.visible=!!ST.mShield&&!(w.name==='ship'&&w.flying&&w.flying());
+  mShieldM.rotation.y+=dt*2;
+ }
+ // Block World v6: Rocket recharge crystals, Rocket fly-high -> Moosey World, Underside gems, Mirror-Flip!
+ if(w.name==='black'){
+  if(!ST.keys&&ST.bw===3){ST.keys=true;save();}
+  if(w.rkCrys)w.rkCrys.forEach(cr=>{cr.rotation.y+=dt*2;if(cr.position.distanceTo(P.pos)<2.4&&RK.cd>0){RK.cd=0;sfx(880,0.12,'sine',0.06);banner('💎 Rocket Recharged!',1.2);}});
+  // Fly super high with Rocket -> Moosey World!
+  if(MIR.side===1&&P.pos.y>=44&&RK.on>0&&!dlg){
+   enter('moosey');
+   banner('🦌 YOU FLEW UP TO MOOSEY WORLD! 🚀',3);
+   tune([523,659,784,1046]);
+   return;
+  }
+  // Mirror-flip wrap-around at island edge!
+  if(MIR.cd>0)MIR.cd-=dt;
+  if(MIR.cd<=0&&(Math.abs(P.pos.x)>118||Math.abs(P.pos.z)>118)){
+   mirrorFlip(MIR.side*-1);
+  }
+  // Underside physics & gems!
+  if(MIR.side===-1){
+   if(P.pos.y>-0.5){P.pos.y=-0.5;P.vy=0;P.onG=true;P.jumps=0;}
+   else if(P.pos.y<-18){P.pos.y=-0.5;P.vy=0;}
+   if(w.underGems)w.underGems.forEach(g=>{
+    if(g.got)return;g.m.rotation.y+=dt*3;
+    if(Math.hypot(P.pos.x-g.m.position.x,P.pos.z-g.m.position.z)<2.2){
+     g.got=1;g.m.visible=false;w.money=(w.money||0)+100;
+     sfx(1200,0.08,'square',0.05);banner('💎 Underside Gem! +$100!',1.4);
+    }
+   });
+  }
+  // Smoothly interpolate MIR.flip (0 = top, 1 = underside) and flip robot/camera!
+  const target=MIR.side===-1?1:0;
+  MIR.flip+=(target-MIR.flip)*Math.min(1,dt*7);
+  robot.rotation.z=MIR.flip*PI;
+  const ang=MIR.flip*PI;
+  camera.up.set(Math.sin(ang),Math.cos(ang),0);
+  if(MIR.flip>0.02){
+   const t=P.pos,cp=Math.cos(cam.pitch),d=cam.dist,s=1-2*MIR.flip;
+   camera.position.set(t.x+Math.sin(cam.yaw)*cp*d,t.y+s*(1.2+Math.sin(cam.pitch)*d),t.z+Math.cos(cam.yaw)*cp*d);
+   camera.lookAt(t.x,t.y+s*1.2,t.z);
+  }
+ }else{
+  if(MIR.side===-1||MIR.flip>0.01){MIR.side=1;MIR.flip=0;robot.rotation.z=0;camera.up.set(0,1,0);}
+ }
+ syncTVOverlay();
+}
+
+function init6(){
+ // Protective Shield mesh on player
+ mShieldM=mesh(SPH(1.65,14,10),G(0x38bdf8,0.22),0,1.0,0,robot);
+ mShieldM.visible=false;
+ upgradeBlockWorldV6();
+ buildMoosey();
+ buildSquare();
+ // Wire Mind Game modal buttons
+ if($('mindB'))$('mindB').onclick=openMindGame;
+ if($('mindX'))$('mindX').onclick=()=>{stopMini();$('mindP').style.display='none';};
+ if($('mindGo'))$('mindGo').onclick=launchMindGame;
+ if($('miniBackB'))$('miniBackB').onclick=()=>{stopMini();$('mindPlay').style.display='none';$('mindSetup').style.display='block';};
+ if($('miniEscB'))$('miniEscB').onclick=()=>{stopMini();$('mindP').style.display='none';escapeTV();};
+ // Touch/click controls for mini-game
+ [['mcL','l'],['mcR','r'],['mcU','u'],['mcD','d'],['mcF','fire']].forEach(([id,k])=>{
+  const el=$(id);if(!el)return;
+  el.onpointerdown=()=>{if(miniRun)miniRun.dir[k]=1;};
+  el.onpointerup=el.onpointerleave=()=>{if(miniRun)miniRun.dir[k]=0;};
+ });
+ // Show Big Bear portrait inside dialogue box whenever Big Bear speaks!
+ const origShowDlg=showDlg;
+ showDlg=function(){
+  origShowDlg();
+  const img=$('dlgImg');if(!img)return;
+  if(dlg&&dlg.name&&dlg.name.indexOf('Big Bear')>=0&&bbImgUrl){img.src=bbImgUrl;img.style.display='block';}
+  else img.style.display='none';
+ };
+}
+
+window.__kt6={MIR,MIND,bbImgUrl:()=>bbImgUrl,mirrorFlip,lockRobberHouse,crackSafe,openMindGame,launchMindGame,escapeTV,pickCtrl};
+
 window.__kt={ST:()=>ST,P,keys,cam,enter,step:(s)=>{const n=Math.round(s/0.033);for(let i=0;i<n;i++)step(0.033);},cur:()=>cur.name,W:()=>W,tp:(x,y,z)=>{P.pos.set(x,y,z);P.vy=0;},interact,near:()=>window.__near&&window.__near.name,dlg:()=>dlg&&dlg.name,closeDlg:()=>{let k=0;while(dlg&&k<30){nextDlg();k++;}},play:()=>$('playBtn').click(),jump:doJump,unstuck,openMap};
 function loadThree(){const el=document.getElementById('three-src');try{const url=URL.createObjectURL(new Blob([el.textContent],{type:'text/javascript'}));import(url).then(m=>{try{boot(m);}catch(e){console.error(e);window.__bootErr=String(e&&e.stack||e);$('err').style.display='flex';}}).catch(e=>{window.__bootErr=String(e);$('err').style.display='flex';});}catch(e){$('err').style.display='flex';}}
-$('restoreB').onclick=()=>restoreHome();$('shopX').onclick=()=>$('shopP').style.display='none';
+$('restoreB').onclick=()=>restoreHome();if($('pogoB'))$('pogoB').onclick=pogoBtnClick;$('shopX').onclick=()=>$('shopP').style.display='none';
 loadThree();
 })();
 
