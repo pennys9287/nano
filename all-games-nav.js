@@ -33,3 +33,15 @@
   if (document.body) document.body.appendChild(link);
   else document.addEventListener("DOMContentLoaded", function () { document.body.appendChild(link); });
 })();
+
+/* GoatCounter visitor stats for every game that loads this script.
+   Skipped on file: pages, and skipped if the page already has the GoatCounter snippet. */
+(function () {
+  if (location.protocol === "file:") return;
+  if (document.querySelector("script[data-goatcounter]")) return;
+  var gc = document.createElement("script");
+  gc.async = true;
+  gc.src = "//gc.zgo.at/count.js";
+  gc.setAttribute("data-goatcounter", "https://mrprickles.goatcounter.com/count");
+  (document.head || document.documentElement).appendChild(gc);
+})();
