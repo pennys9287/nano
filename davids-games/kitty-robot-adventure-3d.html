@@ -26,7 +26,7 @@
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><div id="hearts"></div><div id="info"></div><div id="obj">Loading…</div><div id="badges"></div></div>
-<div id="tr"><button class="b" id="mapB" style="background:#0ea5e9">🗺️ Map (M)</button><button class="b" id="unB" style="background:#dc2626">🆘 Unstuck</button></div>
+<button class="b" id="restoreB" style="display:none;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:15;font-size:22px;background:linear-gradient(90deg,#ec4899,#f59e0b,#22c55e);border:3px solid #fff">🏠 Restore Home &amp; Free Play</button><div id="tr"><button class="b" id="mapB" style="background:#0ea5e9">🗺️ Map (M)</button><button class="b" id="unB" style="background:#dc2626">🆘 Unstuck</button></div>
 <div id="banner"></div><div id="prompt"></div>
 <div id="help">WASD/Arrows move · Space jump/swim up · E talk/climb/enter · Hold F laser · Mouse drag camera · M map</div>
 <div id="dlg"><div id="dlgN"></div><div id="dlgT"></div><button class="b" id="dlgB">Next ▶ (E)</button></div>
@@ -36,7 +36,8 @@
 <p style="font-size:16px">10 hearts that heal by themselves — no game over! Stuck? Press 🆘 Unstuck.</p>
 <button class="b" id="playBtn" style="font-size:34px;padding:12px 40px;background:#16a34a">▶ PLAY</button><p id="loadTxt" style="font-size:15px">Loading…</p></div></div>
 <div class="panel" id="mapP"><div class="card"><h1>🗺️ Map &amp; World Jump</h1><canvas id="mapC" width="360" height="360"></canvas><div id="mapBtns"></div><button class="b" id="mapX">Close (M)</button></div></div>
-<div class="panel" id="winP"><div class="card"><h1>🎉 YOU BEAT THE WHOLE GAME! 🎉</h1><p style="font-size:24px">You bought <b>House Supplies</b> and your <b>Minecraft House</b> is restocked and upgraded! 🏠 Big Bear, Santa, Mr. Bear and everyone are celebrating! 🐻🎅</p><p style="font-size:22px">They gave you the <b>🌈 GLITCH SAVER</b>! It spins around you so NO bad guy can ever get you!</p><button class="b" id="restartB" style="font-size:26px;background:#f59e0b">🔁 Restart Game (keep Glitch Saver)</button> <button class="b" id="keepB" style="font-size:26px;background:#16a34a">🌈 Keep Exploring</button></div></div>
+<div class="panel" id="winP"><div class="card"><h1 style="font-size:64px;color:#f59e0b;text-shadow:0 4px 0 #b45309;margin:0">🏆 YOU WIN! 🏆</h1><p style="font-size:34px;font-weight:900;color:#db2777;margin:6px 0">David is awesome and amazing and the best game maker! 🌟</p><p style="font-size:24px">You bought <b>House Supplies</b> and your <b>Minecraft House</b> is restocked and upgraded! 🏠 Big Bear, Santa, Mr. Bear and everyone are celebrating! 🐻🎅</p><p style="font-size:22px">They gave you the <b>🌈 GLITCH SAVER</b>! It spins around you so NO bad guy can ever get you!</p><button class="b" id="restartB" style="font-size:26px;background:#f59e0b">🔁 Restart Game (keep Glitch Saver)</button> <button class="b" id="keepB" style="font-size:26px;background:#16a34a">🌈 Keep Exploring</button></div></div>
+<div class="panel" id="shopP"><div class="card" style="min-width:min(600px,94vw)"><h1>🛒 House Upgrades</h1><p id="shopMoney" style="font-size:22px;font-weight:900"></p><div id="shopBtns" style="display:flex;flex-direction:column;gap:10px"></div><br><button class="b" id="shopX">Close</button></div></div>
 <div class="panel" id="err"><div class="card"><h1>Oops!</h1><p>The 3D could not start. Try reloading the page.</p></div></div>
 <script type="text/plain" id="three-src">
 /**
@@ -112,7 +113,7 @@ function makeShip(){const g=new THREE.Group();const hull=mesh(new THREE.ConeGeom
 function setWings(ship,t){ship.userData.wings.forEach(w=>{w.p.rotation.z=w.s*(1.45+(0.3-1.45)*t);});}
 // ---------- state
 const UPG=[{k:'speed',n:'Turbo Paws',d:'You run super fast!',cat:'Whiskers',c:0x9ca3af,s:0x4b5563},{k:'jump',n:'Super Jump Code',d:'You jump WAY higher!',cat:'Mittens',c:0xffffff,s:0xd1d5db},{k:'laser',n:'Laser Coder',d:'Hold F for rapid lasers!',cat:'Pixel',c:0x1f2937,s:0x22d3ee},{k:'dbl',n:'Bouncer Springs',d:'Press Space in the air to double jump!',cat:'Boing',c:0xfde68a,s:0xf59e0b},{k:'magnet',n:'Magnet Whiskers',d:'You grab things from far away!',cat:'Mochi',c:0xfbcfe8,s:0xec4899},{k:'shield',n:'Shield Code',d:'Bad guys hurt you less!',cat:'Shadow',c:0x4c1d95,s:0xa78bfa}];
-const DEF=()=>({cats:{},catN:0,up:{},honeyDone:false,shipDone:false,bearT:0,rabT:0,gang:false,zola:false,cape:false,won:false,glitch:false,ck:0,mtnDone:false,shirt:false,shirtBack:false,keys:false,boots:false,skyCk:0,snow:{},snowN:0,glider:false,ring:false,santaStart:false,presents:0,searched:{},santaDone:false,bw:0});
+const DEF=()=>({cats:{},catN:0,up:{},honeyDone:false,shipDone:false,bearT:0,rabT:0,gang:false,zola:false,cape:false,won:false,glitch:false,ck:0,mtnDone:false,shirt:false,shirtBack:false,keys:false,boots:false,skyCk:0,snow:{},snowN:0,glider:false,ring:false,santaStart:false,presents:0,searched:{},santaDone:false,bw:0,upg:{},upgN:0});
 let ST=DEF();try{const s=JSON.parse(localStorage.getItem('kittyRobot3d')||'null');if(s)ST=Object.assign(DEF(),s);}catch(e){}
 function save(){try{localStorage.setItem('kittyRobot3d',JSON.stringify(ST));}catch(e){}}
 const P={pos:null,vy:0,onG:false,jumps:0,face:0,hp:10,inv:0,hurtT:9,regT:0,fireT:0,walkT:0};
@@ -372,7 +373,7 @@ function buildBlack(){const w=mkWorld('black','🌑 Blackworld',0x0b0b14);w.spaw
  w.mc=makeMC();w.mc.visible=false;w.group.add(w.mc);const mcl=label('😈 Minecraft Dude');mcl.position.y=3.3;w.mc.add(mcl);
  const bcv=document.createElement('canvas');bcv.width=128;bcv.height=64;const b=bcv.getContext('2d');b.fillStyle='#16a34a';b.fillRect(0,0,128,64);b.strokeStyle='#bbf7d0';b.lineWidth=5;b.strokeRect(4,4,120,56);b.fillStyle='#fff';b.font='bold 36px Verdana';b.textAlign='center';b.textBaseline='middle';b.fillText('$100',64,34);const bm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bcv),side:THREE.DoubleSide});
  w.bills=[];const bp=[[10,4],[-12,6],[18,-8],[-20,-4],[14,22],[-8,24],[30,-20],[-30,16],[36,4],[-36,-14],[4,32],[-18,-28],[22,30],[40,-30],[-42,30],[0,20]];bp.forEach(p=>{const m=mesh(new THREE.PlaneGeometry(1.6,0.8),bm,p[0],1.1,p[1],w.group);w.bills.push({m,got:0});});
- w.afterEnter=()=>{w.money=ST.bw===0?500:0;w.furn.visible=ST.bw!==1;w.upg.visible=ST.bw===3;w.mc.visible=false;w.sleepT=0;w.mcRun=0;w.bills.forEach(b=>{b.got=0;b.m.visible=ST.bw===1;});if(ST.bw===0)setTimeout(()=>{if(cur===w&&!dlg&&ST.bw===0&&!(w.sleepT>0))say('🤖 Kitty Robot Friend',['Beep boop! Welcome HOME to Blackworld! 🌑🏠','Everything here is blocky, like Minecraft!','It\'s night time. Let\'s go to bed! 🛏️']);},400);};
+ w.afterEnter=()=>{w.money=ST.bw===0?500:0;w.furn.visible=ST.bw!==1;w.upg.visible=ST.bw===3;w.mc.visible=false;w.sleepT=0;w.mcRun=0;w.bills.forEach(b=>{b.got=0;b.m.visible=ST.bw===1||ST.bw===3;});w.guardT=0;w.guardRun=false;applyUpgrades();if(ST.bw===0)setTimeout(()=>{if(cur===w&&!dlg&&ST.bw===0&&!(w.sleepT>0))say('🤖 Kitty Robot Friend',['Beep boop! Welcome HOME to Blackworld! 🌑🏠','Everything here is blocky, like Minecraft!','It\'s night time. Let\'s go to bed! 🛏️']);},400);};
  w.goal=()=>{if(w.sleepT>0)return{t:'💤 Zzz...',p:null};if(ST.bw===0)return{t:'Go to your bed 🛏️ in the Minecraft House and press E to sleep',p:w.bed.obj.position};
   if(ST.bw===1&&w.money<1000){const s=w.bills.filter(b=>!b.got);let bb=null,bd=1e9;for(const q of s){const d=q.m.position.distanceTo(P.pos);if(d<bd){bd=d;bb=q;}}return{t:'Minecraft Dude stole everything! Grab $100 bills 💵 ($'+w.money+' / $1,000)',p:bb?bb.m.position:null};}
   if(ST.bw===1)return{t:'Go to the Shop 🛒 — buy House Supplies from the Stranger with Glasses! 🕶️',p:w.str.obj.position};
@@ -380,16 +381,16 @@ function buildBlack(){const w=mkWorld('black','🌑 Blackworld',0x0b0b14);w.spaw
  w.update=dt=>{const tt=performance.now()/1000;
   if(w.sleepT>0){const before=w.sleepT;w.sleepT-=dt;if(before>1.6&&w.sleepT<=1.6)banner('☀️ THE NEXT DAY! ☀️',2.5);if(w.sleepT<=0){w.sleepT=0;rob();}}
   if(w.mcRun>0){w.mcRun-=dt;const m=w.mc.position;m.x-=dt*6;m.z+=dt*7;w.mc.rotation.y=Math.atan2(-6,7);w.mc.position.y=Math.abs(Math.sin(tt*12))*0.3;if(w.mcRun<=0)w.mc.visible=false;}
-  if(ST.bw===1)w.bills.forEach(b=>{if(b.got)return;b.m.rotation.y+=dt*2.5;b.m.position.y=1.1+Math.sin(tt*3+b.m.position.x)*0.15;if(b.m.position.distanceTo(P.pos)<(ST.up.magnet?4:2.2)){b.got=1;b.m.visible=false;w.money+=100;floater('+$100 💵',b.m.position.clone());sfx(1200,0.08,'square',0.04);if(w.money===1000)banner('💵 $1,000! Go to the Shop! 🛒',2.5);}});};
+  if(ST.bw===1||ST.bw===3)w.bills.forEach(b=>{if(b.got)return;b.m.rotation.y+=dt*2.5;b.m.position.y=1.1+Math.sin(tt*3+b.m.position.x)*0.15;if(b.m.position.distanceTo(P.pos)<(ST.up.magnet?4:2.2)){b.got=1;b.m.visible=false;w.money+=100;floater('+$100 💵',b.m.position.clone());sfx(1200,0.08,'square',0.04);if(w.money===1000)banner('💵 $1,000! Go to the Shop! 🛒',2.5);}});};
  return w;}
-function sleepBed(){const w=W.black;if(ST.bw!==0){say('🛏️ Bed',[ST.bw===3?'Your comfy upgraded bed! 😴':'No time to sleep — get your stuff back!']);return;}w.sleepT=3.2;banner('💤 Zzz... Zzz... 💤',1.6);P.pos.set(-4.5,0.7,-15.5);tune([392,330,262]);}
+function sleepBed(){const w=W.black;if(ST.bw===3){if(hasGuard()){banner('💤 Zzz... a sneaky noise... 💤',1.4);setTimeout(()=>{if(cur===w)nightGuard();},1500);}else{banner('💤 Zzz... 💤',1.5);say('🛏️ Bed',['Sweet dreams! 😴','Tip: upgrade your house at the Shop 🛒 and Big Bear will come guard it at night! 🐻']);}return;}if(ST.bw!==0){say('🛏️ Bed',['No time to sleep — get your stuff back!']);return;}w.sleepT=3.2;banner('💤 Zzz... Zzz... 💤',1.6);P.pos.set(-4.5,0.7,-15.5);tune([392,330,262]);}
 function rob(){const w=W.black;ST.bw=1;save();w.money=0;w.furn.visible=false;w.bills.forEach(b=>{b.got=0;b.m.visible=true;});w.mc.position.set(0,0,-4);w.mc.visible=true;sfx(150,0.4,'sawtooth',0.07);
  say('😈 Minecraft Dude',['Hehehe! I\'m MINECRAFT DUDE!','I sneaked in while you were sleeping...','I took ALL your money and ALL your furniture! Bye bye! 🏃💨'],()=>{w.mcRun=4;say('🤖 Kitty Robot Friend',['NOOO! Our stuff! 😿','Look! There are $100 bills all around Blackworld! 💵','Get $1,000 and buy HOUSE SUPPLIES at the Shop from the Stranger with Glasses! 🕶️']);});}
-function talkShop(){const w=W.black;if(ST.bw===3){say('🕶️ Stranger with Glasses',['...Nice house. Come back anytime.']);return;}
+function talkShop(){const w=W.black;if(ST.bw===3){say('🕶️ Stranger with Glasses',['...Nice house. Want HOUSE UPGRADES? 🏠','Click the buttons to build them! 🌈'],()=>openShop());return;}
  if(ST.bw===0){say('🕶️ Stranger with Glasses',['...Hello. I am a stranger. With glasses. 🕶️','All I sell is HOUSE SUPPLIES. $1,000.']);return;}
  if(w.money<1000){say('🕶️ Stranger with Glasses',['...HOUSE SUPPLIES cost $1,000.','You have $'+w.money+'. Find more $100 bills around Blackworld. 💵']);return;}
  say('🕶️ Stranger with Glasses',['...Ah. You have $1,000.','HOUSE SUPPLIES. Deal. 🤝','*You bought HOUSE SUPPLIES!* 🛋️🛏️📺🌈'],()=>{w.money-=1000;ST.bw=3;ST.won=true;ST.glitch=true;save();w.furn.visible=true;w.upg.visible=true;
-  for(let k=0;k<160;k++){const m=mesh(BOX(0.25,0.25,0.05),G([0xef4444,0xfacc15,0x22c55e,0x3b82f6,0xec4899][k%5]),P.pos.x+rnd(-7,7),P.pos.y+rnd(4,12),P.pos.z+rnd(-7,7),scene);confetti.push({m,v:V3(rnd(-2,2),rnd(-3,1),rnd(-2,2)),t:6});}tune([523,659,784,1046,784,1046,1318,1568]);banner('🏠 HOUSE RESTOCKED & UPGRADED! 🏠',3);setTimeout(()=>{$('winP').style.display='flex';},1200);});}
+  for(let k=0;k<160;k++){const m=mesh(BOX(0.25,0.25,0.05),G([0xef4444,0xfacc15,0x22c55e,0x3b82f6,0xec4899][k%5]),P.pos.x+rnd(-7,7),P.pos.y+rnd(4,12),P.pos.z+rnd(-7,7),scene);confetti.push({m,v:V3(rnd(-2,2),rnd(-3,1),rnd(-2,2)),t:6});}tune([523,659,784,1046,784,1046,1318,1568]);saveWon();banner('🏠 HOUSE RESTOCKED & UPGRADED! 🏠',3);setTimeout(()=>{$('winP').style.display='flex';},1200);});}
 window.__kt2={GL,RK,TW,rocket,multiplyCat,catJump,findSnow,searchSpot,rob};
 
 // ---------- world switching
@@ -436,7 +437,7 @@ function boot(m){THREE=m;const gd=new Uint8Array([110,110,110,255,185,185,185,25
  robot=makeRobot();scene.add(robot);buddy=makeCat(0xf97316,0xc2410c);buddy.scale.setScalar(0.85);scene.add(buddy);const bl=label('🧡 Orange Cat');bl.position.y=2.3;bl.scale.set(2.6,0.65,1);buddy.add(bl);
  arrow=new THREE.Group();const ac=mesh(new THREE.ConeGeometry(0.35,0.9,10),G(0xfacc15),0,0,0.3,arrow);ac.rotation.x=PI/2;const ab=mesh(CYL(0.12,0.12,0.7,8),G(0xfacc15),0,0,-0.35,arrow);ab.rotation.x=PI/2;scene.add(arrow);
  shadowM=mesh(new THREE.CircleGeometry(0.8,16),G(0x000000,0.25),0,0,0,scene);shadowM.rotation.x=-PI/2;
- P.pos=V3(0,0,10);buildHub();buildHoney();buildShip();buildMountain();buildSky();buildRainbow();buildWorkshop();buildBlack();initExtras();enter('hub');$('banner').style.opacity=0;
+ P.pos=V3(0,0,10);buildHub();buildHoney();buildShip();buildMountain();buildSky();buildRainbow();buildWorkshop();buildBlack();initExtras();initSee();enter('hub');$('banner').style.opacity=0;
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
  $('loadTxt').textContent='Ready! Press PLAY!';window.__ktReady=true;requestAnimationFrame(loop);}
 let last=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(0.05,(t-last)/1000||0.016);last=t;if(started)step(dt);renderer.render(scene,camera);}
@@ -444,7 +445,7 @@ function step(dt){const w=cur;if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner'
  if(P.hurtT>3&&P.hp<10){P.regT+=dt;if(P.regT>2){P.regT=0;P.hp++;}}
  const flying=w.name==='ship'&&w.flying();
  if(!flying&&!(w.name==='ship'&&w.phase==='climb'))walkUpdate(dt);
- if(w.update)w.update(dt);if(w.name==='hub')hubUpdate(dt);step2(dt);
+ if(w.update)w.update(dt);if(w.name==='hub')hubUpdate(dt);step2(dt);step3(dt);
  // bolts
  bolts=bolts.filter(b=>{b.t-=dt;b.m.position.addScaledVector(b.v,dt);let hit=false;if(w.fish)for(const fi of w.fish){if(fi.dead>0)continue;if(b.m.position.distanceTo(fi.g.position.clone().add(V3(0,0.9,0)))<1.3){fi.dead=0.4;poof(fi.g.position.clone().add(V3(0,1,0)));sfx(300,0.08,'square',0.04);hit=true;break;}}
   if(w.solids.some(s=>s.t==='b'&&b.m.position.y<s.y1&&over(s,b.m.position.x,b.m.position.z,0)))hit=true;if(hit||b.t<=0){scene.remove(b.m);return false;}return true;});
@@ -486,12 +487,52 @@ addEventListener('keyup',e=>{keys[e.code]=false;});addEventListener('blur',()=>{
 let drag=null;$('c').addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};mouseDown=true;});addEventListener('pointerup',()=>{drag=null;mouseDown=false;});addEventListener('pointermove',e=>{if(!drag)return;cam.yaw-=(e.clientX-drag.x)*0.006;cam.pitch=clamp(cam.pitch+(e.clientY-drag.y)*0.005,0.05,1.3);drag={x:e.clientX,y:e.clientY};});
 addEventListener('wheel',e=>{cam.dist=clamp(cam.dist+e.deltaY*0.01,5,22);});
 $('dlgB').onclick=()=>nextDlg();$('mapB').onclick=()=>{if(started)openMap();};$('mapX').onclick=()=>$('mapP').style.display='none';$('unB').onclick=()=>{if(started)unstuck();};
-$('keepB').onclick=()=>$('winP').style.display='none';$('restartB').onclick=()=>{$('winP').style.display='none';ST=Object.assign(DEF(),{glitch:true});save();P.hp=10;enter('hub');banner('🔁 New game! 🌈 Glitch Saver ON!',2.5);};
+$('keepB').onclick=()=>{$('winP').style.display='none';saveWon();};$('restartB').onclick=()=>{$('winP').style.display='none';saveWon();ST=Object.assign(DEF(),{glitch:true});save();P.hp=10;enter('hub');banner('🔁 New game! 🌈 Glitch Saver ON!<br><span style="font-size:24px">Press 🏠 Restore Home & Free Play at the top anytime!</span>',3);};
 $('playBtn').onclick=()=>{if(!window.__ktReady)return;$('title').style.display='none';started=true;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}tune([523,659,784]);
  if(!ST.catN&&!ST.honeyDone)say('🤖 Kitty Robot',['Beep boop MEOW! I\'m Kitty Robot! 🤖🐱','I need to CODE myself! Every cat I talk to gives me an UPGRADE!','Big Bear is waiting at the end of the game, on a SUPER high floating mountain! ⬆'],()=>say('🧡 Orange Cat',['Meow! I\'m your Orange Cat buddy! I\'ll follow you everywhere!','Follow the yellow arrow ⬆ — it always shows where to go next!']));};
 // test hooks
+
+// ================= PART 3: see-through markers, restore, house upgrades & Big Bear night guard =================
+const MK=[];
+function seeMarker(obj,text,bg,col,h){const s=label(text,bg);s.renderOrder=999;s.material.depthTest=false;s.material.depthWrite=false;scene.add(s);
+ const xm=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.42,depthTest:true,depthFunc:THREE.GreaterDepth,depthWrite:false});
+ obj.traverse(o=>{if(o.isMesh&&!o.userData.xray&&!o.userData.skipX){const g=new THREE.Mesh(o.geometry,xm);g.userData.xray=true;g.renderOrder=998;o.add(g);}});
+ MK.push({obj,s,h:h||3.2});}
+function initSee(){seeMarker(robot,'🤖 You (Kitty Robot)','rgba(186,230,253,.95)',0x38bdf8,3.9);
+ seeMarker(buddy,'🧡 Orange Cat','rgba(254,215,170,.95)',0xfb923c,3.3);
+ const rb=W.rainbow;seeMarker(rb.mr,'🐻 Mr. Bear (teammate)','rgba(254,240,138,.95)',0xfacc15,3.2);
+ const bl=W.black;seeMarker(bl.friend.obj,'🤖 Kitty Robot Friend','rgba(233,213,255,.95)',0xc084fc,3.0);
+ // house upgrades
+ bl.upgs={};const u=new THREE.Group();bl.group.add(u);bl.upgG=u;
+ const roof=new THREE.Group();roof.position.set(0,5,-12);u.add(roof);const rc=[0xef4444,0xf97316,0xfacc15,0x22c55e,0x3b82f6,0x8b5cf6];for(let k=0;k<6;k++)mesh(BOX(15,0.5,13-k*2),G(rc[k]),0,k*0.5,0,roof);bl.upgs.roof=roof;
+ const lights=new THREE.Group();u.add(lights);for(let k=0;k<14;k++){const a=k/14*PI*2;const x=Math.cos(a)*11,z=-12+Math.sin(a)*10;if(z>-4.5&&Math.abs(x)<2.5)continue;mesh(BOX(0.25,1.4,0.25),0x3f3f46,x,0.7,z,lights);mesh(BOX(0.6,0.6,0.6),G(k%2?0xfde047:0xf9a8d4),x,1.7,z,lights);}for(let k=0;k<10;k++)mesh(SPH(0.3,6,5),G(FC[k%6]),rnd(-5,5),0.3,-3+rnd(-1,1),lights);bl.upgs.lights=lights;
+ const gold=new THREE.Group();u.add(gold);[-7.2,7.2].forEach(x=>{mesh(BOX(0.3,5.2,12.4),G(0xfacc15),x,2.6,-12,gold);mesh(BOX(2.2,6.5,2.2),G(0xfacc15),x,3.25,-5.8,gold);mesh(new THREE.ConeGeometry(1.8,2,4),0xf59e0b,x,7.5,-5.8,gold);});mesh(BOX(14.6,0.5,0.3),G(0xfacc15),0,5.3,-18.2,gold);for(let k=-3;k<=3;k++){if(Math.abs(k)<1)continue;mesh(BOX(0.4,1.8,0.4),G(0xfacc15),k*2,0.9,-3.5,gold);}mesh(BOX(13,0.2,0.2),G(0xfacc15),0,1.6,-3.5,gold);bl.upgs.gold=gold;
+ const post=new THREE.Group();post.position.set(4.5,0,-3.2);u.add(post);mesh(BOX(2.6,0.3,2.6),0x78350f,0,0.15,0,post);[[-1,1],[1,1],[-1,-1],[1,-1]].forEach(p=>mesh(BOX(0.25,2.6,0.25),0x92400e,p[0]*1.1,1.5,p[1]*1.1,post));const pr=mesh(new THREE.ConeGeometry(2.2,1.2,4),0xdc2626,0,3.4,0,post);pr.rotation.y=PI/4;const pl=label('🛡️ Big Bear Guard Post');pl.position.set(0,4.6,0);pl.scale.set(3.4,0.85,1);post.add(pl);bl.upgs.guard=post;
+ const guard=makeBear(1.4,0x6b3e1e,0x16a34a);guard.position.set(3,0,-3.5);bl.group.add(guard);bl.guard=guard;const gl=label('🐻 Big Bear (Night Guard)');gl.position.y=3.6;guard.add(gl);
+ const stick=mesh(BOX(0.18,0.18,1.4),0xb45309,0.9,1.2,0.5,guard);guard.userData.stick=stick;
+ applyUpgrades();}
+function hasGuard(){return ST.upgN>0;}
+function applyUpgrades(){const bl=W.black;if(!bl.upgs)return;ST.upg=ST.upg||{};for(const k in bl.upgs)bl.upgs[k].visible=ST.bw===3&&!!ST.upg[k];bl.guard.visible=ST.bw===3&&hasGuard();}
+function step3(dt){const tt=performance.now()/1000;for(const m of MK){const o=m.obj;m.s.visible=o.visible&&o.parent&&(o.parent.visible!==false)&&started;if(!m.s.visible)continue;const wp=new THREE.Vector3();o.getWorldPosition(wp);m.s.position.set(wp.x,wp.y+m.h*o.scale.y,wp.z);const d=camera.position.distanceTo(m.s.position);const sc=clamp(d/11,0.85,3.2);m.s.scale.set(3.6*sc,0.9*sc,1);}
+ MK[2].s.visible=MK[2].s.visible&&cur.name==='rainbow'&&!!ST.santaStart;MK[3].s.visible=MK[3].s.visible&&cur.name==='black';
+ const bl=W.black;if(bl.guardT>0){bl.guardT-=dt;const k=bl.guardT;bl.guard.userData.stick.rotation.x=Math.sin(k*20)*0.8;bl.guard.rotation.y=Math.sin(k*6)*0.5;bl.guard.position.y=Math.abs(Math.sin(k*8))*0.4;if(k<=0){bl.guard.position.set(3,0,-3.5);bl.guard.rotation.y=0;}}
+ const rb=$('restoreB');const show=!!localStorage.getItem('kittyRobot3d_won')&&started;if(rb&&(rb.style.display==='block')!==show)rb.style.display=show?'block':'none';}
+// ---- snapshot / restore
+function saveWon(){try{const s=Object.assign({},ST,{bw:3,won:true,glitch:true});localStorage.setItem('kittyRobot3d_won',JSON.stringify(s));}catch(e){}}
+function restoreHome(){$('winP').style.display='none';$('shopP')&&($('shopP').style.display='none');let s=null;try{s=JSON.parse(localStorage.getItem('kittyRobot3d_won')||'null');}catch(e){}
+ if(!s){s=Object.assign({},ST);}ST=Object.assign(DEF(),s,{bw:3,won:true,glitch:true,shirt:false});save();P.hp=10;started=true;$('title').style.display='none';enter('black');applyUpgrades();banner('🏠 Home restored! FREE PLAY 🌈<br><span style="font-size:24px">Glitch Saver ON — explore anywhere!</span>',3);tune([523,659,784,1046]);}
+// ---- shop upgrades
+const UPGS=[{k:'roof',n:'🌈 Rainbow Roof',p:300},{k:'lights',n:'💡 Cozy Lights & Yard',p:200},{k:'gold',n:'🏆 Golden Walls & Turret Fence',p:400},{k:'guard',n:'🛡️ Big Bear Guard Post',p:500}];
+function openShop(){const w=W.black;$('shopP').style.display='flex';$('shopMoney').textContent='💰 Your money: $'+w.money+'  (every $100 bill = $100)';const b=$('shopBtns');b.innerHTML='';UPGS.forEach(u=>{const got=!!(ST.upg||{})[u.k];const e=document.createElement('button');e.className='b';e.style.cssText='font-size:24px;padding:12px 18px;background:'+(got?'#16a34a':'#7c3aed');e.textContent=u.n+(got?' ✔ Built!':(' — $'+u.p));e.disabled=got;e.onclick=()=>buyUpg(u);b.appendChild(e);});}
+function buyUpg(u){const w=W.black;ST.upg=ST.upg||{};if(ST.upg[u.k])return;if(w.money<u.p){banner('💵 You need $'+u.p+'! Grab more $100 bills!',2);sfx(180,0.2,'sawtooth');return;}w.money-=u.p;ST.upg[u.k]=1;ST.upgN=(ST.upgN||0)+1;save();saveWon();applyUpgrades();tune([659,880,1175]);banner(u.n+' BUILT! 🎉'+(ST.upgN===1?'<br><span style="font-size:24px">🐻 Big Bear came to guard your house at night!</span>':''),3);for(let k=0;k<60;k++){const m=mesh(BOX(0.25,0.25,0.05),G(RBW[k%6]),0+rnd(-7,7),rnd(4,10),-10+rnd(-6,6),scene);confetti.push({m,v:V3(rnd(-2,2),rnd(-3,1),rnd(-2,2)),t:4});}openShop();}
+// ---- night guard
+function nightGuard(){const w=W.black;w.sleepT=0;w.mc.position.set(0,0,-1);w.mc.visible=true;w.guardT=3;w.mcRun=3;w.guardRun=true;sfx(150,0.3,'sawtooth',0.06);
+ say('🐻 Big Bear',['GRRR! 🐾 BONK! 🔨','BIG BEAR PROTECTED YOUR HOUSE! Minecraft Dude ran away! 🏃💨','All your stuff is completely safe! 🏠🌈 Good night, Kitty Robot! 💤']);}
+window.__kt3={MK,restoreHome,openShop,buyUpg,UPGS,saveWon};
+
 window.__kt={ST:()=>ST,P,keys,cam,enter,step:(s)=>{const n=Math.round(s/0.033);for(let i=0;i<n;i++)step(0.033);},cur:()=>cur.name,W:()=>W,tp:(x,y,z)=>{P.pos.set(x,y,z);P.vy=0;},interact,near:()=>window.__near&&window.__near.name,dlg:()=>dlg&&dlg.name,closeDlg:()=>{let k=0;while(dlg&&k<30){nextDlg();k++;}},play:()=>$('playBtn').click(),jump:doJump,unstuck,openMap};
 function loadThree(){const el=document.getElementById('three-src');try{const url=URL.createObjectURL(new Blob([el.textContent],{type:'text/javascript'}));import(url).then(m=>{try{boot(m);}catch(e){console.error(e);window.__bootErr=String(e&&e.stack||e);$('err').style.display='flex';}}).catch(e=>{window.__bootErr=String(e);$('err').style.display='flex';});}catch(e){$('err').style.display='flex';}}
+$('restoreB').onclick=()=>restoreHome();$('shopX').onclick=()=>$('shopP').style.display='none';
 loadThree();
 })();
 
