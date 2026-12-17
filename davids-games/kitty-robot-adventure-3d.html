@@ -36,7 +36,7 @@
 <p style="font-size:16px">10 hearts that heal by themselves — no game over! Stuck? Press 🆘 Unstuck.</p>
 <button class="b" id="playBtn" style="font-size:34px;padding:12px 40px;background:#16a34a">▶ PLAY</button><p id="loadTxt" style="font-size:15px">Loading…</p></div></div>
 <div class="panel" id="mapP"><div class="card"><h1>🗺️ Map &amp; World Jump</h1><canvas id="mapC" width="360" height="360"></canvas><div id="mapBtns"></div><button class="b" id="mapX">Close (M)</button></div></div>
-<div class="panel" id="winP"><div class="card"><h1>🎉 YOU BEAT THE GAME! 🎉</h1><p style="font-size:24px">You found <b>Big Bear</b> and <b>Baby Bear</b> on the super high mountain! 🐻🐻</p><p style="font-size:22px">They gave you the <b>🌈 GLITCH SAVER</b>! It spins around you so NO bad guy can ever get you!</p><button class="b" id="restartB" style="font-size:26px;background:#f59e0b">🔁 Restart Game (keep Glitch Saver)</button> <button class="b" id="keepB" style="font-size:26px;background:#16a34a">🌈 Keep Exploring</button></div></div>
+<div class="panel" id="winP"><div class="card"><h1>🎉 YOU BEAT THE WHOLE GAME! 🎉</h1><p style="font-size:24px">You bought <b>House Supplies</b> and your <b>Minecraft House</b> is restocked and upgraded! 🏠 Big Bear, Santa, Mr. Bear and everyone are celebrating! 🐻🎅</p><p style="font-size:22px">They gave you the <b>🌈 GLITCH SAVER</b>! It spins around you so NO bad guy can ever get you!</p><button class="b" id="restartB" style="font-size:26px;background:#f59e0b">🔁 Restart Game (keep Glitch Saver)</button> <button class="b" id="keepB" style="font-size:26px;background:#16a34a">🌈 Keep Exploring</button></div></div>
 <div class="panel" id="err"><div class="card"><h1>Oops!</h1><p>The 3D could not start. Try reloading the page.</p></div></div>
 <script type="text/plain" id="three-src">
 /**
@@ -112,7 +112,7 @@ function makeShip(){const g=new THREE.Group();const hull=mesh(new THREE.ConeGeom
 function setWings(ship,t){ship.userData.wings.forEach(w=>{w.p.rotation.z=w.s*(1.45+(0.3-1.45)*t);});}
 // ---------- state
 const UPG=[{k:'speed',n:'Turbo Paws',d:'You run super fast!',cat:'Whiskers',c:0x9ca3af,s:0x4b5563},{k:'jump',n:'Super Jump Code',d:'You jump WAY higher!',cat:'Mittens',c:0xffffff,s:0xd1d5db},{k:'laser',n:'Laser Coder',d:'Hold F for rapid lasers!',cat:'Pixel',c:0x1f2937,s:0x22d3ee},{k:'dbl',n:'Bouncer Springs',d:'Press Space in the air to double jump!',cat:'Boing',c:0xfde68a,s:0xf59e0b},{k:'magnet',n:'Magnet Whiskers',d:'You grab things from far away!',cat:'Mochi',c:0xfbcfe8,s:0xec4899},{k:'shield',n:'Shield Code',d:'Bad guys hurt you less!',cat:'Shadow',c:0x4c1d95,s:0xa78bfa}];
-const DEF=()=>({cats:{},catN:0,up:{},honeyDone:false,shipDone:false,bearT:0,rabT:0,gang:false,zola:false,cape:false,won:false,glitch:false,ck:0});
+const DEF=()=>({cats:{},catN:0,up:{},honeyDone:false,shipDone:false,bearT:0,rabT:0,gang:false,zola:false,cape:false,won:false,glitch:false,ck:0,mtnDone:false,shirt:false,shirtBack:false,keys:false,boots:false,skyCk:0,snow:{},snowN:0,glider:false,ring:false,santaStart:false,presents:0,searched:{},santaDone:false,bw:0});
 let ST=DEF();try{const s=JSON.parse(localStorage.getItem('kittyRobot3d')||'null');if(s)ST=Object.assign(DEF(),s);}catch(e){}
 function save(){try{localStorage.setItem('kittyRobot3d',JSON.stringify(ST));}catch(e){}}
 const P={pos:null,vy:0,onG:false,jumps:0,face:0,hp:10,inv:0,hurtT:9,regT:0,fireT:0,walkT:0};
@@ -161,7 +161,7 @@ function buildHub(){const w=mkWorld('hub','🧩 Maze World',0x9bd7ff);const gr=m
   else if(!ST.honeyDone)o={t:'Find the Honey Guide 🍯 → Mr. Bear\'s Honey Farm!',n:w.npcs.find(n=>n.name==='Honey Guide')};
   else if(!ST.shipDone)o={t:'Find the Pilot 🚀 → fly the Flying Ship!',n:w.npcs.find(n=>n.name==='Pilot')};
   else if(!ST.gang)o={t:'Talk to Mr. Bear & Rabbid in the middle — TWICE each!',n:ST.bearT<2?w.mrBear:w.rabbid};
-  else if(!ST.won)o={t:'Jump in the Mountain Portal ⛰️ to find Big Bear!',n:w.mportN};
+  else if(!ST.mtnDone)o={t:'Jump in the Mountain Portal ⛰️ to find Big Bear!',n:w.mportN};else if(!ST.won)o={t:'Big Bear climbed higher! Open the Map (M) → ☁️ Sky Levels and keep going!',n:null};
   else o={t:nc.length?'You WON! 🌈 Find the other cats!':'You WON! 🌈 Explore anywhere!',n:nc.length?nearest(nc):null};
   return {t:o.t,p:o.n?o.n.obj.position:null};};
  return w;}
@@ -250,24 +250,156 @@ function buildMountain(){const w=mkWorld('mountain','⛰️ Super High Floating 
  for(let k=0;k<20;k++){const a2=rnd(0,6.28),r2=rnd(4,11);mesh(SPH(0.25,6,5),G([0xf472b6,0xfacc15,0xffffff,0xa78bfa][k%4]),T.x+Math.cos(a2)*r2,T.y+0.2,T.z+Math.sin(a2)*r2,w.group);}
  for(let k=0;k<30;k++){const c=new THREE.Group();for(let q=0;q<3;q++)mesh(SPH(rnd(2,4),10,8),0xffffff,q*3-3,0,rnd(-1,1),c);const ca=rnd(0,6.28),cr=rnd(35,80);c.position.set(Math.cos(ca)*cr,rnd(-20,T.y+10),Math.sin(ca)*cr);w.group.add(c);}
  w.onEnter=()=>{if(ST.ck>0&&w.plats[ST.ck]){}};
- w.goal=()=>{if(ST.won)return{t:'YOU BEAT THE GAME! 🌈 Glitch Saver ON — explore or press 🔁 in the Map!',p:null};if(!ST.zola)return{t:'Talk to the Armor Builder 🛠️ to build ZOLA ARMOR!',p:w.armor.obj.position};
+ w.goal=()=>{if(ST.mtnDone)return{t:'Big Bear climbed higher! Talk to him or Map (M) → ☁️ Sky Levels',p:w.big.obj.position};if(!ST.zola)return{t:'Talk to the Armor Builder 🛠️ to build ZOLA ARMOR!',p:w.armor.obj.position};
   const nx=w.plats[Math.min(w.plats.length-1,ST.ck+1)];const np=V3(nx.x,nx.y,nx.z);
   if(!ST.cape&&ST.ck>=w.plats.indexOf(w.kidPlat))return{t:'Talk to the Rainbow Kid 🌈 — he has a CAPE for you!',p:w.kid.obj.position};
   if(!ST.cape)return{t:'Climb up! Bouncers 🟣 + waterfalls 🌊 — find the Rainbow Kid!',p:np};
   if(ST.ck>=w.plats.length-1)return{t:'Talk to BIG BEAR and BABY BEAR! 🐻🧸',p:w.big.obj.position};
   return{t:'Climb to Big Bear at the VERY TOP! ⬆ ('+Math.round(Math.max(0,P.pos.y))+'m / '+Math.round(T.y)+'m)',p:np};};
- w.update=dt=>{ftex.offset.y+=dt*1.5;if(w.big.obj.position.distanceTo(P.pos)<4.5&&!ST.won&&!dlg)winGame();};
+ w.update=dt=>{ftex.offset.y+=dt*1.5;if(w.big.obj.position.distanceTo(P.pos)<4.5&&!ST.mtnDone&&!dlg)winGame();};
  return w;}
-function winGame(){if(ST.won&&ST.glitch){say('🐻 Big Bear',['You beat the game, Kitty Robot! Your Glitch Saver keeps you safe! 🌈']);return;}ST.won=true;ST.glitch=true;save();
- say('🐻 Big Bear',['You made it ALL the way up the super duper high mountain! 🏔️','I\'m Big Bear, and this is Baby Bear! 🧸','For being so brave, here is the GLITCH SAVER! 🌈','It spins around you so NO bad guy can EVER get you!'],()=>{for(let k=0;k<140;k++){const m=mesh(BOX(0.25,0.25,0.05),G([0xef4444,0xfacc15,0x22c55e,0x3b82f6,0xec4899][k%5]),P.pos.x+rnd(-6,6),P.pos.y+rnd(4,12),P.pos.z+rnd(-6,6),scene);confetti.push({m,v:V3(rnd(-2,2),rnd(-3,1),rnd(-2,2)),t:6});}tune([523,659,784,1046,784,1046,1318]);$('winP').style.display='flex';});}
+function winGame(){if(ST.mtnDone){say('🐻 Big Bear',['I climbed even higher! Meet me in the Sky Levels! ☁️'],()=>enter('sky'));return;}
+ say('🐻 Big Bear',['You made it ALL the way up the super duper high mountain! 🏔️','I\'m Big Bear, and this is Baby Bear! 🧸','But WAIT... I\'m going to climb even HIGHER, up the Sky Waterfalls! 🌊☁️','Oops! I left my SHIRT behind! 👕 Bring it to me at the very top — 10 more levels!'],()=>{ST.mtnDone=true;save();tune([523,659,784,1046]);enter('sky');});}
+
+// ================= PART 2: Sky Levels, Snowmen, Rainbow World, Workshop, Blackworld =================
+const GL={on:false},RK={on:0,cd:0},TW={up:false,t:0,g:null,n:0};let flame=null,shirtHeld=null,gliderM=null,bursts=[];
+const RBW=[0xef4444,0xf97316,0xfacc15,0x22c55e,0x3b82f6,0x8b5cf6],FC=[0xf472b6,0xfacc15,0xffffff,0xa78bfa,0xf87171,0x60a5fa];
+function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function makeShirt(){const g=new THREE.Group();mesh(BOX(1.4,1.3,0.2),0x16a34a,0,0,0,g);[-1,1].forEach(s=>mesh(BOX(0.6,0.45,0.2),0x16a34a,s*0.9,0.35,0,g));mesh(BOX(0.5,0.12,0.22),0xfacc15,0,0.6,0.01,g);return g;}
+function makeSnowman(){const g=new THREE.Group();mesh(SPH(0.8),0xffffff,0,0.75,0,g);mesh(SPH(0.6),0xffffff,0,1.85,0,g);mesh(SPH(0.45),0xffffff,0,2.7,0,g);const n=mesh(new THREE.ConeGeometry(0.1,0.5,8),0xf97316,0,2.7,0.6,g);n.rotation.x=PI/2;[-0.15,0.15].forEach(x=>mesh(SPH(0.06,6,6),0x111111,x,2.85,0.4,g));mesh(CYL(0.35,0.35,0.5,12),0x111827,0,3.25,0,g);mesh(CYL(0.5,0.5,0.06,12),0x111827,0,3.02,0,g);[-1,1].forEach(s=>{const a=mesh(CYL(0.04,0.04,1.1,5),0x78350f,s*0.85,2.0,0,g);a.rotation.z=s*1.0;});const sc=mesh(new THREE.TorusGeometry(0.42,0.1,6,14),0xdc2626,0,2.3,0,g);sc.rotation.x=PI/2;return g;}
+function makeSanta(){const g=new THREE.Group();mesh(CYL(0.6,0.75,1.4,14),0xdc2626,0,0.9,0,g);mesh(CYL(0.62,0.62,0.18,14),0x111111,0,0.95,0,g);mesh(BOX(0.25,0.2,0.05),0xfacc15,0,0.95,0.62,g);mesh(SPH(0.45),0xf5c9a0,0,1.95,0,g);const b=mesh(SPH(0.42),0xffffff,0,1.72,0.18,g);b.scale.set(1,1.1,0.7);[-0.15,0.15].forEach(x=>mesh(SPH(0.06,6,6),0x111111,x,2.05,0.4,g));mesh(SPH(0.08,6,6),0xf87171,0,1.95,0.45,g);const h=mesh(new THREE.ConeGeometry(0.45,0.9,12),0xdc2626,0,2.6,-0.05,g);h.rotation.x=-0.25;mesh(CYL(0.47,0.47,0.15,12),0xffffff,0,2.25,0,g);mesh(SPH(0.13),0xffffff,0,3.0,-0.2,g);[-0.3,0.3].forEach(x=>mesh(BOX(0.28,0.3,0.4),0x111111,x,0.15,0.05,g));return g;}
+function makeMC(){const g=new THREE.Group();[-0.22,0.22].forEach(x=>mesh(BOX(0.4,0.9,0.4),0x1e3a8a,x,0.45,0,g));mesh(BOX(0.9,0.9,0.5),0x0d9488,0,1.35,0,g);[-0.62,0.62].forEach(x=>mesh(BOX(0.32,0.9,0.32),0x0d9488,x,1.35,0,g));mesh(BOX(0.8,0.8,0.8),0xd4a373,0,2.2,0,g);mesh(BOX(0.84,0.25,0.84),0x3b2414,0,2.55,0,g);[-0.18,0.18].forEach(x=>{mesh(BOX(0.18,0.1,0.02),0xffffff,x,2.25,0.41,g);mesh(BOX(0.09,0.1,0.03),0x7c3aed,x,2.25,0.42,g);});mesh(BOX(0.4,0.08,0.02),0x3b0d0d,0,2.0,0.41,g);const s=mesh(SPH(0.55,10,8),0xa16207,0,1.6,-0.6,g);return g;}
+function makeStranger(){const g=new THREE.Group();[-0.22,0.22].forEach(x=>mesh(BOX(0.4,0.9,0.4),0x1f2937,x,0.45,0,g));mesh(BOX(0.95,1.0,0.55),0x312e81,0,1.4,0,g);[-0.65,0.65].forEach(x=>mesh(BOX(0.32,0.95,0.32),0x312e81,x,1.4,0,g));mesh(BOX(0.8,0.8,0.8),0xe0ac69,0,2.3,0,g);mesh(BOX(1.0,0.12,1.0),0x111111,0,2.75,0,g);mesh(BOX(0.6,0.4,0.6),0x111111,0,2.98,0,g);[-0.2,0.2].forEach(x=>{mesh(BOX(0.34,0.3,0.05),0x111111,x,2.35,0.42,g);mesh(BOX(0.26,0.22,0.06),G(0x60a5fa,0.8),x,2.35,0.43,g);});mesh(BOX(0.1,0.05,0.05),0x111111,0,2.4,0.43,g);mesh(BOX(0.3,0.06,0.02),0x7f1d1d,0,2.08,0.41,g);return g;}
+function burst(pos,n){for(let k=0;k<n;k++){const m=mesh(BOX(0.35,0.35,0.35),G(FC[k%6]),pos.x,pos.y+1,pos.z,scene);mesh(BOX(0.37,0.08,0.37),G(0xdc2626),0,0,0,m);bursts.push({m,v:V3(rnd(-5,5),rnd(6,13),rnd(-5,5)),t:1.6});}}
+function initExtras(){flame=mesh(new THREE.ConeGeometry(0.35,1.3,10),G(0xf97316,0.9),0,-0.35,0,robot);flame.rotation.x=PI;flame.visible=false;
+ shirtHeld=makeShirt();shirtHeld.scale.setScalar(0.55);shirtHeld.position.set(0,0.95,0.75);robot.userData.inner.add(shirtHeld);shirtHeld.visible=false;
+ const bt=new THREE.Group();robot.userData.inner.add(bt);[[-0.4,0.35],[0.4,0.35],[-0.4,-0.35],[0.4,-0.35]].forEach(p=>mesh(BOX(0.46,0.32,0.6),0x7c3aed,p[0],0.12,p[1]+0.05,bt));bt.visible=false;robot.userData.boots=bt;
+ gliderM=new THREE.Group();robot.add(gliderM);const gw=mesh(new THREE.ConeGeometry(2.6,0.3,3),G(0xec4899,0.9),0,2.6,0,gliderM);gw.scale.set(1,1,0.6);mesh(CYL(0.03,0.03,1.2,4),0x334155,0,2,0,gliderM);gliderM.visible=false;
+ TW.g=new THREE.Group();scene.add(TW.g);for(let i=0;i<5;i++){const c=makeCat(0xf97316,0xc2410c);c.position.y=i*0.95;c.scale.setScalar(0.9);TW.g.add(c);}TW.g.visible=false;}
+function rocket(){if(!started||dlg||cur.name==='ship')return;if(!ST.keys){hint('🔑 You need the SUPER KEYS from Kid Bear first!');return;}if(RK.on>0)return;if(RK.cd>0){hint('🔑 Recharging '+fmt(RK.cd)+' — or touch a glowing 💎 Key Recharge crystal!');return;}RK.on=25;banner('🚀 ROCKET POWER! 25 seconds!<br><span style="font-size:24px">Hold Space to fly UP!</span>',2.2);tune([392,523,784,1046]);}
+function multiplyCat(){if(!started||dlg||cur.name==='ship')return;if(!ST.boots){hint('👢 You need the GIANT KITTY BOOTS from Big Bear first!');return;}const f=P.face;TW.g.position.set(P.pos.x+Math.cos(f)*1.6,P.pos.y,P.pos.z-Math.sin(f)*1.6);TW.up=true;TW.t=20;TW.n=0;banner('🐱🐱🐱 ORANGE CAT MULTIPLIED!<br><span style="font-size:24px">Press X to jump on the cat tower!</span>',2);sfx(700,0.1,'triangle');}
+function catJump(){if(!started||dlg||cur.name==='ship')return;if(!ST.boots){hint('👢 You need the GIANT KITTY BOOTS from Big Bear first!');return;}if(!TW.up){hint('Press BACKSPACE first to multiply your Orange Cat! 🐱');return;}P.pos.y+=0.3;P.vy=27;P.onG=false;P.jumps=1;TW.up=false;TW.g.visible=false;banner('🚀🐱 CAT TOWER LAUNCH!',1.2);tune([523,784,1046,1318]);}
+function landGlide(){GL.on=false;if(cur.name==='rainbow'&&!ST.ring)passRing();}
+function passRing(){if(ST.ring)return;ST.ring=true;save();W.rainbow.flowers.visible=true;banner('🌈 Through the Giant Rainbow Ring!<br>🌸 Welcome to FLOWER LAND! 🌸',3);tune([523,659,784,1046,1318]);}
+function step2(dt){const w=cur,tt=performance.now()/1000;
+ if(RK.on>0){RK.on-=dt;if(RK.on<=0){RK.on=0;RK.cd=180;banner('🔑 Rocket done! Recharging 3:00<br><span style="font-size:24px">or touch a 💎 crystal to recharge NOW!</span>',2.5);}}else if(RK.cd>0)RK.cd-=dt;
+ flame.visible=RK.on>0;flame.scale.y=1+Math.sin(tt*30)*0.3;gliderM.visible=GL.on;
+ if(TW.up){TW.t-=dt;TW.n=Math.min(5,TW.n+dt*12);TW.g.visible=true;TW.g.children.forEach((c,i)=>{c.visible=i<TW.n;c.position.y=i*0.95+Math.abs(Math.sin(tt*6+i))*0.1;});if(TW.t<=0){TW.up=false;TW.g.visible=false;}}else TW.g.visible=false;
+ shirtHeld.visible=!!ST.shirt;robot.userData.boots.visible=!!ST.boots;
+ bursts=bursts.filter(b=>{b.t-=dt;b.v.y-=20*dt;b.m.position.addScaledVector(b.v,dt);b.m.rotation.y+=dt*6;if(b.t<=0){scene.remove(b.m);return false;}return true;});
+ const h=(ST.boots?'<b style="color:#fdba74">⌫ Backspace: Multiply Cat · X: Jump on Cat Tower</b><br>':'')+(ST.keys?'<b style="color:#fde047">⇧ Shift: Rocket Power (Super Keys)</b><br>':'')+'WASD/Arrows move · Space jump/swim up · E talk/climb/enter · Hold F laser · Mouse drag camera · M map';if($('help').innerHTML!==h)$('help').innerHTML=h;}
+function extraBadges(){const a=[];if(ST.shirt)a.push('👕 Holding Big Bear\'s Shirt (no gliding!)');if(ST.keys)a.push(RK.on>0?'🚀 ROCKET '+Math.ceil(RK.on)+'s':RK.cd>0?'🔑 Recharge '+fmt(RK.cd):'🔑 Shift: Rocket READY');if(ST.boots)a.push('👢 Giant Boots');if(ST.glider)a.push('🪂 Glider');return a;}
+// ---- SKY LEVELS
+function buildSky(){const w=mkWorld('sky','☁️ Sky Levels',0x93c5fd);w.floor=null;w.spawn=V3(0,0,6);w.falls=[];w.lv=[];w.crystals=[];
+ const ftex=W.mountain.ftex;const fmat=new THREE.MeshBasicMaterial({map:ftex,transparent:true,opacity:0.8,side:THREE.DoubleSide});
+ const addP=(x,y,z,r,col,sk)=>{mesh(CYL(r,r*0.8,1.2,22),col,x,y-0.6,z,w.group);const c=mesh(new THREE.ConeGeometry(r*0.8,r*1.1,8),0x94a3b8,x,y-1.2-r*0.55,z,w.group);c.rotation.x=PI;w.solids.push({t:'c',x,z,r,y0:y-1.2,y1:y,sk});return{x,y,z,r};};
+ w.lv.push(addP(0,0,0,12,0x4ade80,0));const cols=[0xbae6fd,0xc4b5fd,0xfbcfe8,0xfde68a,0xbbf7d0];
+ for(let L=1;L<=10;L++){const a=L*0.8,R=18,y=L*11;const p=addP(Math.sin(a)*R,y,Math.cos(a)*R,L===10?7:5,L===10?0xfde68a:cols[L%5],L);w.lv.push(p);const lb=label('☁️ Sky Level '+L);lb.position.set(p.x,y+4.6,p.z);lb.scale.set(3.2,0.8,1);w.group.add(lb);
+  const q=w.lv[L-1],dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz),fx=q.x+dx/d*(q.r+0.3),fz=q.z+dz/d*(q.r+0.3);w.falls.push({x:fx,z:fz,r:1.6,y0:q.y-4,y1:p.y,qx:p.x,qz:p.z,qy:p.y});const fm=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,p.y-q.y+4.5,14,1,true),fmat);fm.position.set(fx,(p.y+q.y-4)/2+0.25,fz);w.group.add(fm);
+  if(L>=4){const cr=mesh(new THREE.OctahedronGeometry(0.7),G(0x22d3ee),p.x+(p.r-1.8),y+1.2,p.z,w.group);w.crystals.push(cr);const cl=label('💎 Key Recharge');cl.position.set(cr.position.x,y+2.6,cr.position.z);cl.scale.set(2.4,0.6,1);w.group.add(cl);}}
+ const sh=makeShirt();sh.rotation.x=-PI/2;sh.position.set(4,0.15,4);w.group.add(sh);w.shirt=npc(w,new THREE.Group(),4,0,4,'Big Bear\'s Shirt','👕 Big Bear\'s Shirt',()=>pickShirt(),2.6);w.shirtM=sh;
+ const l5=w.lv[5];w.kid=npc(w,makeBear(0.75,0xa16207,0x0ea5e9),l5.x,l5.y,l5.z,'Kid Bear','🐻 Kid Bear',()=>{if(ST.keys){say('🐻 Kid Bear',['Press SHIFT for Rocket Power! Touch 💎 crystals to recharge!']);return;}say('🐻 Kid Bear',['Hi! I\'m Kid Bear! 🐻','Climbing is hard, so here are the SUPER KEYS! 🔑🔑','Press SHIFT for ROCKET POWER for 25 seconds! Hold Space to fly up! 🚀','Then it recharges for 3 minutes — OR touch a glowing 💎 Key Recharge crystal to recharge right away!'],()=>{ST.keys=true;RK.cd=0;save();banner('🔑 SUPER KEYS! 🔑<br><span style="font-size:24px">Shift = Rocket Power!</span>',3);tune([523,659,784,1046]);});});
+ const t10=w.lv[10];w.big=npc(w,makeBear(2.2,0x6b3e1e,0xfafafa),t10.x-1.5,t10.y,t10.z,'Big Bear','🐻 Big Bear',()=>talkBigSky(),4.5);npc(w,makeBear(0.6,0xa0682f,0xf472b6),t10.x+2,t10.y,t10.z+1.5,'Baby Bear','🧸 Baby Bear',()=>talkBigSky(),3);
+ const sy=t10.y+12;const sf=addP(0,sy,0,10,0xf8fafc,11);w.lv.push(sf);w.snowY=sy;const sl=label('⛄ SNOW LEVEL — no bouncers!');sl.position.set(0,sy+16,0);sl.scale.set(7,1.75,1);w.group.add(sl);
+ for(let k=0;k<40;k++)mesh(SPH(0.15,5,4),0xffffff,rnd(-9,9),sy+0.1,rnd(-9,9),w.group);
+ w.snow=[];for(let k=0;k<5;k++){const a=k*1.2566+0.3,x=Math.sin(a)*6.5,z=Math.cos(a)*6.5,th=10;mesh(CYL(2.2,2.2,th,16),0xbae6fd,x,sy+th/2,z,w.group);w.solids.push({t:'c',x,z,r:2.2,y0:sy,y1:sy+th});const s=makeSnowman();const n=npc(w,s,x,sy+th,z,'Snowman','⛄ Snowman',()=>findSnow(k),3);w.snow.push(n);}
+ w.fam=npc(w,(()=>{const g=new THREE.Group();const a=makeBear(1.5,0x6b3e1e,0xfafafa);a.position.x=-1.5;g.add(a);const b=makeBear(1,0x8b5a2b,0x2563eb);b.position.x=1.2;g.add(b);const c=makeBear(0.6,0xa0682f,0xf472b6);c.position.set(0,0,1.2);g.add(c);const d=makeBear(0.75,0xa16207,0x0ea5e9);d.position.set(2.6,0,0.6);g.add(d);return g;})(),0,sy,0,'Bear Family','🐻🐻🐻 Bear Family',()=>{if(ST.snowN<5){say('🐻 Bear Family',['Find all 5 Snowmen on the high ice tiles! ⛄ ('+ST.snowN+'/5)','Use Backspace to multiply your Orange Cat, then X to jump on!']);return;}say('🐻 Bear Family',['You found ALL 5 Snowmen! ⛄⛄⛄⛄⛄','Here is the bear family GLIDER! 🪂','Glide down into THE UNKNOWN... and look for the GIANT RAINBOW RING! 🌈'],()=>{ST.glider=true;save();W.rainbow.glideStart=true;enter('rainbow');});},4);
+ for(let k=0;k<26;k++){const c=new THREE.Group();for(let q=0;q<3;q++)mesh(SPH(rnd(2,4),10,8),0xffffff,q*3-3,0,rnd(-1,1),c);const ca=rnd(0,6.28),cr=rnd(35,80);c.position.set(Math.cos(ca)*cr,rnd(-20,sy+20),Math.sin(ca)*cr);w.group.add(c);}
+ w.afterEnter=()=>{if(!ST.zola){ST.zola=true;save();}const p=w.lv[ST.skyCk||0];if(ST.skyCk>0&&p)P.pos.set(p.x,p.y+0.1,p.z);w.shirtM.visible=!ST.shirt&&!ST.shirtBack;};
+ w.goal=()=>{if(!ST.shirt&&!ST.shirtBack)return{t:'Pick up Big Bear\'s Shirt 👕 (walk on it or press E)',p:w.shirt.obj.position};
+  if(!ST.shirtBack){if(ST.skyCk>=10)return{t:'Give Big Bear his shirt! 👕🐻',p:w.big.obj.position};if(!ST.keys&&ST.skyCk>=5)return{t:'Talk to Kid Bear 🐻 — he has the SUPER KEYS! 🔑',p:w.kid.obj.position};const n=w.lv[Math.min(10,(ST.skyCk||0)+1)];return{t:'Climb the Sky Waterfalls 🌊 to Level 10! (Level '+(ST.skyCk||0)+'/10)'+(ST.keys?' — Shift = Rocket!':''),p:V3(n.x,n.y,n.z)};}
+  if(ST.snowN<5){if((ST.skyCk||0)<11)return{t:'Backspace = multiply Orange Cat, X = jump on it! Reach the Snow Level ⛄ above!',p:V3(0,w.snowY,0)};const s=w.snow.filter((n,k)=>!ST.snow[k]);return{t:'Find 5 Snowmen on the high ice tiles! ⛄ '+ST.snowN+'/5 (Backspace + X)',p:s.length?nearest(s).obj.position:null};}
+  return{t:'Talk to the Bear Family 🐻🐻🐻 for the GLIDER! 🪂',p:w.fam.obj.position};};
+ w.update=dt=>{ftex.offset.y+=dt*1.5;const tt=performance.now()/1000;w.crystals.forEach(c=>{c.rotation.y+=dt*2;c.position.y+=Math.sin(tt*3)*0.005;if(ST.keys&&RK.cd>0&&c.position.distanceTo(P.pos)<2.2){RK.cd=0;banner('💎 SUPER KEYS RECHARGED! Press Shift!',2);tune([880,1175,1568]);}});
+  if(!ST.shirt&&!ST.shirtBack&&w.shirt.obj.position.distanceTo(P.pos)<1.6)pickShirt();
+  w.snow.forEach((n,k)=>{const o=n.obj.position;if(!ST.snow[k]&&Math.hypot(o.x-P.pos.x,o.z-P.pos.z)<2.6&&P.pos.y>o.y-1.5&&P.pos.y<o.y+6)findSnow(k);});};
+ return w;}
+function pickShirt(){if(ST.shirt||ST.shirtBack)return;ST.shirt=true;save();W.sky.shirtM.visible=false;banner('👕 You picked up BIG BEAR\'S SHIRT!<br><span style="font-size:24px">Careful: you can\'t glide with your cape while holding it!</span>',3);tune([523,659,784]);}
+function talkBigSky(){if(ST.shirtBack){say('🐻 Big Bear',['Press BACKSPACE to multiply your Orange Cat, then X to jump on the cat tower!','Find the 5 Snowmen up on the Snow Level! ⛄']);return;}
+ if(ST.shirt){say('🐻 Big Bear',['MY SHIRT! 👕 You carried it ALL the way up! THANK YOU!','Here are the GIANT KITTY BOOTS! 👢👢','Press BACKSPACE to make your Orange Cat MULTIPLY into a cat tower! 🐱🐱🐱','Then press X to hop on and launch SUPER high! 🚀','Up on the Snow Level there are NO bouncers — find the 5 Snowmen! ⛄'],()=>{ST.shirt=false;ST.shirtBack=true;ST.boots=true;save();banner('👢 GIANT KITTY BOOTS! 👢<br><span style="font-size:24px">Backspace: Multiply Cat · X: Jump on Cat Tower</span>',3.5);tune([392,523,659,784,1046]);});return;}
+ say('🐻 Big Bear',['Oh no! Where is my shirt? 👕','It\'s at the very bottom of the Sky Levels! Bring it up to me!']);}
+function findSnow(k){if(ST.snow[k])return;ST.snow[k]=1;ST.snowN++;save();const n=W.sky.snow[k];poof(n.obj.position.clone().add(V3(0,2,0)));banner('⛄ SNOWMAN FOUND! '+ST.snowN+' / 5',2);tune([659,880,1175]);if(ST.snowN>=5)setTimeout(()=>banner('⛄ ALL 5 SNOWMEN! Talk to the Bear Family! 🐻',3),2100);}
+// ---- RAINBOW WORLD
+function buildRainbow(){const w=mkWorld('rainbow','🌈 Rainbow World / Flower Land',0xfbcfe8);w.spawn=V3(0,0,24);w.bounds=[-70,70,-70,70];
+ const gr=mesh(new THREE.PlaneGeometry(200,200),0x86efac,0,0,0,w.group);gr.rotation.x=-PI/2;
+ const arch=new THREE.Group();arch.position.set(0,0,-60);w.group.add(arch);RBW.forEach((c,i)=>mesh(new THREE.TorusGeometry(40-i*1.6,0.8,6,40,PI),G(c),0,0,0,arch));
+ w.ring=new THREE.Group();w.ring.position.set(0,32,0);w.group.add(w.ring);RBW.forEach((c,i)=>mesh(new THREE.TorusGeometry(8.5-i*0.45,0.25,8,40),G(c),0,0,0,w.ring));const rl=label('🌈 Giant Rainbow Ring');rl.position.set(0,42,0);rl.scale.set(8,2,1);w.group.add(rl);
+ w.flowers=new THREE.Group();w.group.add(w.flowers);for(let k=0;k<280;k++){const x=rnd(-68,68),z=rnd(-68,68);mesh(SPH(rnd(0.25,0.5),6,5),G(FC[k%6]),x,0.35,z,w.flowers);}w.flowers.visible=!!ST.ring;
+ const bk=makeBear(0.85,0x8b5a2b,0xec4899);for(let k=0;k<12;k++){const a=k/12*PI*2;mesh(SPH(0.09,6,5),G(FC[k%6]),Math.sin(a)*0.5,2.4,Math.cos(a)*0.5,bk);}
+ w.bk=npc(w,bk,-7,0,10,'Bear Kid','🌸 Bear Kid (Flower Dude)',()=>{say('🌸 Bear Kid',['Hi! I\'m Bear Kid — the FLOWER DUDE! 🌸🌼🌺','I put flowers EVERYWHERE! This is Flower Land in Rainbow World!','Santa looks sad... go talk to him! 🎅'],()=>{if(!ST.ring)passRing();});});
+ w.santa=npc(w,makeSanta(),6,0,6,'Santa','🎅 Santa',()=>talkSanta());
+ w.mr=makeBear(1,0x8b5a2b,0x2563eb);w.mr.position.set(9,0,6);w.group.add(w.mr);const ml=label('🐻 Mr. Bear');ml.position.y=3.3;w.mr.add(ml);
+ w.spots=[];const sp=[[20,5],[-22,-8],[30,-25],[-35,18],[12,-38],[-15,-40],[42,20],[-45,-30],[50,-5],[-52,5],[25,45],[-28,42],[5,55],[-5,-58]];
+ sp.forEach((s,k)=>{const g=new THREE.Group();if(k%2){mesh(CYL(0.4,0.5,2.5,8),0x78350f,0,1.25,0,g);mesh(SPH(2.2,10,8),0x16a34a,0,3.6,0,g);for(let q=0;q<5;q++)mesh(SPH(0.22,6,5),G(0xdc2626),rnd(-1.6,1.6),rnd(2.6,4.6),rnd(-1.6,1.6),g);}else{for(let q=0;q<4;q++)mesh(SPH(1.1,10,8),0x22c55e,rnd(-0.8,0.8),0.8,rnd(-0.8,0.8),g);for(let q=0;q<4;q++)mesh(SPH(0.15,6,5),G(FC[q]),rnd(-1,1),1.5,rnd(-1,1),g);}
+  const n=npc(w,g,s[0],0,s[1],k%2?'Tree':'Bush',k%2?'🌳 Search the tree!':'🌿 Search the bush!',()=>searchSpot(k),3.6);n.lab.position.y=k%2?6.4:3.2;w.spots.push(n);w.solids.push({t:'c',x:s[0],z:s[1],r:k%2?0.6:1.3,y0:0,y1:k%2?6:2});});
+ w.afterEnter=()=>{w.flowers.visible=!!ST.ring;w.spots.forEach((n,k)=>{n.lab.visible=!(ST.searched||{})[k];});if(w.glideStart){w.glideStart=false;P.pos.set(0,75,72);P.vy=0;GL.on=true;cam.yaw=0;cam.pitch=0.25;banner('🪂 Glide into THE UNKNOWN!<br><span style="font-size:24px">Steer with WASD through the Giant Rainbow Ring!</span>',3);}};
+ w.goal=()=>{if(GL.on)return{t:'🪂 Glide through the GIANT RAINBOW RING! (WASD to steer)',p:w.ring.position};if(!ST.santaStart)return{t:'Talk to Santa 🎅 — he looks sad!',p:w.santa.obj.position};
+  if(ST.presents<2000){const s=w.spots.filter((n,k)=>!(ST.searched||{})[k]);return{t:'Search bushes 🌿 & trees 🌳 for presents! 🎁 '+ST.presents+' / 2,000 (E)',p:s.length?nearest(s).obj.position:null};}
+  return{t:'You found ALL 2,000 presents! Bring them to Santa! 🎅',p:w.santa.obj.position};};
+ w.update=dt=>{const tt=performance.now()/1000;w.ring.rotation.z+=dt*0.3;
+  if(GL.on&&Math.abs(P.pos.z-w.ring.position.z)<2&&Math.hypot(P.pos.x-w.ring.position.x,P.pos.y-w.ring.position.y)<8.5)passRing();
+  if(ST.santaStart){const f=P.face,tx=P.pos.x+Math.cos(f)*2-Math.sin(f)*1,tz=P.pos.z-Math.sin(f)*2-Math.cos(f)*1,m=w.mr.position;if(m.distanceTo(P.pos)>25)m.set(tx,0,tz);const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);if(d>0.4){m.x+=dx*Math.min(1,dt*3.5);m.z+=dz*Math.min(1,dt*3.5);w.mr.rotation.y=Math.atan2(dx,dz);}m.y=d>0.6?Math.abs(Math.sin(tt*9))*0.3:0;}
+  if(ST.santaStart&&!GL.on)w.spots.forEach((n,k)=>{if(!(ST.searched||{})[k]&&Math.hypot(n.obj.position.x-P.pos.x,n.obj.position.z-P.pos.z)<2.6)searchSpot(k);});};
+ return w;}
+function talkSanta(){if(!ST.santaStart){say('🎅 Santa',['HO HO... oh no! 😢','I LOST ALL 2,000 PRESENTS! 🎁','They fell into the bushes and trees all over Rainbow World!','Mr. Bear will team up with you! Search every bush and tree! 🐻'],()=>{ST.santaStart=true;save();banner('🐻 Mr. Bear joined your team!<br><span style="font-size:24px">Search bushes & trees for 🎁!</span>',3);});return;}
+ if(ST.presents<2000){say('🎅 Santa',['You found '+ST.presents+' presents so far! Keep looking in the bushes and trees! 🎁']);return;}
+ say('🎅 Santa',['HO HO HO! ALL 2,000 PRESENTS! 🎁🎁🎁','You and Mr. Bear saved Christmas!','Come with me to my WORKSHOP! 🎄'],()=>{ST.santaDone=true;save();enter('workshop');});}
+function searchSpot(k){if(!ST.santaStart){hint('Talk to Santa 🎅 first!');return;}ST.searched=ST.searched||{};if(ST.searched[k])return;ST.searched[k]=1;const cnt=Object.keys(ST.searched).length;let g=150+Math.floor(Math.random()*51);if(cnt>=12)g=Math.max(g,2000-ST.presents);ST.presents=Math.min(2000,ST.presents+g);save();const n=W.rainbow.spots[k];n.lab.visible=false;burst(n.obj.position,28);floater('+'+g+' 🎁',n.obj.position.clone().add(V3(0,2,0)));tune([784,988,1175,1568]);if(ST.presents>=2000)banner('🎁 ALL 2,000 PRESENTS! 🎁<br><span style="font-size:24px">Go back to Santa!</span>',3);}
+// ---- WORKSHOP
+function buildWorkshop(){const w=mkWorld('workshop','🎄 Santa\'s Workshop',0x3b1d0f);w.spawn=V3(0,0,10);w.bounds=[-13.5,13.5,-13.5,14];
+ const fl=mesh(new THREE.PlaneGeometry(30,30),0xb45309,0,0,0,w.group);fl.rotation.x=-PI/2;mesh(BOX(30,6,0.6),0x991b1b,0,3,-15,w.group);[-15,15].forEach(x=>mesh(BOX(0.6,3,30),0x166534,x,1.5,0,w.group));
+ for(let k=0;k<5;k++){mesh(BOX(4,0.25,1.2),0x78350f,-10+k*5,1.6,-13.8,w.group);mesh(BOX(4,0.25,1.2),0x78350f,-10+k*5,3.2,-13.8,w.group);for(let q=0;q<3;q++){mesh(BOX(0.7,0.7,0.7),G(FC[(k+q)%6]),-11+k*5+q*1.1,2.1,-13.8,w.group);mesh(SPH(0.35,8,6),G(RBW[(k+q)%6]),-11+k*5+q*1.1,3.6,-13.8,w.group);}}
+ const tr=mesh(new THREE.ConeGeometry(2.4,5,10),0x15803d,-10,2.5,-6,w.group);mesh(new THREE.OctahedronGeometry(0.5),G(0xfacc15),-10,5.3,-6,w.group);for(let k=0;k<10;k++)mesh(SPH(0.2,6,5),G(RBW[k%6]),-10+rnd(-1.6,1.6),rnd(1,4),-6+rnd(-1.6,1.6),w.group);
+ for(let k=0;k<12;k++)mesh(BOX(0.8,0.8,0.8),G(FC[k%6]),rnd(-12,12),0.4,rnd(-4,12),w.group);
+ npc(w,makeSanta(),-5,0,2,'Santa','🎅 Santa',()=>say('🎅 Santa',['Welcome to my Workshop! 🎄','That glowing DARK PORTAL goes to BLACKWORLD — your home! 🌑','Thank you for finding my presents! HO HO HO!']));
+ const pg=new THREE.Group();pg.position.set(0,0,-11);w.group.add(pg);mesh(new THREE.TorusGeometry(2.2,0.3,10,30),G(0x7c3aed),0,2.5,0,pg);mesh(new THREE.CircleGeometry(2,30),G(0x000000),0,2.5,0.02,pg);w.pg=pg;
+ w.portalN=npc(w,new THREE.Group(),0,0,-11,'Dark Portal','🌑 Dark Portal to Blackworld',()=>enter('black'),2.6);w.portalN.lab.position.y=5.4;
+ w.goal=()=>({t:'Jump into the glowing DARK PORTAL to Blackworld! 🌑',p:w.portalN.obj.position});
+ w.update=dt=>{pg.rotation.z+=dt;pg.children[0].material.color.setHSL(0.75,1,0.4+Math.sin(performance.now()/300)*0.15);if(!dlg&&Math.hypot(P.pos.x-0,P.pos.z+11)<1.4)enter('black');};return w;}
+// ---- BLACKWORLD
+function buildBlack(){const w=mkWorld('black','🌑 Blackworld',0x0b0b14);w.spawn=V3(0,0,10);w.bounds=[-60,60,-60,60];
+ const cv=document.createElement('canvas');cv.width=64;cv.height=64;const x=cv.getContext('2d');x.fillStyle='#1c1c24';x.fillRect(0,0,64,64);x.fillStyle='#24242e';x.fillRect(0,0,32,32);x.fillRect(32,32,32,32);x.strokeStyle='#33334a';x.lineWidth=2;x.strokeRect(0,0,64,64);const gt=new THREE.CanvasTexture(cv);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.repeat.set(60,60);gt.magFilter=THREE.NearestFilter;
+ const gr=mesh(new THREE.PlaneGeometry(140,140),new THREE.MeshToonMaterial({map:gt,gradientMap:grad}),0,0,0,w.group);gr.rotation.x=-PI/2;
+ const bc=[0x18181b,0x27272a,0x3f3f46,0x1e1b4b];for(let k=0;k<60;k++){const bx=Math.round(rnd(-28,28))*2,bz=Math.round(rnd(-28,28))*2;if(Math.hypot(bx,bz+12)<14||Math.hypot(bx-28,bz-8)<10||Math.hypot(bx,bz-10)<6)continue;const hh=k%4===0?4:2;boxSolid(w,bx,bz,2,2,hh,bc[k%4]);if(k%5===0)mesh(BOX(0.5,0.5,0.1),G([0x22d3ee,0xa855f7,0xfacc15][k%3]),bx,1,bz+1.02,w.group);}
+ const HC=0x5b3a1e;boxSolid(w,0,-18,14,0.8,5,HC);boxSolid(w,-7,-12,0.8,12,5,HC);boxSolid(w,7,-12,0.8,12,5,HC);boxSolid(w,-4.25,-6,5.5,0.8,5,HC);boxSolid(w,4.25,-6,5.5,0.8,5,HC);mesh(BOX(3,1,0.8),HC,0,4.5,-6,w.group);
+ const hl=label('🏠 Your Minecraft House');hl.position.set(0,7,-6);hl.scale.set(5,1.25,1);w.group.add(hl);const fl2=mesh(new THREE.PlaneGeometry(13,11),0x92400e,0,0.03,-12,w.group);fl2.rotation.x=-PI/2;
+ mesh(BOX(2.2,0.6,3.2),0xdc2626,-4.5,0.3,-15.5,w.group);mesh(BOX(2.2,0.3,0.9),0xffffff,-4.5,0.75,-16.6,w.group);w.bed=npc(w,new THREE.Group(),-4.5,0,-14,'Bed','🛏️ Bed',()=>sleepBed(),3);
+ w.furn=new THREE.Group();w.group.add(w.furn);mesh(BOX(2.2,0.2,1.4),0x78350f,2,1.1,-13,w.furn);[[-0.9,-0.5],[0.9,-0.5],[-0.9,0.5],[0.9,0.5]].forEach(p=>mesh(BOX(0.2,1,0.2),0x78350f,2+p[0],0.5,-13+p[1],w.furn));[0.6,3.4].forEach(cx=>mesh(BOX(0.8,0.9,0.8),0xa16207,cx,0.45,-11.6,w.furn));mesh(BOX(1.6,1,1),0x92400e,5.4,0.5,-17,w.furn);mesh(BOX(1.62,0.15,1.02),0xfacc15,5.4,0.75,-17,w.furn);mesh(BOX(3,0.8,1.2),0x7c3aed,-4,0.4,-8,w.furn);mesh(BOX(3,0.8,0.4),0x6d28d9,-4,1,-7.4,w.furn);mesh(BOX(0.3,1.6,0.3),0x52525b,5.8,0.8,-8,w.furn);mesh(BOX(0.6,0.6,0.6),G(0xfde047),5.8,1.9,-8,w.furn);mesh(BOX(2.4,3,0.6),0x78350f,1,1.5,-17.4,w.furn);for(let q=0;q<4;q++)mesh(BOX(0.4,0.6,0.4),G(FC[q]),0.1+q*0.6,2.2,-17.1,w.furn);
+ w.upg=new THREE.Group();w.group.add(w.upg);mesh(BOX(2.6,1.6,0.2),0x111111,-1,2.6,-17.5,w.upg);mesh(BOX(2.3,1.3,0.05),G(0x38bdf8),-1,2.6,-17.38,w.upg);mesh(BOX(1.6,1,1),G(0xfacc15),-5.8,0.5,-9.5,w.upg);for(let k=0;k<6;k++)mesh(BOX(0.4,0.4,0.4),G(RBW[k]),6.2,0.3+k*0.45,-14,w.upg);mesh(BOX(0.6,0.8,0.6),0x16a34a,-6.2,0.4,-17.2,w.upg);mesh(SPH(0.6,8,6),0x22c55e,-6.2,1.3,-17.2,w.upg);const rug=mesh(new THREE.PlaneGeometry(4,3),new THREE.MeshToonMaterial({map:rainbowTex(),gradientMap:grad}),0,0.05,-11,w.upg);rug.rotation.x=-PI/2;
+ const fr=makeRobot();w.friend=npc(w,fr,3,0,-9.5,'Kitty Robot Friend','🤖 Kitty Robot Friend',()=>say('🤖 Kitty Robot Friend',ST.bw===1?['Beep boop! Minecraft Dude took EVERYTHING! 😿','Find $100 bills around Blackworld and buy House Supplies at the Shop!']:ST.bw===3?['Our house is the BEST house in Blackworld! 🏠🌈']:['Beep boop MEOW! Welcome home! 🏠','We live together here in Blackworld!','It\'s late... go to bed 🛏️ and sleep!']));
+ const SX=28,SZ=8;mesh(BOX(1.5,1.2,7),0x3f3f46,SX-2,0.6,SZ,w.group);w.solids.push({t:'b',x0:SX-2.75,x1:SX-1.25,z0:SZ-3.5,z1:SZ+3.5,y0:0,y1:1.2});[[-2.5,-3.5],[-2.5,3.5],[2.5,-3.5],[2.5,3.5]].forEach(p=>mesh(BOX(0.4,4.5,0.4),0x52525b,SX+p[0],2.25,SZ+p[1],w.group));mesh(BOX(6,0.4,8),0x7c3aed,SX,4.6,SZ,w.group);const shl=label('🛒 SHOP — House Supplies $1,000');shl.position.set(SX,6.2,SZ);shl.scale.set(7,1.75,1);w.group.add(shl);
+ w.str=npc(w,makeStranger(),SX,0,SZ,'Stranger with Glasses','🕶️ Stranger with Glasses',()=>talkShop(),4.6);
+ w.mc=makeMC();w.mc.visible=false;w.group.add(w.mc);const mcl=label('😈 Minecraft Dude');mcl.position.y=3.3;w.mc.add(mcl);
+ const bcv=document.createElement('canvas');bcv.width=128;bcv.height=64;const b=bcv.getContext('2d');b.fillStyle='#16a34a';b.fillRect(0,0,128,64);b.strokeStyle='#bbf7d0';b.lineWidth=5;b.strokeRect(4,4,120,56);b.fillStyle='#fff';b.font='bold 36px Verdana';b.textAlign='center';b.textBaseline='middle';b.fillText('$100',64,34);const bm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bcv),side:THREE.DoubleSide});
+ w.bills=[];const bp=[[10,4],[-12,6],[18,-8],[-20,-4],[14,22],[-8,24],[30,-20],[-30,16],[36,4],[-36,-14],[4,32],[-18,-28],[22,30],[40,-30],[-42,30],[0,20]];bp.forEach(p=>{const m=mesh(new THREE.PlaneGeometry(1.6,0.8),bm,p[0],1.1,p[1],w.group);w.bills.push({m,got:0});});
+ w.afterEnter=()=>{w.money=ST.bw===0?500:0;w.furn.visible=ST.bw!==1;w.upg.visible=ST.bw===3;w.mc.visible=false;w.sleepT=0;w.mcRun=0;w.bills.forEach(b=>{b.got=0;b.m.visible=ST.bw===1;});if(ST.bw===0)setTimeout(()=>{if(cur===w&&!dlg&&ST.bw===0&&!(w.sleepT>0))say('🤖 Kitty Robot Friend',['Beep boop! Welcome HOME to Blackworld! 🌑🏠','Everything here is blocky, like Minecraft!','It\'s night time. Let\'s go to bed! 🛏️']);},400);};
+ w.goal=()=>{if(w.sleepT>0)return{t:'💤 Zzz...',p:null};if(ST.bw===0)return{t:'Go to your bed 🛏️ in the Minecraft House and press E to sleep',p:w.bed.obj.position};
+  if(ST.bw===1&&w.money<1000){const s=w.bills.filter(b=>!b.got);let bb=null,bd=1e9;for(const q of s){const d=q.m.position.distanceTo(P.pos);if(d<bd){bd=d;bb=q;}}return{t:'Minecraft Dude stole everything! Grab $100 bills 💵 ($'+w.money+' / $1,000)',p:bb?bb.m.position:null};}
+  if(ST.bw===1)return{t:'Go to the Shop 🛒 — buy House Supplies from the Stranger with Glasses! 🕶️',p:w.str.obj.position};
+  return{t:'🎉 YOU BEAT THE WHOLE GAME! 🌈 Glitch Saver ON — explore anywhere!',p:null};};
+ w.update=dt=>{const tt=performance.now()/1000;
+  if(w.sleepT>0){const before=w.sleepT;w.sleepT-=dt;if(before>1.6&&w.sleepT<=1.6)banner('☀️ THE NEXT DAY! ☀️',2.5);if(w.sleepT<=0){w.sleepT=0;rob();}}
+  if(w.mcRun>0){w.mcRun-=dt;const m=w.mc.position;m.x-=dt*6;m.z+=dt*7;w.mc.rotation.y=Math.atan2(-6,7);w.mc.position.y=Math.abs(Math.sin(tt*12))*0.3;if(w.mcRun<=0)w.mc.visible=false;}
+  if(ST.bw===1)w.bills.forEach(b=>{if(b.got)return;b.m.rotation.y+=dt*2.5;b.m.position.y=1.1+Math.sin(tt*3+b.m.position.x)*0.15;if(b.m.position.distanceTo(P.pos)<(ST.up.magnet?4:2.2)){b.got=1;b.m.visible=false;w.money+=100;floater('+$100 💵',b.m.position.clone());sfx(1200,0.08,'square',0.04);if(w.money===1000)banner('💵 $1,000! Go to the Shop! 🛒',2.5);}});};
+ return w;}
+function sleepBed(){const w=W.black;if(ST.bw!==0){say('🛏️ Bed',[ST.bw===3?'Your comfy upgraded bed! 😴':'No time to sleep — get your stuff back!']);return;}w.sleepT=3.2;banner('💤 Zzz... Zzz... 💤',1.6);P.pos.set(-4.5,0.7,-15.5);tune([392,330,262]);}
+function rob(){const w=W.black;ST.bw=1;save();w.money=0;w.furn.visible=false;w.bills.forEach(b=>{b.got=0;b.m.visible=true;});w.mc.position.set(0,0,-4);w.mc.visible=true;sfx(150,0.4,'sawtooth',0.07);
+ say('😈 Minecraft Dude',['Hehehe! I\'m MINECRAFT DUDE!','I sneaked in while you were sleeping...','I took ALL your money and ALL your furniture! Bye bye! 🏃💨'],()=>{w.mcRun=4;say('🤖 Kitty Robot Friend',['NOOO! Our stuff! 😿','Look! There are $100 bills all around Blackworld! 💵','Get $1,000 and buy HOUSE SUPPLIES at the Shop from the Stranger with Glasses! 🕶️']);});}
+function talkShop(){const w=W.black;if(ST.bw===3){say('🕶️ Stranger with Glasses',['...Nice house. Come back anytime.']);return;}
+ if(ST.bw===0){say('🕶️ Stranger with Glasses',['...Hello. I am a stranger. With glasses. 🕶️','All I sell is HOUSE SUPPLIES. $1,000.']);return;}
+ if(w.money<1000){say('🕶️ Stranger with Glasses',['...HOUSE SUPPLIES cost $1,000.','You have $'+w.money+'. Find more $100 bills around Blackworld. 💵']);return;}
+ say('🕶️ Stranger with Glasses',['...Ah. You have $1,000.','HOUSE SUPPLIES. Deal. 🤝','*You bought HOUSE SUPPLIES!* 🛋️🛏️📺🌈'],()=>{w.money-=1000;ST.bw=3;ST.won=true;ST.glitch=true;save();w.furn.visible=true;w.upg.visible=true;
+  for(let k=0;k<160;k++){const m=mesh(BOX(0.25,0.25,0.05),G([0xef4444,0xfacc15,0x22c55e,0x3b82f6,0xec4899][k%5]),P.pos.x+rnd(-7,7),P.pos.y+rnd(4,12),P.pos.z+rnd(-7,7),scene);confetti.push({m,v:V3(rnd(-2,2),rnd(-3,1),rnd(-2,2)),t:6});}tune([523,659,784,1046,784,1046,1318,1568]);banner('🏠 HOUSE RESTOCKED & UPGRADED! 🏠',3);setTimeout(()=>{$('winP').style.display='flex';},1200);});}
+window.__kt2={GL,RK,TW,rocket,multiplyCat,catJump,findSnow,searchSpot,rob};
+
 // ---------- world switching
 function enter(name){if(cur){cur.group.visible=false;}cur=W[name];cur.group.visible=true;scene.background=new THREE.Color(cur.sky);scene.fog=new THREE.Fog(cur.sky,60,name==='hub'?260:220);
  robot.visible=true;robot.rotation.set(0,0,0);P.vy=0;bolts.forEach(b=>scene.remove(b.m));bolts=[];if(cur.onEnter)cur.onEnter();
  if(name==='mountain'&&ST.ck>0&&cur.plats[ST.ck]){const p=cur.plats[ST.ck];P.pos.set(p.x,p.y+0.1,p.z);}else P.pos.copy(cur.spawn);
- cam.yaw=name==='honey'?-PI/2-0.6:0;cam.pitch=0.5;buddy.position.set(P.pos.x+1.5,P.pos.y,P.pos.z+1.5);banner(cur.title,2);$('mapP').style.display='none';}
+ cam.yaw=name==='honey'?-PI/2-0.6:0;cam.pitch=0.5;GL.on=false;TW.up=false;if(cur.afterEnter)cur.afterEnter();buddy.position.set(P.pos.x+1.5,P.pos.y,P.pos.z+1.5);banner(cur.title,2);$('mapP').style.display='none';}
 function unstuck(){P.vy=0;if(cur.name==='hub'){const i=clamp(Math.round(P.pos.x/CS)+4,0,8),j=clamp(Math.round(P.pos.z/CS)+4,0,8);P.pos.set(cxy(i),0,cxy(j));}
  else if(cur.name==='mountain'){const p=cur.plats[ST.ck];if(p&&ST.ck>0)P.pos.set(p.x,p.y+0.1,p.z);else P.pos.copy(cur.spawn);}
- else if(cur.name==='ship'){if(cur.flying()){cur.ship.position.x=0;cur.ship.position.y=22;}else P.pos.copy(cur.spawn);}
+ else if(cur.name==='sky'){const p=cur.lv[ST.skyCk||0];if(p&&ST.skyCk>0)P.pos.set(p.x,p.y+0.1,p.z);else P.pos.copy(cur.spawn);}else if(cur.name==='rainbow'){GL.on=false;P.pos.copy(cur.spawn);}else if(cur.name==='ship'){if(cur.flying()){cur.ship.position.x=0;cur.ship.position.y=22;}else P.pos.copy(cur.spawn);}
  else P.pos.copy(cur.spawn);banner('🆘 Unstuck!',1.2);}
 function hurt(){if(ST.glitch||P.inv>0)return;P.hp--;P.inv=ST.up.shield?2.2:1.3;P.hurtT=0;sfx(160,0.2,'sawtooth',0.06);if(P.hp<=0){P.hp=10;banner('💪 Bounce back! Full hearts!',2);unstuck();}}
 // ---------- player
@@ -276,14 +408,14 @@ function pushOut(p,rad,solids){for(const s of solids){if(p.y>=s.y1-0.05||p.y+1.2
  else{const qx=clamp(p.x,s.x0,s.x1),qz=clamp(p.z,s.z0,s.z1),dx=p.x-qx,dz=p.z-qz,d=Math.hypot(dx,dz);if(d<rad){if(d>1e-4){p.x=qx+dx/d*rad;p.z=qz+dz/d*rad;}else{const l=p.x-s.x0,r=s.x1-p.x,b=p.z-s.z0,f=s.z1-p.z,mn=Math.min(l,r,b,f);if(mn===l)p.x=s.x0-rad;else if(mn===r)p.x=s.x1+rad;else if(mn===b)p.z=s.z0-rad;else p.z=s.z1+rad;}}}}}
 function doJump(){if(dlg)return;if(cur.name==='ship'&&cur.phase!=='ground')return;const maxJ=1+(ST.up.dbl?1:0)+(ST.cape?1:0);if(P.onG){P.vy=ST.up.jump?13:10.5;P.onG=false;P.jumps=1;sfx(500,0.08,'triangle');}else if(P.jumps<maxJ){P.vy=11.5;P.jumps++;sfx(700,0.08,'triangle');}}
 function walkUpdate(dt){const w=cur,p=P.pos;const f=((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0),r=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0);
- const sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);let mx=-sy*f+cy*r,mz=-cy*f-sy*r;const len=Math.hypot(mx,mz);const sp=ST.up.speed?11:7.5;
+ const sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);let mx=-sy*f+cy*r,mz=-cy*f-sy*r;const len=Math.hypot(mx,mz);const sp=(ST.up.speed?11:7.5)*(GL.on?1.8:1)*(RK.on>0?1.3:1);
  if(len>0&&!dlg){mx/=len;mz/=len;P.face=Math.atan2(mx,mz);p.x+=mx*sp*dt;p.z+=mz*sp*dt;P.walkT+=dt*10;}
  pushOut(p,0.6,w.solids);if(w.bounds){p.x=clamp(p.x,w.bounds[0],w.bounds[1]);p.z=clamp(p.z,w.bounds[2],w.bounds[3]);}
  const prevY=p.y;let inF=null;if(w.falls)for(const q of w.falls){if(Math.hypot(p.x-q.x,p.z-q.z)<q.r+0.5&&p.y>q.y0&&p.y<q.y1+1.5){inF=q;break;}}
  if(inF){if(ST.zola){P.vy=9;P.jumps=0;if(p.y<=inF.qy-0.5){const ex=p.x-inF.x,ez=p.z-inF.z,ed=Math.hypot(ex,ez),mr=inF.r*0.85;if(ed>mr){p.x=inF.x+ex/ed*mr;p.z=inF.z+ez/ed*mr;}}else if(p.y>=inF.qy+0.2){p.x=inF.qx+(inF.x-inF.qx)*0.35;p.z=inF.qz+(inF.z-inF.qz)*0.35;p.y=inF.qy+0.3;P.vy=1;sfx(880,0.1,'triangle',0.05);}if(Math.random()<0.1)sfx(300+Math.random()*200,0.05,'sine',0.02);}else{P.vy=Math.max(P.vy-25*dt,-3);hint('🌊 You need ZOLA ARMOR to swim up! Talk to the Armor Builder 🛠️ at the bottom.');}}
- else{P.vy-=25*dt;if(P.vy<0&&ST.cape&&keys.Space)P.vy=Math.max(P.vy,-2.5);}
+ else{P.vy-=25*dt;if(RK.on>0&&keys.Space)P.vy=Math.max(P.vy,13);else if(P.vy<0&&keys.Space&&!GL.on&&ST.cape){if(ST.shirt)hint('👕 You can\'t glide with your cape while holding Big Bear\'s Shirt!');else P.vy=Math.max(P.vy,-2.5);}if(GL.on&&P.vy<-8)P.vy=-8;}
  p.y+=P.vy*dt;let sup=w.floor==null?-1e9:w.floor,ss=null;for(const s of w.solids){if(s.y1>prevY+0.25)continue;if(over(s,p.x,p.z,0.3)&&s.y1>sup){sup=s.y1;ss=s;}}
- P.onG=false;if(p.y<=sup){p.y=sup;if(P.vy<=0){P.vy=0;P.onG=true;P.jumps=0;if(ss&&ss.bounce){P.vy=23;P.onG=false;P.jumps=1;sfx(300,0.15,'sine',0.08);sfx(600,0.15,'sine',0.05);}if(ss&&ss.idx!=null&&ss.idx>ST.ck){ST.ck=ss.idx;save();}}}
+ P.onG=false;if(p.y<=sup){p.y=sup;if(P.vy<=0){P.vy=0;P.onG=true;P.jumps=0;if(GL.on)landGlide();if(ss&&ss.sk!=null&&ss.sk>(ST.skyCk||0)){ST.skyCk=ss.sk;save();}if(ss&&ss.bounce){P.vy=23;P.onG=false;P.jumps=1;sfx(300,0.15,'sine',0.08);sfx(600,0.15,'sine',0.05);}if(ss&&ss.idx!=null&&ss.idx>ST.ck){ST.ck=ss.idx;save();}}}
  if(p.y<-30){P.hp=Math.max(1,P.hp);unstuck();}
  robot.position.copy(p);robot.rotation.y+=(((P.face-robot.rotation.y+PI*3)%(PI*2))-PI)*Math.min(1,dt*12);
  const ud=robot.userData;ud.legs.forEach((l,i)=>{l.position.y=len>0&&P.onG?Math.max(0,Math.sin(P.walkT+i*PI/2))*0.12:0;});ud.inner.position.y=len>0&&P.onG?Math.abs(Math.sin(P.walkT))*0.06:0;ud.tail.rotation.z=Math.sin(performance.now()/200)*0.4;
@@ -304,7 +436,7 @@ function boot(m){THREE=m;const gd=new Uint8Array([110,110,110,255,185,185,185,25
  robot=makeRobot();scene.add(robot);buddy=makeCat(0xf97316,0xc2410c);buddy.scale.setScalar(0.85);scene.add(buddy);const bl=label('🧡 Orange Cat');bl.position.y=2.3;bl.scale.set(2.6,0.65,1);buddy.add(bl);
  arrow=new THREE.Group();const ac=mesh(new THREE.ConeGeometry(0.35,0.9,10),G(0xfacc15),0,0,0.3,arrow);ac.rotation.x=PI/2;const ab=mesh(CYL(0.12,0.12,0.7,8),G(0xfacc15),0,0,-0.35,arrow);ab.rotation.x=PI/2;scene.add(arrow);
  shadowM=mesh(new THREE.CircleGeometry(0.8,16),G(0x000000,0.25),0,0,0,scene);shadowM.rotation.x=-PI/2;
- P.pos=V3(0,0,10);buildHub();buildHoney();buildShip();buildMountain();enter('hub');$('banner').style.opacity=0;
+ P.pos=V3(0,0,10);buildHub();buildHoney();buildShip();buildMountain();buildSky();buildRainbow();buildWorkshop();buildBlack();initExtras();enter('hub');$('banner').style.opacity=0;
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
  $('loadTxt').textContent='Ready! Press PLAY!';window.__ktReady=true;requestAnimationFrame(loop);}
 let last=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(0.05,(t-last)/1000||0.016);last=t;if(started)step(dt);renderer.render(scene,camera);}
@@ -312,7 +444,7 @@ function step(dt){const w=cur;if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner'
  if(P.hurtT>3&&P.hp<10){P.regT+=dt;if(P.regT>2){P.regT=0;P.hp++;}}
  const flying=w.name==='ship'&&w.flying();
  if(!flying&&!(w.name==='ship'&&w.phase==='climb'))walkUpdate(dt);
- if(w.update)w.update(dt);if(w.name==='hub')hubUpdate(dt);
+ if(w.update)w.update(dt);if(w.name==='hub')hubUpdate(dt);step2(dt);
  // bolts
  bolts=bolts.filter(b=>{b.t-=dt;b.m.position.addScaledVector(b.v,dt);let hit=false;if(w.fish)for(const fi of w.fish){if(fi.dead>0)continue;if(b.m.position.distanceTo(fi.g.position.clone().add(V3(0,0.9,0)))<1.3){fi.dead=0.4;poof(fi.g.position.clone().add(V3(0,1,0)));sfx(300,0.08,'square',0.04);hit=true;break;}}
   if(w.solids.some(s=>s.t==='b'&&b.m.position.y<s.y1&&over(s,b.m.position.x,b.m.position.z,0)))hit=true;if(hit||b.t<=0){scene.remove(b.m);return false;}return true;});
@@ -320,10 +452,10 @@ function step(dt){const w=cur;if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner'
  floaters=floaters.filter(f=>{f.t-=dt;f.s.position.y+=dt*2;if(f.t<=0){scene.remove(f.s);return false;}return true;});
  confetti=confetti.filter(c=>{c.t-=dt;c.m.position.addScaledVector(c.v,dt);c.m.rotation.x+=dt*5;c.m.rotation.y+=dt*4;if(c.t<=0){scene.remove(c.m);return false;}return true;});
  // robot extras
- const ud=robot.userData,tt=performance.now()/1000;ud.cape.visible=ST.cape;ud.zola.visible=ST.zola&&w.name==='mountain';ud.ring.visible=ST.glitch;if(ST.glitch){ud.ring.rotation.y+=dt*3;ud.ring.rotation.z=Math.sin(tt)*0.4;ud.rm.color.setHSL((tt*0.5)%1,1,0.6);}ud.ant.scale.setScalar(1+Math.sin(tt*5)*0.2);
+ const ud=robot.userData,tt=performance.now()/1000;ud.cape.visible=ST.cape;ud.zola.visible=ST.zola&&(w.name==='mountain'||w.name==='sky');ud.ring.visible=ST.glitch;if(ST.glitch){ud.ring.rotation.y+=dt*3;ud.ring.rotation.z=Math.sin(tt)*0.4;ud.rm.color.setHSL((tt*0.5)%1,1,0.6);}ud.ant.scale.setScalar(1+Math.sin(tt*5)*0.2);
  robot.visible=!flying&&!(w.name==='ship'&&w.phase==='launch')?(P.inv>0&&!ST.glitch?Math.floor(tt*12)%2===0:true):false;if(w.name==='ship'&&w.phase==='climb')robot.visible=true;
  // buddy
- buddy.visible=!flying;if(!flying){const fx=P.pos.x-Math.sin(P.face)*1.8+Math.cos(P.face)*1.2,fz=P.pos.z-Math.cos(P.face)*1.8-Math.sin(P.face)*1.2;const bp=buddy.position;if(bp.distanceTo(P.pos)>12)bp.set(fx,P.pos.y,fz);const dx=fx-bp.x,dz=fz-bp.z,d=Math.hypot(dx,dz);if(d>0.3){bp.x+=dx*Math.min(1,dt*4);bp.z+=dz*Math.min(1,dt*4);buddy.rotation.y=Math.atan2(dx,dz);}bp.y+=(P.pos.y+(d>0.5?Math.abs(Math.sin(tt*10))*0.25:0)-bp.y)*Math.min(1,dt*8);buddy.userData.tail.rotation.z=Math.sin(tt*4)*0.5;}
+ buddy.visible=!flying&&!TW.up;if(!flying){const fx=P.pos.x-Math.sin(P.face)*1.8+Math.cos(P.face)*1.2,fz=P.pos.z-Math.cos(P.face)*1.8-Math.sin(P.face)*1.2;const bp=buddy.position;if(bp.distanceTo(P.pos)>12)bp.set(fx,P.pos.y,fz);const dx=fx-bp.x,dz=fz-bp.z,d=Math.hypot(dx,dz);if(d>0.3){bp.x+=dx*Math.min(1,dt*4);bp.z+=dz*Math.min(1,dt*4);buddy.rotation.y=Math.atan2(dx,dz);}bp.y+=(P.pos.y+(d>0.5?Math.abs(Math.sin(tt*10))*0.25:0)-bp.y)*Math.min(1,dt*8);buddy.userData.tail.rotation.z=Math.sin(tt*4)*0.5;}
  // shadow & arrow
  shadowM.visible=!flying;shadowM.position.set(P.pos.x,Math.max(w.floor==null?P.pos.y-0.05:0,0)+0.04,P.pos.z);if(w.floor==null)shadowM.position.y=P.pos.y+0.04;
  const g=w.goal?w.goal():{t:'',p:null};$('obj').textContent='Next: '+g.t;
@@ -338,18 +470,18 @@ function step(dt){const w=cur;if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner'
  w.npcs.forEach(n=>{n.obj.rotation.y=Math.atan2(P.pos.x-n.obj.position.x,P.pos.z-n.obj.position.z);});
  // HUD
  $('hearts').textContent='❤️'.repeat(P.hp)+'🤍'.repeat(10-P.hp);
- $('info').textContent=w.title+(w.name==='honey'?'  💰 $'+w.money.toLocaleString():'')+(w.name==='ship'?'  👾 '+w.kills+'/100':'')+'   🐱 Coded: '+ST.catN+'/6';
- $('badges').textContent=[ST.honeyDone?'🍯':'',ST.shipDone?'🚀':'',ST.gang?'🐻 Gang':'',ST.zola?'🌊 Zola':'',ST.cape?'🦸 Cape':'',ST.glitch?'🌈 Glitch Saver':''].filter(Boolean).join('  ');}
+ $('info').textContent=w.title+(w.name==='honey'?'  💰 $'+w.money.toLocaleString():'')+(w.name==='ship'?'  👾 '+w.kills+'/100':'')+(w.name==='black'?'  💰 $'+w.money:'')+(w.name==='rainbow'?'  🎁 '+ST.presents+'/2,000':'')+'   🐱 Coded: '+ST.catN+'/6';
+ $('badges').textContent=[ST.honeyDone?'🍯':'',ST.shipDone?'🚀':'',ST.gang?'🐻 Gang':'',ST.zola?'🌊 Zola':'',ST.cape?'🦸 Cape':'',ST.glitch?'🌈 Glitch Saver':''].filter(Boolean).concat(extraBadges()).join('  ');}
 function interact(){if(dlg){nextDlg();return;}if(!started)return;const n=window.__near;if(n)n.onTalk();}
 // map
 function openMap(){if($('mapP').style.display==='flex'){$('mapP').style.display='none';return;}$('mapP').style.display='flex';const c=$('mapC').getContext('2d'),w=W.hub,s=360/(N*CS+4),o=v=>(v+N*CS/2+2)*s;c.fillStyle='#bbf7d0';c.fillRect(0,0,360,360);c.fillStyle='#7c3aed';w.solids.forEach(q=>c.fillRect(o(q.x0),o(q.z0),(q.x1-q.x0)*s,(q.z1-q.z0)*s));
  const dot=(x,z,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(o(x),o(z),r||6,0,7);c.fill();};w.npcs.forEach(n=>dot(n.obj.position.x,n.obj.position.z,n.up!=null?(ST.cats[n.up]?'#22c55e':'#f97316'):n.name==='Honey Guide'?'#facc15':n.name==='Pilot'?'#38bdf8':'#a855f7'));if(cur.name==='hub')dot(P.pos.x,P.pos.z,'#ef4444',8);
  const b=$('mapBtns');b.innerHTML='';const add=(t,col,fn)=>{const e=document.createElement('button');e.className='b';e.style.background=col;e.textContent=t;e.onclick=()=>{fn();};b.appendChild(e);};
  add('🧩 Maze World','#7c3aed',()=>enter('hub'));add('🍯 Honey Farm','#f59e0b',()=>enter('honey'));add('🚀 Flying Ship','#0ea5e9',()=>enter('ship'));add(ST.gang?'⛰️ Floating Mountain':'🔒 Mountain (join Bears\' Gang)',ST.gang?'#16a34a':'#64748b',()=>{if(ST.gang)enter('mountain');else{enter('hub');P.pos.set(0,0,5);banner('Talk to Mr. Bear & Rabbid TWICE each!',2.5);}});
- add('➡️ Take me to my next goal','#dc2626',()=>{$('mapP').style.display='none';const g=cur.goal&&cur.goal();if(g&&g.p){if(cur.name==='mountain'&&!(ST.zola===false)){unstuck();}else{P.pos.set(g.p.x+1.8,g.p.y,g.p.z+1.8);P.vy=0;}}});}
+ add('☁️ Sky Levels','#0284c7',()=>{ST.mtnDone=true;save();enter('sky');});add('⛄ Snowmen Level','#0369a1',()=>{ST.mtnDone=true;ST.shirt=false;ST.shirtBack=true;ST.boots=true;ST.keys=true;ST.skyCk=11;save();enter('sky');});add('🌈 Rainbow World','#db2777',()=>{ST.glider=true;ST.boots=true;W.rainbow.glideStart=!ST.ring;save();enter('rainbow');});add('🎄 Santa\'s Workshop','#b91c1c',()=>enter('workshop'));add('🌑 Blackworld','#111827',()=>enter('black'));add('➡️ Take me to my next goal','#dc2626',()=>{$('mapP').style.display='none';const g=cur.goal&&cur.goal();if(g&&g.p){if(cur.name==='mountain'&&!(ST.zola===false)){unstuck();}else{P.pos.set(g.p.x+1.8,g.p.y,g.p.z+1.8);P.vy=0;}}});}
 // input
-addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat){keys[e.code]=true;return;}keys[e.code]=true;if(!started)return;
- if(e.code==='KeyE'||e.code==='Enter'){interact();}else if(e.code==='Space'){if(dlg)nextDlg();else doJump();}else if(e.code==='KeyM')openMap();});
+addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Backspace'].includes(e.code))e.preventDefault();if(e.repeat){keys[e.code]=true;return;}keys[e.code]=true;if(!started)return;
+ if(e.code==='KeyE'||e.code==='Enter'){interact();}else if(e.code==='Space'){if(dlg)nextDlg();else doJump();}else if(e.code==='KeyM')openMap();else if(e.code==='ShiftLeft'||e.code==='ShiftRight')rocket();else if(e.code==='Backspace')multiplyCat();else if(e.code==='KeyX')catJump();});
 addEventListener('keyup',e=>{keys[e.code]=false;});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseDown=false;});
 let drag=null;$('c').addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};mouseDown=true;});addEventListener('pointerup',()=>{drag=null;mouseDown=false;});addEventListener('pointermove',e=>{if(!drag)return;cam.yaw-=(e.clientX-drag.x)*0.006;cam.pitch=clamp(cam.pitch+(e.clientY-drag.y)*0.005,0.05,1.3);drag={x:e.clientX,y:e.clientY};});
 addEventListener('wheel',e=>{cam.dist=clamp(cam.dist+e.deltaY*0.01,5,22);});
