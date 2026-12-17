@@ -481,6 +481,7 @@ function playStep(st0,t,sps){const S_=MUS.style,st=st0%(8*16),b=st%16,bar=Math.f
  if(S_.arp&&b%2===0){const pat=[1,3,5,8,5,3,5,8];const n=degNote(root+12,sc,deg+pat[(b/2)%8]-1);osc(dst,'sine',midi(n),t,sps*1.2,.035,{sus:.2})}
  if(S_.pluck&&(b===3||b===7||b===11||b===14)){const n=degNote(root,sc,deg+4);osc(dst,'square',midi(n),t,sps,.025,{lp:1800,sus:.3})}
  if(b%8===6&&Math.random()<.5)osc(dst,'sine',midi(degNote(root+24,sc,deg+4)),t,.08,.025,{to:midi(degNote(root+24,sc,deg+4))*1.6}); // little bubble blips
+ if(S_.fx)try{S_.fx(st,b,bar,t,sps,deg,sc,root,dst)}catch(e){}
  if(MUS.mel){const m=MUS.mel[st];if(m)osc(dst,S_.lead||'triangle',midi(m.n),t,m.d*sps*.9,S_.lead==='square'?.045:.08,{lp:2600,vib:S_.lead!=='triangle',at:.01,sus:S_.lead==='triangle'?.35:.8})}}
 
 // ===== input: listeners on window so it works inside an iframe =====
@@ -506,7 +507,7 @@ function hideCTP(){$('ctp').style.display='none'}
 $('ctp').addEventListener('pointerdown',e=>{e.stopPropagation();hideCTP();try{canvas.focus({preventScroll:true})}catch(_){}ac()});
 window.addEventListener('pointerdown',e=>{if(isExtLink(e))return;if(!(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))){try{window.focus()}catch(_){}}hideCTP();ac()},true);
 canvas.addEventListener('pointerdown',()=>{try{canvas.focus({preventScroll:true})}catch(_){}});
-// ===== Crystal Clear Caves — data: pickaxes, zones, 236 real gems & minerals + 25 made-up cave gems in the five newest places, rescued people, computer traders =====
+// ===== Crystal Clear Caves — data: pickaxes, zones, 236 real gems & minerals + 35 made-up cave gems (five new places, Ring Dash chest, cliff-top ledges), rescued people, computer traders =====
 const GAME='Crystal Clear Caves',ALL_GAMES='https://pennys9287.github.io/nano/',SAVE_KEY='crystalClearCaves_v1';
 // the 7 pickaxe tiers, in order
 const TIERS=[null,
@@ -535,7 +536,8 @@ const ZONES=[
  {id:'mush',name:'Glowing Mushroom Forest',short:'Mushroom Forest',ic:'🍄',tier:2,fog:'#140a24',dens:.02,hemi:.85,amb:'#e0b8ff',floor:'#7a6a9a',glow:'#ff8ad8'},
  {id:'deep',name:'The Deep Hollow',short:'Deep Hollow',ic:'🛝',tier:3,fog:'#04060e',dens:.028,hemi:.8,amb:'#9ab0ff',floor:'#40486a',glow:'#2ae8d0'},
  {id:'spring',name:'Underground Hot Spring',short:'Hot Spring',ic:'♨️',tier:2,fog:'#2a2420',dens:.022,hemi:.9,amb:'#ffe0c8',floor:'#b09880',glow:'#ffd0a0'},
- {id:'ring',name:'Crystal Ring Dash',short:'Ring Dash',ic:'💍',tier:2,fog:'#0a1030',dens:.02,hemi:.85,amb:'#c8d8ff',floor:'#7a80b8',glow:'#8af0ff'}];
+ {id:'ring',name:'Crystal Ring Dash',short:'Ring Dash',ic:'💍',tier:2,fog:'#0a1030',dens:.02,hemi:.85,amb:'#c8d8ff',floor:'#7a80b8',glow:'#8af0ff'},
+ {id:'cliff',name:'Secret Cliff Ledges',short:'Cliff Ledges',ic:'🧗',tier:2,fog:'#0a1030',dens:.02,hemi:.85,amb:'#d8e8ff',floor:'#8a8aa0',glow:'#ffe9a0'}];
 const RAR=[{n:'Common',c:'#9aa4b0',w:40,v:4},{n:'Uncommon',c:'#3ac46a',w:24,v:8},{n:'Rare',c:'#3a8aff',w:12,v:18},{n:'Epic',c:'#a050ff',w:5,v:40},{n:'Legendary',c:'#ffb000',w:2.2,v:90}];
 // name | color hex | real-life color | luster | rarity (0 common .. 4 legendary)   — every one is a real gem or mineral
 const GEM_RAW=[
@@ -556,7 +558,9 @@ const GEM_RAW=[
 [13,`Abyssite|#1a2a6a|midnight blue|vitreous|0;Bottomglow|#2ae8d0|deep sea teal glow|waxy|1;Deepheart Stone|#6a1a8a|dark heart purple|adamantine|2;Nightfall Sapphire|#2a3ae8|starry night blue|adamantine|3;Coreshine Spinel|#ff4a8a|bright core pink|vitreous|4`],
 [14,`Steam Pearl|#f4f0ea|creamy white|pearly|0;Bubble Quartz|#bff4ff|clear with tiny bubbles|vitreous|1;Warmstone|#e8a070|cozy peach|waxy|2;Hot Spring Sinterite|#f4d8a0|warm sandy gold|silky|3;Mistglow Aquamarine|#7ae0e8|misty sea green|vitreous|4`],
 // zone 15: brand-new made-up gems from the Crystal Ring Dash bonus chest (original names, not real minerals)
-[15,`Ringlight Crystal|#8af0ff|glowing ring blue|vitreous|0;Dashstone|#ffd34d|sunny racing yellow|waxy|1;Zoomite|#ff6ad0|bright zoom pink|vitreous|2;Turbo Topaz|#ff9a3a|fiery turbo orange|vitreous|3;Victory Star Crystal|#fff6c8|starry golden white|adamantine|4`]];
+[15,`Ringlight Crystal|#8af0ff|glowing ring blue|vitreous|0;Dashstone|#ffd34d|sunny racing yellow|waxy|1;Zoomite|#ff6ad0|bright zoom pink|vitreous|2;Turbo Topaz|#ff9a3a|fiery turbo orange|vitreous|3;Victory Star Crystal|#fff6c8|starry golden white|adamantine|4`],
+// zone 16: brand-new made-up gems found on top of the five climbing walls (original names, not real minerals)
+[16,`Peakshine Crystal|#bff4ff|icy lookout blue|vitreous|0;Critterglow Gem|#9affc8|soft critter mint|waxy|1;Chimesong Crystal|#b48cff|singing rainbow violet|vitreous|2;Goldcache Gem|#ffc040|treasure gold|adamantine|3;Grotto Starpearl|#e8f8ff|starry pearl white|pearly|4`]];
 const GEMS=[];for(const [z,s] of GEM_RAW)for(const e of s.split(';')){const [n,c,col,lus,r]=e.split('|');const rr=+r;GEMS.push({id:n.toLowerCase().replace(/[^a-z]+/g,'_'),n,c,col,lus,r:rr,z,tier:Math.min(7,ZONES[z].tier+(rr>=2?1:0))})}
 const GEM={};GEMS.forEach(g=>GEM[g.id]=g);const NGEM=GEMS.length;
 // trapped or lost people. need = the real rock they ask for; r2 = their second reward
@@ -1039,10 +1043,10 @@ function camUpdate(dt){const p=R.p;let pos,tgt,fov=50;
  else{const sx=wx(33),sz=wz(52);const a=R.t*.06;pos=[sx+Math.sin(a)*16,11,sz+16+Math.cos(a)*4];tgt=[sx,1,sz-4]}
  const k=R.snapCam?1:Math.min(1,dt*6);R.snapCam=false;for(let i=0;i<3;i++){CAM.pos[i]=lerp(CAM.pos[i],pos[i],k);CAM.tgt[i]=lerp(CAM.tgt[i],tgt[i],k)}CAM.fov=fov;prjSetup()}
 function update(dt){R.t+=dt;if(R.scene==='play'){if(R.ride)updRide(dt);else{updPlayer(dt);updSwing(dt)}}else if(R.pm){animWalker(R.pm,false,R.t)}
- updVeins(dt);updPeople(dt);updAtmos(dt);updX(dt);updExp(dt);netTick();trTick();netUIShow();updIntro(dt);try{updLake(dt);try{updAreas(dt)}catch(e){if(ERR.length<50)ERR.push('areas upd '+e.message)}try{updRing(dt)}catch(e){if(ERR.length<50)ERR.push('ring upd '+e.message)}updStationSight(dt);updTouch()}catch(e){if(ERR.length<50)ERR.push('lake upd '+e.message)}if(R.scene==='finale')updFinale(dt);
+ updVeins(dt);updPeople(dt);updAtmos(dt);updX(dt);updExp(dt);netTick();trTick();netUIShow();updIntro(dt);try{updLake(dt);try{updAreas(dt)}catch(e){if(ERR.length<50)ERR.push('areas upd '+e.message)}try{updRing(dt)}catch(e){if(ERR.length<50)ERR.push('ring upd '+e.message)}try{updClimb(dt)}catch(e){if(ERR.length<50)ERR.push('climb upd '+e.message)}try{updOutfit(dt)}catch(e){if(ERR.length<50)ERR.push('outfit upd '+e.message)}try{updZoneMusic(dt);updSounds(dt)}catch(e){if(ERR.length<50)ERR.push('music upd '+e.message)}try{updWeather(dt)}catch(e){if(ERR.length<50)ERR.push('weather upd '+e.message)}updStationSight(dt);updTouch()}catch(e){if(ERR.length<50)ERR.push('lake upd '+e.message)}if(R.scene==='finale')updFinale(dt);
  R.floats.forEach(f=>f.t+=dt);R.floats=R.floats.filter(f=>f.t<1.6);if(R.p&&R.scene==='play'){reveal(R.p.x,R.p.z);_svT+=dt;if(_svT>6){_svT=0;save()}}
  camUpdate(dt);UI.hud()}
-function updSwing(dt){const pm=R.pm,U=pm.userData,a=U.arms[1],sw=R.swing;
+function updSwing(dt){const pm=R.pm,U=pm.userData,a=U.arms[1],sw=R.swing;if(R.am&&(R.am.k==='climb'||R.am.k==='cfloat')&&!sw)return;
  if(sw){sw.t+=dt;const f=sw.t/sw.dur;a.rotation.x=f<.45?lerp(-.5,-2.9,f/.45):lerp(-2.9,-.7,Math.min(1,(f-.45)/.25));if(!sw.hit&&f>=.62){sw.hit=true;if(sw.tgt)doHit(sw.tgt);else sfx('whoosh')}
   if(f>=1){R.swing=null;const n=MV.near;if((held.Space||held.KeyE)&&n&&(n.vein||n.gate)&&movableNow()&&!(n.vein&&n.vein.dep))mineTarget(n)}}
  else{a.rotation.x=lerp(a.rotation.x,R.p&&R.p.mv?-.5+Math.sin(R.t*10)*.2:-.5,Math.min(1,dt*8))}
@@ -1079,7 +1083,7 @@ function interactables(){const out=[];const p=R.p||{x:0,z:0};
   out.push({id:'pp_'+o.d.id,x:o.x,z:o.z,r:2,icon:st==='saved'?'🎁':'🙋',text,fn,pr:1.3,person:o})}
  if(p.z>20){W3.kiosks.forEach((K,k)=>out.push({id:'trader_'+k,x:K.position.x,z:K.position.z,r:2.5,icon:TRADERS[k].ic,text:'Trade with '+TRADERS[k].n,fn:()=>{sfx('click');UI.openTrade(k)},pr:1.5}));
   out.push({id:'forge',x:W3.forge.position.x,z:W3.forge.position.z,r:2.7,icon:'🔨',text:'Pickaxe Forge (upgrades)',fn:()=>UI.openTrade('forge'),pr:1.5});out.push({id:'showcase',x:W3.showcase.position.x,z:W3.showcase.position.z,r:2.6,icon:'🏁',text:'Celebration Goals',fn:useShowcase,pr:1.5})}
- try{xInteractables(out,p)}catch(e){}try{xInteractables2(out,p)}catch(e){}try{xInteractablesNet(out)}catch(e){}try{lakeInteractables(out,p)}catch(e){}try{areasInteractables(out,p)}catch(e){}try{ringInteractables(out,p)}catch(e){}
+ try{xInteractables(out,p)}catch(e){}try{xInteractables2(out,p)}catch(e){}try{xInteractablesNet(out)}catch(e){}try{lakeInteractables(out,p)}catch(e){}try{areasInteractables(out,p)}catch(e){}try{ringInteractables(out,p)}catch(e){}try{climbInteractables(out,p)}catch(e){}try{outfitInteractables(out,p)}catch(e){}
  return out}
 function nearOK(it,p){if(it.gate)return gateDist(it.gate,p.x,p.z)<=it.r;return Math.hypot(p.x-it.x,p.z-it.z)<=it.r}
 function setPrompt(it){const e=$('prompt');const key=it?it.id+'|'+it.text:'';if(e._k===key)return;e._k=key;if(!it){e.classList.add('hide');return}
@@ -1134,9 +1138,12 @@ const INSTR=`<div class="instr">
  <div>🍄 <b>Glowing Mushroom Forest</b> (east end of Glimmerwood Forest): walk onto a glowing <b>bouncy cap</b> to boing up onto a high ledge. Walk off the edge or press <b>E</b> to hop down.</div>
  <div>♨️ <b>Hot Spring & Cave Slide</b> (north side of Glimmerwood Forest): press <b>E</b> at the edge of the warm pool to <b>sit</b> — after a moment you feel cozy and your pickaxe swings 25% faster for 2 minutes. Step into the 🛝 <b>slide</b> to whoosh down to the <b>Deep Hollow</b>, then ride the lift (<b>E</b>) back up.</div>
  <div>💍 <b>Crystal Ring Dash:</b> in the south-east of <b>Glimmerwood Forest</b>, follow the signpost into the side tunnel. At the glowing <b>START</b> arch press <b>E</b> (phone: <b>Start Dash</b>). Race through the obstacle tunnel, steer around the crystal pillars and zoom through the glowing rings before time runs out — each ring gives a speed boost! Reach the 🏁 finish to open the <b>Bonus Gem Chest</b> with 5 new gems. Run out of time? You just go back to the start, nothing is lost. Race again any time to beat your ⭐ best time for bonus coins. The 🌀 crystal at the end warps you back to the start.</div>
+ <div>🧗 <b>Climbing walls:</b> look for rock walls with glowing colorful handholds, crystal rungs or vines and a little 🧗 sign. Stand at the bottom and press <b>E</b> (phone: <b>Climb</b>) to grab on, hold <b>W / ↑</b> (phone stick up) to climb and <b>S / ↓</b> to climb down. At the top you step onto a secret cliff ledge with a surprise and a new gem! Walk back to the front edge to climb down, or press <b>E</b> / <b>Hop down</b> to float safely to the ground. There are 5: in the Quartz Cavern, Glimmerwood Forest, Sapphire Tunnels, Amber Root Mine and beside the Hot Spring.</div>
  <div>🎢 The <b>Cave Slide</b> from the Hot Spring is now a long <b>roller-coaster ride</b> with hills, dips and banked swooping turns, zooming faster on the drops, down to the Deep Hollow.</div>
  <div>📱 On a phone, the big button changes to <b>Shout</b>, <b>Jump</b>, <b>Bounce</b>, <b>Sit</b>, <b>Slide</b>, <b>Ride lift</b>, <b>Hop down</b> or <b>Collect</b> when you are next to those things; the stick picks your jump direction.</div>
  <div>📱 <b>On a phone or tablet:</b> drag the round stick to walk, tap the big ⛏️ button to mine and interact, and tap ☰ for gems, map, trading and the All Games button.</div>
+ <div>👕 <b>Outfit Stand</b> (on the grass just east of the Trading Center): press <b>E</b> (phone: <b>Outfits</b>) to buy and wear fun <b>vest colors</b>, <b>hard hats</b>, <b>backpacks</b> and <b>pickaxe sparkle trails</b> with your Gold Coins. Online explorers see your outfit too!</div>
+ <div>🎵 Every cave has its <b>own music</b>, and your footsteps, boat rowing and the slide all have their own sounds. Some caves have cozy <b>weather</b>: starlight snow, steam, fireflies, glowing pollen, embers and lake sparkles.</div>
  <div>💧 <b>Hidden Waterfall Rooms</b> hide behind glowing cracked walls. Break in to find rare veins, geodes and giant glowing mushrooms.</div>
  <div>🌲 Walk east from the Surface Camp to the glowing <b>Glimmerwood Forest</b>: lost explorers, puzzles and forest gems. Mines 7 and 8 are beyond it!</div><div>🏁 <b>The Big Celebration</b> happens when you find all ${NGEM} gems, finish all ${PEOPLE.length} side quests and discover all 7 Hidden Waterfall Rooms. Check your progress in the Gem Book or the 🏁 Goals panel.</div><div>🌐 <b>Online:</b> other explorers can appear in your zone with fun made-up names. There is no chat — only 👋 🎉 ❤️ waves. 🤝 <b>Trade gems:</b> stand next to another explorer and press E (or tap their name). You both pick gems, press Ready, then Confirm. Esc cancels. Gems you trade away stay in your Gem Book.</div>
  <div class="peace">🕊️ No monsters, no bad guys, no danger. Just peaceful mining and exploring!</div></div>`;
@@ -1146,7 +1153,7 @@ function openTitle(){R.scene='title';R.dlg=null;R.fin=null;$('dlg').classList.ad
  <div class="row"><button class="btn sm grey" id="tSnd">${MUTED?'🔇':'🔊'} Sound</button> <button class="btn sm grey" id="tStory">🎬 Story</button> ${sv?'<button class="btn sm grey" id="tNew">🆕 New game</button>':''} ${allBtn('tAll','pink sm')}</div><div id="tConfirm" class="row hide"><b>Start over? All your gems will be lost.</b><br><button class="btn orange sm" id="tYes">Yes</button> <button class="btn grey sm" id="tNo">No</button></div>`;
  $('tPlay').onclick=()=>{sfx('click');startPlay()};$('tSnd').onclick=()=>{toggleSnd();openTitle()};$('tStory').onclick=()=>{sfx('click');introReplay()};
  if(sv){$('tNew').onclick=()=>$('tConfirm').classList.remove('hide');$('tYes').onclick=()=>{S=newSave();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}openTitle();introReplay()};$('tNo').onclick=()=>$('tConfirm').classList.add('hide')}}
-function applySave(){xSaveDefaults();try{applyGeodeState()}catch(e){ERR.length<50&&ERR.push('geode save '+e.message)}try{lakeApplySave()}catch(e){ERR.length<50&&ERR.push('lake save '+e.message)}try{areasApplySave()}catch(e){ERR.length<50&&ERR.push('areas save '+e.message)}try{ringApplySave()}catch(e){ERR.length<50&&ERR.push('ring save '+e.message)}applyGateState();loadSeen();setPickaxe(R.pm,S.tier||1);for(const v of VEINS)respawnVein(v);placePeople();R.offers={};W3.trophy.visible=false}
+function applySave(){xSaveDefaults();try{applyGeodeState()}catch(e){ERR.length<50&&ERR.push('geode save '+e.message)}try{lakeApplySave()}catch(e){ERR.length<50&&ERR.push('lake save '+e.message)}try{areasApplySave()}catch(e){ERR.length<50&&ERR.push('areas save '+e.message)}try{ringApplySave()}catch(e){ERR.length<50&&ERR.push('ring save '+e.message)}try{climbApplySave()}catch(e){ERR.length<50&&ERR.push('climb save '+e.message)}try{outfitApplySave()}catch(e){ERR.length<50&&ERR.push('outfit save '+e.message)}applyGateState();loadSeen();setPickaxe(R.pm,S.tier||1);for(const v of VEINS)respawnVein(v);placePeople();R.offers={};W3.trophy.visible=false}
 function startPlay(){UI.close();R.scene='play';showHud();const sp=S.pos&&walkable(S.pos[0],S.pos[1])?S.pos:[wx(SPOT.spawn[0]),wz(SPOT.spawn[1])];R.p={x:sp[0],z:sp[1],y:0,rot:Math.PI,mv:false};R.pm.visible=true;R.pm.position.set(R.p.x,0,R.p.z);R.pm.rotation.y=Math.PI;R.snapCam=true;MV.movableT=0;MV.hintShown=false;MV.nav=null;
  try{lakeStart()}catch(e){ERR.length<50&&ERR.push('lake start '+e.message)}try{areasStart()}catch(e){ERR.length<50&&ERR.push('areas start '+e.message)}R.zone=zoneAtXZ(R.p.x,R.p.z);S.flags.started=1;save();playTune('mine')}
 UI.dlg=()=>{const d=R.dlg,e=$('dlg');if(!d){e.classList.add('hide');return}const l=d.lines[d.i];e.classList.remove('hide');
@@ -1163,10 +1170,10 @@ UI.openBook=()=>{showOnly('book');const zf=UI.bookZ;const list=GEMS.filter(g=>zf
  <div class="row"><button class="btn grey" id="bkX">✔ Close (Esc)</button></div>`;wire('book','[data-z]',e=>{UI.bookZ=+e.dataset.z;sfx('click');UI.openBook()});$('bkX').onclick=()=>{sfx('click');UI.close()}};
 // ---------- Cave Map / Compass ----------
 UI.openMap=()=>{showOnly('map');const zs=ZONES.map((Z,i)=>{let seen=0;for(let k=0;k<SEEN.length;k++)if(SEEN[k]&&ZM[k]===i){seen=1;break}return seen});
- $('map').innerHTML=`<h2>🗺️ Cave Map & Compass</h2><div class="mapwrap"><canvas id="mapc" width="${MW*8}" height="${MH*8}" style="max-width:100%;height:auto"></canvas><div class="mlegend">${ZONES.map((Z,i)=>`<div style="opacity:${zs[i]?1:.45}">${Z.ic} <b>${zs[i]?esc(Z.name):'??? undiscovered cave'}</b><br><small>${TIERS[Z.tier].ic} ${TIERS[Z.tier].n}+ · 💎 ${GEMS.filter(g=>g.z===i&&S.found[g.id]).length}/${GEMS.filter(g=>g.z===i).length}</small></div>`).join('')}
- <div><small>🟡 you · 🏪 Trading Center · 🆘 person to rescue · 🎁 waiting for a gem · 🧱 cracked wall (color = pickaxe) · 🚃 minecart station · 🏡 Geode House · 💧 Waterfall Room</small></div></div></div><div class="row"><button class="btn grey" id="mpX">✔ Close (Esc)</button></div>`;
- drawMap($('mapc'));try{drawMapX($('mapc'))}catch(e){}try{lakeDrawMap($('mapc'))}catch(e){}try{areasDrawMap($('mapc'))}catch(e){}try{ringDrawMap($('mapc'))}catch(e){}$('mpX').onclick=()=>{sfx('click');UI.close()}};
-function drawMap(cv){const c=cv.getContext('2d'),s=8;c.fillStyle='#0a0a12';c.fillRect(0,0,cv.width,cv.height);const zc=['#6aa84a','#a88a6a','#3a9a6a','#3a6ad0','#a8482a','#a8c8e8','#2a8a5a','#c87a2a','#7a5ad0','#3aa8c8','#7a9ae8','#e8602a','#c86ad8','#3a4ab0','#e8b890','#8a8ae8'];
+ $('map').innerHTML=`<h2>🗺️ Cave Map & Compass</h2><div class="mapwrap"><canvas id="mapc" width="${MW*8}" height="${MH*8}" style="max-width:100%;height:auto"></canvas><div class="mlegend">${ZONES.map((Z,i)=>i===16?'':`<div style="opacity:${zs[i]?1:.45}">${Z.ic} <b>${zs[i]?esc(Z.name):'??? undiscovered cave'}</b><br><small>${TIERS[Z.tier].ic} ${TIERS[Z.tier].n}+ · 💎 ${GEMS.filter(g=>g.z===i&&S.found[g.id]).length}/${GEMS.filter(g=>g.z===i).length}</small></div>`).join('')}${typeof climbLegend==='function'?climbLegend():''}
+ <div><small>🟡 you · 🏪 Trading Center · 🆘 person to rescue · 🎁 waiting for a gem · 🧱 cracked wall (color = pickaxe) · 🚃 minecart station · 🏡 Geode House · 💧 Waterfall Room · 👕 Outfit Stand · 🧗 climbing wall</small></div></div></div><div class="row"><button class="btn grey" id="mpX">✔ Close (Esc)</button></div>`;
+ drawMap($('mapc'));try{drawMapX($('mapc'))}catch(e){}try{lakeDrawMap($('mapc'))}catch(e){}try{areasDrawMap($('mapc'))}catch(e){}try{ringDrawMap($('mapc'))}catch(e){}try{climbDrawMap($('mapc'))}catch(e){}try{outfitDrawMap($('mapc'))}catch(e){}$('mpX').onclick=()=>{sfx('click');UI.close()}};
+function drawMap(cv){const c=cv.getContext('2d'),s=8;c.fillStyle='#0a0a12';c.fillRect(0,0,cv.width,cv.height);const zc=['#6aa84a','#a88a6a','#3a9a6a','#3a6ad0','#a8482a','#a8c8e8','#2a8a5a','#c87a2a','#7a5ad0','#3aa8c8','#7a9ae8','#e8602a','#c86ad8','#3a4ab0','#e8b890','#8a8ae8','#ffe9a0'];
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const k=j*MW+i;if(!SEEN[k])continue;const t=TM[k];if(t===0){c.fillStyle='#2a2a34'}else if(t===TL.WATER)c.fillStyle='#2a8ad8';else if(t===TL.LAVA)c.fillStyle='#ff6a1a';else if(t>=10&&t<20)c.fillStyle=TIER_COL[t-10];else if(t>=20)c.fillStyle='#8a7a6a';else if(t===TL.WOOD)c.fillStyle='#c8a070';else c.fillStyle=zc[Math.max(0,ZM[k])];c.fillRect(i*s,j*s,s,s)}
  c.font='bold 13px sans-serif';c.textAlign='center';const lab=[[33,61,'🏪'],[61,60,'⛏️ Quarry'],[33,32,'Quartz Cavern'],[12,34,'Emerald Grotto'],[11,23,'River'],[60,22,'Sapphire'],[15,7,'Obsidian Chasm'],[35,12,'Crystal Abyss'],[35,2.6,'Diamond Vault'],[95,62,'🌲 Glimmerwood Forest'],[98,32,'Mine 7 · Amber Root'],[118,18,'Mine 8 · Starfall'],[88,3.2,'🛶 Lantern Lake']];
  for(const [i,j,t] of lab){if(SEEN[Math.round(j)*MW+Math.round(i)]){c.fillStyle='#fff';c.fillText(t,i*s+4,j*s+4)}}
@@ -1228,11 +1235,11 @@ function wireButtons(){$('bSnd').onclick=()=>toggleSnd();$('bHelp').onclick=()=>
 function buildScenes(){initGeo();const w=new T.Scene();W3.world=w;w.background=new T.Color('#a8d8f0');w.fog=new T.FogExp2('#a8d8f0',.006);
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
  buildTextures();initMats();genMap();try{xCarve2()}catch(e){ERR.push('xcarve2 '+e.message)}try{xCarve();xRails()}catch(e){ERR.push('xcarve '+e.message)}try{lakeCarve()}catch(e){ERR.push('lake carve '+e.message)}try{areasCarve()}catch(e){ERR.push('areas carve '+e.message)}try{ringCarve()}catch(e){ERR.push('ring carve '+e.message)}buildLights();
- try{buildRockMeshes()}catch(e){ERR.push('rock '+e.message)}buildGateMeshes();lakeMask(true);areasMask(true);ringMask(true);placeVeins();try{xVeins();xVeins2();placeGeodes()}catch(e){ERR.push('xveins '+e.message)}lakeMask(false);buildVeinMeshes();placeDecor();try{buildSurface()}catch(e){ERR.push('surface '+e.message)}try{xBuild()}catch(e){ERR.push('xbuild '+e.message+' '+(e.stack||'').split('\n')[1])}try{xBuild2()}catch(e){ERR.push('xbuild2 '+e.message+' '+(e.stack||'').split('\n')[1])}try{lakeBuild()}catch(e){ERR.push('lake '+e.message+' '+(e.stack||'').split('\n')[1])}areasMask(false);ringMask(false);try{areasBuild();areasStations()}catch(e){ERR.push('areas '+e.message+' '+(e.stack||'').split('\n')[1])}try{ringBuild();ringStation()}catch(e){ERR.push('ring '+e.message+' '+(e.stack||'').split('\n')[1])}
+ try{buildRockMeshes()}catch(e){ERR.push('rock '+e.message)}buildGateMeshes();lakeMask(true);areasMask(true);ringMask(true);placeVeins();try{xVeins();xVeins2();placeGeodes()}catch(e){ERR.push('xveins '+e.message)}lakeMask(false);buildVeinMeshes();placeDecor();try{buildSurface()}catch(e){ERR.push('surface '+e.message)}try{xBuild()}catch(e){ERR.push('xbuild '+e.message+' '+(e.stack||'').split('\n')[1])}try{xBuild2()}catch(e){ERR.push('xbuild2 '+e.message+' '+(e.stack||'').split('\n')[1])}try{lakeBuild()}catch(e){ERR.push('lake '+e.message+' '+(e.stack||'').split('\n')[1])}areasMask(false);ringMask(false);try{areasBuild();areasStations()}catch(e){ERR.push('areas '+e.message+' '+(e.stack||'').split('\n')[1])}try{ringBuild();ringStation()}catch(e){ERR.push('ring '+e.message+' '+(e.stack||'').split('\n')[1])}try{climbBuild()}catch(e){ERR.push('climb '+e.message+' '+(e.stack||'').split('\n')[1])}
  buildPeople();
  W3.trophy=new T.Group();W3.trophy.visible=false;// old trophy ending removed (new celebration finale in i_expand.js)
  try{R.pm=miner3D()}catch(e){ERR.push('miner '+e.message);R.pm=person3D({suit:'#2a4a7a'});R.pm.userData.pick=new T.Group();R.pm.userData.arms[1].add(R.pm.userData.pick);R.pm.userData.lampAnchor=new T.Object3D();R.pm.userData.lampAim=new T.Object3D();R.pm.add(R.pm.userData.lampAnchor,R.pm.userData.lampAim)}
- R.pm.visible=false;w.add(R.pm);
+ R.pm.visible=false;w.add(R.pm);try{outfitBuild()}catch(e){ERR.push('outfit '+e.message+' '+(e.stack||'').split('\n')[1])}try{weatherBuild()}catch(e){ERR.push('weather '+e.message)}
  const NP=900;const pm=new T.InstancedMesh(new T.OctahedronGeometry(1,0),new T.MeshBasicMaterial({color:'#ffffff'}),NP);pm.instanceMatrix.setUsage(T.DynamicDrawUsage);pm.instanceColor=new T.InstancedBufferAttribute(new Float32Array(NP*3).fill(1),3);pm.frustumCulled=false;W3.parts={m:pm,p:[]};w.add(pm)}
 function render3D(dt){const P_=W3.parts,mm=new T.Matrix4(),q4=new T.Quaternion(),e3=new T.Euler(),v3=new T.Vector3(),s3=new T.Vector3();P_.p=P_.p.filter(q=>q.t<1.8);if(P_.p.length>P_.m.count)P_.p.splice(0,P_.p.length-P_.m.count);
  for(let i=0;i<P_.m.count;i++){const q=P_.p[i];if(q){q.t+=dt;q.vy-=7*(q.g==null?1:q.g)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(q.y<.05&&q.g>0){q.y=.05;q.vy*=-.3;q.vx*=.7;q.vz*=.7}const s=q.s*(1-q.t/1.8);e3.set(q.t*5+i,q.t*3,0);q4.setFromEuler(e3);mm.compose(v3.set(q.x,q.y,q.z),q4,s3.set(s,s*1.4,s));P_.m.setColorAt(i,q.c)}else mm.makeScale(0,0,0);P_.m.setMatrixAt(i,mm)}
@@ -1749,12 +1756,12 @@ function netScan(){if(!NET.peer||NET.slot<0||NET.peer.disconnected)return;const 
  const n=NET_SLOTS-NET.slot-1;let tried=0;for(let q=0;q<n&&tried<3;q++){const s=NET.slot+1+((NET.rr++)%n);const id=netPrefix()+s;if(NET.conns[id])continue;const pd=NET.pending[id];if(pd&&now-pd.t<30000)continue;if(now-(NET.miss[id]||-1e9)<20000)continue;if(pd){try{pd.c.close()}catch(e){}}tried++;
   try{nlog('connect '+id);const c=NET.peer.connect(id,{serialization:'json'});if(c){NET.pending[id]={c,t:now};netSetup(c)}}catch(e){}}}
 // ---------- data ----------
-function netMsg(){const p=R.p||{x:0,z:0,rot:0};return {v:1,x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+(p.rot||0).toFixed(2),a:netArea(),t:S.tier|0,m:R.p&&R.p.mv?1:0,e:NET.emo,es:NET.es,to:NET.trOff?1:0,s:R.swing?1:0,n:NET.nick}}
+function netMsg(){const p=R.p||{x:0,z:0,rot:0};return {v:1,x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+(p.rot||0).toFixed(2),a:netArea(),t:S.tier|0,m:R.p&&R.p.mv?1:0,e:NET.emo,es:NET.es,to:NET.trOff?1:0,s:R.swing?1:0,n:NET.nick,o:(typeof outfitNetCode==='function'?outfitNetCode():undefined)}}
 function netRecv(id,d){if(!d||typeof d!=='object'||d.v!==1)return;if(typeof d.tr==='string'){try{trRecv(id,d)}catch(e){}return}const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):null;
  const x=num(d.x,-OX*TS,(MW-OX)*TS),z=num(d.z,-OZ*TS,(MH-OZ)*TS),r=num(d.r,-50,50);if(x==null||z==null)return;
  const a=typeof d.a==='string'&&/^(x|tc|[0-8])$/.test(d.a)?d.a:'x';if(!validNick(d.n))return;
  let A=NET.av[id];if(!A){A=netMakeAv(id,d.n);if(!A)return}
- A.tx=x;A.tz=z;A.tr=r||0;A.area=a;A.mv=d.m===1;A.toff=d.to===1;A.sw=d.s===1;A.tier=clamp(d.t|0,1,7);A.seen=performance.now();
+ A.tx=x;A.tz=z;A.tr=r||0;A.area=a;A.mv=d.m===1;A.toff=d.to===1;A.sw=d.s===1;A.tier=clamp(d.t|0,1,7);A.seen=performance.now();try{outfitNetRecv(A,d.o)}catch(e){}
  if(A.n.join()!==d.n.join()){netDropAv(id);return}
  const es=d.es|0,e=d.e|0;if(A.es!==es){const first=A.es==null;A.es=es;if(!first&&e>=1&&e<=3){A.emo=e;A.emoT=2.2;if(A.m.visible){R.floats.push({x:A.x,y:3,z:A.z,t:0,txt:NET_EMO[e]});try{sfx('pop')}catch(_){}}}}}
 function netMakeAv(id,n){if(Object.keys(NET.av).length>=NET_SLOTS)return null;let m;
@@ -2329,7 +2336,7 @@ function areasApplySave(){if(!S)return;if(!S.areas||typeof S.areas!=='object')S.
  for(const q of AR.gems){q.taken=A.taken[q.id]?1:0;q.m.userData.gone=q.taken?1:0;q.m.visible=!q.taken}
  const E=AR.echo;E.step=0;E.heard=null;E.open=A.echo?1:0;if(E.solid){E.solid.off=!!A.echo;E.doorM.position.y=A.echo?-3.6:0;E.doorM.visible=!A.echo;E.doorM.userData.gone=A.echo?1:0}if(typeof MV!=='undefined')MV.nav=null}
 function areasStart(){R.am=null;R.cozyUntil=0;if(R.p)R.p.y=0;AR.slideCD=0;for(const L of AR.mush.L)L.arm=true}
-function areasSafePos(){const a=R.am;if(!a)return null;let P;if(a.k==='stone'||a.k==='jump'||a.k==='sink')P=AW(AR.lava.start);else if(a.k==='ledge'||a.k==='air')P=a.L?a.L.cap.slice():AW(AR.mush.ctr);else if(a.k==='slide')P=AW(AR.deep.arrive);else if(a.k==='lift')P=a.dir==='up'?AW(AR.spring.lift):AW(AR.deep.lift);else if(a.k==='sit')P=a.from.slice();else P=[R.p.x,R.p.z];
+function areasSafePos(){const a=R.am;if(!a)return null;let P;if(a.k==='stone'||a.k==='jump'||a.k==='sink')P=AW(AR.lava.start);else if(a.k==='ledge'||a.k==='air')P=a.L?a.L.cap.slice():AW(AR.mush.ctr);else if(a.k==='slide')P=AW(AR.deep.arrive);else if(a.k==='lift')P=a.dir==='up'?AW(AR.spring.lift):AW(AR.deep.lift);else if(a.k==='sit')P=a.from.slice();else if(a.k==='climb'||a.k==='cfloat'||a.k==='cledge')P=climbSafePos(a);else P=[R.p.x,R.p.z];
  if(!walkable(P[0],P[1]))P=findSafe(P[0],P[1]);return [+P[0].toFixed(2),+P[1].toFixed(2)]}
 // ---------- collecting ----------
 function collectAreaGem(q){if(q.taken)return;q.taken=1;S.areas.taken[q.id]=1;q.m.userData.gone=1;q.m.visible=false;const g=GEM[q.id];const isNew=addGem(g.id,1,true);sfx('gem');xsfx('chime');burst(q.x,q.y+.9,q.z_,g.c,34,2.8);sparkle(q.x,q.y+1.1,q.z_,'#ffffff',12);R.floats.push({x:q.x,y:q.y+1.6,z:q.z_,t:0,txt:'💎 '+g.n+'!'});
@@ -2380,6 +2387,7 @@ function springSit(){if(R.am)return;const p=R.p;const {d,px,pz}=springNear(p);co
 function springOut(){const a=R.am;if(!a||a.k!=='sit')return;const p=R.p;p.x=a.from[0];p.z=a.from[1];p.y=0;R.am=null;arSnd('splash');toast(R.cozyUntil>R.t?'♨️ Warm and cozy! Your pickaxe swings faster for a little while.':'♨️ Out you hop!')}
 // ---------- the special movement modes (lava stones, ledges, slide, lift, sitting) ----------
 function updAM(dt){const a=R.am,p=R.p,pm=R.pm,U=pm.userData;const can=movableNow();MV.path=null;MV.auto=null;MV.dest=null;$('hint').classList.add('hide');
+ if(a.k==='climb'||a.k==='cfloat'||a.k==='cledge'){updClimbAM(dt,a);return}
  const place=(y)=>{pm.position.set(p.x,y,p.z);pm.rotation.y=p.rot||0};
  const prompt=it=>{MV.near=can?it:null;setPrompt(can?it:null);if(can&&it&&tap('KeyE','Enter','NumpadEnter','Space')){used('KeyE','Enter','NumpadEnter','Space');doInteract(it)}};
  if(!can&&(a.k==='stone'||a.k==='ledge'||a.k==='sit')){place(p.y||0);MV.near=null;setPrompt(null);return}
@@ -2620,6 +2628,416 @@ Object.assign(window.CC,{ring:{info:()=>({built:RD.built,tiles:RD.tiles.length,z
   run:RD.run?{t:RD.run.t,left:RD.time-RD.run.t,rings:RD.run.rings,boost:R.dashBoost||1}:null,hud:RD.hud&&!RD.hud.classList.contains('hide')?RD.hud.innerText:null,save:S&&S.ring?JSON.parse(JSON.stringify(S.ring)):null,
   line:(()=>{const L=rdLine();const out=[];for(let d=0;d<=L.L;d+=1){const a=rdAt(d);out.push([a.x,a.z])}return out})(),time:RD.time}),
  tiles:()=>RD.tiles.slice(),setTime:(t)=>{RD.time=t},start:()=>ringStart()}});
+// ===== Crystal Clear Caves — 🧗 Climbable Walls with cool surprises at the top =====
+// Five glowing climbing walls (Quartz Cavern, Glimmerwood Forest, Sapphire Tunnels, Amber Root Mine, Hot Spring).
+// Nothing is carved: each wall is a rock face that already exists; the "secret cliff ledge" is a flat plateau built on top of the solid rock behind it,
+// so no tile, vein, geode, station or path of the old caves changes. Climbing uses the same special-movement system as the five new places (R.am).
+const CL={zone:16,H:4.6,built:false,walls:[],root:null,chimeT:0,
+ defs:[
+  {k:'lookout',t:[30,26],n:'Crystal Lookout',sign:'🧗 Climb · Crystal Lookout',col:'#bff4ff',hold:['#7af0ff','#ffffff','#b8a8ff']},
+  {k:'nest',t:[74,60],n:'Critter Nest',sign:'🧗 Climb · Critter Nest',col:'#9affc8',hold:['#9aff8a','#ffd34d','#ff9ad8'],vines:1},
+  {k:'chime',t:[49,31],n:'Rainbow Chime Garden',sign:'🧗 Climb · Chime Garden',col:'#8ab4ff',hold:['#ff6a8a','#ffd34d','#6af0ff','#b48cff']},
+  {k:'treasure',t:[98,26],n:'Treasure Alcove',sign:'🧗 Climb · Treasure Alcove',col:'#ffb040',hold:['#ffd34d','#ff9a3a','#fff0a0']},
+  {k:'grotto',t:[89,43],n:'Starry Waterfall Grotto',sign:'🧗 Climb · Starry Grotto',col:'#7ae8ff',hold:['#7ae8ff','#ffffff','#a8c8ff'],vines:1}]};
+const clS=()=>{if(!S.climb||typeof S.climb!=='object')S.climb={};const c=S.climb;for(const k of ['taken','done','seen'])if(!c[k]||typeof c[k]!=='object')c[k]={};return c};
+function clSnd(kind,n){const a=ac();if(!a)return;try{const t=a.currentTime;switch(kind){
+ case 'grab':nz(SFXG,t,.07,.05,'bandpass',900+Math.random()*500,2);osc(SFXG,'triangle',220+(n||0)*30,t,.08,.03);break;
+ case 'top':[523,659,784,1047].forEach((f,k)=>osc(SFXG,'triangle',f,t+k*.08,.25,.05));break;
+ case 'float':osc(SFXG,'sine',880,t,.7,.04,{to:330});nz(SFXG,t,.6,.015,'highpass',3000);break;
+ case 'land':nz(SFXG,t,.12,.05,'lowpass',500);break;
+ case 'chime':{const f=[523,587,659,784,880,1047,1175][(n||0)%7];osc(SFXG,'sine',f,t,1.2,.07,{sus:.4});osc(SFXG,'sine',f*2,t,.8,.02);osc(SFXG,'triangle',f*3,t+.01,.4,.01);break}
+ case 'chirp':for(let k=0;k<3;k++)osc(SFXG,'sine',1400+Math.random()*500,t+k*.09,.07,.04,{to:2600});break;
+ case 'scope':osc(SFXG,'sine',392,t,.9,.04,{to:784});[1047,1319,1568].forEach((f,k)=>osc(SFXG,'sine',f,t+.3+k*.12,.5,.03));break;
+ case 'coins':for(let k=0;k<6;k++)osc(SFXG,'square',1800+Math.random()*900,t+k*.06,.05,.02);break;
+ case 'chest':nz(SFXG,t,.25,.04,'lowpass',600);[392,523,659,784,1047].forEach((f,k)=>osc(SFXG,'triangle',f,t+.15+k*.08,.4,.05));break;
+ case 'splash':nz(SFXG,t,.4,.05,'bandpass',1400,1);[784,988,1175].forEach((f,k)=>osc(SFXG,'sine',f,t+.1+k*.1,.4,.03));break}}catch(e){}}
+// ---------- build ----------
+function climbBuild(){const root=new T.Group();W3.world.add(root);CL.root=root;XW.cull=XW.cull||[];const rr=rng(4747);const cull=m=>{XW.cull.push(m);return m};const H=CL.H;
+ const gl=GEMS.filter(g=>g.z===CL.zone);CL.walls=[];
+ CL.defs.forEach((d,wi)=>{const [i,j]=d.t;const x0=wx(i),fz=wz(j)-TS/2;const W={...d,wi,x0,fz,base:[x0,fz+.55],items:[],gem:null,objs:{}};
+  const g=new T.Group();root.add(g);
+  // the cliff block (sits on solid rock behind the wall face), flat top = secret ledge
+  const rock=M('#5a5068',{roughness:.9});const top=M('#6a6a7a',{roughness:.8});
+  const blk=mk('box',rock,6.2,H,5.0,x0,H/2,fz-2.5,g);cull(blk);
+  const cap=mk('box',top,6.3,.2,5.1,x0,H-.1,fz-2.5,g);cull(cap);
+  mk('box',glowMat(d.col,1.0),6.3,.07,.07,x0,H+.02,fz+.02,g,true);
+  // glowing handholds / crystal rungs up the face
+  let q=0;for(let y=.45;y<H-.1;y+=.5){for(const sd of [-1,1]){const hx=x0+sd*.42+(q%2?.12:-.12)*sd;const h=mk('dod',glowMat(d.hold[q%d.hold.length],1.3),.13,.11,.1,hx,y+(sd>0?.22:0),fz+.08,g,true);cull(h)}q++}
+  for(const sd of [-1,1]){const r=mk('box',glowMat(d.hold[0],.35),.05,H,.05,x0+sd*.78,H/2,fz+.04,g,true);cull(r)}
+  if(d.vines)for(let v=0;v<5;v++){const vx=x0-1.8+v*.9+(rr()-.5)*.3;if(Math.abs(vx-x0)<.95)continue;const len=H*(.5+rr()*.45);const vi=mk('cyl',glowMat('#5adc7a',.5),.05,len,.05,vx,H-len/2,fz+.06,g,true);vi.rotation.z=(rr()-.5)*.25;cull(vi);for(let l=0;l<4;l++){const lf=mk('sph',glowMat('#9affa8',.7),.12,.06,.08,vx+(rr()-.5)*.2,H-len*(l+.5)/4,fz+.1,g,true);cull(lf)}}
+  signMesh(d.sign,'#2a1a4a','#ffe9a0',2.4,.5,g,x0+1.75,1.75,fz+.12,0);
+  {const st=mk('cyl',W3.woodMat,.06,1.6,.06,x0+1.75,.8,fz+.22,g);cull(st)}
+  LIGHTS.push({x:x0,y:2.2,z:fz+.8,c:d.col,i:26,d:10});LIGHTS.push({x:x0,y:H+1.4,z:fz-2.2,c:d.col,i:24,d:10});
+  // the surprise on top
+  const T0=new T.Group();T0.position.set(x0,H,fz-2.5);g.add(T0);cull(T0);W.top=T0;
+  const P=(dx,dz)=>[x0+dx,fz-2.5+dz];
+  if(d.k==='lookout'){const tri=M('#c8a070');for(const a of [0,2.1,4.2])mk('cyl',tri,.04,1.0,.04,Math.cos(a)*.25,.45,Math.sin(a)*.25-.4,T0).rotation.set(Math.sin(a)*.25,0,-Math.cos(a)*.25);
+    const tube=mk('cyl',glowMat('#ffd34d',.6),.12,1.1,.12,0,1.05,-.4,T0);tube.rotation.x=1.15;mk('cyl',glowMat('#bff4ff',1.6),.13,.05,.13,0,1.27,.1,T0,true).rotation.x=1.15;W.objs.scope=tube;
+    for(let s=0;s<14;s++){const c=crystal3D(['#bff4ff','#ffffff','#c8b8ff'][s%3],.25+rr()*.25,600+s);const a=s/14*6.28;c.position.set(Math.cos(a)*2.6,0,Math.sin(a)*2.0);T0.add(c)}
+    const pile=new T.Group();pile.position.set(1.7,0,-1.4);T0.add(pile);for(let s=0;s<10;s++)mk('cyl',M('#ffd34d',{metalness:.8,roughness:.3,emissive:'#7a5a10',emissiveIntensity:.5}),.17,.05,.17,(rr()-.5)*.5,.03+s*.05,(rr()-.5)*.5,pile,true);W.objs.pile=pile;
+    W.items.push({id:'cl_scope',p:P(0,-.4),r:1.5,icon:'🔭',text:'Look through the glowing telescope',tw:'Look',fn:()=>clScope(W)});
+    W.items.push({id:'cl_stash',p:P(1.7,-1.4),r:1.4,icon:'🪙',text:'Grab the secret coin stash',tw:'Grab',fn:()=>clStash(W),once:'stash'})}
+  if(d.k==='nest'){const nest=mk('fat',M('#8a6a3a',{roughness:.9}),1.1,1.1,.8,0,.2,-.6,T0);nest.rotation.x=Math.PI/2;mk('disc',M('#c8a070'),1.0,1.0,1,0,.12,-.6,T0).rotation.x=-Math.PI/2;
+    W.critters=[];const cc=['#9affe0','#ffb8f0','#ffe68a'];for(let s=0;s<3;s++){const cg=new T.Group();const a=s/3*6.28+.4;cg.position.set(Math.cos(a)*.55,.22,-.6+Math.sin(a)*.5);T0.add(cg);
+     const bm=glowMat(cc[s],.7);mk('sph',bm,.3,.26,.28,0,.26,0,cg,true);for(const sd of [-1,1]){mk('cone4',glowMat(cc[s],1.2),.08,.22,.08,sd*.14,.55,0,cg,true);mk('sph',M('#1a1a2a'),.045,.05,.03,sd*.1,.32,.25,cg,true);mk('sph',glowMat('#ffffff',1.5),.015,.015,.01,sd*.1+.012,.34,.275,cg,true)}
+     mk('cone4',glowMat('#ffffff',1.4),.07,.25,.07,0,.5,-.12,cg,true).rotation.x=-.6;cg.rotation.y=Math.atan2(-Math.cos(a)*.55,1.2);W.critters.push({g:cg,hop:0,ph:rr()*6,k:s})}
+    for(let s=0;s<8;s++){const m=mushroom3D(['#ff8ad8','#7af0ff','#c8ff7a'][s%3],.35+rr()*.2,700+s);const a=s/8*6.28;m.position.set(Math.cos(a)*2.5,0,Math.sin(a)*1.9);T0.add(m)}
+    W.items.push({id:'cl_pet',p:P(0,-.6),r:1.7,icon:'🐾',text:'Pet the crystal critters',tw:'Pet',fn:()=>clPet(W)})}
+  if(d.k==='chime'){W.chimes=[];const cols=['#ff4a5a','#ff9a3a','#ffe04a','#5ae05a','#4ab8ff','#6a6aff','#c06aff'];for(let s=0;s<7;s++){const cx=-2.3+s*.77,cz=(s%2?-.6:.5);const cg=new T.Group();cg.position.set(cx,0,cz);T0.add(cg);
+     const m=glowMat(cols[s],.55);const h=.6+s*.12;mk('cyl',M('#8a8aa0'),.03,h+.2,.03,0,(h+.2)/2,0,cg,true);const cr=mk('cone4',m,.16,h*.55,.16,0,h+.25,0,cg,true);mk('cone4',m,.16,h*.3,.16,0,h+.25-h*.4,0,cg,true).rotation.x=Math.PI;
+     W.chimes.push({g:cg,m,x:x0+cx,z:fz-2.5+cz,on:false,glow:0,k:s})}
+    W.items.push({id:'cl_play',p:P(0,1.5),r:1.2,icon:'🎵',text:'Walk through the chimes to play music',tw:'Play',fn:()=>{for(const c of W.chimes)clChime(W,c)}})}
+  if(d.k==='treasure'){const wood=M('#7a3a18',{roughness:.7}),gold=M('#ffd34d',{metalness:.8,roughness:.3,emissive:'#7a5a10',emissiveIntensity:.5});const cg=new T.Group();cg.position.set(0,0,-1.2);T0.add(cg);
+    mk('box',wood,1.5,.8,1.0,0,.4,0,cg);for(const sx of [-.55,.55])mk('box',gold,.12,.82,1.02,sx,.41,0,cg,true);const lid=new T.Group();lid.position.set(0,.8,-.5);cg.add(lid);mk('box',wood,1.5,.25,1.0,0,.12,.5,lid);mk('box',gold,.3,.4,.08,0,.0,1.0,lid,true);
+    const glow=mk('sph',glowMat('#fff2a0',2),.45,.3,.35,0,.85,0,cg,true);glow.visible=false;W.objs.lid=lid;W.objs.glow=glow;
+    for(let s=0;s<6;s++){const c=crystal3D(['#ffb040','#ffd34d','#ff8a3a'][s%3],.3+rr()*.2,800+s);c.position.set(-2.4+(s%3)*.3,0,-1.8+s*.6);T0.add(c)}
+    for(let s=0;s<3;s++){const l=typeof lantern3D==='function'?lantern3D():null;if(l){l.position.set(2.3,0,-1.6+s*1.4);T0.add(l)}}
+    W.items.push({id:'cl_chest',p:P(0,-1.2),r:1.7,icon:'🧰',text:'Open the glowing treasure chest',tw:'Open',fn:()=>clChest(W),once:'chest'})}
+  if(d.k==='grotto'){const back=mk('box',M('#1a2040',{roughness:.6}),5.6,2.6,.3,0,1.3,-2.3,T0);for(let s=0;s<40;s++)mk('sph',glowMat(['#ffffff','#bff4ff','#ffe9a0'][s%3],1.8),.035,.035,.02,(rr()-.5)*5.2,.3+rr()*2.2,-2.13,T0,true);
+    const fall=mk('box',new T.MeshStandardMaterial({color:'#9aeaff',emissive:'#4ac8f0',emissiveIntensity:.9,transparent:true,opacity:.6}),.9,2.2,.08,-1.2,1.15,-2.05,T0,true);W.objs.fall=fall;
+    const pool=mk('cyl',new T.MeshStandardMaterial({color:'#7ae0f0',emissive:'#2a8ab0',emissiveIntensity:.6,transparent:true,opacity:.8}),.9,.08,.6,-1.2,.05,-1.4,T0,true);
+    const bas=new T.Group();bas.position.set(1.2,0,-1.0);T0.add(bas);mk('cyl',M('#c8d0e0',{roughness:.4}),.7,.45,.7,0,.22,0,bas);mk('cyl',new T.MeshStandardMaterial({color:'#7ae0f0',emissive:'#2a8ab0',emissiveIntensity:.7,transparent:true,opacity:.85}),.6,.05,.6,0,.46,0,bas,true);
+    mk('cyl',M('#c8d0e0'),.1,.9,.1,0,.8,0,bas);mk('sph',glowMat('#bff4ff',1.4),.15,.15,.15,0,1.28,0,bas,true);for(let s=0;s<8;s++)mk('cyl',M('#ffd34d',{metalness:.8,roughness:.3,emissive:'#7a5a10',emissiveIntensity:.5}),.08,.02,.08,(rr()-.5)*.8,.47,(rr()-.5)*.8,bas,true);
+    W.objs.fx=[x0-1.2,fz-2.5-2.0];
+    W.items.push({id:'cl_fountain',p:P(1.2,-1.0),r:1.6,icon:'⛲',text:'Make a wish at the coin fountain',tw:'Wish',fn:()=>clFountain(W)})}
+  // the gem on the ledge
+  const gm=gl[wi];if(gm){const spot={lookout:[-1.6,1.2],nest:[1.9,.9],chime:[1.6,1.6],treasure:[-1.5,1.0],grotto:[-1.9,1.2]}[d.k];const [gx,gz]=P(spot[0],spot[1]);const m=lakeCluster(gm,hash(gm.id));m.position.set(gx,H,gz);root.add(m);cull(m);W.gem={id:gm.id,x:gx,z:gz,m,taken:0};LIGHTS.push({x:gx,y:H+1.1,z:gz,c:gm.c,i:16,d:7})}
+  CL.walls.push(W)});
+ CL.built=true}
+// ---------- save ----------
+function climbApplySave(){if(!S)return;const c=clS();for(const W of CL.walls){if(W.gem){W.gem.taken=c.taken[W.gem.id]?1:0;W.gem.m.userData.gone=W.gem.taken;W.gem.m.visible=!W.gem.taken}
+  if(W.objs.pile)W.objs.pile.visible=!c.done.stash;if(W.objs.lid){W.objs.lid.rotation.x=c.done.chest?-1.9:0;W.objs.glow.visible=!!c.done.chest}}
+ if(R.camOv&&R.camOv.cl)R.camOv=null}
+function climbSafePos(a){const W=a&&a.w;if(!W)return null;let P=W.base.slice();if(!walkable(P[0],P[1]))P=findSafe(P[0],P[1]);return [+P[0].toFixed(2),+P[1].toFixed(2)]}
+// ---------- climbing ----------
+function climbStart(W){if(R.am)return;const p=R.p;R.am={k:'climb',w:W,y:0,acc:0,dir:0};p.x=W.x0;p.z=W.fz+.42;p.rot=Math.PI;MV.path=null;clSnd('grab');const c=clS();c.climbs=(c.climbs||0)+1;
+ if(!c.seen[W.k]){c.seen[W.k]=1;toast(typeof TCH!=='undefined'&&TCH.on?'🧗 Push the stick UP to climb, DOWN to climb down':'🧗 Hold W / ↑ to climb up · S / ↓ to climb down · E to hop off')}}
+function climbFloat(W,from){const p=R.p;R.am={k:'cfloat',w:W,f:[p.x,p.z,p.y||0],to:[W.base[0],W.base[1]+.25,0],t:0,dur:Math.max(.7,(p.y||0)/4)};clSnd('float');sparkle(p.x,(p.y||0)+.8,p.z,'#ffffff',12)}
+function climbTop(W){const p=R.p;R.am={k:'cledge',w:W};p.x=W.x0;p.z=W.fz-.85;p.y=CL.H;p.rot=Math.PI;clSnd('top');sparkle(p.x,CL.H+1,p.z,W.col,22);const c=clS();
+ if(!c.done['top_'+W.k]){c.done['top_'+W.k]=1;banner('🧗 You reached the '+W.n+'!',{lookout:'Peek through the telescope and grab the coin stash',nest:'Pet the cute crystal critters (E)',chime:'Walk through the rainbow chimes to play music',treasure:'Open the glowing treasure chest',grotto:'Make a wish at the coin fountain'}[W.k]+' · find the secret gem!');save()}}
+function clPrompt(it){const can=movableNow();MV.near=can?it:null;setPrompt(can?it:null);if(can&&it&&tap('KeyE','Enter','NumpadEnter','Space')){used('KeyE','Enter','NumpadEnter','Space');doInteract(it)}}
+function updClimbAM(dt,a){const p=R.p,pm=R.pm,U=pm.userData;const can=movableNow();const W=a.w;const place=y=>{pm.position.set(p.x,y,p.z);pm.rotation.y=p.rot||0};
+ const up=!!(held.ArrowUp||held.KeyW),down=!!(held.ArrowDown||held.KeyS);
+ if(a.k==='climb'){p.x=W.x0;p.z=W.fz+.42;p.rot=Math.PI;if(!can){place(a.y);MV.near=null;setPrompt(null);return}
+  let dir=0;if(up)dir=1;else if(down)dir=-1;const sp=1.9;const ny=Math.max(0,Math.min(CL.H,a.y+dir*sp*dt));if(dir){a.acc+=Math.abs(ny-a.y);if(a.acc>.45){a.acc=0;clSnd('grab',Math.round(ny*2));if(Math.random()<.5)burst(p.x,ny+1,p.z+.1,W.hold[0],3,1)}}a.y=ny;p.y=ny;
+  const ph=a.y*4.2;if(U.arms){U.arms[0].rotation.x=-2.7+Math.sin(ph)*.45;U.arms[1].rotation.x=-2.7-Math.sin(ph)*.45}if(U.legs){U.legs[0].rotation.x=-.5+Math.sin(ph)*.5;U.legs[1].rotation.x=-.5-Math.sin(ph)*.5}place(a.y);
+  if(a.y>=CL.H-1e-3&&dir>0){climbTop(W);return}
+  if(a.y<=0&&dir<0){R.am=null;p.y=0;p.x=W.base[0];p.z=W.base[1]+.1;p.rot=0;clSnd('land');pm.position.set(p.x,0,p.z);return}
+  clPrompt({id:'cl_hop',x:p.x,z:p.z,icon:'🪂',text:'Hop off and float down safely',tw:'Hop down',fn:()=>climbFloat(W)});return}
+ if(a.k==='cfloat'){a.t+=dt;const u=Math.min(1,a.t/a.dur);const e=1-(1-u)*(1-u);p.x=a.f[0]+(a.to[0]-a.f[0])*e;p.z=a.f[1]+(a.to[1]-a.f[1])*e;p.y=a.f[2]*(1-e);
+  if(U.arms){U.arms[0].rotation.x=-2.9;U.arms[1].rotation.x=-2.9}if(U.legs)for(const l of U.legs)l.rotation.x=-.2;place(p.y);if(Math.random()<.5)burst(p.x,p.y+.5,p.z,'#ffffff',1,.8);MV.near=null;setPrompt(null);
+  if(u>=1){R.am=null;p.y=0;p.rot=0;clSnd('land');pm.position.set(p.x,0,p.z)}return}
+ if(a.k==='cledge'){p.y=CL.H;if(!can){place(CL.H);MV.near=null;setPrompt(null);return}
+  let ax=((held.ArrowRight||held.KeyD)?1:0)-((held.ArrowLeft||held.KeyA)?1:0),az=(down?1:0)-(up?1:0);
+  if(ax||az){const l=Math.hypot(ax,az);ax/=l;az/=l;let nx=p.x+ax*3.8*dt,nz=p.z+az*3.8*dt;p.rot=Math.atan2(ax,az);
+   if(nz>W.fz-.3){if(Math.abs(nx-W.x0)<1.2&&az>0){R.am={k:'climb',w:W,y:CL.H,acc:0};p.x=W.x0;p.z=W.fz+.42;p.rot=Math.PI;clSnd('grab');return}nz=W.fz-.3}
+   nx=Math.max(W.x0-2.75,Math.min(W.x0+2.75,nx));nz=Math.max(W.fz-4.7,nz);
+   const T0=W.top.position;const blocked=(W.objs.solid||[]).some(s=>Math.hypot(nx-s[0],nz-s[1])<s[2]);if(!blocked){p.x=nx;p.z=nz;p.mv=true}}
+  place(CL.H);animWalker(pm,!!(ax||az),R.t);pm.position.y=CL.H;
+  // music chimes play as you walk through them
+  if(W.chimes)for(const c of W.chimes){const d=Math.hypot(p.x-c.x,p.z-c.z);if(d<.55&&!c.on){c.on=true;clChime(W,c)}else if(d>.8)c.on=false}
+  const g=W.gem&&!W.gem.taken&&Math.hypot(W.gem.x-p.x,W.gem.z-p.z)<1.5?W.gem:null;
+  let it=null,bd=1e9;for(const q of W.items){const d=Math.hypot(q.p[0]-p.x,q.p[1]-p.z);if(d<q.r&&d<bd&&!(q.once&&clS().done[q.once])){bd=d;it=q}}
+  if(g&&(!it||Math.hypot(g.x-p.x,g.z-p.z)<bd))clPrompt({id:'cg_'+g.id,x:g.x,z:g.z,icon:'💎',text:'Collect '+GEM[g.id].n,tw:'Collect',fn:()=>collectClimbGem(W,g),cgem:g});
+  else if(it)clPrompt({id:it.id,x:it.p[0],z:it.p[1],icon:it.icon,text:it.text,tw:it.tw,fn:it.fn});
+  else clPrompt({id:'cl_down',x:p.x,z:p.z,icon:'🪂',text:'Hop down (or walk to the front edge to climb down)',tw:'Hop down',fn:()=>climbFloat(W)});return}}
+// ---------- surprises ----------
+function clCoins(n,x,y,z){S.coins+=n;clSnd('coins');R.floats.push({x,y,z,t:0,txt:'+'+n+' 🪙'});burst(x,y,z,'#ffd34d',20,2.2)}
+function clScope(W){clSnd('scope');const p=R.p;const c=clS();R.camOv={cl:1,pos:[W.x0,CL.H+13,W.fz+13],tgt:[W.x0,0,W.fz-6],fov:62};setTimeout(()=>{if(R.camOv&&R.camOv.cl)R.camOv=null},2600);
+ for(let k=0;k<18;k++)setTimeout(()=>sparkle(W.x0+(Math.random()-.5)*24,1+Math.random()*3,W.fz+(Math.random()-.2)*18,pick(['#bff4ff','#ffffff','#ffd34d','#c8b8ff']),6),k*120);
+ if(!c.done.scope){c.done.scope=1;clCoins(20,p.x,CL.H+2,p.z);banner('🔭 What a view!','The whole cave twinkles below you · +20 🪙');save()}else toast('🔭 The crystals twinkle far below!')}
+function clStash(W){const c=clS();if(c.done.stash)return;c.done.stash=1;if(W.objs.pile)W.objs.pile.visible=false;const [x,z]=[W.x0+1.7,W.fz-3.9];clCoins(50,x,CL.H+1,z);banner('🪙 Secret coin stash!','+50 coins hidden up on the lookout');save()}
+function clPet(W){clSnd('chirp');const c=clS();for(const cr of W.critters){cr.hop=.6+Math.random()*.2;const wp=new T.Vector3();cr.g.getWorldPosition(wp);sparkle(wp.x,wp.y+.5,wp.z,'#ffd0f4',8);R.floats.push({x:wp.x,y:wp.y+.9,z:wp.z,t:0,txt:'💗'})}
+ c.pets=(c.pets||0)+1;if(!c.done.nest){c.done.nest=1;clCoins(25,R.p.x,CL.H+2,R.p.z);banner('🐾 Chirp chirp! The crystal critters love you!','Pet them again any time · +25 🪙');save()}else toast(pick(['🐾 Chirp!','🐾 Squeak squeak!','🐾 Hop hop!','🐾 They sparkle happily!']))}
+function clChime(W,c){clSnd('chime',c.k);c.glow=1;const wp=new T.Vector3();c.g.getWorldPosition(wp);sparkle(wp.x,wp.y+1,wp.z,c.m.color.getStyle(),6);const s=clS();s.chimes=s.chimes||{};s.chimes[c.k]=1;
+ if(!s.done.chime&&Object.keys(s.chimes).length>=7){s.done.chime=1;setTimeout(()=>{banner('🌈 You played the whole rainbow!','The Chime Garden sings for you · +30 🪙');clCoins(30,R.p.x,CL.H+2,R.p.z);save()},400)}}
+function clChest(W){const c=clS();if(c.done.chest)return;c.done.chest=1;clSnd('chest');W.objs.glow.visible=true;W.opening=.001;const [x,z]=[W.x0,W.fz-3.7];clCoins(80,x,CL.H+1.2,z);S.geodes=(S.geodes||0)+1;
+ setTimeout(()=>{R.floats.push({x,y:CL.H+1.8,z,t:0,txt:'🪨 +1 Mystery Geode!'});sfx('pop')},500);banner('🧰 Treasure!','+80 🪙 and a 🪨 Mystery Geode · crack it at a Geode workshop');save()}
+function clFountain(W){clSnd('splash');const c=clS();const [x,z]=[W.x0+1.2,W.fz-3.5];burst(x,CL.H+1.3,z,'#bff4ff',24,2);
+ if(!c.done.fountain){c.done.fountain=1;clCoins(60,x,CL.H+1.5,z);banner('⛲ Your wish came true!','The starry fountain gives you +60 🪙');save()}else{sparkle(x,CL.H+1.4,z,'#ffd34d',14);toast(pick(['⛲ You make a wish… ✨','⛲ Splish! The stars twinkle back.','⛲ Wishes sparkle in the water!']))}}
+function collectClimbGem(W,q){if(q.taken)return;const c=clS();q.taken=1;c.taken[q.id]=1;q.m.userData.gone=1;q.m.visible=false;const g=GEM[q.id];const isNew=addGem(g.id,1,true);sfx('gem');xsfx('chime');burst(q.x,CL.H+.9,q.z,g.c,34,2.8);sparkle(q.x,CL.H+1.1,q.z,'#ffffff',12);
+ R.floats.push({x:q.x,y:CL.H+1.6,z:q.z,t:0,txt:'💎 '+g.n+'!'});const n=CL.walls.filter(w=>w.gem&&w.gem.taken).length;banner((isNew?'✨ NEW! ':'💎 ')+g.n+'!',RAR[g.r].n+' cliff-top gem · '+n+'/'+CL.walls.length+' cliff gems'+(isNew?' · '+foundN()+'/'+NGEM:''));
+ if(n===CL.walls.length&&!c.done.all){c.done.all=1;S.coins+=100;setTimeout(()=>{banner('🧗 Master Climber!','All 5 cliff-top gems found · +100 🪙');sfx('fanfare')},1700)}try{checkAllGems()}catch(e){}save()}
+// ---------- per-frame ----------
+function updClimb(dt){if(!CL.built||!R.p)return;for(const W of CL.walls){
+  if(W.critters)for(const cr of W.critters){cr.ph+=dt;if(cr.hop>0){cr.hop-=dt;const u=1-Math.max(0,cr.hop)/.7;cr.g.position.y=.22+Math.sin(u*Math.PI)*.45}else cr.g.position.y=.22+Math.abs(Math.sin(cr.ph*2.2+cr.k))*.06;cr.g.rotation.z=Math.sin(cr.ph*3+cr.k)*.08}
+  if(W.chimes)for(const c of W.chimes){c.glow=Math.max(0,c.glow-dt*1.2);c.m.emissiveIntensity=.55+c.glow*2.2;c.g.rotation.z=Math.sin(R.t*2+c.k)*.03+c.glow*Math.sin(R.t*30)*.08}
+  if(W.objs.fall){W.objs.fall.material.emissiveIntensity=.8+Math.sin(R.t*6)*.2;if(Math.random()<dt*8&&Math.abs(R.p.x-W.x0)<14&&Math.abs(R.p.z-W.fz)<14)burst(W.objs.fx[0]+(Math.random()-.5)*.6,CL.H+.15,W.objs.fx[1]+.6,'#bff4ff',1,.9)}
+  if(W.opening){W.opening+=dt;W.objs.lid.rotation.x=-1.9*Math.min(1,W.opening/.8);if(W.opening>1)W.opening=0}
+  if(W.objs.scope)W.objs.scope.material.emissiveIntensity=.5+Math.sin(R.t*3)*.2}}
+// ---------- interactions (at the bottom of each wall) ----------
+function climbInteractables(out,p){if(!CL.built||R.am)return;for(const W of CL.walls){if(Math.abs(W.base[0]-p.x)>10||Math.abs(W.base[1]-p.z)>10)continue;
+ out.push({id:'climb_'+W.k,x:W.base[0],z:W.base[1],r:1.7,icon:'🧗',text:'Climb up to the '+W.n,tw:'Climb',fn:()=>climbStart(W),pr:1.4})}}
+// ---------- map ----------
+function climbSeen(W){return !!SEEN[Math.round(W.t[1])*MW+Math.round(W.t[0])]}
+function climbDrawMap(cv){if(!CL.built)return;const c=cv.getContext('2d'),s=8;c.textAlign='center';c.font='15px sans-serif';const cs=S&&S.climb?S.climb:{taken:{}};
+ for(const W of CL.walls){if(!climbSeen(W))continue;const x=W.t[0]*s+4,y=W.t[1]*s-6;c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.arc(x,y-5,10,0,6.3);c.fill();c.fillStyle='#ffe9a0';c.fillText('🧗',x,y);if(W.gem&&cs.taken&&cs.taken[W.gem.id]){c.font='10px sans-serif';c.fillText('✔',x+10,y-10);c.font='15px sans-serif'}}}
+function climbLegend(){if(!CL.built)return '';const n=CL.walls.filter(climbSeen).length;const cs=S&&S.climb?S.climb:{taken:{}};const g=CL.walls.filter(W=>W.gem&&cs.taken&&cs.taken[W.gem.id]).length;
+ return `<div>🧗 <b>Climbing walls</b><br><small>${n}/${CL.walls.length} found · 💎 ${g}/${CL.walls.length} cliff-top gems</small></div>`}
+// ---------- test hooks ----------
+Object.assign(window.CC,{climb:{info:()=>({built:CL.built,H:CL.H,mode:R.am&&R.am.k?R.am.k:null,y:R.p?R.p.y:0,walls:CL.walls.map(W=>({k:W.k,n:W.n,t:W.t,base:W.base,x0:W.x0,fz:W.fz,seen:climbSeen(W),gem:W.gem?{id:W.gem.id,x:W.gem.x,z:W.gem.z,taken:W.gem.taken,vis:!W.gem.m.userData.gone}:null,
+  items:W.items.map(q=>({id:q.id,x:q.p[0],z:q.p[1]})),chimes:W.chimes?W.chimes.map(c=>[c.x,c.z]):null})),save:S&&S.climb?JSON.parse(JSON.stringify(S.climb)):null,camOv:!!(R.camOv&&R.camOv.cl)})}});
+// ===== Crystal Clear Caves — 👕 Miner Outfit Stand: buy & wear vest colors, hard hats, backpacks and pickaxe sparkle trails =====
+// Where: on the sunny grass just east of the Trading Center (north of the gravel path to the Quarry). Built after everything else, so nothing old moves.
+// Saves: S.outfit = {own:{id:1}, eq:{vest,hat,pack,trail}}. Online: netMsg sends o:[vest,hat,pack,trail] as small whole numbers (validated on arrival; old clients just see the classic look).
+const OUTFIT={
+ vest:[{id:'v0',n:'Miner Blue',ic:'🔵',cost:0,col:'#2a4a7a'},{id:'v1',n:'Sunny Orange',ic:'🟠',cost:30,col:'#ff8a2a'},{id:'v2',n:'Bubblegum Pink',ic:'🩷',cost:40,col:'#ff6ab0'},
+  {id:'v3',n:'Mint Green',ic:'🟢',cost:60,col:'#3ad89a'},{id:'v4',n:'Royal Purple',ic:'🟣',cost:90,col:'#7a3ad8'},{id:'v5',n:'Ruby Red',ic:'🔴',cost:120,col:'#d81a3a'},
+  {id:'v6',n:'Rainbow Stripes',ic:'🌈',cost:300,tex:'rainbow',col:'#ffffff'},{id:'v7',n:'Galaxy Sparkle',ic:'🌌',cost:450,tex:'galaxy',col:'#ffffff'}],
+ hat:[{id:'h0',n:'Classic Yellow',ic:'⛑️',cost:0},{id:'h1',n:'Explorer Hat',ic:'🤠',cost:60},{id:'h2',n:'Mushroom Cap',ic:'🍄',cost:120},{id:'h3',n:'Glowing Visor',ic:'🥽',cost:220},
+  {id:'h4',n:'Crystal Crown',ic:'👑',cost:400},{id:'h5',n:'Starfall Helm',ic:'🌟',cost:650}],
+ pack:[{id:'b0',n:'Classic Pack',ic:'🎒',cost:0},{id:'b1',n:'No Backpack',ic:'🚫',cost:0},{id:'b2',n:'Canvas Pack',ic:'🟩',cost:50},{id:'b3',n:'Lantern Pack',ic:'🏮',cost:140},
+  {id:'b4',n:'Explorer Pack',ic:'🧭',cost:200},{id:'b5',n:'Crystal Pack',ic:'💎',cost:380},{id:'b6',n:'Geode Pack',ic:'🔮',cost:550}],
+ trail:[{id:'t0',n:'No Sparkles',ic:'⛏️',cost:0},{id:'t1',n:'Gold Dust',ic:'✨',cost:80,cols:['#ffd34d','#ffe9a0','#ffb000']},{id:'t2',n:'Emerald Glow',ic:'💚',cost:150,cols:['#3aff9a','#1fb25a','#b8ffd8']},
+  {id:'t3',n:'Lava Embers',ic:'🔥',cost:250,cols:['#ff6a1a','#ffb03a','#ff3a1a'],up:1},{id:'t4',n:'Starlight',ic:'⭐',cost:400,cols:['#ffffff','#c8e8ff','#fff6c8']},
+  {id:'t5',n:'Rainbow Sparkles',ic:'🌈',cost:600,cols:['#ff4a6a','#ffa03a','#ffe04a','#5aff8a','#4ad8ff','#8a6aff','#ff6ad8']}]};
+const OF_CATS=[['vest','🦺 Vests'],['hat','⛑️ Hard Hats'],['pack','🎒 Backpacks'],['trail','✨ Sparkle Trails']];
+const OF_DEF={vest:'v0',hat:'h0',pack:'b0',trail:'t0'};
+const OF={built:false,x:0,z:0,fx:0,fz:0,cat:'vest',dummy:null,texC:{},vm:{},gm:{},trailT:0,v:null,n:0};
+const ofItem=id=>{for(const c in OUTFIT){const it=OUTFIT[c].find(q=>q.id===id);if(it)return [c,it]}return null};
+function ofS(){if(!S.outfit||typeof S.outfit!=='object')S.outfit={};const o=S.outfit;if(!o.own||typeof o.own!=='object')o.own={};if(!o.eq||typeof o.eq!=='object')o.eq={};
+ for(const c in OF_DEF){const v=o.eq[c],f=ofItem(v);if(!f||f[0]!==c||!(f[1].cost===0||o.own[v]))o.eq[c]=OF_DEF[c]}return o}
+const ofOwned=it=>it.cost===0||!!ofS().own[it.id];
+const ofGM=(c,k)=>OF.gm[c+'|'+k]||(OF.gm[c+'|'+k]=glowMat(c,k));
+// ---------- textures + materials ----------
+function ofTex(kind){if(OF.texC[kind])return OF.texC[kind];const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d');
+ if(kind==='rainbow'){['#ff4a6a','#ffa03a','#ffe04a','#5ad87a','#4ab8ff','#8a6aff'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(0,i*128/6,128,128/6+1)})}
+ else{const g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,'#3a1a7a');g.addColorStop(1,'#0e0a3a');c.fillStyle=g;c.fillRect(0,0,128,128);const r=rng(77);
+  for(let k=0;k<80;k++){c.fillStyle=['#ffffff','#c8e8ff','#ffd8ff','#fff6a0'][k%4];const s=r()*2.4+.7;c.fillRect(r()*128,r()*128,s,s)}}
+ const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;OF.texC[kind]=t;return t}
+function ofVestMat(it){if(OF.vm[it.id])return OF.vm[it.id];let m;
+ if(it.tex==='galaxy'){const t=ofTex('galaxy');m=new T.MeshStandardMaterial({map:t,emissiveMap:t,emissive:'#ffffff',emissiveIntensity:.5,roughness:.4})}
+ else if(it.tex)m=new T.MeshStandardMaterial({map:ofTex(it.tex),roughness:.55});else m=new T.MeshStandardMaterial({color:it.col,roughness:.62});return OF.vm[it.id]=m}
+// ---------- the parts of a miner model that an outfit changes ----------
+function ofParts(g){const U=g.userData;if(U.of)return U.of;const at=(m,x,y,z)=>Math.abs(m.position.x-x)<.01&&Math.abs(m.position.y-y)<.01&&Math.abs(m.position.z-z)<.01;
+ const b=U.body,h=U.head,P={torso:null,hat:[],lamp:[],pack:null,eq:{}};
+ for(const m of b.children){if(!m.isMesh)continue;if(m.geometry===G.cap&&at(m,0,.82,0))P.torso=m;else if(m.geometry===G.box&&at(m,0,.95,-.24))P.pack=m}
+ for(const m of h.children){if(!m.isMesh)continue;if((m.geometry===G.dome||m.geometry===G.cyl)&&(at(m,0,.08,0)||at(m,0,.08,.03)))P.hat.push(m);else if(at(m,0,.25,.3)||at(m,0,.25,.35))P.lamp.push(m)}
+ if(U.halo)P.lamp.push(U.halo);P.base=P.torso?P.torso.material:null;P.hatG=new T.Group();h.add(P.hatG);P.packG=new T.Group();b.add(P.packG);U.of=P;return P}
+function ofClear(g){while(g.children.length)g.remove(g.children[0]);g.userData={}}
+function ofGlow(col,s,parent,x,y,z){const sp=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:col,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.75}));sp.scale.set(s,s,s);sp.position.set(x,y,z);parent.add(sp);return sp}
+// hats are built in head space (the classic dome sits at y .08, radius .35)
+function ofHat(id,g){const U=g.userData;
+ if(id==='h0'){mk('dome',M('#ffc81a',{roughness:.35,metalness:.1}),.35,.3,.35,0,.08,0,g);mk('cyl','#f0b010',.42,.03,.42,0,.08,.03,g)}
+ else if(id==='h1'){const tan=M('#d8b070',{roughness:.8});mk('cyl',tan,.5,.03,.5,0,.12,0,g);mk('cyl',tan,.27,.22,.27,0,.24,-.01,g);mk('cyl','#6a3a1a',.275,.05,.275,0,.17,-.01,g,true);
+  const f=mk('cone4','#e8402a',.04,.26,.02,.24,.3,-.06,g,true);f.rotation.z=-.5}
+ else if(id==='h2'){mk('dome',M('#e8302a',{roughness:.5}),.47,.34,.47,0,.1,0,g);mk('cyl','#f8e8c8',.43,.04,.43,0,.1,0,g,true);
+  for(const [a,e,s] of [[0,.5,.07],[1.3,.8,.06],[2.4,.45,.08],[3.6,.7,.06],[4.7,.4,.07],[5.6,.85,.05],[0,1.35,.06]]){mk('sph','#ffffff',s,s*.55,s,Math.cos(e)*Math.cos(a)*.46,.1+Math.sin(e)*.34,Math.cos(e)*Math.sin(a)*.46,g,true)}}
+ else if(id==='h3'){mk('dome',M('#f4f8ff',{roughness:.25,metalness:.3}),.35,.3,.35,0,.08,0,g);mk('cyl','#dfe8f4',.42,.03,.42,0,.08,.03,g);
+  const v=mk('opencyl',ofGM('#4af0ff',1.6),.345,.08,.345,0,.1,0,g,true);v.material.side=T.DoubleSide;U.glowy=v;ofGlow('#4af0ff',.5,g,0,.1,.34)}
+ else if(id==='h4'){const gold=M('#ffd34d',{metalness:.8,roughness:.25,emissive:'#7a5a10',emissiveIntensity:.35});const ring=mk('opencyl',gold,.3,.12,.3,0,.2,0,g,true);ring.material.side=T.DoubleSide;
+  const cols=['#ff6ad8','#6af0ff','#b48cff','#ffe06a','#7cff9a'];for(let k=0;k<5;k++){const a=Math.PI/2+(k-2)*.62;const hh=k===2?.32:.22;const c=mk(shard(),gemMat(cols[k],.9),.05,hh,.05,Math.cos(a)*.27,.26+hh/2,Math.sin(a)*.27,g,true)}
+  ofGlow('#ffb8f0',.7,g,0,.42,.22)}
+ else if(id==='h5'){mk('dome',M('#2a1a5a',{metalness:.5,roughness:.2}),.36,.32,.36,0,.08,0,g);mk('cyl',ofGM('#c890ff',.9),.43,.03,.43,0,.08,.03,g,true);
+  const st=mk(oct(),ofGM('#fff6a0',1.6),.09,.12,.09,0,.46,0,g,true);ofGlow('#fff2a0',.55,g,0,.46,0);const orb=new T.Group();orb.position.y=.3;g.add(orb);
+  for(let k=0;k<3;k++){const a=k/3*Math.PI*2;mk('sph',ofGM(['#c890ff','#8af0ff','#ffffff'][k],1.8),.035,.035,.035,Math.cos(a)*.42,0,Math.sin(a)*.42,orb,true)}U.spin=orb;U.star=st}}
+// packs are built in body space (the classic box sits at 0,.95,-.24)
+function ofPack(id,g){const U=g.userData;
+ if(id==='b0')mk('box','#6a4a2a',.34,.38,.18,0,.95,-.24,g);
+ else if(id==='b2'){mk('box','#5a7a3a',.36,.42,.2,0,.95,-.25,g);mk('box','#4a6a2a',.37,.12,.21,0,1.13,-.25,g,true);mk('box','#6a8a4a',.24,.14,.06,0,.86,-.37,g,true);mk('box','#d8c8a0',.04,.08,.03,0,1.07,-.36,g,true)}
+ else if(id==='b3'){mk('box','#8a5a3a',.34,.38,.18,0,.95,-.24,g);const L=new T.Group();L.position.set(.2,1.05,-.32);g.add(L);mk('cyl','#3a3a3a',.012,.14,.012,0,-.07,0,L,true);
+  mk('cyl',W3.metal||'#8a8e96',.07,.02,.07,0,-.15,0,L,true);mk('sph',ofGM('#ffcf6a',2.2),.06,.08,.06,0,-.22,0,L,true);mk('cyl',W3.metal||'#8a8e96',.07,.02,.07,0,-.3,0,L,true);ofGlow('#ffcf6a',.7,L,0,-.22,0);U.swing=L}
+ else if(id==='b4'){mk('box','#a8702a',.38,.5,.22,0,1.0,-.27,g);mk('box','#8a5a1a',.39,.1,.23,0,1.2,-.27,g,true);const r=mk('cyl','#c83a3a',.09,.42,.09,0,1.32,-.27,g,true);r.rotation.z=Math.PI/2;
+  mk('cyl','#4ab8ff',.05,.16,.05,.23,.86,-.27,g,true);const cp=mk('cyl',M('#ffd34d',{metalness:.8,roughness:.3}),.07,.02,.07,0,.92,-.39,g,true);cp.rotation.x=Math.PI/2}
+ else if(id==='b5'){mk('box',gemMat('#8af0ff',.55),.34,.38,.18,0,.95,-.24,g,true);const cols=['#ff6ad8','#6af0ff','#b48cff'];for(let k=0;k<3;k++){const c=mk(shard(),gemMat(cols[k],.9),.05,.22+k*.04,.05,(k-1)*.11,1.24,-.24,g,true);c.rotation.z=(k-1)*.3}
+  ofGlow('#9af4ff',.8,g,0,1.05,-.3)}
+ else if(id==='b6'){mk('sph',M('#6a5a6a',{roughness:.8}),.22,.25,.15,0,.95,-.27,g);mk('sph',M('#d8c8e8',{roughness:.6}),.17,.2,.03,0,.95,-.39,g,true);
+  for(let k=0;k<7;k++){const a=k/7*Math.PI*2;const c=mk(shard(),gemMat(k%2?'#b04aff':'#ff6ad8',1),.03,.1,.03,Math.cos(a)*.09,.95+Math.sin(a)*.11,-.41,g,true);c.rotation.x=-Math.PI/2}
+  ofGlow('#c86aff',.7,g,0,.95,-.44)}}
+// put an outfit on any miner model (your miner, online explorers, the stand's display dummy)
+function applyOutfit(g,eq){if(!g||!g.userData||!g.userData.body)return;const P=ofParts(g);eq=eq||OF_DEF;
+ if(P.eq.vest!==eq.vest){P.eq.vest=eq.vest;const it=OUTFIT.vest.find(q=>q.id===eq.vest)||OUTFIT.vest[0];if(P.torso)P.torso.material=it.id==='v0'?P.base:ofVestMat(it)}
+ if(P.eq.hat!==eq.hat){P.eq.hat=eq.hat;ofClear(P.hatG);const id=eq.hat;P.hat.forEach(m=>m.visible=id==='h0');const lampOn=id!=='h2'&&id!=='h4';P.lamp.forEach(m=>m.visible=lampOn);if(id!=='h0')ofHat(id,P.hatG)}
+ if(P.eq.pack!==eq.pack){P.eq.pack=eq.pack;ofClear(P.packG);const id=eq.pack;if(P.pack)P.pack.visible=id==='b0';if(id!=='b0'&&id!=='b1')ofPack(id,P.packG)}
+ P.eq.trail=eq.trail}
+function outfitApply(){if(R.pm)applyOutfit(R.pm,ofS().eq)}
+function outfitApplySave(){if(!S)return;ofS();outfitApply()}
+// ---------- the stand ----------
+function ofSpot(){const C=[[10.5,40.5],[10.5,39],[12,41],[9.5,41.5],[13,39.5]];const clear=(x,z)=>{for(let dz=-1.6;dz<=3.4;dz+=.8)for(let dx=-2.6;dx<=3.6;dx+=.8)if(!walkable(x+dx,z+dz,.1))return false;return !STATIONS.some(s=>Math.hypot(s.x-x,s.z_-z)<5)};
+ for(const [x,z] of C)if(clear(x,z))return [x,z];return C[0]}
+function outfitBuild(){if(OF.built)return;const [x,z]=ofSpot();OF.x=x;OF.z=z;OF.fx=x;OF.fz=z+1.9;const g=new T.Group();g.position.set(x,0,z);W3.world.add(g);OF.root=g;
+ const wood=W3.woodMat,pink=M('#ff6ab0',{roughness:.55}),cream=M('#fff4f8',{roughness:.6});
+ mk('box','#b88a5a',4.6,.14,2.1,.5,.07,0,g);mk('box',wood,3.0,2.5,.14,0,1.25,-.85,g);mk('box',wood,2.8,.88,.55,0,.44,.55,g);mk('box',pink,3.0,.08,.68,0,.92,.55,g);
+ for(const [px,pz] of [[-1.45,.82],[1.45,.82],[-1.45,-.85],[1.45,-.85]])mk('cyl',wood,.09,2.9,.09,px,1.45,pz,g);
+ // striped awning + scalloped edge
+ for(let k=0;k<8;k++){const a=mk('box',k%2?cream:pink,3.4/8+.01,.08,2.05,-1.7+(k+.5)*3.4/8,2.95,0,g);a.rotation.x=.22}
+ for(let k=0;k<9;k++)mk('sph',k%2?cream:pink,.2,.14,.06,-1.6+k*.4,2.62,1.03,g,true);
+ signMesh('👕 OUTFIT STAND','#5a1a4a','#ffe9f6',2.9,.62,g,0,3.6,.35,0);
+ // folded vests on the counter + hats on the back wall + a little mirror
+ const vc=['#ff8a2a','#ff6ab0','#3ad89a','#7a3ad8','#d81a3a','#2a4a7a'];vc.forEach((c,k)=>mk('box',c,.42,.07,.3,-1.05+((k/3)|0)*.55,.99+(k%3)*.075,.55,g,true));
+ mk('cyl',W3.metal||'#8a8e96',.03,.6,.03,.9,1.25,.55,g,true);const hook=mk('box','#8a5a3a',.5,.04,.04,.9,1.55,.55,g,true);
+ [['h1',-.95],['h2',0],['h3',.95]].forEach(([id,hx])=>{const hg=new T.Group();hg.position.set(hx,1.55,-.72);hg.scale.setScalar(.9);g.add(hg);mk('cyl','#5a3a1a',.04,.04,.18,0,0,.05,hg,true).rotation.x=Math.PI/2;const in_=new T.Group();in_.position.set(0,-.05,.05);hg.add(in_);ofHat(id,in_)});
+ const mir=new T.Group();mir.position.set(-2.05,0,.2);mir.rotation.y=.5;g.add(mir);mk('box',wood,.7,1.5,.08,0,.95,0,mir);mk('box',M('#c8e8ff',{metalness:.95,roughness:.05}),.58,1.36,.02,0,.95,.05,mir,true);mk('box',wood,.5,.1,.4,0,.05,0,mir);
+ // display dummy wearing a fancy outfit
+ try{const d=miner3D({suit:'#2a4a7a'});d.position.set(2.35,.14,.25);d.rotation.y=-.4;g.add(d);setPickaxe(d,5);applyOutfit(d,{vest:'v6',hat:'h4',pack:'b5',trail:'t0'});OF.dummy=d;
+  mk('cyl','#d8c8b0',.35,.08,.35,2.35,.18,.25,g)}catch(e){ERR.push('outfit dummy '+e.message)}
+ LIGHTS.push({x,y:2.4,z:z+.8,c:'#ffb0d8',i:22,d:11});(XW.cull=XW.cull||[]).push(g);
+ SOLIDS.push({x,z:z-.15,r:1.55},{x:x+1.2,z:z-.15,r:.7},{x:x-1.2,z:z-.15,r:.7},{x:x+2.35,z:z+.25,r:.5},{x:x-2.05,z:z+.2,r:.4});
+ const st=document.createElement('style');st.textContent='#outfit .ofgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px;max-height:50vh;overflow:auto;padding:6px}'+
+  '#outfit .ofcard{background:#fff;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 0 0 3px #ffd8ec;font-size:13px}#outfit .ofcard.on{box-shadow:0 0 0 4px #2fc47a;background:#f0fff6}'+
+  '#outfit .ofic{font-size:30px;width:50px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:#fff4fa}#outfit .ofcard small{color:#4a5a6a}#outfit .btn[disabled]{opacity:.75;cursor:default}'+
+  '#outfit .tabs .btn{margin:2px}@media (min-width:980px){#outfit{left:auto;right:18px;transform:translate(0,-50%)}}';document.head.appendChild(st);
+ const p=document.createElement('div');p.id='outfit';p.className='panel hide';p.style.width='min(560px,96vw)';const ref=$('trreq');ref.parentNode.insertBefore(p,ref);if(!PANELS.includes('outfit'))PANELS.push('outfit');
+ OF.built=true}
+// ---------- buying + wearing ----------
+function outfitBuy(id){const f=ofItem(id);if(!f)return false;const [c,it]=f;const o=ofS();if(ofOwned(it))return outfitEquip(id);
+ if(S.coins<it.cost){sfx('no');toast('🪙 '+it.n+' costs '+it.cost+' coins. You need '+(it.cost-S.coins)+' more. Mine some veins!');return false}
+ S.coins-=it.cost;o.own[id]=1;o.eq[c]=id;outfitApply();sfx('buy');sfx('sparkle');if(R.p)sparkle(R.p.x,1.4,R.p.z,'#ff9ad8',24);banner(it.ic+' '+it.n+'!','Bought for '+it.cost+' 🪙 and you are wearing it now');save();return true}
+function outfitEquip(id){const f=ofItem(id);if(!f)return false;const [c,it]=f;if(!ofOwned(it)){sfx('no');return false}ofS().eq[c]=id;outfitApply();sfx('equip');if(R.p)sparkle(R.p.x,1.4,R.p.z,'#ffffff',12);toast('👕 Wearing '+it.n);save();return true}
+function outfitUnequip(c){if(!OF_DEF[c])return false;ofS().eq[c]=OF_DEF[c];outfitApply();sfx('click');toast('↩️ Back to the '+OUTFIT[c][0].n);save();return true}
+function ofIcon(c,it){if(c==='vest'){const bg=it.tex==='rainbow'?'linear-gradient(#ff4a6a,#ffa03a,#ffe04a,#5ad87a,#4ab8ff,#8a6aff)':it.tex==='galaxy'?'radial-gradient(circle at 30% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#ffd8ff 0 2px,transparent 3px),linear-gradient(#3a1a7a,#0e0a3a)':it.col;
+  return '<span class="ofic" style="background:'+bg+';box-shadow:inset 0 0 0 3px rgba(255,255,255,.6)">🦺</span>'}
+ if(c==='trail'&&it.cols)return '<span class="ofic" style="background:linear-gradient(135deg,'+it.cols.join(',')+')">'+it.ic+'</span>';return '<span class="ofic">'+it.ic+'</span>'}
+UI.openOutfit=()=>{if(!OF.built)return;showOnly('outfit');OF.ui=1;ofRender()};
+function ofRender(){const o=ofS(),c=OF.cat,list=OUTFIT[c];
+ $('outfit').innerHTML='<h2>👕 Miner Outfit Stand</h2><div class="tdesc">Buy fun looks with your Gold Coins, then press <b>Wear</b>. Your outfit is saved, and online explorers see it too! <span class="pill money">🪙 '+S.coins+'</span></div>'+
+  '<div class="row tabs">'+OF_CATS.map(([k,n])=>'<button class="btn sm '+(k===c?'pink':'grey')+'" data-ofc="'+k+'">'+n+'</button>').join('')+'</div><div class="ofgrid">'+
+  list.map(it=>{const own=ofOwned(it),on=o.eq[c]===it.id,can=S.coins>=it.cost;const btn=on?'<button class="btn sm green" data-ofu="'+it.id+'"'+(it.id===OF_DEF[c]?' disabled':'')+'>✔ Wearing</button>':own?'<button class="btn sm blue" data-ofe="'+it.id+'">👕 Wear</button>':'<button class="btn sm '+(can?'orange':'grey')+'" data-ofb="'+it.id+'">'+(can?'🛒 Buy':'🔒 Need '+it.cost)+'</button>';
+   return '<div class="ofcard'+(on?' on':'')+'" data-of="'+it.id+'">'+ofIcon(c,it)+'<b>'+esc(it.n)+'</b><small>'+(it.cost?(own?'✅ Yours':'🪙 '+it.cost):'Free')+'</small>'+btn+'</div>'}).join('')+'</div>'+
+  '<div class="row"><button class="btn sm grey" id="ofReset">↩️ Classic look</button> <button class="btn grey" id="ofX">✔ Close (Esc)</button></div>';
+ wire('outfit','[data-ofc]',e=>{OF.cat=e.dataset.ofc;sfx('click');ofRender()});wire('outfit','[data-ofb]',e=>{outfitBuy(e.dataset.ofb);ofRender()});wire('outfit','[data-ofe]',e=>{outfitEquip(e.dataset.ofe);ofRender()});
+ wire('outfit','[data-ofu]',()=>{outfitUnequip(OF.cat);ofRender()});$('ofReset').onclick=()=>{const q=ofS();for(const k in OF_DEF)q.eq[k]=OF_DEF[k];outfitApply();save();sfx('equip');toast('↩️ Back to the classic miner look');ofRender()};
+ $('ofX').onclick=()=>{sfx('click');UI.close()}}
+function outfitInteractables(out,p){if(!OF.built||R.am)return;if(Math.abs(p.x-OF.fx)>16||Math.abs(p.z-OF.fz)>16)return;out.push({id:'outfit',x:OF.fx,z:OF.fz,r:2.4,icon:'👕',text:'Outfit Stand · vests, hard hats, backpacks & sparkles',tw:'Outfits',fn:()=>{sfx('click');UI.openOutfit()},pr:1.6})}
+function outfitDrawMap(cv){if(!OF.built)return;const i=OF.x/TS+OX,j=OF.z/TS+OZ;if(!SEEN[Math.round(j)*MW+Math.round(i)])return;const c=cv.getContext('2d'),s=8;c.font='15px sans-serif';c.textAlign='center';c.fillText('👕',i*s,j*s+5)}
+// ---------- online ----------
+function outfitNetCode(){const o=ofS();return OF_CATS.map(([c])=>Math.max(0,OUTFIT[c].findIndex(q=>q.id===o.eq[c])))}
+function outfitNetRecv(A,o){if(!A||!A.m)return;const eq={};OF_CATS.forEach(([c],k)=>{const v=Array.isArray(o)?o[k]:0;const n=Number.isInteger(v)&&v>=0?v:0;eq[c]=(OUTFIT[c][n]||OUTFIT[c][0]).id});
+ const key=OF_CATS.map(([c])=>eq[c]).join();if(A.ofKey===key)return;A.ofKey=key;A.ofEq=eq;applyOutfit(A.m,eq)}
+// ---------- per frame: sparkle trails, little animations ----------
+function ofTrail(g,it){const U=g.userData;if(!U.pick||!W3.parts)return;const v=OF.v||(OF.v=new T.Vector3());U.pick.updateWorldMatrix(true,false);v.set(0,-.62,0);U.pick.localToWorld(v);
+ const c=new T.Color(it.cols[(OF.n++)%it.cols.length]);W3.parts.p.push({x:v.x+rand(-.08,.08),y:v.y+rand(-.05,.05),z:v.z+rand(-.08,.08),vx:rand(-.35,.35),vy:it.up?rand(.5,1.3):rand(-.2,.45),vz:rand(-.35,.35),s:rand(.04,.08),t:.85,c,g:it.up?-.06:.08,of:1})}
+function ofAnim(g,dt){const P=g&&g.userData.of;if(!P)return;const H=P.hatG.userData,K=P.packG.userData;if(H.spin)H.spin.rotation.y+=dt*1.6;if(H.star)H.star.rotation.y+=dt*2.2;if(H.glowy)H.glowy.material.emissiveIntensity=1.3+Math.sin(R.t*4)*.4;
+ if(K.swing)K.swing.rotation.z=Math.sin(R.t*5)*.25}
+function updOutfit(dt){if(!OF.built)return;if(OF.dummy){OF.dummy.rotation.y=-.4+Math.sin(R.t*.6)*.5;ofAnim(OF.dummy,dt)}if(OF.ui&&UI.open!=='outfit')OF.ui=0;
+ const pm=R.pm;ofAnim(pm,dt);OF.trailT-=dt;const emit=OF.trailT<=0;if(emit)OF.trailT=.022;
+ const tr=OUTFIT.trail.find(q=>q.id===ofS().eq.trail);if(emit&&tr&&tr.cols&&R.swing&&R.scene==='play'&&pm.visible){const f=R.swing.t/R.swing.dur;if(f>.2&&f<.85){ofTrail(pm,tr);ofTrail(pm,tr)}}
+ if(typeof NET!=='undefined'&&NET.av)for(const id in NET.av){const A=NET.av[id];if(!A.m.visible)continue;ofAnim(A.m,dt);const t2=A.ofEq&&OUTFIT.trail.find(q=>q.id===A.ofEq.trail);if(emit&&t2&&t2.cols&&A.sw)ofTrail(A.m,t2)}}
+// ---------- test hooks ----------
+Object.assign(window.CC,{outfit:{info:()=>{const P=R.pm.userData.of||{};const vis=o=>{let v=o&&o.visible;for(let q=o&&o.parent;v&&q;q=q.parent)if(!q.visible&&q!==R.pm)v=false;return !!v};
+  return {built:OF.built,x:OF.x,z:OF.z,fx:OF.fx,fz:OF.fz,eq:Object.assign({},ofS().eq),own:Object.assign({},ofS().own),coins:S.coins,open:UI.open==='outfit',
+   torso:P.torso?{col:'#'+P.torso.material.color.getHexString(),tex:!!P.torso.material.map,base:P.torso.material===P.base}:null,classicHat:P.hat?P.hat.every(m=>m.visible):null,hatParts:P.hatG?P.hatG.children.length:0,
+   classicPack:P.pack?P.pack.visible:null,packParts:P.packG?P.packG.children.length:0,lamp:P.lamp?P.lamp.every(m=>m.visible):null,trailParts:W3.parts.p.filter(q=>q.of).length,dummy:!!OF.dummy,
+   dummyEq:OF.dummy&&OF.dummy.userData.of?Object.assign({},OF.dummy.userData.of.eq):null,cards:$('outfit')?$('outfit').querySelectorAll('[data-of]').length:0}},
+ catalog:()=>JSON.parse(JSON.stringify(OUTFIT)),open:()=>UI.openOutfit(),buy:id=>outfitBuy(id),equip:id=>outfitEquip(id),unequip:c=>outfitUnequip(c),netCode:()=>outfitNetCode(),
+ netRecvTest:o=>{const m=miner3D({suit:'#3a5a8a'});const A={m};outfitNetRecv(A,o);const P=m.userData.of;return {eq:A.ofEq,hatParts:P.hatG.children.length,packParts:P.packG.children.length,classicHat:P.hat.every(q=>q.visible),base:P.torso.material===P.base}}}});
+// ===== Crystal Clear Caves — 🎵 a tune for every zone (live WebAudio, crossfades as you walk / ride / warp) + footsteps, rowing splashes and the slide wind =====
+// Uses the music engine in a_core.js (playTune / playStep). Each zone gets its own tempo, key, groove, lead sound and a little "sprinkle" layer (S_.fx).
+// Everything goes through MUSG / SFXG, so the 🔊 Sound button (MUTED) and beat-mute keep working. Echo Cave (and a touch in deep caves) gets a soft echo.
+DRUMS.push({k:'1000000000000000',s:'0000000000000000',h:'0000100000001000',c:'0000000000000000',o:'0000000000000000'}, // 5 soft: one kick + light ticks
+ {k:'1000000010000000',s:'0000000000001000',h:'0010001000100010',c:'0000000000000000',o:'0000000000000000'}, // 6 gentle walk
+ {k:'0000000000000000',s:'0000000000000000',h:'0000000000000000',c:'0000000000000000',o:'0000000000000000'}); // 7 no drums
+BASSP.push('1000000000000000','1000000010000000','1001001010010010');// 5 whole notes · 6 half notes · 7 lava pulse
+// sprinkles: (st,b,bar,t,sps,deg,sc,root,dst)
+const ZFX={
+ birds:(st,b,bar,t,sps,deg,sc,root,d)=>{if(b===8&&Math.random()<.22){osc(d,'sine',2300+Math.random()*500,t,.1,.014,{to:3300,vib:true});osc(d,'sine',2900,t+.13,.08,.01,{to:2500})}},
+ bells:(st,b,bar,t,sps,deg,sc,root,d)=>{if(b%4===2&&Math.random()<.45)osc(d,'sine',midi(degNote(root+24,sc,deg+[0,2,4][(Math.random()*3)|0])),t,.7,.022,{sus:.12})},
+ twinkle:(st,b,bar,t,sps,deg,sc,root,d)=>{if(Math.random()<.16)osc(d,'sine',midi(degNote(root+24,sc,1+((Math.random()*8)|0))),t,.4,.016,{sus:.1})},
+ drips:(st,b,bar,t,sps,deg,sc,root,d)=>{if((b===10||b===3)&&Math.random()<.35){const f=1500+Math.random()*900;osc(d,'sine',f,t,.08,.02,{to:f*.6})}},
+ bubbles:(st,b,bar,t,sps,deg,sc,root,d)=>{if(b%8===4&&Math.random()<.5){const f=midi(degNote(root+12,sc,deg+4));osc(d,'sine',f,t,.12,.02,{to:f*2.2})}},
+ chimes:(st,b,bar,t,sps,deg,sc,root,d)=>{if(b===0&&bar%2===0)[0,2,4,7].forEach((q,i)=>osc(d,'triangle',midi(degNote(root+24,sc,deg+q)),t+i*sps*.5,.5,.013,{sus:.2}))},
+ rumble:(st,b,bar,t,sps,deg,sc,root,d)=>{if(b===0)nz(d,t,sps*12,.035,'lowpass',130,.7)},
+ pulse:(st,b,bar,t,sps,deg,sc,root,d)=>{if(b%4===0)osc(d,'sine',midi(degNote(root-24,sc,deg)),t,sps*2,.1,{lp:300,sus:.4})},
+ wood:(st,b,bar,t,sps,deg,sc,root,d)=>{if(b===6||b===14)nz(d,t,.04,.05,'bandpass',1900,4)},
+ pad:(st,b,bar,t,sps,deg,sc,root,d)=>{if(b===0)[1,5,8].forEach(q=>osc(d,'triangle',midi(degNote(root-12,sc,deg+q-1)),t,sps*15,.022,{at:.5,sus:.9,lp:900}))},
+ shaker:(st,b,bar,t,sps,deg,sc,root,d)=>{if(b%2===1)nz(d,t,.03,.03,'highpass',9000)},
+ boing:(st,b,bar,t,sps,deg,sc,root,d)=>{if(b===12&&bar%2===1){const f=midi(degNote(root,sc,deg));osc(d,'sine',f,t,.18,.025,{to:f*1.9})}}};
+// zone id -> mood. style keys match a_core TUNES (drum/bass/prog index, root note, minor, arp, pluck, bass + lead waves)
+const ZONE_TUNES={
+ quarry:{bpm:112,mood:'warm & cheerful',s:{drum:1,bass:3,prog:0,root:60,arp:true,pluck:true,bassWave:'triangle',lead:'triangle'},fx:['birds'],seed:201},
+ shaft:{bpm:92,mood:'airy & crystalline',s:{drum:5,bass:5,prog:5,root:64,arp:true,pluck:false,bassWave:'sine',lead:'sine'},fx:['bells','drips'],seed:211},
+ grotto:{bpm:98,mood:'lush & green',s:{drum:3,bass:1,prog:3,root:62,arp:true,pluck:true,bassWave:'triangle',lead:'triangle'},fx:['drips','pad'],seed:221},
+ sapph:{bpm:84,mood:'deep blue mystery',s:{drum:6,bass:5,prog:6,root:57,minor:true,arp:true,pluck:false,bassWave:'sine',lead:'sine'},fx:['bells','pad'],seed:231},
+ volc:{bpm:90,mood:'dark rumbling chasm',s:{drum:2,bass:4,prog:2,root:52,minor:true,arp:true,pluck:true,bassWave:'sawtooth',lead:'square'},fx:['rumble','pulse'],seed:241},
+ abyss:{bpm:80,mood:'shimmering diamond vault',s:{drum:5,bass:5,prog:6,root:59,minor:true,arp:true,pluck:false,bassWave:'sine',lead:'sine'},fx:['bells','twinkle','pad'],seed:251},
+ forest:{bpm:104,mood:'magical woodland',s:{drum:3,bass:6,prog:1,root:65,arp:true,pluck:true,bassWave:'triangle',lead:'sine'},fx:['chimes','birds'],seed:261},
+ amber:{bpm:96,mood:'earthy & honey-warm',s:{drum:6,bass:3,prog:7,root:55,arp:true,pluck:true,bassWave:'triangle',lead:'triangle'},fx:['wood'],seed:271},
+ star:{bpm:88,mood:'sparkly & celestial',s:{drum:5,bass:5,prog:0,root:66,arp:true,pluck:false,bassWave:'sine',lead:'sine'},fx:['twinkle','pad'],seed:281},
+ lake:{bpm:96,mood:'bubbly & gentle',s:{drum:6,bass:6,prog:3,root:65,arp:true,pluck:false,bassWave:'sine',lead:'sine'},fx:['bubbles'],seed:291},
+ echo:{bpm:72,mood:'slow & echoey',s:{drum:7,bass:5,prog:5,root:62,minor:true,arp:true,pluck:false,bassWave:'sine',lead:'sine'},fx:['bells'],seed:301,echo:.55},
+ lavax:{bpm:100,mood:'warm low lava pulse',s:{drum:5,bass:7,prog:2,root:50,minor:true,arp:false,pluck:true,bassWave:'triangle',lead:'square'},fx:['pulse','rumble'],seed:311},
+ mush:{bpm:100,mood:'glowy & playful',s:{drum:3,bass:1,prog:4,root:67,arp:true,pluck:true,bassWave:'triangle',lead:'sine'},fx:['chimes','boing'],seed:321},
+ deep:{bpm:82,mood:'earthy deep hollow',s:{drum:6,bass:4,prog:6,root:50,minor:true,arp:true,pluck:false,bassWave:'sine',lead:'triangle'},fx:['drips','rumble'],seed:331,echo:.2},
+ spring:{bpm:76,mood:'cozy & soothing',s:{drum:7,bass:5,prog:0,root:60,arp:true,pluck:false,bassWave:'sine',lead:'sine'},fx:['pad','bubbles'],seed:341},
+ ring:{bpm:138,mood:'upbeat racing energy',s:{drum:4,bass:2,prog:3,root:64,arp:true,pluck:true,bassWave:'sawtooth',lead:'square'},fx:['shaker'],seed:351},
+ cliff:{bpm:100,mood:'breezy lofty lookout',echo:.08,s:{drum:6,bass:6,prog:1,root:67,arp:true,pluck:true,bassWave:'triangle',lead:'sine'},fx:['birds','chimes'],seed:361}};
+const CAVE_ECHO=.12;
+for(const id in ZONE_TUNES){const Z=ZONE_TUNES[id];const fl=Z.fx.map(k=>ZFX[k]).filter(Boolean);const style=Object.assign({introSteps:0,len:99999},Z.s,{fx:(...a)=>{for(const f of fl)f(...a)}});
+ TUNES['z_'+id]={bpm:Z.bpm,style,seed:Z.seed,mel:makeTune(Z.seed,style.root,style.minor,8)}}
+// ---------- crossfading between zone tunes ----------
+const ZMU={want:null,stable:0,fade:null,send:null,dl:null,cur:'',switches:0,lastZone:-1};
+function zmZone(){if(R.am&&R.am.k==='cledge'&&typeof CL!=='undefined'&&CL.zone!=null)return CL.zone;if(R.ride&&R.ride.pos)return zoneAtXZ(R.ride.pos.x,R.ride.pos.z);return R.zone}
+function zmEcho(z){const id=ZONES[z]?ZONES[z].id:'';const Z=ZONE_TUNES[id];if(Z&&Z.echo!=null)return Z.echo;return z===0||z===6||z===14?0:CAVE_ECHO}
+function zmBus(){if(ZMU.dl||!AC||!MUSG||!MASTER)return;try{const dl=AC.createDelay(1.5);dl.delayTime.value=.36;const fb=AC.createGain();fb.gain.value=.42;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;
+  const send=AC.createGain();send.gain.value=0;const ssend=AC.createGain();ssend.gain.value=.5;MUSG.connect(send);SFXG.connect(ssend);ssend.connect(send);send.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(MASTER);ZMU.dl=dl;ZMU.send=send}catch(e){ZMU.dl=1}}
+function zmGainTo(v,tc){if(!MUSG||!AC)return;try{const t=AC.currentTime;MUSG.gain.cancelScheduledValues(t);MUSG.gain.setValueAtTime(Math.max(.0001,MUSG.gain.value),t);MUSG.gain.setTargetAtTime(v,t,tc)}catch(e){}}
+function zmSwitch(name,now){ZMU.switches++;ZMU.cur=name;if(!AC||MUTED||!MUSG||now){playTune(name);if(AC&&MUSG&&!MUTED){zmGainTo(.0001,.01);zmGainTo(MUS.beatMute?0:.55,.35)}return}
+ zmGainTo(.0001,.15);ZMU.fade={name,t:0}}
+function updZoneMusic(dt){if(R.scene!=='play'||!R.p){ZMU.want=null;ZMU.fade=null;return}const z=zmZone();if(z==null||!ZONES[z])return;let name='z_'+ZONES[z].id;if(!TUNES[name])name=TUNES.z_quarry?'z_quarry':'mine';
+ if(AC&&!ZMU.dl)zmBus();if(ZMU.send&&ZMU.send!==1){try{ZMU.send.gain.setTargetAtTime(zmEcho(z),AC.currentTime,.4)}catch(e){}}
+ if(ZMU.fade){ZMU.fade.t+=dt;if(ZMU.fade.t>=.55){const n=ZMU.fade.name;ZMU.fade=null;playTune(n);zmGainTo(.0001,.01);zmGainTo(MUS.beatMute?0:.55,.35)}return}
+ if(MUS.tune===name&&MUS.on){ZMU.want=null;return}
+ const fresh=!MUS.tune||!/^z_/.test(MUS.tune);if(ZMU.want!==name){ZMU.want=name;ZMU.stable=0}ZMU.stable+=dt;
+ if(fresh)zmSwitch(name,true);else if(ZMU.stable>=(R.ride?.25:.7))zmSwitch(name,false)}
+// ---------- sound effects: footsteps, rowing, slide wind ----------
+const SND={stepT:0,rowT:0,wind:null,last:'',n:{step:0,row:0,wind:0},kinds:{},lp:null};
+function stepKind(){const p=R.p;const t=tAt(ti(p.x),tj(p.z));if(t===TL.WOOD||t===TL.BRIDGE)return 'wood';if(t===TL.GRASS)return R.zone===6||R.zone===12?'moss':'grass';if(t===TL.GRAVEL)return 'gravel';
+ const z=R.zone;if([1,3,5,8,10].includes(z))return 'crystal';if(z===2||z===6||z===12)return 'moss';return 'stone'}
+function stepSnd(kind){const a=ac();if(!a)return false;try{const t=a.currentTime,v=.65+Math.random()*.35,f=.9+Math.random()*.2;switch(kind){
+ case 'grass':nz(SFXG,t,.09,.05*v,'lowpass',950*f,.6);nz(SFXG,t+.015,.05,.018*v,'bandpass',2600*f,.9);break;
+ case 'moss':nz(SFXG,t,.1,.05*v,'lowpass',650*f,.6);break;
+ case 'gravel':nz(SFXG,t,.08,.04*v,'bandpass',2100*f,1.1);nz(SFXG,t+.03,.06,.028*v,'bandpass',3300*f,1.3);break;
+ case 'wood':osc(SFXG,'sine',170*f,t,.12,.065*v,{to:105*f,sus:.2});nz(SFXG,t,.06,.03*v,'bandpass',650*f,2);break;
+ case 'stone':nz(SFXG,t,.05,.045*v,'bandpass',1500*f,1.6);osc(SFXG,'triangle',250*f,t,.05,.018*v,{to:170*f});break;
+ case 'crystal':nz(SFXG,t,.045,.04*v,'bandpass',1900*f,1.6);osc(SFXG,'sine',[2093,2349,2637,3136][(Math.random()*4)|0]*f,t+.01,.18,.011*v,{sus:.2});break}
+ SND.n.step++;SND.last=kind;SND.kinds[kind]=(SND.kinds[kind]||0)+1;return true}catch(e){return false}}
+function rowSnd(sp){const a=ac();if(!a)return false;try{const t=a.currentTime,k=Math.min(1,sp/3.6);nz(SFXG,t,.32,.03+.015*k,'bandpass',900,.8);nz(SFXG,t+.2,.4,.028+.015*k,'bandpass',620,.6);
+ const f=1300+Math.random()*400;osc(SFXG,'sine',f,t+.36,.07,.012,{to:f*.65});SND.n.row++;return true}catch(e){return false}}
+function windStart(){const a=ac();if(!a||SND.wind)return;try{const s=a.createBufferSource();s.buffer=nbuf();s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=500;f.Q.value=.7;const g=a.createGain();g.gain.value=.0001;
+ s.connect(f);f.connect(g);g.connect(SFXG);s.start();SND.wind={s,f,g,lx:R.p.x,ly:R.p.y||0,lz:R.p.z,v:0};SND.n.wind++}catch(e){SND.wind=null}}
+function windStop(){const W=SND.wind;if(!W)return;SND.wind=null;try{const t=AC.currentTime;W.g.gain.cancelScheduledValues(t);W.g.gain.setTargetAtTime(.0001,t,.12);W.s.stop(t+.6)}catch(e){}}
+function updSounds(dt){const p=R.p;if(R.scene!=='play'||!p||!(dt>0)){windStop();return}
+ const sliding=R.am&&R.am.k==='slide';if(sliding&&!MUTED){if(!SND.wind)windStart();const W=SND.wind;if(W&&AC){const d=Math.hypot(p.x-W.lx,(p.y||0)-W.ly,p.z-W.lz)/dt;W.lx=p.x;W.ly=p.y||0;W.lz=p.z;W.v=lerp(W.v,Math.min(20,d),Math.min(1,dt*6));
+   try{const t=AC.currentTime;W.f.frequency.setTargetAtTime(380+W.v*90,t,.08);W.g.gain.setTargetAtTime(.02+Math.min(.07,W.v*.007),t,.1)}catch(e){}}}else windStop();
+ const b=R.boat;if(b&&b.on){const sp=Math.hypot(b.vx||0,b.vz||0);SND.rowT-=dt;if(sp>.6&&SND.rowT<=0){SND.rowT=1.05-.3*Math.min(1,sp/3.6);rowSnd(sp)}return}
+ if(p.mv&&!R.ride&&!R.am){SND.stepT-=dt*(S.upg.boots?1.25:1)*(R.dashBoost||1);if(SND.stepT<=0){SND.stepT=.32;stepSnd(stepKind())}}else SND.stepT=Math.min(SND.stepT,.06)}
+// ---------- test hooks ----------
+Object.assign(window.CC,{zmusic:{state:()=>({tune:MUS.tune,on:MUS.on,want:ZMU.want,fading:!!ZMU.fade,switches:ZMU.switches,zone:R.zone,muted:MUTED,gain:MUSG?MUSG.gain.value:null,echo:!!ZMU.send,echoLevel:ZMU.send&&ZMU.send.gain?ZMU.send.gain.value:null,ac:!!AC&&AC.state}),
+ tunes:()=>Object.keys(ZONE_TUNES).map(k=>({id:k,name:'z_'+k,bpm:ZONE_TUNES[k].bpm,root:ZONE_TUNES[k].s.root,minor:!!ZONE_TUNES[k].s.minor,mood:ZONE_TUNES[k].mood,fx:ZONE_TUNES[k].fx.slice(),ok:!!TUNES['z_'+k]})),
+ snd:()=>({n:Object.assign({},SND.n),kinds:Object.assign({},SND.kinds),last:SND.last,wind:!!SND.wind,kind:R.p?stepKind():null}),step:k=>stepSnd(k),row:()=>rowSnd(3)}});
+// ===== Crystal Clear Caves — ❄️ cozy cave weather: little glowing particles that drift around you in some zones (purely visual, NO day/night) =====
+// One pooled THREE.Points cloud (about 140 points, half on low quality) follows the miner and fades between zone styles. No new meshes per frame.
+const WX_CFG={
+ star:{n:'Starlight snow',c:['#ffffff','#d8c8ff','#c8f0ff','#fff6c8'],size:.17,op:.95,mode:'fall',sp:.45,tw:1},
+ spring:{n:'Steam puffs',c:['#ffffff','#fff2e6','#ffe8d8'],size:1.1,op:.2,mode:'steam',sp:.55,tw:0,soft:1},
+ forest:{n:'Fireflies',c:['#e8ff6a','#c8ff7a','#fff08a'],size:.18,op:1,mode:'fly',sp:.45,tw:1},
+ mush:{n:'Glowing pollen',c:['#ff8ad8','#c8a0ff','#ffd0f0','#b8ff7a'],size:.13,op:.95,mode:'fly',sp:.32,tw:1},
+ lavax:{n:'Ember motes',c:['#ff7a2a','#ffb03a','#ff4a1a'],size:.11,op:.95,mode:'rise',sp:.7,tw:1},
+ lake:{n:'Lake mist sparkles',c:['#8af0ff','#ffffff','#b0dcff'],size:.11,op:.8,mode:'mist',sp:.18,tw:1}};
+const WX={pts:null,N:0,cur:null,op:0,base:null,ph:null,col:null,pos:null,R:11,frames:0};
+function weatherBuild(){if(WX.pts)return;const N=WX.N=140;const pos=WX.pos=new Float32Array(N*3),col=WX.col=new Float32Array(N*3);WX.base=new Float32Array(N*3);WX.ph=new Float32Array(N);
+ for(let k=0;k<N;k++)WX.ph[k]=Math.random();const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3));
+ const m=new T.PointsMaterial({size:.15,map:TX.glow,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0,sizeAttenuation:true});
+ WX.pts=new T.Points(g,m);WX.pts.frustumCulled=false;WX.pts.visible=false;WX.pts.renderOrder=3;W3.world.add(WX.pts)}
+function wxSeed(cfg,cx,cz){const c=new T.Color();for(let k=0;k<WX.N;k++){const ph=WX.ph[k];WX.pos[k*3]=cx+rand(-WX.R,WX.R);WX.pos[k*3+2]=cz+rand(-WX.R,WX.R);WX.pos[k*3+1]=cfg.mode==='steam'?rand(0,3.2):cfg.mode==='mist'?.15+ph*1.2:rand(.2,5.5);
+  c.set(cfg.c[k%cfg.c.length]);WX.base[k*3]=c.r;WX.base[k*3+1]=c.g;WX.base[k*3+2]=c.b}
+ const m=WX.pts.material;m.size=cfg.size;const bl=cfg.soft?T.NormalBlending:T.AdditiveBlending;if(m.blending!==bl){m.blending=bl;m.needsUpdate=true}}
+function wxCenter(){if(R.ride&&R.ride.pos)return [R.ride.pos.x,R.ride.pos.z];if(R.p)return [R.p.x,R.p.z];return null}
+function updWeather(dt){if(!WX.pts)return;const c0=wxCenter();const z=R.ride&&R.ride.pos?zoneAtXZ(R.ride.pos.x,R.ride.pos.z):R.zone;const want=(R.scene==='play'&&c0&&ZONES[z])?ZONES[z].id:null;const cfg0=want&&WX_CFG[want]?want:null;
+ if(cfg0!==WX.cur){WX.op=Math.max(0,WX.op-dt*1.6);if(WX.op<=0){WX.cur=cfg0;if(cfg0)wxSeed(WX_CFG[cfg0],c0[0],c0[1])}}else if(WX.cur)WX.op=Math.min(1,WX.op+dt*.8);
+ const m=WX.pts.material;if(!WX.cur||WX.op<=0.001){WX.pts.visible=false;m.opacity=0;return}const cfg=WX_CFG[WX.cur];WX.pts.visible=true;m.opacity=cfg.op*WX.op;WX.frames++;
+ const n=QUAL.level>=2?WX.N>>1:WX.N;WX.pts.geometry.setDrawRange(0,n);const P=WX.pos,C=WX.col,B=WX.base,t=R.t,Rr=WX.R,cx=c0[0],cz=c0[1],sp=cfg.sp;
+ for(let k=0;k<n;k++){const i=k*3,ph=WX.ph[k];let x=P[i],y=P[i+1],zz=P[i+2];let br=1;
+  if(cfg.mode==='fall'){y-=sp*dt*(.6+ph*.8);x+=Math.sin(t*.7+ph*6.3)*dt*.25;zz+=Math.cos(t*.5+ph*4.1)*dt*.15;if(y<.05){y=5+ph*1.5;x=cx+rand(-Rr,Rr);zz=cz+rand(-Rr,Rr)}br=.55+.45*Math.sin(t*3+ph*20)}
+  else if(cfg.mode==='rise'){y+=sp*dt*(.5+ph);x+=Math.sin(t*1.3+ph*9)*dt*.35;if(y>5){y=.1;x=cx+rand(-Rr,Rr);zz=cz+rand(-Rr,Rr)}br=(.6+.4*Math.sin(t*6+ph*30))*Math.min(1,(5-y)/1.5)}
+  else if(cfg.mode==='steam'){y+=sp*dt*(.4+ph*.6);x+=Math.sin(t*.6+ph*7)*dt*.3;zz+=Math.cos(t*.4+ph*5)*dt*.2;if(y>3.6){y=0;x=cx+rand(-Rr*.8,Rr*.8);zz=cz+rand(-Rr*.8,Rr*.8)}br=Math.min(1,y*1.5)*Math.max(0,1-y/3.6)}
+  else if(cfg.mode==='fly'){x+=Math.sin(t*.6+ph*9.1)*dt*sp;zz+=Math.cos(t*.5+ph*7.3)*dt*sp;y=.5+ph*2.6+Math.sin(t*.9+ph*5)*.35;br=.15+.85*Math.max(0,Math.sin(t*1.7+ph*12.6))}
+  else{x+=Math.sin(t*.3+ph*6)*dt*sp;zz+=Math.cos(t*.25+ph*4)*dt*sp;y=.15+ph*1.2+Math.sin(t*.8+ph*9)*.12;br=.35+.65*Math.max(0,Math.sin(t*2.2+ph*17))}
+  if(!cfg.tw&&cfg.mode!=='steam')br=1;
+  if(x-cx>Rr)x-=2*Rr;else if(cx-x>Rr)x+=2*Rr;if(zz-cz>Rr)zz-=2*Rr;else if(cz-zz>Rr)zz+=2*Rr;P[i]=x;P[i+1]=y;P[i+2]=zz;C[i]=B[i]*br;C[i+1]=B[i+1]*br;C[i+2]=B[i+2]*br}
+ WX.pts.geometry.attributes.position.needsUpdate=true;WX.pts.geometry.attributes.color.needsUpdate=true}
+Object.assign(window.CC,{weather:{state:()=>({cur:WX.cur,name:WX.cur?WX_CFG[WX.cur].n:null,op:+WX.op.toFixed(2),visible:WX.pts?WX.pts.visible:false,n:WX.N,frames:WX.frames,zones:Object.keys(WX_CFG),
+ inView:WX.pts&&WX.cur&&R.p?(()=>{let q=0;for(let k=0;k<WX.N;k++)if(Math.hypot(WX.pos[k*3]-R.p.x,WX.pos[k*3+2]-R.p.z)<WX.R*1.5)q++;return q})():0})}});
 // ===== Crystal Clear Caves — phone / touch controls: a big thumb joystick, one big action button, quick Gem Book / Map buttons and a roomy menu sheet.
 // Everything feeds the same key state the keyboard uses, so walking, mining, rescuing, rowing the boat and the cutscene all work with a thumb. Desktop play is unchanged. =====
 const TCH={on:false,forced:/[?&]touch\b/.test(location.search),joy:null,sheet:false,key:'',act:false};
