@@ -150,6 +150,12 @@
  <button class="b" id="bwahAllB" style="font-size:20px;padding:8px 16px;background:linear-gradient(135deg,#facc15,#f97316);color:#1e1b4b">🎤 BWAH! Button</button>
  <button class="b" id="bwahMoreB" style="font-size:16px;padding:7px 12px;background:#22c55e">😂 Tell Joke! / More Jokes</button>
 </div>
+<div id="skyFlash" style="position:fixed;inset:0;background:rgba(255,255,255,.98);opacity:0;transition:opacity .25s;pointer-events:none;z-index:80"></div>
+<div id="skyHud" style="display:none;position:fixed;right:12px;top:150px;max-width:260px;z-index:36;background:rgba(14,165,233,.9);border:3px solid #fde047;border-radius:20px;padding:8px 12px;align-items:center;gap:8px;color:#fff;font-family:sans-serif;flex-wrap:wrap;justify-content:center">
+ <div id="skyTxt" style="font-size:15px;font-weight:900;color:#fef08a">🪜 Step 0</div>
+ <button class="b" id="skyPartyB" style="font-size:14px;padding:6px 10px;background:#db2777">🎉 Jump to Sky Party!</button>
+ <button class="b" id="skyLaunchB" style="display:none;font-size:14px;padding:6px 10px;background:#f97316">🚀 Launch Party Table!</button>
+</div>
 <script type="text/plain" id="three-src">
 /**
  * @license
@@ -547,7 +553,7 @@ function boot(m){THREE=m;const gd=new Uint8Array([110,110,110,255,185,185,185,25
  robot=makeRobot();scene.add(robot);buddy=makeCat(0xf97316,0xc2410c);buddy.scale.setScalar(0.85);scene.add(buddy);const bl=label('🧡 Orange Cat');bl.position.y=2.3;bl.scale.set(2.6,0.65,1);buddy.add(bl);
  arrow=new THREE.Group();const ac=mesh(new THREE.ConeGeometry(0.35,0.9,10),G(0xfacc15),0,0,0.3,arrow);ac.rotation.x=PI/2;const ab=mesh(CYL(0.12,0.12,0.7,8),G(0xfacc15),0,0,-0.35,arrow);ab.rotation.x=PI/2;scene.add(arrow);
  shadowM=mesh(new THREE.CircleGeometry(0.8,16),G(0x000000,0.25),0,0,0,scene);shadowM.rotation.x=-PI/2;
- P.pos=V3(0,0,10);buildHub();buildHoney();buildShip();buildMountain();buildSky();buildRainbow();buildWorkshop();buildBlack();initExtras();initSee();init5();init6();init7();init8();init9();init10();init11();enter('hub');$('banner').style.opacity=0;
+ P.pos=V3(0,0,10);buildHub();buildHoney();buildShip();buildMountain();buildSky();buildRainbow();buildWorkshop();buildBlack();initExtras();initSee();init5();init6();init7();init8();init9();init10();init11();init12();enter('hub');$('banner').style.opacity=0;
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
  $('loadTxt').textContent='Ready! Press PLAY!';window.__ktReady=true;requestAnimationFrame(loop);}
 let last=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(0.05,(t-last)/1000||0.016);last=t;if(started)step(dt);renderer.render(scene,camera);}
@@ -555,7 +561,7 @@ function step(dt){const w=cur;if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner'
  if(P.hurtT>3&&P.hp<10){P.regT+=dt;if(P.regT>2){P.regT=0;P.hp++;}}
  const flying=w.name==='ship'&&w.flying();
  if(!flying&&!(w.name==='ship'&&w.phase==='climb'))walkUpdate(dt);
- if(w.update)w.update(dt);if(w.name==='hub')hubUpdate(dt);step2(dt);step3(dt);step5(dt);step6(dt);step7(dt);step8(dt);step9(dt);step10(dt);step11(dt);
+ if(w.update)w.update(dt);if(w.name==='hub')hubUpdate(dt);step2(dt);step3(dt);step5(dt);step6(dt);step7(dt);step8(dt);step9(dt);step10(dt);step11(dt);step12(dt);
  // bolts
  bolts=bolts.filter(b=>{b.t-=dt;b.m.position.addScaledVector(b.v,dt);let hit=false;if(w.fish)for(const fi of w.fish){if(fi.dead>0)continue;if(b.m.position.distanceTo(fi.g.position.clone().add(V3(0,0.9,0)))<1.3){fi.dead=0.4;poof(fi.g.position.clone().add(V3(0,1,0)));sfx(300,0.08,'square',0.04);hit=true;break;}}
   if(w.solids.some(s=>s.t==='b'&&b.m.position.y<s.y1&&over(s,b.m.position.x,b.m.position.z,0)))hit=true;if(hit||b.t<=0){scene.remove(b.m);return false;}return true;});
@@ -582,14 +588,14 @@ function step(dt){const w=cur;if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner'
  // HUD
  $('hearts').textContent='❤️'.repeat(P.hp)+'🤍'.repeat(10-P.hp);
  $('info').textContent=w.title+(w.name==='honey'?'  💰 $'+w.money.toLocaleString():'')+(w.name==='ship'?'  👾 '+w.kills+'/100':'')+(w.name==='black'?'  💰 $'+w.money:'')+(w.name==='rainbow'?'  🎁 '+ST.presents+'/2,000':'')+'   🐱 Coded: '+ST.catN+'/6';
- $('badges').textContent=[ST.honeyDone?'🍯':'',ST.shipDone?'🚀':'',ST.gang?'🐻 Gang':'',ST.zola?'🌊 Zola':'',ST.cape?'🦸 Cape':'',ST.glitch?'🌈 Glitch Saver':''].filter(Boolean).concat(extraBadges(),extraBadges5(),extraBadges6(),extraBadges7(),extraBadges8(),extraBadges10(),extraBadges11()).join('  ');}
+ $('badges').textContent=[ST.honeyDone?'🍯':'',ST.shipDone?'🚀':'',ST.gang?'🐻 Gang':'',ST.zola?'🌊 Zola':'',ST.cape?'🦸 Cape':'',ST.glitch?'🌈 Glitch Saver':''].filter(Boolean).concat(extraBadges(),extraBadges5(),extraBadges6(),extraBadges7(),extraBadges8(),extraBadges10(),extraBadges11(),extraBadges12()).join('  ');}
 function interact(){if(dlg){nextDlg();return;}if(!started)return;const n=window.__near;if(n)n.onTalk();}
 // map
 function openMap(){if($('mapP').style.display==='flex'){$('mapP').style.display='none';return;}$('mapP').style.display='flex';const c=$('mapC').getContext('2d'),w=W.hub,s=360/(N*CS+4),o=v=>(v+N*CS/2+2)*s;c.fillStyle='#bbf7d0';c.fillRect(0,0,360,360);c.fillStyle='#7c3aed';w.solids.forEach(q=>c.fillRect(o(q.x0),o(q.z0),(q.x1-q.x0)*s,(q.z1-q.z0)*s));
  const dot=(x,z,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(o(x),o(z),r||6,0,7);c.fill();};w.npcs.forEach(n=>dot(n.obj.position.x,n.obj.position.z,n.up!=null?(ST.cats[n.up]?'#22c55e':'#f97316'):n.name==='Honey Guide'?'#facc15':n.name==='Pilot'?'#38bdf8':'#a855f7'));if(cur.name==='hub')dot(P.pos.x,P.pos.z,'#ef4444',8);
  const b=$('mapBtns');b.innerHTML='';const add=(t,col,fn)=>{const e=document.createElement('button');e.className='b';e.style.background=col;e.textContent=t;e.onclick=()=>{fn();};b.appendChild(e);};
  add('🧩 Maze World','#7c3aed',()=>enter('hub'));add('🍯 Honey Farm','#f59e0b',()=>enter('honey'));add('🚀 Flying Ship','#0ea5e9',()=>enter('ship'));add(ST.gang?'⛰️ Floating Mountain':'🔒 Mountain (join Bears\' Gang)',ST.gang?'#16a34a':'#64748b',()=>{if(ST.gang)enter('mountain');else{enter('hub');P.pos.set(0,0,5);banner('Talk to Mr. Bear & Rabbid TWICE each!',2.5);}});
- add('☁️ Sky Levels','#0284c7',()=>{ST.mtnDone=true;save();enter('sky');});add('⛄ Snowmen Level','#0369a1',()=>{ST.mtnDone=true;ST.shirt=false;ST.shirtBack=true;ST.boots=true;ST.keys=true;ST.skyCk=11;save();enter('sky');});add('🌈 Rainbow World','#db2777',()=>{ST.glider=true;ST.boots=true;W.rainbow.glideStart=!ST.ring;save();enter('rainbow');});add('🎄 Santa\'s Workshop','#b91c1c',()=>enter('workshop'));add('🧱 Block World','#111827',()=>enter('black'));add('⛏️ Minecraft World','#16a34a',()=>enter('mc'));add('🔒 Robber Jail','#475569',()=>goJail(false));add('🦌 Moosey World','#0284c7',()=>enter('moosey'));add('🟦 Square World (TV)','#c026d3',()=>enter('square'));add('🌮 Star Trooper Wars','#0284c7',()=>enter('trooper'));add('🔴 Mars & Starship','#b45309',()=>enter('mars'));add('🏠 Giant 3D House (2D!)','#d97706',()=>enter('house3d'));add('🧸 Stuffy Defense','#db2777',()=>enter('stuffy'));add('📺 Sky TV #2','#7c3aed',()=>enter('skytv2'));add('🔐 Lockbox Storm','#0f766e',()=>enter('lockbox'));add('😂 Bwah Joke Neighborhood','#db2777',()=>enter('bwah'));add('➡️ Take me to my next goal','#dc2626',()=>{$('mapP').style.display='none';const g=cur.goal&&cur.goal();if(g&&g.p){if(cur.name==='mountain'&&!(ST.zola===false)){unstuck();}else{P.pos.set(g.p.x+1.8,g.p.y,g.p.z+1.8);P.vy=0;}}});}
+ add('☁️ Sky Levels','#0284c7',()=>{ST.mtnDone=true;save();enter('sky');});add('⛄ Snowmen Level','#0369a1',()=>{ST.mtnDone=true;ST.shirt=false;ST.shirtBack=true;ST.boots=true;ST.keys=true;ST.skyCk=11;save();enter('sky');});add('🌈 Rainbow World','#db2777',()=>{ST.glider=true;ST.boots=true;W.rainbow.glideStart=!ST.ring;save();enter('rainbow');});add('🎄 Santa\'s Workshop','#b91c1c',()=>enter('workshop'));add('🧱 Block World','#111827',()=>enter('black'));add('⛏️ Minecraft World','#16a34a',()=>enter('mc'));add('🔒 Robber Jail','#475569',()=>goJail(false));add('🦌 Moosey World','#0284c7',()=>enter('moosey'));add('🟦 Square World (TV)','#c026d3',()=>enter('square'));add('🌮 Star Trooper Wars','#0284c7',()=>enter('trooper'));add('🔴 Mars & Starship','#b45309',()=>enter('mars'));add('🏠 Giant 3D House (2D!)','#d97706',()=>enter('house3d'));add('🧸 Stuffy Defense','#db2777',()=>enter('stuffy'));add('📺 Sky TV #2','#7c3aed',()=>enter('skytv2'));add('🔐 Lockbox Storm','#0f766e',()=>enter('lockbox'));add('😂 Bwah Joke Neighborhood','#db2777',()=>enter('bwah'));add('🪜 Endless Sky Stairs','#0ea5e9',()=>enter('stairs'));add('➡️ Take me to my next goal','#dc2626',()=>{$('mapP').style.display='none';const g=cur.goal&&cur.goal();if(g&&g.p){if(cur.name==='mountain'&&!(ST.zola===false)){unstuck();}else{P.pos.set(g.p.x+1.8,g.p.y,g.p.z+1.8);P.vy=0;}}});}
 // input
 addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Backspace'].includes(e.code))e.preventDefault();if(e.repeat){keys[e.code]=true;return;}keys[e.code]=true;if(!started)return;
  if(e.code==='KeyE'||e.code==='Enter'){interact();}else if(e.code==='Space'){if(dlg)nextDlg();else doJump();}else if(e.code==='KeyM')openMap();else if(e.code==='ShiftLeft'||e.code==='ShiftRight')rocket();else if(e.code==='Backspace')multiplyCat();else if(e.code==='KeyX')catJump();else if(e.code==='KeyP')togglePogo();});
@@ -3945,6 +3951,305 @@ function init11(){
 }
 
 window.__kt11={BW11,tellJoke11,stageJoke11,allBwah11,yellBwah11};
+
+
+// ================= PART 12 (v12): 🪜 ENDLESS SKY STAIRS =================
+const S12={phase:1,gen:0,steps:[],base:0,best:0,psychDone:false,partyT:0,table:null,deck:null,presents:[],launchT:0,flashT:0,flyT:0,nrStart:0,nrBest:0,bonusN:0,rocketBlocked:false,toastT:0,warnShown:false,partyMsgs:0,savedRocket:0,carry:false};
+const S12_RISE=1.35,S12_R=15,S12_DA=0.36;
+
+function stepPos12(i){const a=i*S12_DA;return V3(Math.cos(a)*S12_R,3+i*S12_RISE,Math.sin(a)*S12_R);}
+
+function makeBarrel12(parent,x,y,z,i){
+ const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+ mesh(CYL(0.95,0.85,2.0,14),0xb45309,0,1.0,0,g);
+ [0.35,1.0,1.65].forEach(yy=>mesh(CYL(0.99,0.97,0.16,14),i%2?0xf43f5e:0x38bdf8,0,yy,0,g));
+ mesh(CYL(0.86,0.86,0.08,14),0x92400e,0,2.02,0,g);
+ return g;
+}
+
+function makeStep12(w,i,nr){
+ const p=stepPos12(i),g=new THREE.Group();g.position.copy(p);w.group.add(g);
+ const cols=nr?[0x22d3ee,0xa78bfa,0xf472b6,0x34d399]:[0xef4444,0xf97316,0xfacc15,0x22c55e,0x3b82f6,0x8b5cf6];
+ const m=mesh(BOX(6.2,1.2,6.2),cols[i%cols.length],0,-0.6,0,g);
+ if(nr){m.material=G(cols[i%cols.length]);}
+ const solid={t:'b',x0:p.x-3.1,x1:p.x+3.1,z0:p.z-3.1,z1:p.z+3.1,y0:p.y-1.2,y1:p.y,step12:i};
+ w.solids.push(solid);
+ // big barrel wobbling across the block
+ const bx=((i*7)%3-1)*1.4;
+ const bar=makeBarrel12(g,bx,0,((i*5)%3-1)*1.2,i);
+ return {i,p,g,bar,solid,nr,ph:i*0.9,bx,hitCd:0};
+}
+
+function ensureSteps12(w,upto){
+ while(S12.gen<=upto){
+  const nr=S12.phase===4||S12.phase===3;
+  S12.steps.push(makeStep12(w,S12.gen,S12.phase>=3));
+  S12.gen++;
+ }
+ // recycle far-below steps
+ if(S12.steps.length>70){
+  const keep=S12.steps.filter(s=>{
+   if(s.i<S12.best-30&&!(S12.phase>=2&&S12.phase<=3&&Math.abs(s.i-16)<6)){w.group.remove(s.g);const k=w.solids.indexOf(s.solid);if(k>=0)w.solids.splice(k,1);return false;}
+   return true;});
+  S12.steps=keep;
+ }
+}
+
+function buildStairs12(){
+ const w=mkWorld('stairs','🪜 Endless Sky Stairs',0x7dd3fc);
+ w.spawn=V3(10,0,12);w.bounds=null;
+ const gr=mesh(new THREE.CylinderGeometry(34,36,1.2,32),0x86efac,0,-0.6,0,w.group);
+ w.floor=0;
+ // base platform solid
+ w.solids.push({t:'c',x:0,z:0,r:34,y0:-1.2,y1:0});
+ const sign=label('🪜 ENDLESS SKY STAIRS — climb as high as you want!','rgba(254,240,138,.95)');sign.position.set(0,7,-24);sign.scale.set(9,1.6,1);w.group.add(sign);
+ // return portal
+ portal(w,-8,10,0xa78bfa);const rl=label('🧱 Back to Block World');rl.position.set(-8,4.6,10);rl.scale.set(4.4,1.1,1);w.group.add(rl);
+ npc(w,new THREE.Group(),-8,0,10,'Back to Block World',null,()=>enter('black'),2.8);
+ // clouds deco
+ for(let k=0;k<14;k++){const c=mesh(SPH(rnd(3,6),8,6),G(0xffffff,0.85),rnd(-60,60),rnd(10,90),rnd(-60,60),w.group);c.scale.y=0.5;}
+ w.afterEnter=()=>{
+  if(S12.phase===0)S12.phase=1;
+  syncV12HUD();
+ };
+ w.goal=()=>{
+  if(S12.phase===4)return{t:'🚫🚀 NO ROCKET ZONE! Run & jump up the endless blocks with Big Barrels!',p:P.pos};
+  if(S12.phase>=2)return{t:'🎉 Sky Party! Touch the 🎂 Floating Sky Party Table!',p:S12.table?S12.table.position:P.pos};
+  return{t:'🪜 Climb the endless block stairs! Step '+S12.best+' — big barrels wobble on each block!',p:stepPos12(S12.best+1)};
+ };
+ w.update=dt=>updateStairs12(w,dt);
+ return w;
+}
+
+function currentStep12(){
+ // highest step whose top is at/below feet and player over it
+ let best=-1;
+ for(const s of S12.steps){if(Math.abs(P.pos.y-s.p.y)<0.6&&over(s.solid,P.pos.x,P.pos.z,0.3)){if(s.i>best)best=s.i;}}
+ return best;
+}
+
+function spawnPresents12(w,n){
+ for(let k=0;k<n;k++){
+  const g=new THREE.Group();w.group.add(g);
+  const a=Math.random()*PI*2,r=rnd(2,20);
+  g.position.set(P.pos.x+Math.cos(a)*r,P.pos.y+rnd(14,34),P.pos.z+Math.sin(a)*r);
+  const c=RBW[k%6];
+  mesh(BOX(1.4,1.3,1.4),c,0,0,0,g);
+  mesh(BOX(1.5,1.4,0.3),0xfef08a,0,0,0,g);mesh(BOX(0.3,1.4,1.5),0xfef08a,0,0,0,g);
+  mesh(SPH(0.35,6,5),0xfef08a,0,0.8,0,g);
+  S12.presents.push({g,vy:rnd(-5,-3),spin:rnd(-3,3),floor:P.pos.y-2,life:30});
+ }
+}
+
+function popPresent12(w,pr){
+ const p=pr.g.position.clone();
+ w.group.remove(pr.g);
+ for(let k=0;k<10;k++){const m=mesh(BOX(0.22,0.22,0.06),G(RBW[k%6]),p.x,p.y,p.z,scene);confetti.push({m,v:V3(rnd(-3,3),rnd(1,5),rnd(-3,3)),t:2});}
+ W.black.money=(W.black.money||0)+50;floater('+$50 🎁',p);sfx(1200,0.08,'triangle',0.05);
+}
+
+function buildParty12(w){
+ const c=stepPos12(16);
+ const d=new THREE.Group();d.position.set(c.x,c.y,c.z);w.group.add(d);
+ // deck
+ mesh(CYL(11,11,0.8,28),0xf472b6,0,-0.4,6,d);
+ w.solids.push({t:'c',x:c.x,z:c.z+6,r:11,y0:c.y-0.8,y1:c.y,deck12:1});
+ // bridge from step 16 to deck
+ // balloons
+ S12.balloons=[];
+ for(let k=0;k<12;k++){const a=k/12*PI*2;const b=mesh(SPH(0.9,8,6),RBW[k%6],Math.cos(a)*10,5+Math.sin(k)*1.2,6+Math.sin(a)*10,d);mesh(CYL(0.03,0.03,4,4),0xffffff,Math.cos(a)*10,2.6+Math.sin(k)*1.2,6+Math.sin(a)*10,d);S12.balloons.push(b);}
+ // disco ball
+ const db=mesh(SPH(1.3,10,8),G(0xe0f2fe),0,9,6,d);S12.disco=db;
+ const pl=label('🎉 SKY PARTY! 🥳','rgba(253,224,71,.95)','#be185d');pl.position.set(0,12,6);pl.scale.set(6,1.4,1);d.add(pl);
+ // floating sky party table
+ const t=new THREE.Group();t.position.set(c.x,c.y+1.2,c.z+6);w.group.add(t);
+ mesh(CYL(3.2,3.2,0.35,20),0xfef3c7,0,1.6,0,t);
+ mesh(CYL(0.5,0.8,1.6,10),0x92400e,0,0.8,0,t);
+ // cake
+ mesh(CYL(1.0,1.0,0.9,16),0xfbcfe8,0,2.2,0,t);mesh(CYL(0.65,0.65,0.7,16),0xfda4af,0,3.0,0,t);
+ for(let k=0;k<5;k++)mesh(CYL(0.06,0.06,0.5,5),RBW[k%6],Math.cos(k*1.3)*0.4,3.6,Math.sin(k*1.3)*0.4,t);
+ for(let k=0;k<4;k++)mesh(BOX(0.8,0.8,0.8),RBW[(k+2)%6],Math.cos(k*1.57)*2.1,1.2+0.95,Math.sin(k*1.57)*2.1,t);
+ const tl=label('🎂 Sky Party Table — touch me!','rgba(255,255,255,.95)');tl.position.set(0,5.2,0);tl.scale.set(5,1.1,1);t.add(tl);
+ S12.table=t;S12.deck=d;S12.tableBase=t.position.clone();
+}
+
+function startPsych12(){
+ if(S12.phase!==1)return;
+ S12.phase=1.5;S12.warnT=0;
+ const f=$('skyFlash');f.style.background='rgba(239,68,68,.55)';f.style.opacity=1;setTimeout(()=>{f.style.opacity=0;},500);
+ banner('⚠️ TOO HIGH!! OUCH! Getting dizzy...',1.6);
+ if(P.hp>1)P.hp--;
+ sfx(200,0.3,'sawtooth',0.06);
+ setTimeout(()=>{
+  if(!cur||cur.name!=='stairs'||S12.phase!==1.5)return;
+  S12.phase=2;P.hp=10;
+  const f2=$('skyFlash');f2.style.background='rgba(253,224,71,.0)';
+  banner('🎉 PSYCH!! 😂<br><span style="font-size:26px">No ouchies — it\'s a PARTY!</span>',2.4);
+  tune([784,988,1175,1318,1568]);
+  buildParty12(W.stairs);
+  spawnPresents12(W.stairs,26);
+  setTimeout(()=>{if(cur&&cur.name==='stairs'&&S12.phase===2){banner('🥳 Happy! Happy! Happy! 🥳',2.2);floater('Happy! Happy! Happy! 🥳',P.pos.clone().add(V3(0,2,0)));tune([659,659,784,880]);}},1600);
+  setTimeout(()=>{if(cur&&cur.name==='stairs'&&S12.phase===2){banner('🎉 Oopsies, I went to a PARTY! 🎉',2.4);floater('Oopsies, I went to a PARTY! 🎉',P.pos.clone().add(V3(0,2,0)));}},4000);
+  S12.partyT=0;
+  syncV12HUD();
+ },1500);
+ syncV12HUD();
+}
+
+function launchTable12(){
+ if(S12.phase!==2)return;
+ S12.phase=2.5;S12.flyT=0;
+ banner('🛫 The Sky Party Table GOES FLYING!',1.8);
+ sfx(300,0.4,'sawtooth',0.05);
+}
+window.launchTable12=launchTable12;
+
+function bigFlash12(){
+ const f=$('skyFlash');f.style.background='rgba(255,255,255,.98)';f.style.opacity=1;
+ setTimeout(()=>{f.style.background='rgba(253,224,71,.9)';},180);
+ setTimeout(()=>{f.style.opacity=0;},900);
+ sfx(90,0.6,'sawtooth',0.09);setTimeout(()=>sfx(1400,0.5,'sine',0.05),80);
+ banner('⚡ BIG FLASH!! ⚡<br><span style="font-size:26px">WHOOSH — SUPER HIGH!! 🌟</span>',2.6);
+ // launch super high: +200m -> step ~ 16 + 148
+ const target=S12.nrStart=Math.max(S12.gen,16+148);
+ S12.phase=3.5;
+ ensureSteps12(W.stairs,target+30);
+ const sp=stepPos12(target);
+ P.pos.set(sp.x,sp.y+0.1,sp.z);P.vy=0;
+ S12.best=Math.max(S12.best,target);S12.nrBest=target;
+ if(S12.table)S12.table.visible=false;
+ for(let k=0;k<30;k++){const m=mesh(BOX(0.25,0.25,0.06),G(RBW[k%6]),P.pos.x+rnd(-4,4),P.pos.y+rnd(2,6),P.pos.z+rnd(-4,4),scene);confetti.push({m,v:V3(rnd(-3,3),rnd(1,5),rnd(-3,3)),t:2.5});}
+ setTimeout(()=>{if(cur&&cur.name==='stairs'){S12.phase=4;banner('🚫🚀 NO ROCKET ZONE — RUN & JUMP!<br><span style="font-size:24px">Climb the glowing blocks as high as you want!</span>',3);syncV12HUD();}},1200);
+ syncV12HUD();
+}
+
+function updateStairs12(w,dt){
+ const tt=performance.now()/1000;
+ // rocket lock
+ const wantBlock=S12.phase>=3.5;
+ if(wantBlock){if(RK.on>0)RK.on=0;S12.rocketBlocked=true;}
+ // generate ahead
+ const pi=Math.max(0,Math.round((P.pos.y-3)/S12_RISE));
+ if(pi>S12.best&&S12.phase!==2.5&&S12.phase!==3)S12.best=pi;
+ ensureSteps12(w,Math.max(pi,S12.best)+26);
+ // barrels wobble + bonk
+ for(const s of S12.steps){
+  s.bar.position.x=s.bx+Math.sin(tt*1.6+s.ph)*1.1;
+  s.bar.rotation.z=Math.sin(tt*3+s.ph)*0.18;
+  s.bar.rotation.y+=dt*0.8;
+  if(s.hitCd>0)s.hitCd-=dt;
+  const bx=s.p.x+s.bar.position.x,bz=s.p.z+s.bar.position.z;
+  if(s.hitCd<=0&&Math.hypot(P.pos.x-bx,P.pos.z-bz)<1.7&&P.pos.y<s.p.y+2.1&&P.pos.y>s.p.y-0.6){
+   s.hitCd=1.4;
+   const dx=P.pos.x-bx,dz=P.pos.z-bz,d=Math.hypot(dx,dz)||1;
+   P.pos.x+=dx/d*2.6;P.pos.z+=dz/d*2.6;P.vy=6;
+   sfx(110,0.15,'square',0.08);sfx(420,0.1,'triangle',0.05);
+   floater('BONK! 🛢️',P.pos.clone().add(V3(0,1,0)));
+   if(P.hp>1)P.hp--;P.hurtT=0;
+  }
+ }
+ // phase trigger
+ if(S12.phase===1&&(S12.best>=16||P.pos.y>=44))startPsych12();
+ // presents
+ if(S12.presents.length){
+  for(const pr of S12.presents){
+   pr.g.position.y+=pr.vy*dt;pr.g.rotation.y+=pr.spin*dt;pr.life-=dt;
+   if(pr.g.position.y<pr.floor){pr.g.position.y=P.pos.y+rnd(16,34);pr.life-=3;}
+   if(!pr.got&&pr.g.position.distanceTo(P.pos)<2.2){pr.got=1;popPresent12(w,pr);}
+  }
+  S12.presents=S12.presents.filter(pr=>{if(pr.got||pr.life<=0){if(!pr.got)w.group.remove(pr.g);return false;}return true;});
+  if(S12.phase===2&&Math.random()<dt*1.5)spawnPresents12(w,2);
+ }
+ // party
+ if(S12.phase===2){
+  S12.partyT+=dt;
+  if(S12.table){S12.table.position.y=S12.tableBase.y+Math.sin(tt*2)*0.35;S12.table.rotation.y+=dt*0.4;}
+  if(S12.disco)S12.disco.rotation.y+=dt*2;
+  if(S12.balloons)S12.balloons.forEach((b,k)=>{b.position.y+=Math.sin(tt*2+k)*0.004;});
+  if(S12.table){const tp=S12.table.position;if(Math.hypot(P.pos.x-tp.x,P.pos.z-tp.z)<4.2&&Math.abs(P.pos.y-tp.y)<4)launchTable12();}
+  if(S12.partyT>11)launchTable12();
+  if($('skyLaunchB'))$('skyLaunchB').style.display='inline-block';
+ } else if($('skyLaunchB'))$('skyLaunchB').style.display='none';
+ // table flying
+ if(S12.phase===2.5){
+  S12.flyT+=dt;
+  const t=S12.table;
+  if(t){
+   t.rotation.z=Math.sin(S12.flyT*20)*0.12;
+   const k=Math.min(1,S12.flyT/1.0);
+   t.position.x+=(P.pos.x-t.position.x)*Math.min(1,dt*4);t.position.z+=(P.pos.z-t.position.z)*Math.min(1,dt*4);
+   if(S12.flyT>0.8){t.position.y+=14*dt;P.pos.x=t.position.x;P.pos.z=t.position.z;P.pos.y=t.position.y+1.8;P.vy=0;
+    if(!S12.wow){S12.wow=1;banner('✨ WHOA!! WOW!! ✨',2);floater('WHOA!! WOW!! ✨',P.pos.clone().add(V3(0,2,0)));tune([523,784,1046,1318]);}
+   }
+  }
+  if(S12.flyT>3.2){S12.wow=0;bigFlash12();}
+ }
+ // no rocket zone bonuses
+ if(S12.phase===4){
+  const climbed=S12.best-S12.nrStart;
+  const n=Math.floor(climbed/10);
+  if(n>S12.bonusN){S12.bonusN=n;W.black.money=(W.black.money||0)+200;banner('🏆 SKY CLIMBER BONUS! +$200 🧗',2);tune([880,1175,1568]);
+   for(let k=0;k<24;k++){const m=mesh(BOX(0.25,0.25,0.06),G(RBW[k%6]),P.pos.x+rnd(-3,3),P.pos.y+rnd(2,5),P.pos.z+rnd(-3,3),scene);confetti.push({m,v:V3(rnd(-3,3),rnd(1,5),rnd(-3,3)),t:2.2});}}
+ }
+ // fell far below: rescue onto nearest step (never stuck)
+ if(P.pos.y<-5){unstuckStairs12();}
+ // sky tint high up
+ if(S12.phase>=3.5){scene.background.setHex(0x0b1030);scene.fog.color.setHex(0x0b1030);}
+ syncV12HUD();
+}
+
+function unstuckStairs12(){
+ if(!cur||cur.name!=='stairs')return;
+ let best=null,bd=1e9;
+ for(const s of S12.steps){const d=Math.abs(s.p.y-P.pos.y)+Math.hypot(s.p.x-P.pos.x,s.p.z-P.pos.z)*0.3;if(s.p.y<=P.pos.y+3&&d<bd){bd=d;best=s;}}
+ if(best)P.pos.set(best.p.x,best.p.y+0.1,best.p.z);else P.pos.copy(cur.spawn);
+ P.vy=0;
+}
+
+function extraBadges12(){
+ const a=[];
+ if(cur&&cur.name==='stairs'){
+  a.push('🪜 Step '+S12.best+' · '+Math.max(0,Math.round(P.pos.y))+'m');
+  a.push(S12.phase>=3.5?'🚫🚀 NO ROCKET ZONE — RUN & JUMP!':S12.phase>=2?'🎉 Sky Party':'🪜 Climb!');
+ }
+ return a;
+}
+
+function syncV12HUD(){
+ const h=$('skyHud');if(!h)return;
+ const on=cur&&cur.name==='stairs'&&started;
+ h.style.display=on?'flex':'none';
+ if(on){
+  const ph=S12.phase>=3.5?'🚫🚀 NO ROCKET ZONE — RUN & JUMP!':S12.phase>=2?'🎉 Sky Party!':'🪜 Climb Phase';
+  $('skyTxt').textContent='🪜 Step '+S12.best+' · Height '+Math.max(0,Math.round(P.pos.y))+'m · '+ph;
+ }
+}
+
+function step12(dt){
+ if(cur&&cur.name!=='stairs'&&S12.rocketBlocked){S12.rocketBlocked=false;}
+ if(!cur||cur.name!=='stairs'){const h=$('skyHud');if(h&&h.style.display!=='none')h.style.display='none';}
+}
+
+function init12(){
+ buildStairs12();
+ [[W.black,26,34],[W.bwah,-8,52]].forEach(([wd,px,pz])=>{
+  if(!wd)return;
+  portal(wd,px,pz,0xfacc15);
+  const l=label('🪜 Endless Sky Stairs!');l.position.set(px,4.6,pz);l.scale.set(5,1.2,1);wd.group.add(l);
+  npc(wd,new THREE.Group(),px,0,pz,'Sky Stairs Portal',null,()=>enter('stairs'),2.8);
+ });
+ // wrap rocket
+ const origRocket=rocket;
+ rocket=function(){if(cur&&cur.name==='stairs'&&S12.phase>=3.5){hint('🚫 No Rockets here! Run & jump up the blocks!');sfx(180,0.15,'sawtooth',0.05);RK.on=0;return;}return origRocket.apply(this,arguments);};
+ // wrap unstuck
+ const origUn=unstuck;
+ unstuck=function(){if(cur&&cur.name==='stairs'){P.vy=0;unstuckStairs12();banner('🆘 Unstuck!',1.2);return;}return origUn.apply(this,arguments);};
+ if($('skyLaunchB'))$('skyLaunchB').onclick=()=>launchTable12();
+ if($('skyPartyB'))$('skyPartyB').onclick=()=>{if(cur&&cur.name==='stairs'){if(S12.phase===1){const sp=stepPos12(16);ensureSteps12(W.stairs,40);P.pos.set(sp.x,sp.y+0.1,sp.z);S12.best=Math.max(S12.best,16);startPsych12();}}};
+ ensureSteps12(W.stairs,30);
+}
+
+window.__kt12={S12,startPsych12,launchTable12,bigFlash12,stepPos12,ensureSteps12,rocketBlocked:()=>S12.rocketBlocked,phase:()=>S12.phase};
 
 window.__kt={ST:()=>ST,P,keys,cam,enter,step:(s)=>{const n=Math.round(s/0.033);for(let i=0;i<n;i++)step(0.033);},cur:()=>cur.name,W:()=>W,tp:(x,y,z)=>{P.pos.set(x,y,z);P.vy=0;},interact,near:()=>window.__near&&window.__near.name,dlg:()=>dlg&&dlg.name,closeDlg:()=>{let k=0;while(dlg&&k<30){nextDlg();k++;}},play:()=>$('playBtn').click(),jump:doJump,unstuck,openMap};
 function loadThree(){const el=document.getElementById('three-src');try{const url=URL.createObjectURL(new Blob([el.textContent],{type:'text/javascript'}));import(url).then(m=>{try{boot(m);}catch(e){console.error(e);window.__bootErr=String(e&&e.stack||e);$('err').style.display='flex';}}).catch(e=>{window.__bootErr=String(e);$('err').style.display='flex';});}catch(e){$('err').style.display='flex';}}
