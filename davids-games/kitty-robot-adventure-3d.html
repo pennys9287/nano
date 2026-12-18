@@ -139,6 +139,12 @@
  <button class="b" id="drawPop" style="font-size:23px;padding:10px 22px;background:linear-gradient(135deg,#16a34a,#0ea5e9);border:3px solid #fde047">✨ Pop Out Into TV!</button>
  <button class="b" id="drawX" style="font-size:17px;background:#64748b;margin-left:8px">Close</button>
 </div></div>
+
+<div id="lbHud" style="display:none;position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:35;background:rgba(15,23,42,.88);border:3px solid #22d3ee;border-radius:18px;padding:7px 14px;align-items:center;gap:10px;color:#fff;font-family:sans-serif;flex-wrap:wrap;justify-content:center">
+ <div id="lbTxt" style="font-size:15px;font-weight:900;color:#fde047">🍔 FALLING FOOD STORM · 🌮🧴 Troopers: 0/20</div>
+ <button class="b" id="wNextB" style="font-size:15px;padding:6px 10px;background:linear-gradient(135deg,#0ea5e9,#8b5cf6)">🌦️ Next Weather!</button>
+ <button class="b" id="lbMoreB" style="font-size:15px;padding:6px 10px;background:#f59e0b">🔁 More Troopers!</button>
+</div>
 <script type="text/plain" id="three-src">
 /**
  * @license
@@ -509,7 +515,7 @@ function pushOut(p,rad,solids){for(const s of solids){if(p.y>=s.y1-0.05||p.y+1.2
  else{const qx=clamp(p.x,s.x0,s.x1),qz=clamp(p.z,s.z0,s.z1),dx=p.x-qx,dz=p.z-qz,d=Math.hypot(dx,dz);if(d<rad){if(d>1e-4){p.x=qx+dx/d*rad;p.z=qz+dz/d*rad;}else{const l=p.x-s.x0,r=s.x1-p.x,b=p.z-s.z0,f=s.z1-p.z,mn=Math.min(l,r,b,f);if(mn===l)p.x=s.x0-rad;else if(mn===r)p.x=s.x1+rad;else if(mn===b)p.z=s.z0-rad;else p.z=s.z1+rad;}}}}}
 function doJump(){if(dlg)return;if(cur.name==='ship'&&cur.phase!=='ground')return;const maxJ=1+(ST.up.dbl?1:0)+(ST.cape?1:0);if(P.onG){const gs=(cur.name==='black'&&typeof MIR!=='undefined'&&MIR.side===-1)?-1:1;P.vy=(ST.up.jump?13:10.5)*gs;P.onG=false;P.jumps=1;sfx(500,0.08,'triangle');}else if(P.jumps<maxJ){P.vy=11.5;P.jumps++;sfx(700,0.08,'triangle');}}
 function walkUpdate(dt){const w=cur,p=P.pos;const f=((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0),r=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0);
- const sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);let mx=-sy*f+cy*r,mz=-cy*f-sy*r;const len=Math.hypot(mx,mz);const sp=(ST.up.speed?11:7.5)*(GL.on?1.8:1)*(RK.on>0?1.3:1);
+ const sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);let mx=-sy*f+cy*r,mz=-cy*f-sy*r;const len=Math.hypot(mx,mz);const sp=(ST.up.speed?11:7.5)*(GL.on?1.8:1)*(RK.on>0?1.3:1)*((typeof LB10!=='undefined'&&LB10.glueSlow>0)?0.45:1);
  if(len>0&&!dlg){mx/=len;mz/=len;P.face=Math.atan2(mx,mz);p.x+=mx*sp*dt;p.z+=mz*sp*dt;P.walkT+=dt*10;}
  pushOut(p,0.6,w.solids);if(w.bounds){p.x=clamp(p.x,w.bounds[0],w.bounds[1]);p.z=clamp(p.z,w.bounds[2],w.bounds[3]);}
  const prevY=p.y;let inF=null;if(w.falls)for(const q of w.falls){if(Math.hypot(p.x-q.x,p.z-q.z)<q.r+0.5&&p.y>q.y0&&p.y<q.y1+1.5){inF=q;break;}}
@@ -537,7 +543,7 @@ function boot(m){THREE=m;const gd=new Uint8Array([110,110,110,255,185,185,185,25
  robot=makeRobot();scene.add(robot);buddy=makeCat(0xf97316,0xc2410c);buddy.scale.setScalar(0.85);scene.add(buddy);const bl=label('🧡 Orange Cat');bl.position.y=2.3;bl.scale.set(2.6,0.65,1);buddy.add(bl);
  arrow=new THREE.Group();const ac=mesh(new THREE.ConeGeometry(0.35,0.9,10),G(0xfacc15),0,0,0.3,arrow);ac.rotation.x=PI/2;const ab=mesh(CYL(0.12,0.12,0.7,8),G(0xfacc15),0,0,-0.35,arrow);ab.rotation.x=PI/2;scene.add(arrow);
  shadowM=mesh(new THREE.CircleGeometry(0.8,16),G(0x000000,0.25),0,0,0,scene);shadowM.rotation.x=-PI/2;
- P.pos=V3(0,0,10);buildHub();buildHoney();buildShip();buildMountain();buildSky();buildRainbow();buildWorkshop();buildBlack();initExtras();initSee();init5();init6();init7();init8();init9();enter('hub');$('banner').style.opacity=0;
+ P.pos=V3(0,0,10);buildHub();buildHoney();buildShip();buildMountain();buildSky();buildRainbow();buildWorkshop();buildBlack();initExtras();initSee();init5();init6();init7();init8();init9();init10();enter('hub');$('banner').style.opacity=0;
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
  $('loadTxt').textContent='Ready! Press PLAY!';window.__ktReady=true;requestAnimationFrame(loop);}
 let last=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(0.05,(t-last)/1000||0.016);last=t;if(started)step(dt);renderer.render(scene,camera);}
@@ -545,7 +551,7 @@ function step(dt){const w=cur;if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner'
  if(P.hurtT>3&&P.hp<10){P.regT+=dt;if(P.regT>2){P.regT=0;P.hp++;}}
  const flying=w.name==='ship'&&w.flying();
  if(!flying&&!(w.name==='ship'&&w.phase==='climb'))walkUpdate(dt);
- if(w.update)w.update(dt);if(w.name==='hub')hubUpdate(dt);step2(dt);step3(dt);step5(dt);step6(dt);step7(dt);step8(dt);step9(dt);
+ if(w.update)w.update(dt);if(w.name==='hub')hubUpdate(dt);step2(dt);step3(dt);step5(dt);step6(dt);step7(dt);step8(dt);step9(dt);step10(dt);
  // bolts
  bolts=bolts.filter(b=>{b.t-=dt;b.m.position.addScaledVector(b.v,dt);let hit=false;if(w.fish)for(const fi of w.fish){if(fi.dead>0)continue;if(b.m.position.distanceTo(fi.g.position.clone().add(V3(0,0.9,0)))<1.3){fi.dead=0.4;poof(fi.g.position.clone().add(V3(0,1,0)));sfx(300,0.08,'square',0.04);hit=true;break;}}
   if(w.solids.some(s=>s.t==='b'&&b.m.position.y<s.y1&&over(s,b.m.position.x,b.m.position.z,0)))hit=true;if(hit||b.t<=0){scene.remove(b.m);return false;}return true;});
@@ -572,14 +578,14 @@ function step(dt){const w=cur;if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner'
  // HUD
  $('hearts').textContent='❤️'.repeat(P.hp)+'🤍'.repeat(10-P.hp);
  $('info').textContent=w.title+(w.name==='honey'?'  💰 $'+w.money.toLocaleString():'')+(w.name==='ship'?'  👾 '+w.kills+'/100':'')+(w.name==='black'?'  💰 $'+w.money:'')+(w.name==='rainbow'?'  🎁 '+ST.presents+'/2,000':'')+'   🐱 Coded: '+ST.catN+'/6';
- $('badges').textContent=[ST.honeyDone?'🍯':'',ST.shipDone?'🚀':'',ST.gang?'🐻 Gang':'',ST.zola?'🌊 Zola':'',ST.cape?'🦸 Cape':'',ST.glitch?'🌈 Glitch Saver':''].filter(Boolean).concat(extraBadges(),extraBadges5(),extraBadges6(),extraBadges7(),extraBadges8()).join('  ');}
+ $('badges').textContent=[ST.honeyDone?'🍯':'',ST.shipDone?'🚀':'',ST.gang?'🐻 Gang':'',ST.zola?'🌊 Zola':'',ST.cape?'🦸 Cape':'',ST.glitch?'🌈 Glitch Saver':''].filter(Boolean).concat(extraBadges(),extraBadges5(),extraBadges6(),extraBadges7(),extraBadges8(),extraBadges10()).join('  ');}
 function interact(){if(dlg){nextDlg();return;}if(!started)return;const n=window.__near;if(n)n.onTalk();}
 // map
 function openMap(){if($('mapP').style.display==='flex'){$('mapP').style.display='none';return;}$('mapP').style.display='flex';const c=$('mapC').getContext('2d'),w=W.hub,s=360/(N*CS+4),o=v=>(v+N*CS/2+2)*s;c.fillStyle='#bbf7d0';c.fillRect(0,0,360,360);c.fillStyle='#7c3aed';w.solids.forEach(q=>c.fillRect(o(q.x0),o(q.z0),(q.x1-q.x0)*s,(q.z1-q.z0)*s));
  const dot=(x,z,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(o(x),o(z),r||6,0,7);c.fill();};w.npcs.forEach(n=>dot(n.obj.position.x,n.obj.position.z,n.up!=null?(ST.cats[n.up]?'#22c55e':'#f97316'):n.name==='Honey Guide'?'#facc15':n.name==='Pilot'?'#38bdf8':'#a855f7'));if(cur.name==='hub')dot(P.pos.x,P.pos.z,'#ef4444',8);
  const b=$('mapBtns');b.innerHTML='';const add=(t,col,fn)=>{const e=document.createElement('button');e.className='b';e.style.background=col;e.textContent=t;e.onclick=()=>{fn();};b.appendChild(e);};
  add('🧩 Maze World','#7c3aed',()=>enter('hub'));add('🍯 Honey Farm','#f59e0b',()=>enter('honey'));add('🚀 Flying Ship','#0ea5e9',()=>enter('ship'));add(ST.gang?'⛰️ Floating Mountain':'🔒 Mountain (join Bears\' Gang)',ST.gang?'#16a34a':'#64748b',()=>{if(ST.gang)enter('mountain');else{enter('hub');P.pos.set(0,0,5);banner('Talk to Mr. Bear & Rabbid TWICE each!',2.5);}});
- add('☁️ Sky Levels','#0284c7',()=>{ST.mtnDone=true;save();enter('sky');});add('⛄ Snowmen Level','#0369a1',()=>{ST.mtnDone=true;ST.shirt=false;ST.shirtBack=true;ST.boots=true;ST.keys=true;ST.skyCk=11;save();enter('sky');});add('🌈 Rainbow World','#db2777',()=>{ST.glider=true;ST.boots=true;W.rainbow.glideStart=!ST.ring;save();enter('rainbow');});add('🎄 Santa\'s Workshop','#b91c1c',()=>enter('workshop'));add('🧱 Block World','#111827',()=>enter('black'));add('⛏️ Minecraft World','#16a34a',()=>enter('mc'));add('🔒 Robber Jail','#475569',()=>goJail(false));add('🦌 Moosey World','#0284c7',()=>enter('moosey'));add('🟦 Square World (TV)','#c026d3',()=>enter('square'));add('🌮 Star Trooper Wars','#0284c7',()=>enter('trooper'));add('🔴 Mars & Starship','#b45309',()=>enter('mars'));add('🏠 Giant 3D House (2D!)','#d97706',()=>enter('house3d'));add('🧸 Stuffy Defense','#db2777',()=>enter('stuffy'));add('➡️ Take me to my next goal','#dc2626',()=>{$('mapP').style.display='none';const g=cur.goal&&cur.goal();if(g&&g.p){if(cur.name==='mountain'&&!(ST.zola===false)){unstuck();}else{P.pos.set(g.p.x+1.8,g.p.y,g.p.z+1.8);P.vy=0;}}});}
+ add('☁️ Sky Levels','#0284c7',()=>{ST.mtnDone=true;save();enter('sky');});add('⛄ Snowmen Level','#0369a1',()=>{ST.mtnDone=true;ST.shirt=false;ST.shirtBack=true;ST.boots=true;ST.keys=true;ST.skyCk=11;save();enter('sky');});add('🌈 Rainbow World','#db2777',()=>{ST.glider=true;ST.boots=true;W.rainbow.glideStart=!ST.ring;save();enter('rainbow');});add('🎄 Santa\'s Workshop','#b91c1c',()=>enter('workshop'));add('🧱 Block World','#111827',()=>enter('black'));add('⛏️ Minecraft World','#16a34a',()=>enter('mc'));add('🔒 Robber Jail','#475569',()=>goJail(false));add('🦌 Moosey World','#0284c7',()=>enter('moosey'));add('🟦 Square World (TV)','#c026d3',()=>enter('square'));add('🌮 Star Trooper Wars','#0284c7',()=>enter('trooper'));add('🔴 Mars & Starship','#b45309',()=>enter('mars'));add('🏠 Giant 3D House (2D!)','#d97706',()=>enter('house3d'));add('🧸 Stuffy Defense','#db2777',()=>enter('stuffy'));add('📺 Sky TV #2','#7c3aed',()=>enter('skytv2'));add('🔐 Lockbox Storm','#0f766e',()=>enter('lockbox'));add('➡️ Take me to my next goal','#dc2626',()=>{$('mapP').style.display='none';const g=cur.goal&&cur.goal();if(g&&g.p){if(cur.name==='mountain'&&!(ST.zola===false)){unstuck();}else{P.pos.set(g.p.x+1.8,g.p.y,g.p.z+1.8);P.vy=0;}}});}
 // input
 addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Backspace'].includes(e.code))e.preventDefault();if(e.repeat){keys[e.code]=true;return;}keys[e.code]=true;if(!started)return;
  if(e.code==='KeyE'||e.code==='Enter'){interact();}else if(e.code==='Space'){if(dlg)nextDlg();else doJump();}else if(e.code==='KeyM')openMap();else if(e.code==='ShiftLeft'||e.code==='ShiftRight')rocket();else if(e.code==='Backspace')multiplyCat();else if(e.code==='KeyX')catJump();else if(e.code==='KeyP')togglePogo();});
@@ -3098,7 +3104,7 @@ function step9(dt){
   const m=A9.mine;
   // vertical: Space up, Shift down
   let vy=0;if(keys.Space)vy+=12;if(keys.ShiftLeft||keys.ShiftRight)vy-=12;
-  P.vy=0;P.pos.y=clamp(P.pos.y+vy*dt,3.5,26);
+  P.vy=0;P.pos.y=clamp(P.pos.y+vy*dt,3.5,28);
   P.pos.x=clamp(P.pos.x,-50,50);P.pos.z=clamp(P.pos.z,-44,52);
   BS9.bob+=dt*4;
   m.position.set(P.pos.x,P.pos.y+Math.sin(BS9.bob)*0.15,P.pos.z);
@@ -3219,6 +3225,444 @@ function init9(){
 }
 
 window.__kt9={BS9,A9,toggleBrickShip9,fireBrickLasers9,spawnBossShips9,hitBossShip9};
+
+
+// ================= PART 10 (v10): Sky TV #2 (Drawing Escape) + Giant Lockbox & Lockbox Food Storm Arena (Taco & Glue Stick Troopers + Food/Milk/Imperial Rain) =================
+const LB10={inArena:false,weather:'food',wIdx:0,wT:12,milkY:-1.2,glueSlow:0,kills:0,won:false,spawnT:0,fxT:0};
+
+// ---------- Brand-new 3D Glue Stick Trooper (white cylinder torso, purple twist cap, visor eyes, robot legs & purple sticky glue blaster!)
+function makeGlueTrooper(){
+ const g=new THREE.Group();
+ // Silver robot legs
+ [-0.26,0.26].forEach(x=>{
+  mesh(CYL(0.11,0.12,0.85,8),0x94a3b8,x,0.42,0,g);
+  mesh(BOX(0.26,0.14,0.42),0x475569,x,0.08,0.08,g);
+ });
+ // White glue-stick body + purple label band + bottom twist knob
+ mesh(CYL(0.46,0.46,1.55,14),0xf8fafc,0,1.62,0,g);
+ mesh(CYL(0.48,0.48,0.48,14),0x9333ea,0,1.55,0,g);
+ mesh(CYL(0.42,0.42,0.24,12),0x7e22ce,0,0.82,0,g);
+ // Purple twist-cap helmet + glowing cyan visor
+ mesh(CYL(0.48,0.5,0.55,14),0xa855f7,0,2.62,0,g);
+ mesh(BOX(0.56,0.16,0.12),G(0x22d3ee),0,2.55,0.45,g);
+ // Robot arms + Purple Sticky Glue Blaster
+ mesh(CYL(0.09,0.09,0.72,6),0x94a3b8,-0.58,1.6,0.15,g).rotation.x=0.4;
+ mesh(CYL(0.09,0.09,0.72,6),0x94a3b8,0.58,1.6,0.25,g).rotation.x=PI/2;
+ mesh(CYL(0.14,0.18,0.85,8),0x7e22ce,0.58,1.62,0.72,g).rotation.x=PI/2;
+ mesh(SPH(0.15,8,6),G(0xc084fc),0.58,1.62,1.18,g);
+ return g;
+}
+
+// ---------- Giant 3D Falling Food models (taco, pizza, donut, burger, golden snack)
+function makeFood3D(kind,gold){
+ const g=new THREE.Group();
+ if(gold){
+  mesh(new THREE.OctahedronGeometry(0.95),G(0xfacc15),0,0,0,g);
+  return g;
+ }
+ if(kind===0){ // giant taco
+  mesh(BOX(0.25,0.9,1.2),0xf59e0b,-0.32,0,0,g).rotation.z=0.35;
+  mesh(BOX(0.25,0.9,1.2),0xf59e0b,0.32,0,0,g).rotation.z=-0.35;
+  mesh(SPH(0.35,6,5),0x22c55e,0,0.35,0,g);
+ }else if(kind===1){ // pizza slice
+  const pz=mesh(new THREE.ConeGeometry(0.95,1.5,3),0xfacc15,0,0,0,g);pz.rotation.x=PI/2;
+  mesh(SPH(0.18,6,5),0xef4444,0,0.18,0,g);
+ }else if(kind===2){ // frosted donut
+  mesh(new THREE.TorusGeometry(0.7,0.3,8,16),0xec4899,0,0,0,g);
+ }else{ // burger
+  mesh(CYL(0.8,0.8,0.35,12),0xd97706,0,-0.35,0,g);
+  mesh(CYL(0.82,0.82,0.28,12),0x78350f,0,0,0,g);
+  mesh(CYL(0.84,0.84,0.15,12),0x22c55e,0,0.22,0,g);
+  mesh(CYL(0.75,0.8,0.35,12),0xf59e0b,0,0.45,0,g);
+ }
+ return g;
+}
+
+// ---------- 1. SKY TV #2 (Neon Purple/Cyan Blank TV — Draw tools in 3D to break 3 Weak Spots -> Giant Lockbox!)
+function buildSkyTV2(){
+ const w=mkWorld('skytv2','📺 Sky TV #2',0x1e1b4b);
+ w.spawn=V3(0,0,14);w.bounds=[-22,22,-18,20];
+ w.cracks=[];w.popped=[];w.proj=[];w.broken=0;
+ // Neon purple/cyan grid floor
+ const cv=document.createElement('canvas');cv.width=128;cv.height=128;const x=cv.getContext('2d');
+ x.fillStyle='#312e81';x.fillRect(0,0,128,128);
+ x.strokeStyle='#22d3ee';x.lineWidth=4;x.strokeRect(2,2,124,124);
+ x.strokeStyle='#e879f9';x.lineWidth=2;x.strokeRect(20,20,88,88);
+ const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(14,14);
+ const gr=mesh(new THREE.PlaneGeometry(54,54),new THREE.MeshToonMaterial({map:t,gradientMap:grad}),0,0,0,w.group);gr.rotation.x=-PI/2;
+
+ // Giant Neon TV Bezel + Cracked Purple/Cyan Glass Wall
+ mesh(BOX(48,3,3),0x0f172a,0,18,-19.5,w.group);
+ mesh(BOX(3,20,3),0x0f172a,-23,9,-19.5,w.group);
+ mesh(BOX(3,20,3),0x0f172a,23,9,-19.5,w.group);
+ w.glass=mesh(BOX(44,18,0.5),G(0xc084fc,0.32),0,9,-19.5,w.group);
+
+ // 3 Glowing Weak Spots on Sky TV #2 Glass!
+ [[-11,4.2,-18.9],[11,4.2,-18.9],[0,11.5,-18.9]].forEach(([wx,wy,wz],i)=>{
+  const g=new THREE.Group();g.position.set(wx,wy,wz);w.group.add(g);
+  const ring=mesh(new THREE.TorusGeometry(2.1,0.28,8,20),G(0x22d3ee),0,0,0,g);
+  const core=mesh(SPH(1.3,10,8),G(0xf472b6,0.85),0,0,0,g);
+  const l=label('💥 TV #2 Weak Spot #'+(i+1)+' (F)','rgba(254,240,138,.95)');
+  l.position.set(0,3.2,0.5);l.scale.set(6.5,1.4,1);g.add(l);
+  w.cracks.push({i,g,ring,core,hit:false});
+ });
+ const sg=label('✏️ SKY TV #2! Press D (Magic Drawing Pad) → Pop out 3D tools & break out to the GIANT LOCKBOX! 🔐');
+ sg.position.set(0,5.8,4);sg.scale.set(12.5,2.3,1);w.group.add(sg);
+
+ w.afterEnter=()=>{
+  w.broken=0;w.glass.visible=true;
+  w.cracks.forEach(c=>{c.hit=false;c.g.visible=true;});
+  syncV10HUD();
+ };
+ w.goal=()=>{
+  if(w.popped.length===0)return{t:'✏️ Open Magic Drawing Pad (D) & pop out a 3D drawing in Sky TV #2!',p:V3(0,2,4)};
+  const nxt=w.cracks.find(c=>!c.hit);
+  if(nxt)return{t:'💥 Press F / Click to smash the 3 Sky TV #2 Weak Spots! ('+w.broken+'/3 broken)',p:nxt.g.position};
+  return{t:'🔐 TV #2 SHATTERED! Entering the GIANT LOCKBOX!',p:null};
+ };
+ w.update=dt=>{
+  const tt=performance.now()/1000;
+  w.cracks.forEach(c=>{if(!c.hit){c.ring.rotation.z=-tt*2.8;c.core.scale.setScalar(0.9+Math.sin(tt*6)*0.15);}});
+  w.proj=w.proj.filter(pr=>{
+   pr.t-=dt;pr.m.position.addScaledVector(pr.v,dt);pr.m.rotation.x+=dt*7;pr.m.rotation.y+=dt*5;
+   let hit=false;
+   for(const c of w.cracks){
+    if(!c.hit&&pr.m.position.distanceTo(c.g.position)<3.5){hit=true;breakTV2WeakSpot(w,c);break;}
+   }
+   if(hit||pr.t<=0){w.group.remove(pr.m);return false;}
+   return true;
+  });
+ };
+ return w;
+}
+
+function breakTV2WeakSpot(w,c){
+ if(c.hit)return;
+ c.hit=true;c.g.visible=false;w.broken++;
+ poof(c.g.position.clone());
+ for(let k=0;k<20;k++){
+  const m=mesh(BOX(0.4,0.4,0.12),G(k%2?0x22d3ee:0xe879f9),c.g.position.x+rnd(-2,2),c.g.position.y+rnd(-2,2),c.g.position.z,scene);
+  confetti.push({m,v:V3(rnd(-6,6),rnd(2,9),rnd(2,8)),t:2.2});
+ }
+ sfx(220,0.2,'sawtooth',0.07);sfx(920,0.14,'triangle',0.07);
+ if(w.broken>=3){
+  w.glass.visible=false;
+  tune([523,659,784,1046,1318,1568]);
+  banner('📺💥 SKY TV #2 SHATTERED! 🎉<br><span style="font-size:24px">Landing at the GIANT LOCKBOX! 🔐</span>',3.2);
+  setTimeout(()=>{if(cur&&cur.name==='skytv2')enter('lockbox');},1200);
+ }else{
+  banner('💥 CRACK! '+w.broken+'/3 Sky TV #2 Weak Spots smashed!',1.8);
+ }
+}
+
+// ---------- 2. GIANT LOCKBOX & LOCKBOX FOOD STORM ARENA (Taco Troopers + Glue Stick Troopers + Falling Food / Milk Flood / Imperial Rain!)
+function buildLockbox(){
+ const w=mkWorld('lockbox','🔐 Lockbox Food Storm!',0x1e293b);
+ w.spawn=V3(0,0,54);w.bounds=[-41,41,-41,62];
+ w.troopers=[];w.eBolts=[];w.foods=[];w.rainRings=[];w.rainLasers=[];w.bills=[];
+
+ // Metallic silver lockbox floor
+ const cv=document.createElement('canvas');cv.width=128;cv.height=128;const x=cv.getContext('2d');
+ x.fillStyle='#475569';x.fillRect(0,0,128,128);
+ x.strokeStyle='#94a3b8';x.lineWidth=4;x.strokeRect(2,2,124,124);
+ x.fillStyle='#334155';x.fillRect(16,16,96,96);
+ const lt=new THREE.CanvasTexture(cv);lt.wrapS=lt.wrapT=THREE.RepeatWrapping;lt.repeat.set(22,26);
+ const gr=mesh(new THREE.PlaneGeometry(110,130),new THREE.MeshToonMaterial({map:lt,gradientMap:grad}),0,0,10,w.group);gr.rotation.x=-PI/2;
+
+ // GIANT METALLIC LOCKBOX WALLS + Front Keypad & Open Hatch (at z = 42!)
+ const WC=0x64748b;
+ boxSolid(w,0,-42,84,2,26,WC);
+ boxSolid(w,-42,0,2,84,26,WC);
+ boxSolid(w,42,0,2,84,26,WC);
+ boxSolid(w,-24,42,36,2,26,WC);
+ boxSolid(w,24,42,36,2,26,WC);
+ mesh(BOX(14,10,2.2),WC,0,21,42,w.group); // top frame above open hatch
+ // Glowing keypad & brass lock dial on front of Giant Lockbox!
+ mesh(BOX(4.5,6,0.8),0x0f172a,11,6,43.2,w.group);
+ mesh(BOX(3.2,2,0.3),G(0x4ade80),11,7.5,43.7,w.group);
+ mesh(CYL(2.4,2.4,0.7,16),G(0xfacc15),-11,6,43.3,w.group).rotation.x=PI/2;
+ const hl=label('🔐 GIANT LOCKBOX — Walk in or Press E for FOOD STORM ARENA!','rgba(187,247,208,.95)');
+ hl.position.set(0,14,44);hl.scale.set(13,2.5,1);w.group.add(hl);
+ w.hatchN=npc(w,new THREE.Group(),0,0,46,'Giant Lockbox Hatch',null,()=>enterLockboxArena(),4.5);
+
+ // 6 FLOATING CEREAL-BRICK & SNACK PLATFORMS (safe high ground during the Milk Flood!)
+ const pCols=[0xf59e0b,0xf472b6,0x38bdf8,0x4ade80,0xa855f7,0xfacc15];
+ [[-18,16],[18,16],[-20,-8],[20,-8],[0,4],[0,-22]].forEach(([px,pz],i)=>{
+  solidBox(w,px,3.8,pz,11,1.0,9,pCols[i]);
+  // Bounce pad right beside each platform for easy hopping above the Milk Flood!
+  solidBox(w,px,0,pz+6.5,4.2,0.6,4.2,G(0x22d3ee));
+  w.solids[w.solids.length-1].bounce=true;
+ });
+
+ // RISING SPLASHY WHITE MILK FLOOD PLANE!
+ const milk=mesh(new THREE.PlaneGeometry(82,82),G(0xf8fafc,0.88),0,-1.2,0,w.group);
+ milk.rotation.x=-PI/2;w.milk=milk;
+
+ w.afterEnter=()=>{
+  LB10.inArena=false;LB10.weather='food';LB10.wIdx=0;LB10.wT=12;LB10.milkY=-1.2;LB10.glueSlow=0;LB10.kills=0;LB10.won=false;
+  w.milk.position.y=-1.2;
+  w.troopers.forEach(t=>w.group.remove(t.g));w.troopers=[];
+  spawnLockboxTroopers(10);
+  syncV10HUD();
+ };
+ w.goal=()=>{
+  if(!LB10.inArena)return{t:'🔐 Walk through the GIANT LOCKBOX hatch (or press E) to enter the Food Storm Arena!',p:w.hatchN.obj.position};
+  if(!LB10.won)return{t:'🌮🧴 Defeat 20 Taco & Glue Stick Troopers ('+LB10.kills+'/20) during the '+weatherLabel()+'! (F / Click)',p:w.troopers[0]?w.troopers[0].g.position:null};
+  return{t:'🏆 LOCKBOX LEGEND! Click "Next Weather!" or "More Troopers!" to keep playing!',p:null};
+ };
+ w.update=dt=>{
+  const tt=performance.now()/1000;
+  if(!LB10.inArena&&P.pos.z<40){enterLockboxArena();}
+  if(LB10.glueSlow>0){LB10.glueSlow-=dt;if(keys.Space&&P.vy>2)LB10.glueSlow=0;}
+
+  // Weather cycle (auto every 12s + clickable Next Weather button!)
+  if(LB10.inArena){
+   LB10.wT-=dt;
+   if(LB10.wT<=0)nextLockboxWeather();
+  }
+  // 1. MILK FLOOD rising & draining!
+  const targetMilk=LB10.weather==='milk'?3.1:-1.2;
+  LB10.milkY+=(targetMilk-LB10.milkY)*Math.min(1,dt*1.8);
+  w.milk.position.y=LB10.milkY+Math.sin(tt*4)*0.12;
+  if(LB10.milkY>1.5&&P.pos.y<LB10.milkY-0.3&&!ST.glitch){
+   // splashy milk gently pushes you upward toward platforms!
+   P.vy=Math.max(P.vy,8);if(Math.random()<0.06)sfx(280,0.08,'sine',0.05);
+  }
+
+  // 2. FALLING FOOD STORM!
+  if(LB10.inArena&&LB10.weather==='food'){
+   LB10.fxT-=dt;
+   if(LB10.fxT<=0){
+    LB10.fxT=0.45;
+    const gold=Math.random()<0.28;
+    const fg=makeFood3D(Math.floor(Math.random()*4),gold);
+    fg.position.set(rnd(-34,34),24,rnd(-34,34));w.group.add(fg);
+    w.foods.push({g:fg,gold,vy:rnd(11,16),t:4});
+   }
+  }
+  w.foods=w.foods.filter(f=>{
+   f.t-=dt;f.g.position.y-=f.vy*dt;f.g.rotation.x+=dt*3;f.g.rotation.y+=dt*2;
+   let rm=false;
+   if(f.g.position.distanceTo(P.pos.clone().add(V3(0,1,0)))<2.2){
+    rm=true;
+    if(f.gold){
+     W.black.money=(W.black.money||0)+100;P.hp=Math.min(10,P.hp+1);
+     sfx(1100,0.09,'triangle',0.06);floater('+$100 🍔❤️',f.g.position.clone());
+    }else{poof(f.g.position.clone());sfx(320,0.06,'sine',0.04);}
+   }else if(f.g.position.y<0.4){rm=true;poof(f.g.position.clone());}
+   if(rm||f.t<=0){w.group.remove(f.g);return false;}
+   return true;
+  });
+
+  // 3. IMPERIAL LASER RAIN (glowing red/cyan warning rings -> laser blasts from stormy sky!)
+  if(LB10.inArena&&LB10.weather==='rain'){
+   LB10.fxT-=dt;
+   if(LB10.fxT<=0){
+    LB10.fxT=0.65;
+    const rx=rnd(-34,34),rz=rnd(-34,34);
+    const rg=mesh(new THREE.RingGeometry(1.6,2.8,16),G(Math.random()<0.5?0xef4444:0x22d3ee,0.8),rx,0.12,rz,w.group);
+    rg.rotation.x=-PI/2;w.rainRings.push({m:rg,x:rx,z:rz,t:0.9});
+   }
+  }
+  w.rainRings=w.rainRings.filter(r=>{
+   r.t-=dt;
+   if(r.t<=0){
+    w.group.remove(r.m);
+    const bm=mesh(CYL(0.45,0.45,28,8),G(Math.random()<0.5?0xef4444:0x22d3ee,0.9),r.x,14,r.z,w.group);
+    w.rainLasers.push({m:bm,t:0.25});sfx(240,0.1,'sawtooth',0.05);poof(V3(r.x,0.8,r.z));
+    if(Math.hypot(P.pos.x-r.x,P.pos.z-r.z)<2.6&&P.pos.y<4&&!ST.glitch&&!ST.mShield)hurt();
+    w.troopers.forEach(tr=>{if(!tr.dead&&Math.hypot(tr.g.position.x-r.x,tr.g.position.z-r.z)<3.2)hitLockboxTrooper(w,tr);});
+    return false;
+   }
+   return true;
+  });
+  w.rainLasers=w.rainLasers.filter(l=>{l.t-=dt;if(l.t<=0){w.group.remove(l.m);return false;}return true;});
+
+  // Player laser bolts hitting Taco & Glue Stick Troopers
+  for(const b of bolts){
+   for(const tr of w.troopers){
+    if(!tr.dead&&b.m.position.distanceTo(tr.g.position.clone().add(V3(0,1.4,0)))<1.8){
+     b.t=0;hitLockboxTrooper(w,tr);break;
+    }
+   }
+  }
+
+  // Update Taco & Glue Stick Troopers!
+  w.troopers=w.troopers.filter(tr=>{
+   if(tr.dead){w.group.remove(tr.g);return false;}
+   const p=tr.g.position;
+   const dx=P.pos.x-p.x,dz=P.pos.z-p.z,d=Math.hypot(dx,dz)||1;
+   if(d>4.5){p.x+=dx/d*tr.sp*dt;p.z+=dz/d*tr.sp*dt;}
+   p.x=clamp(p.x,-38,38);p.z=clamp(p.z,-38,38);
+   tr.g.rotation.y=Math.atan2(dx,dz);
+   p.y=Math.max(0,LB10.milkY>0?LB10.milkY*0.4:0)+Math.abs(Math.sin(tt*9+tr.ph))*0.2;
+   tr.fireT-=dt;
+   if(tr.fireT<=0&&LB10.inArena&&!dlg){
+    tr.fireT=rnd(2.2,3.8);
+    const isGlue=tr.kind==='glue';
+    const bm=mesh(SPH(isGlue?0.4:0.28,7,5),G(isGlue?0xc084fc:0xef4444),p.x,p.y+1.5,p.z,w.group);
+    w.eBolts.push({m:bm,v:V3(dx/d*16,0,dz/d*16),glue:isGlue,t:2.6});
+   }
+   return true;
+  });
+
+  // Enemy bolts (Glue Stick Troopers splash sticky purple glue!)
+  w.eBolts=w.eBolts.filter(b=>{
+   b.t-=dt;b.m.position.addScaledVector(b.v,dt);
+   let hit=false;
+   if(b.m.position.distanceTo(P.pos.clone().add(V3(0,1,0)))<1.5){
+    hit=true;poof(b.m.position.clone());
+    if(b.glue){
+     LB10.glueSlow=1.5;sfx(210,0.14,'sine',0.06);
+     banner('🧴 SPLAT! Sticky Purple Glue! Jump (Space) to break free!',1.4);
+    }else if(!ST.glitch&&!ST.mShield){hurt();}
+   }
+   if(hit||b.t<=0){w.group.remove(b.m);return false;}
+   return true;
+  });
+
+  // Keep troopers stocked if below 8 and not yet won
+  if(LB10.inArena&&!LB10.won&&w.troopers.length<6){spawnLockboxTroopers(6);}
+  syncV10HUD();
+ };
+ return w;
+}
+
+function weatherLabel(){return LB10.weather==='food'?'🍔 FALLING FOOD STORM':LB10.weather==='milk'?'🥛 MILK FLOOD!':'⚡ IMPERIAL RAIN!';}
+
+function enterLockboxArena(){
+ if(LB10.inArena)return;
+ LB10.inArena=true;
+ if(P.pos.z>36)P.pos.set(0,0,34);
+ banner('🔐 INSIDE THE GIANT LOCKBOX ARENA! 🍔🥛⚡<br><span style="font-size:22px">Battle Taco &amp; Glue Stick Troopers through Falling Food, Milk Floods &amp; Imperial Rain!</span>',3.5);
+ tune([392,523,659,784]);
+ syncV10HUD();
+}
+
+function nextLockboxWeather(){
+ const list=['food','milk','rain'];
+ LB10.wIdx=(LB10.wIdx+1)%3;LB10.weather=list[LB10.wIdx];LB10.wT=12;LB10.fxT=0.1;
+ const msg=LB10.weather==='food'?'🍔 FALLING FOOD STORM! Catch golden snacks for $100!':LB10.weather==='milk'?'🥛 MILK FLOOD RISING! Hop onto the floating cereal platforms!':'⚡ IMPERIAL RAIN! Dodge the glowing warning rings!';
+ banner(msg,2.8);sfx(LB10.weather==='milk'?280:580,0.2,'triangle',0.07);
+ syncV10HUD();
+}
+
+function spawnLockboxTroopers(cnt){
+ const w=W.lockbox;if(!w)return;
+ for(let k=0;k<cnt;k++){
+  const isGlue=(k%2===1);
+  const g=isGlue?makeGlueTrooper():makeTacoTrooper();
+  g.position.set(rnd(-32,32),0,rnd(-32,20));w.group.add(g);
+  w.troopers.push({g,kind:isGlue?'glue':'taco',hp:2,dead:false,sp:rnd(3.0,4.5),ph:rnd(0,6),fireT:rnd(1.2,3.0)});
+ }
+}
+
+function hitLockboxTrooper(w,tr){
+ if(tr.dead)return;
+ tr.hp--;poof(tr.g.position.clone().add(V3(0,1.4,0)));sfx(440,0.07,'square',0.05);
+ if(tr.hp<=0){
+  tr.dead=true;LB10.kills++;W.black.money=(W.black.money||0)+100;
+  const p=tr.g.position;
+  for(let k=0;k<8;k++){
+   const m=mesh(BOX(0.3,0.22,0.3),G(tr.kind==='glue'?0xc084fc:[0xf59e0b,0x22c55e,0xfde047][k%3]),p.x+rnd(-0.5,0.5),1.2,p.z+rnd(-0.5,0.5),scene);
+   confetti.push({m,v:V3(rnd(-5,5),rnd(3,8),rnd(-5,5)),t:1.6});
+  }
+  if(LB10.kills>=20&&!LB10.won){
+   LB10.won=true;ST.lockboxLegend=true;W.black.money=(W.black.money||0)+1500;save();
+   tune([523,659,784,1046,1318,1568]);
+   banner('🏆 YOU ARE THE LOCKBOX LEGEND! +$1,500! 🎉🔐🌮🧴',4.2);
+  }
+ }
+}
+
+function swingLockboxSaber(){
+ if(!cur||cur.name!=='lockbox'||dlg)return;
+ saberT=0.28;sfx(720,0.08,'sawtooth',0.05);
+ const w=W.lockbox;
+ for(const tr of w.troopers){
+  if(!tr.dead&&tr.g.position.distanceTo(P.pos)<5.4){tr.hp=1;hitLockboxTrooper(w,tr);}
+ }
+}
+
+// ---------- 3. Per-frame v10 step, HUD sync & init
+function extraBadges10(){
+ const a=[];
+ if(ST.lockboxLegend)a.push('🏆 Lockbox Legend');
+ if(cur&&cur.name==='lockbox'&&LB10.glueSlow>0)a.push('🧴 Sticky Glue! (Jump!)');
+ return a;
+}
+
+function syncV10HUD(){
+ const db=$('drawB');if(db&&cur&&cur.name==='skytv2'&&started)db.style.display='block';
+ const lh=$('lbHud');
+ if(lh){
+  const on=cur&&cur.name==='lockbox'&&started;
+  lh.style.display=on?'flex':'none';
+  if(on){
+   $('lbTxt').textContent=weatherLabel()+'  ·  🌮🧴 Troopers: '+LB10.kills+'/20 ('+W.lockbox.troopers.length+' active)';
+  }
+ }
+}
+
+function step10(dt){
+ const w=cur;if(!w)return;
+ // Stuffy Defense: flying super high (y >= 26 in Brick Ship or with Rocket!) -> Sky TV #2!
+ if(w.name==='stuffy'&&P.pos.y>=25.8&&!dlg){
+  BS9.in=false;robot.visible=true;
+  enter('skytv2');
+  banner('📺 YOU FLEW UP INTO SKY TV #2! ✨<br><span style="font-size:22px">Draw tools with D &amp; shatter the 3 Weak Spots to reach the Giant Lockbox!</span>',3.5);
+  tune([523,659,784,1046]);return;
+ }
+ // Sky TV #2: F launches drawn object
+ if(w.name==='skytv2'&&keys.KeyF&&!dlg){keys.KeyF=false;launchDrawnObj();}
+ // Lockbox: Energy Saber visible & F swings it!
+ if(w.name==='lockbox'){
+  if(saberM)saberM.visible=true;
+  if(keys.KeyF&&saberT<=0)swingLockboxSaber();
+ }
+ syncV10HUD();
+}
+
+function init10(){
+ buildSkyTV2();buildLockbox();
+ // Make popOutDrawing & launchDrawnObj work in BOTH blanktv AND skytv2!
+ const origPop=popOutDrawing;
+ popOutDrawing=function(){
+  if(cur&&cur.name==='skytv2'){
+   const cv=$('drawC');if(!cv)return;const w=W.skytv2;
+   const copy=document.createElement('canvas');copy.width=256;copy.height=256;copy.getContext('2d').drawImage(cv,0,0);
+   const tex=new THREE.CanvasTexture(copy),mat=new THREE.MeshBasicMaterial({map:tex}),sideM=M(0x22d3ee),mats=[sideM,sideM,sideM,sideM,mat,mat];
+   if(lastStamp==='ramp'){for(let k=0;k<5;k++)solidBox(w,P.pos.x,k*1.6,P.pos.z-3.5-k*2.2,4.5,1.6,2.4,mats);w.popped.push({kind:'ramp',tex});}
+   else{const obj=mesh(BOX(2.6,2.6,0.55),mats,P.pos.x,1.8,P.pos.z-3.5,w.group);w.popped.push({kind:lastStamp,m:obj,tex});}
+   $('drawP').style.display='none';tune([523,659,784,1046]);banner('✨ Drawing POPPED OUT in Sky TV #2! Press F / Click to smash the glass!',2.5);
+   return;
+  }
+  origPop();
+ };
+ const origLaunch=launchDrawnObj;
+ launchDrawnObj=function(){
+  if(cur&&cur.name==='skytv2'){
+   const w=W.skytv2;const nxt=w.cracks.find(c=>!c.hit);if(!nxt)return;
+   if(w.popped.length===0){hint('✏️ Press D (Magic Drawing Pad) & pop out a drawing first!');return;}
+   const last=w.popped[w.popped.length-1];
+   const m=mesh(BOX(2.2,2.2,0.5),new THREE.MeshBasicMaterial({map:last.tex}),P.pos.x,P.pos.y+1.8,P.pos.z-1.2,w.group);
+   const d=nxt.g.position.clone().sub(m.position).normalize().multiplyScalar(28);
+   w.proj.push({m,v:d,t:2.2});sfx(680,0.12,'triangle',0.07);return;
+  }
+  origLaunch();
+ };
+ // Wire Lockbox HUD buttons & click/key listeners
+ if($('wNextB'))$('wNextB').onclick=nextLockboxWeather;
+ if($('lbMoreB'))$('lbMoreB').onclick=()=>{spawnLockboxTroopers(8);banner('🌮🧴 8 MORE TROOPERS DROPPED IN!',2);};
+ $('c').addEventListener('pointerdown',()=>{
+  if(!started||dlg)return;
+  if(cur&&cur.name==='skytv2')launchDrawnObj();
+  else if(cur&&cur.name==='lockbox')swingLockboxSaber();
+ });
+ addEventListener('keydown',e=>{if(started&&e.code==='KeyD'&&cur&&cur.name==='skytv2'&&!dlg)openDrawPad();});
+}
+
+window.__kt10={LB10,breakTV2WeakSpot,enterLockboxArena,nextLockboxWeather,spawnLockboxTroopers,hitLockboxTrooper,swingLockboxSaber};
 
 window.__kt={ST:()=>ST,P,keys,cam,enter,step:(s)=>{const n=Math.round(s/0.033);for(let i=0;i<n;i++)step(0.033);},cur:()=>cur.name,W:()=>W,tp:(x,y,z)=>{P.pos.set(x,y,z);P.vy=0;},interact,near:()=>window.__near&&window.__near.name,dlg:()=>dlg&&dlg.name,closeDlg:()=>{let k=0;while(dlg&&k<30){nextDlg();k++;}},play:()=>$('playBtn').click(),jump:doJump,unstuck,openMap};
 function loadThree(){const el=document.getElementById('three-src');try{const url=URL.createObjectURL(new Blob([el.textContent],{type:'text/javascript'}));import(url).then(m=>{try{boot(m);}catch(e){console.error(e);window.__bootErr=String(e&&e.stack||e);$('err').style.display='flex';}}).catch(e=>{window.__bootErr=String(e);$('err').style.display='flex';});}catch(e){$('err').style.display='flex';}}
