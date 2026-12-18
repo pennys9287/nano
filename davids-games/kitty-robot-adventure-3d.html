@@ -26,7 +26,7 @@
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="mpPill" style="position:fixed;right:10px;top:64px;z-index:16;background:rgba(15,23,42,.78);color:#fff;font-weight:900;font-size:15px;padding:5px 12px;border-radius:999px;cursor:pointer;border:2px solid #38bdf8;font-family:sans-serif">👥 Online: 1</div><div id="hud"><div id="hearts"></div><div id="info"></div><div id="obj">Loading…</div><div id="badges"></div></div>
-<button class="b" id="restoreB" style="display:block;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:40;font-size:23px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff3d00,#ff7b00);border:3px solid #fff;box-shadow:0 0 18px #ff7b00,0 4px 0 rgba(0,0,0,.35);text-shadow:0 2px 3px rgba(0,0,0,.4)">🏠 Restore Home &amp; Free Play</button><div id="tr"><button class="b" id="mapB" style="background:#0ea5e9">🗺️ Map (M)</button><button class="b" id="unB" style="background:#dc2626">🆘 Unstuck</button></div>
+<button class="b" id="restoreB" style="display:block;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:40;font-size:23px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff3d00,#ff7b00);border:3px solid #fff;box-shadow:0 0 18px #ff7b00,0 4px 0 rgba(0,0,0,.35);text-shadow:0 2px 3px rgba(0,0,0,.4)">🏠 Restore Home &amp; Free Play</button><div id="tr"><button class="b" id="botB" style="background:linear-gradient(135deg,#a855f7,#ec4899);border:2px solid #fff">🤖 Change Robot</button><button class="b" id="mapB" style="background:#0ea5e9">🗺️ Map (M)</button><button class="b" id="unB" style="background:#dc2626">🆘 Unstuck</button></div>
 <div id="banner"></div><div id="prompt"></div>
 <div id="help">WASD/Arrows move · Space jump/swim up · E talk/climb/enter · Hold F laser · Mouse drag camera · M map</div>
 <div id="dlg"><img id="dlgImg" style="display:none;float:left;width:88px;height:88px;border-radius:16px;border:3px solid #f59e0b;margin-right:14px;object-fit:cover"><div id="dlgN"></div><div id="dlgT"></div><button class="b" id="dlgB">Next ▶ (E)</button></div>
@@ -43,7 +43,7 @@
 <div id="tvOverlay" style="display:none;position:fixed;inset:0;pointer-events:none;z-index:12;border:18px solid #1e293b;box-shadow:inset 0 0 60px rgba(56,189,248,.45),inset 0 0 14px #000;border-radius:26px"><div style="position:absolute;right:14px;bottom:14px;background:rgba(15,23,42,.82);color:#fde047;padding:5px 12px;border-radius:12px;font-weight:900;font-size:15px;border:2px solid #38bdf8">📺 CH 06 · INSIDE THE TV</div></div>
 <button class="b" id="mindB" style="display:none;position:fixed;right:10px;top:106px;z-index:35;font-size:19px;background:linear-gradient(135deg,#ec4899,#8b5cf6);border:3px solid #fff">🎮 Mind Game</button>
 <div class="panel" id="mindP" style="z-index:50"><div class="card" style="width:min(640px,95vw)">
-<h1>🧠 Game in Your Mind! 🎮</h1>
+<h1>🧠 Game in Your Mind! 🎮 <span style="font-size:15px;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);color:#fff;padding:4px 10px;border-radius:999px;vertical-align:middle">✨ Realistic 3D Engine</span></h1>
 <div id="mindSetup">
  <p style="font-size:18px;font-weight:700;margin:4px 0 10px">Pick your buttons &amp; launch your own game right inside the TV!</p>
  <div style="text-align:left;display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
@@ -68,7 +68,7 @@
 <div id="mindPlay" style="display:none">
  <div id="miniTitle" style="font-size:22px;font-weight:900;color:#7c3aed"></div>
  <div id="miniStat" style="font-size:18px;font-weight:900;color:#0f172a;margin:4px 0 8px"></div>
- <canvas id="miniCanvas" width="520" height="320" style="border:4px solid #1e293b;border-radius:14px;max-width:86vw;background:#7dd3fc"></canvas>
+ <div id="miniWrap"><canvas id="miniCanvas" width="560" height="330" style="border:4px solid #1e293b;border-radius:14px;max-width:88vw;background:#0f172a"></canvas></div>
  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px">
   <button class="b" id="mcL" style="background:#0ea5e9">⬅️</button>
   <button class="b" id="mcU" style="background:#0ea5e9">⬆️</button>
@@ -81,6 +81,61 @@
   <button class="b" id="miniBackB" style="background:#7c3aed">🎨 Edit Game</button>
  </div>
 </div>
+</div></div>
+
+<div id="troopHud" style="display:none;position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:35;background:rgba(15,23,42,.86);border:3px solid #38bdf8;border-radius:18px;padding:7px 14px;align-items:center;gap:10px;color:#fff;font-family:sans-serif">
+ <div style="min-width:220px">
+  <div id="houseBarTxt" style="font-size:15px;font-weight:900;margin-bottom:4px">🏠 Space House Shield: 100%</div>
+  <div style="width:100%;height:12px;background:#334155;border-radius:999px;overflow:hidden"><div id="houseBarFill" style="width:100%;height:100%;background:#22c55e;transition:width .2s"></div></div>
+ </div>
+ <button class="b" id="repB" style="font-size:15px;padding:6px 10px;background:#16a34a">🔧 Repair House</button>
+ <button class="b" id="waveB" style="font-size:15px;padding:6px 10px;background:#f59e0b">🌮 Mega Wave!</button>
+</div>
+<div class="panel" id="botPickP" style="z-index:55"><div class="card" style="width:min(520px,94vw)">
+ <h1>🤖 Pick Your Robot!</h1>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0">
+  <button class="b" id="bp_kitty" style="font-size:22px;padding:16px;background:linear-gradient(135deg,#64748b,#38bdf8)">🐱 Kitty Robot</button>
+  <button class="b" id="bp_dog" style="font-size:22px;padding:16px;background:linear-gradient(135deg,#d97706,#f59e0b)">🐶 Dog Robot</button>
+  <button class="b" id="bp_parrot" style="font-size:22px;padding:16px;background:linear-gradient(135deg,#16a34a,#ef4444)">🦜 Parrot Robot</button>
+  <button class="b" id="bp_pirate" style="font-size:22px;padding:16px;background:linear-gradient(135deg,#1e3a8a,#111827)">🏴‍☠️ Pirate Robot</button>
+ </div>
+ <button class="b" id="bp_x" style="background:#64748b">Close</button>
+</div></div>
+
+<button class="b" id="drawB" style="display:none;position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:40;font-size:21px;background:linear-gradient(135deg,#ec4899,#f59e0b);border:3px solid #fff">✏️ Magic Drawing Pad (D)</button>
+<button class="b" id="playStuffyB" style="display:none;position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:40;font-size:21px;background:linear-gradient(135deg,#ec4899,#8b5cf6);border:3px solid #fff">🧸 Play Stuffy Defense!</button>
+<div id="stuffyHud" style="display:none;position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:35;background:rgba(15,23,42,.88);border:3px solid #f472b6;border-radius:18px;padding:7px 14px;align-items:center;gap:8px;color:#fff;font-family:sans-serif;flex-wrap:wrap;justify-content:center">
+ <div style="min-width:210px">
+  <div id="fortBarTxt" style="font-size:14px;font-weight:900;margin-bottom:4px">🏰 Fort: 100%</div>
+  <div style="width:100%;height:11px;background:#334155;border-radius:999px;overflow:hidden"><div id="fortBarFill" style="width:100%;height:100%;background:#f472b6;transition:width .2s"></div></div>
+ </div>
+ <button class="b" id="sSumB" style="font-size:14px;padding:6px 10px;background:#0ea5e9">🤖 Summon Kitty</button>
+ <button class="b" id="sShB" style="font-size:14px;padding:6px 10px;background:#16a34a">🛡️ Shield Boost</button>
+ <button class="b" id="sBarB" style="font-size:14px;padding:6px 10px;background:#f59e0b">⚡ Laser Barrage</button>
+ <button class="b" id="sRepB" style="font-size:14px;padding:6px 10px;background:#7c3aed">🔁 Replay</button>
+</div>
+<div class="panel" id="drawP" style="z-index:55"><div class="card" style="width:min(560px,95vw)">
+ <h1>✏️ Magic Drawing Pad!</h1>
+ <p style="font-size:16px;font-weight:700;margin:2px 0 8px">Draw anything OR tap a quick stamp — it POPS OUT in 3D to break the TV glass!</p>
+ <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px">
+  <button class="b" id="st_hammer" style="font-size:16px;padding:6px 10px;background:#f59e0b">🔨 Hammer</button>
+  <button class="b" id="st_rocket" style="font-size:16px;padding:6px 10px;background:#ef4444">🚀 Rocket</button>
+  <button class="b" id="st_ramp" style="font-size:16px;padding:6px 10px;background:#0ea5e9">🪜 Ramp</button>
+  <button class="b" id="st_bomb" style="font-size:16px;padding:6px 10px;background:#7c3aed">💥 Bomb</button>
+ </div>
+ <canvas id="drawC" width="256" height="256" style="border:4px solid #1e293b;border-radius:14px;background:#fff;cursor:crosshair;touch-action:none"></canvas>
+ <div style="display:flex;gap:6px;justify-content:center;margin:8px 0">
+  <button class="b" id="dc_0" style="width:32px;height:32px;padding:0;background:#ef4444"></button>
+  <button class="b" id="dc_1" style="width:32px;height:32px;padding:0;background:#3b82f6"></button>
+  <button class="b" id="dc_2" style="width:32px;height:32px;padding:0;background:#facc15"></button>
+  <button class="b" id="dc_3" style="width:32px;height:32px;padding:0;background:#22c55e"></button>
+  <button class="b" id="dc_4" style="width:32px;height:32px;padding:0;background:#a855f7"></button>
+  <button class="b" id="dc_5" style="width:32px;height:32px;padding:0;background:#f97316"></button>
+  <button class="b" id="dc_6" style="width:32px;height:32px;padding:0;background:#111827"></button>
+  <button class="b" id="drawClr" style="font-size:15px;padding:4px 10px;background:#64748b">Clear</button>
+ </div>
+ <button class="b" id="drawPop" style="font-size:23px;padding:10px 22px;background:linear-gradient(135deg,#16a34a,#0ea5e9);border:3px solid #fde047">✨ Pop Out Into TV!</button>
+ <button class="b" id="drawX" style="font-size:17px;background:#64748b;margin-left:8px">Close</button>
 </div></div>
 <script type="text/plain" id="three-src">
 /**
@@ -480,7 +535,7 @@ function boot(m){THREE=m;const gd=new Uint8Array([110,110,110,255,185,185,185,25
  robot=makeRobot();scene.add(robot);buddy=makeCat(0xf97316,0xc2410c);buddy.scale.setScalar(0.85);scene.add(buddy);const bl=label('🧡 Orange Cat');bl.position.y=2.3;bl.scale.set(2.6,0.65,1);buddy.add(bl);
  arrow=new THREE.Group();const ac=mesh(new THREE.ConeGeometry(0.35,0.9,10),G(0xfacc15),0,0,0.3,arrow);ac.rotation.x=PI/2;const ab=mesh(CYL(0.12,0.12,0.7,8),G(0xfacc15),0,0,-0.35,arrow);ab.rotation.x=PI/2;scene.add(arrow);
  shadowM=mesh(new THREE.CircleGeometry(0.8,16),G(0x000000,0.25),0,0,0,scene);shadowM.rotation.x=-PI/2;
- P.pos=V3(0,0,10);buildHub();buildHoney();buildShip();buildMountain();buildSky();buildRainbow();buildWorkshop();buildBlack();initExtras();initSee();init5();init6();enter('hub');$('banner').style.opacity=0;
+ P.pos=V3(0,0,10);buildHub();buildHoney();buildShip();buildMountain();buildSky();buildRainbow();buildWorkshop();buildBlack();initExtras();initSee();init5();init6();init7();init8();enter('hub');$('banner').style.opacity=0;
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
  $('loadTxt').textContent='Ready! Press PLAY!';window.__ktReady=true;requestAnimationFrame(loop);}
 let last=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(0.05,(t-last)/1000||0.016);last=t;if(started)step(dt);renderer.render(scene,camera);}
@@ -488,7 +543,7 @@ function step(dt){const w=cur;if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner'
  if(P.hurtT>3&&P.hp<10){P.regT+=dt;if(P.regT>2){P.regT=0;P.hp++;}}
  const flying=w.name==='ship'&&w.flying();
  if(!flying&&!(w.name==='ship'&&w.phase==='climb'))walkUpdate(dt);
- if(w.update)w.update(dt);if(w.name==='hub')hubUpdate(dt);step2(dt);step3(dt);step5(dt);step6(dt);
+ if(w.update)w.update(dt);if(w.name==='hub')hubUpdate(dt);step2(dt);step3(dt);step5(dt);step6(dt);step7(dt);step8(dt);
  // bolts
  bolts=bolts.filter(b=>{b.t-=dt;b.m.position.addScaledVector(b.v,dt);let hit=false;if(w.fish)for(const fi of w.fish){if(fi.dead>0)continue;if(b.m.position.distanceTo(fi.g.position.clone().add(V3(0,0.9,0)))<1.3){fi.dead=0.4;poof(fi.g.position.clone().add(V3(0,1,0)));sfx(300,0.08,'square',0.04);hit=true;break;}}
   if(w.solids.some(s=>s.t==='b'&&b.m.position.y<s.y1&&over(s,b.m.position.x,b.m.position.z,0)))hit=true;if(hit||b.t<=0){scene.remove(b.m);return false;}return true;});
@@ -515,14 +570,14 @@ function step(dt){const w=cur;if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner'
  // HUD
  $('hearts').textContent='❤️'.repeat(P.hp)+'🤍'.repeat(10-P.hp);
  $('info').textContent=w.title+(w.name==='honey'?'  💰 $'+w.money.toLocaleString():'')+(w.name==='ship'?'  👾 '+w.kills+'/100':'')+(w.name==='black'?'  💰 $'+w.money:'')+(w.name==='rainbow'?'  🎁 '+ST.presents+'/2,000':'')+'   🐱 Coded: '+ST.catN+'/6';
- $('badges').textContent=[ST.honeyDone?'🍯':'',ST.shipDone?'🚀':'',ST.gang?'🐻 Gang':'',ST.zola?'🌊 Zola':'',ST.cape?'🦸 Cape':'',ST.glitch?'🌈 Glitch Saver':''].filter(Boolean).concat(extraBadges(),extraBadges5(),extraBadges6()).join('  ');}
+ $('badges').textContent=[ST.honeyDone?'🍯':'',ST.shipDone?'🚀':'',ST.gang?'🐻 Gang':'',ST.zola?'🌊 Zola':'',ST.cape?'🦸 Cape':'',ST.glitch?'🌈 Glitch Saver':''].filter(Boolean).concat(extraBadges(),extraBadges5(),extraBadges6(),extraBadges7(),extraBadges8()).join('  ');}
 function interact(){if(dlg){nextDlg();return;}if(!started)return;const n=window.__near;if(n)n.onTalk();}
 // map
 function openMap(){if($('mapP').style.display==='flex'){$('mapP').style.display='none';return;}$('mapP').style.display='flex';const c=$('mapC').getContext('2d'),w=W.hub,s=360/(N*CS+4),o=v=>(v+N*CS/2+2)*s;c.fillStyle='#bbf7d0';c.fillRect(0,0,360,360);c.fillStyle='#7c3aed';w.solids.forEach(q=>c.fillRect(o(q.x0),o(q.z0),(q.x1-q.x0)*s,(q.z1-q.z0)*s));
  const dot=(x,z,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(o(x),o(z),r||6,0,7);c.fill();};w.npcs.forEach(n=>dot(n.obj.position.x,n.obj.position.z,n.up!=null?(ST.cats[n.up]?'#22c55e':'#f97316'):n.name==='Honey Guide'?'#facc15':n.name==='Pilot'?'#38bdf8':'#a855f7'));if(cur.name==='hub')dot(P.pos.x,P.pos.z,'#ef4444',8);
  const b=$('mapBtns');b.innerHTML='';const add=(t,col,fn)=>{const e=document.createElement('button');e.className='b';e.style.background=col;e.textContent=t;e.onclick=()=>{fn();};b.appendChild(e);};
  add('🧩 Maze World','#7c3aed',()=>enter('hub'));add('🍯 Honey Farm','#f59e0b',()=>enter('honey'));add('🚀 Flying Ship','#0ea5e9',()=>enter('ship'));add(ST.gang?'⛰️ Floating Mountain':'🔒 Mountain (join Bears\' Gang)',ST.gang?'#16a34a':'#64748b',()=>{if(ST.gang)enter('mountain');else{enter('hub');P.pos.set(0,0,5);banner('Talk to Mr. Bear & Rabbid TWICE each!',2.5);}});
- add('☁️ Sky Levels','#0284c7',()=>{ST.mtnDone=true;save();enter('sky');});add('⛄ Snowmen Level','#0369a1',()=>{ST.mtnDone=true;ST.shirt=false;ST.shirtBack=true;ST.boots=true;ST.keys=true;ST.skyCk=11;save();enter('sky');});add('🌈 Rainbow World','#db2777',()=>{ST.glider=true;ST.boots=true;W.rainbow.glideStart=!ST.ring;save();enter('rainbow');});add('🎄 Santa\'s Workshop','#b91c1c',()=>enter('workshop'));add('🧱 Block World','#111827',()=>enter('black'));add('⛏️ Minecraft World','#16a34a',()=>enter('mc'));add('🔒 Robber Jail','#475569',()=>goJail(false));add('🦌 Moosey World','#0284c7',()=>enter('moosey'));add('🟦 Square World (TV)','#c026d3',()=>enter('square'));add('➡️ Take me to my next goal','#dc2626',()=>{$('mapP').style.display='none';const g=cur.goal&&cur.goal();if(g&&g.p){if(cur.name==='mountain'&&!(ST.zola===false)){unstuck();}else{P.pos.set(g.p.x+1.8,g.p.y,g.p.z+1.8);P.vy=0;}}});}
+ add('☁️ Sky Levels','#0284c7',()=>{ST.mtnDone=true;save();enter('sky');});add('⛄ Snowmen Level','#0369a1',()=>{ST.mtnDone=true;ST.shirt=false;ST.shirtBack=true;ST.boots=true;ST.keys=true;ST.skyCk=11;save();enter('sky');});add('🌈 Rainbow World','#db2777',()=>{ST.glider=true;ST.boots=true;W.rainbow.glideStart=!ST.ring;save();enter('rainbow');});add('🎄 Santa\'s Workshop','#b91c1c',()=>enter('workshop'));add('🧱 Block World','#111827',()=>enter('black'));add('⛏️ Minecraft World','#16a34a',()=>enter('mc'));add('🔒 Robber Jail','#475569',()=>goJail(false));add('🦌 Moosey World','#0284c7',()=>enter('moosey'));add('🟦 Square World (TV)','#c026d3',()=>enter('square'));add('🌮 Star Trooper Wars','#0284c7',()=>enter('trooper'));add('🔴 Mars & Starship','#b45309',()=>enter('mars'));add('🏠 Giant 3D House (2D!)','#d97706',()=>enter('house3d'));add('🧸 Stuffy Defense','#db2777',()=>enter('stuffy'));add('➡️ Take me to my next goal','#dc2626',()=>{$('mapP').style.display='none';const g=cur.goal&&cur.goal();if(g&&g.p){if(cur.name==='mountain'&&!(ST.zola===false)){unstuck();}else{P.pos.set(g.p.x+1.8,g.p.y,g.p.z+1.8);P.vy=0;}}});}
 // input
 addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Backspace'].includes(e.code))e.preventDefault();if(e.repeat){keys[e.code]=true;return;}keys[e.code]=true;if(!started)return;
  if(e.code==='KeyE'||e.code==='Enter'){interact();}else if(e.code==='Space'){if(dlg)nextDlg();else doJump();}else if(e.code==='KeyM')openMap();else if(e.code==='ShiftLeft'||e.code==='ShiftRight')rocket();else if(e.code==='Backspace')multiplyCat();else if(e.code==='KeyX')catJump();else if(e.code==='KeyP')togglePogo();});
@@ -1543,9 +1598,1340 @@ function init6(){
 
 window.__kt6={MIR,MIND,bbImgUrl:()=>bbImgUrl,mirrorFlip,lockRobberHouse,crackSafe,openMindGame,launchMindGame,escapeTV,pickCtrl};
 
+
+// ================= PART 7 (v7): Star Trooper Wars (Robot Taco Troopers + House Siege) & Realistic 3D TV Mind Game Engine =================
+let saberM=null,saberT=0,mini3d=null;
+
+// ---------- 1. Robot Taco Trooper 3D Model (metallic taco-shell armor, lettuce, cheese, tomato, visor eyes, robot limbs & laser blaster)
+function makeTacoTrooper(){
+ const g=new THREE.Group();
+ // Silver robot legs & feet
+ [-0.28,0.28].forEach(x=>{
+  mesh(CYL(0.11,0.12,0.85,8),0x94a3b8,x,0.45,0,g);
+  mesh(BOX(0.26,0.14,0.42),0x475569,x,0.08,0.08,g);
+ });
+ // Metallic golden taco-shell torso (angled V-shell!)
+ const shL=mesh(BOX(0.2,1.1,1.25),0xf59e0b,-0.38,1.35,0,g);shL.rotation.z=0.32;
+ const shR=mesh(BOX(0.2,1.1,1.25),0xf59e0b,0.38,1.35,0,g);shR.rotation.z=-0.32;
+ mesh(BOX(0.75,0.28,1.2),0xd97706,0,0.88,0,g);
+ // Tasty taco fillings peeking out! (green lettuce, yellow cheese, red tomatoes)
+ for(let k=-2;k<=2;k++){
+  mesh(SPH(0.17,6,5),0x22c55e,k*0.1,1.92,k*0.18,g);
+  mesh(BOX(0.45,0.08,0.12),0xfde047,0,1.98,k*0.2,g).rotation.y=k*0.4;
+ }
+ mesh(BOX(0.2,0.18,0.2),0xef4444,-0.12,2.02,0.25,g);
+ mesh(BOX(0.2,0.18,0.2),0xef4444,0.14,2.02,-0.2,g);
+ // Robot Trooper Helmet + Glowing Red Visor
+ mesh(BOX(0.68,0.58,0.68),0xe2e8f0,0,2.38,0.05,g);
+ mesh(BOX(0.56,0.16,0.08),G(0xef4444),0,2.42,0.39,g);
+ mesh(CYL(0.03,0.03,0.35,6),0x94a3b8,0.25,2.78,0,g);
+ mesh(SPH(0.07,6,5),G(0x38bdf8),0.25,2.98,0,g);
+ // Robot arms + Laser Blaster
+ mesh(CYL(0.09,0.09,0.75,6),0x94a3b8,-0.62,1.4,0.15,g).rotation.x=0.4;
+ const armR=mesh(CYL(0.09,0.09,0.75,6),0x94a3b8,0.62,1.4,0.25,g);armR.rotation.x=PI/2;
+ mesh(BOX(0.16,0.2,0.85),0x1e293b,0.62,1.42,0.72,g);
+ mesh(CYL(0.05,0.05,0.25,6),G(0xef4444),0.62,1.44,1.18,g).rotation.x=PI/2;
+ return g;
+}
+
+function makeSciFiDeckTex(){
+ const cv=document.createElement('canvas');cv.width=128;cv.height=128;const x=cv.getContext('2d');
+ x.fillStyle='#1e293b';x.fillRect(0,0,128,128);
+ x.strokeStyle='#334155';x.lineWidth=4;x.strokeRect(2,2,124,124);
+ x.fillStyle='#0f172a';x.fillRect(14,14,44,44);x.fillRect(70,70,44,44);
+ x.strokeStyle='#38bdf8';x.lineWidth=2;x.strokeRect(14,14,44,44);x.strokeRect(70,70,44,44);
+ x.fillStyle='#f59e0b';x.fillRect(60,4,8,120);
+ const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(32,32);return t;
+}
+
+// ---------- 2. STAR TROOPER WARS WORLD (House Siege vs Tons of Robot Taco Troopers!)
+function buildTrooperWorld(){
+ const w=mkWorld('trooper','🌮 Star Trooper Wars',0x050816);
+ w.spawn=V3(0,0,14);w.bounds=[-86,86,-86,86];
+ w.wave=1;w.defeated=0;w.waveLeft=0;w.houseHp=100;w.shakeT=0;w.troopers=[];w.tBolts=[];w.bills=[];w.spawnT=0;
+
+ // Metallic sci-fi space deck
+ const dt=makeSciFiDeckTex();
+ const gr=mesh(new THREE.PlaneGeometry(184,184),new THREE.MeshToonMaterial({map:dt,gradientMap:grad}),0,0,0,w.group);gr.rotation.x=-PI/2;
+
+ // Starry deep-space sky + Twin Moons + Glowing Hyperspace Rings!
+ for(let k=0;k<160;k++){
+  const a=rnd(0,PI*2),r=rnd(95,140),y=rnd(18,90);
+  mesh(SPH(rnd(0.25,0.6),5,4),G([0xffffff,0xbae6fd,0xfef08a,0xf472b6][k%4]),Math.cos(a)*r,y,Math.sin(a)*r,w.group);
+ }
+ // Twin Moons (icy cyan moon + ringed amber planet)
+ mesh(SPH(12,16,12),G(0x7dd3fc),-65,58,-95,w.group);
+ const pl=new THREE.Group();pl.position.set(70,54,-90);w.group.add(pl);
+ mesh(SPH(10,16,12),G(0xf59e0b),0,0,0,pl);
+ const rng=mesh(new THREE.TorusGeometry(16,1.2,8,32),G(0xfde68a,0.75),0,0,0,pl);rng.rotation.x=1.2;rng.rotation.y=0.3;
+ // Glowing overhead hyperspace rings
+ [-35,0,35].forEach((z,i)=>{
+  const hr=mesh(new THREE.TorusGeometry(28+i*4,0.45,8,40),G([0x38bdf8,0xa855f7,0x22d3ee][i],0.75),0,34,z,w.group);
+  hr.rotation.x=0.25;
+ });
+ // Perimeter laser turret pads & glowing space pillars
+ [[-40,25],[40,25],[-45,-15],[45,-15],[-28,50],[28,50]].forEach(([px,pz])=>{
+  solidBox(w,px,0,pz,5,2.2,5,0x334155);
+  mesh(CYL(0.6,0.9,2.8,10),0x475569,px,3.2,pz,w.group);
+  mesh(BOX(0.4,0.4,3.2),G(0x38bdf8),px,4.0,pz-1.2,w.group);
+ });
+
+ // YOUR SPACE HOUSE (defend it from Robot Taco Troopers!)
+ const hg=new THREE.Group();hg.position.set(0,0,-24);w.group.add(hg);w.houseG=hg;
+ mesh(BOX(16,7,13),0x334155,0,3.5,0,hg);
+ mesh(BOX(16.6,0.7,13.6),G(0x38bdf8),0,7.2,0,hg);
+ mesh(BOX(14,1.2,11),0x1e293b,0,7.8,0,hg);
+ // Glowing door & windows
+ mesh(BOX(3.6,4.8,0.4),G(0x22d3ee),0,2.4,6.6,hg);
+ [-4.8,4.8].forEach(x=>mesh(BOX(2.8,2.2,0.4),G(0xfef08a),x,4.2,6.6,hg));
+ w.solids.push({t:'b',x0:-8.2,x1:8.2,z0:-30.7,z1:-17.3,y0:0,y1:8});
+ // House Energy Shield Dome
+ w.shieldDome=mesh(SPH(12.2,18,12),G(0x38bdf8,0.2),0,2.5,0,hg);
+ const hl=label('🏠 YOUR SPACE HOUSE — Protect It! (E to Repair 🔧)','rgba(186,230,253,.95)');
+ hl.position.set(0,11.5,0);hl.scale.set(11,2.3,1);hg.add(hl);
+ w.repairN=npc(w,new THREE.Group(),0,0,-15.5,'Repair Space House',null,()=>repairSpaceHouse(),4.2);
+
+ // Return portal back to Block World
+ portal(w,-26,18,0xfacc15);
+ const bp=label('🧱 Back to Block World');bp.position.set(-26,4.6,18);bp.scale.set(4.5,1.1,1);w.group.add(bp);
+ npc(w,new THREE.Group(),-26,0,18,'Block World Portal',null,()=>enter('black'),2.8);
+
+ w.afterEnter=()=>{
+  if(w.troopers.length===0)spawnTrooperWave(w.wave);
+  syncTrooperHUD();
+ };
+ w.goal=()=>{
+  if(w.houseHp<60)return{t:'🔧 Your Space House is taking hits! Press E at the door (or click Repair) & blast Robot Taco Troopers (F)!',p:w.repairN.obj.position};
+  if(w.troopers.length>0)return{t:'🌮 Wave '+w.wave+': Battle the Robot Taco Troopers! ('+w.troopers.length+' left) — Press F / Click to slice & blast!',p:w.troopers[0].g.position};
+  return{t:'🏆 Galactic Defender! Press Summon Mega Wave or warp anywhere (M)!',p:w.repairN.obj.position};
+ };
+ w.update=dt=>{
+  const tt=performance.now()/1000;
+  // Energy Saber swing animation
+  if(saberT>0){saberT-=dt;if(saberM)saberM.rotation.y=Math.sin(saberT*24)*1.4;}else if(saberM)saberM.rotation.y=0;
+  // House shake & shield dome pulse
+  if(w.shakeT>0){w.shakeT-=dt;w.houseG.position.x=Math.sin(tt*45)*0.35;w.shieldDome.material=G(0xef4444,0.34);}
+  else{w.houseG.position.x=0;w.shieldDome.material=G(0x38bdf8,0.16+0.06*Math.sin(tt*3));}
+  w.shieldDome.visible=w.houseHp>0;
+
+  // Player laser bolts hitting Robot Taco Troopers!
+  for(const b of bolts){
+   for(const tr of w.troopers){
+    if(tr.dead)continue;
+    if(b.m.position.distanceTo(tr.g.position.clone().add(V3(0,1.4,0)))<1.8){
+     b.t=0;hitTacoTrooper(w,tr);break;
+    }
+   }
+  }
+  // Collect $100 bills dropped by defeated troopers
+  w.bills=w.bills.filter(b=>{
+   b.m.rotation.y+=dt*3;
+   if(b.m.position.distanceTo(P.pos)<2.2){
+    w.group.remove(b.m);W.black.money=(W.black.money||0)+100;
+    sfx(1200,0.08,'square',0.05);floater('+$100 💵',b.m.position.clone());return false;
+   }
+   return true;
+  });
+
+  // Update Robot Taco Troopers marching & attacking Your Space House!
+  w.troopers=w.troopers.filter(tr=>{
+   if(tr.dead){w.group.remove(tr.g);return false;}
+   const p=tr.g.position;
+   const hx=0,hz=-16.2;
+   const dx=hx-p.x,dz=hz-p.z,dh=Math.hypot(dx,dz)||1;
+   const dp=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);
+   if(dh>4.2){
+    const sp=tr.sp;p.x+=dx/dh*sp*dt;p.z+=dz/dh*sp*dt;
+    tr.g.rotation.y=Math.atan2(dx,dz);
+    p.y=Math.abs(Math.sin(tt*9+tr.ph))*0.2;
+   }else{
+    // Banging on the house walls/door!
+    tr.g.rotation.y=Math.atan2(dx,dz);
+    tr.bangT-=dt;
+    if(tr.bangT<=0){
+     tr.bangT=1.1;damageSpaceHouse(w,3.5,p);
+    }
+   }
+   // Fire laser bolt at player or house
+   tr.fireT-=dt;
+   if(tr.fireT<=0&&!dlg){
+    tr.fireT=rnd(2.2,3.8);
+    const tx=dp<18?P.pos.x:0,tz=dp<18?P.pos.z:-17;
+    const vx=tx-p.x,vz=tz-p.z,vd=Math.hypot(vx,vz)||1;
+    const bm=mesh(BOX(0.18,0.18,1.1),G(0xef4444),p.x,1.5,p.z,w.group);
+    bm.rotation.y=Math.atan2(vx,vz);
+    w.tBolts.push({m:bm,v:V3(vx/vd*16,0,vz/vd*16),t:2.5});
+   }
+   return true;
+  });
+
+  // Enemy laser bolts
+  w.tBolts=w.tBolts.filter(b=>{
+   b.t-=dt;b.m.position.addScaledVector(b.v,dt);
+   let hit=false;
+   if(b.m.position.distanceTo(P.pos.clone().add(V3(0,1,0)))<1.4){
+    hit=true;if(!ST.mShield&&!ST.glitch){hurt();}else poof(b.m.position.clone());
+   }else if(Math.abs(b.m.position.x)<8.4&&b.m.position.z<-17&&b.m.position.z>-31){
+    hit=true;damageSpaceHouse(w,1.5,b.m.position);
+   }
+   if(hit||b.t<=0){w.group.remove(b.m);return false;}
+   return true;
+  });
+
+  syncTrooperHUD();
+ };
+ return w;
+}
+
+function spawnTrooperWave(waveNum){
+ const w=W.trooper;if(!w)return;
+ w.wave=waveNum;
+ const count=Math.min(22,8+waveNum*3);
+ for(let k=0;k<count;k++){
+  const a=rnd(-PI*0.35,PI*1.35),r=rnd(38,68);
+  const g=makeTacoTrooper();
+  g.position.set(Math.cos(a)*r,0,Math.max(-10,Math.sin(a)*r+18));
+  w.group.add(g);
+  w.troopers.push({g,hp:2,dead:false,sp:rnd(3.0,4.6),ph:rnd(0,6),bangT:rnd(0.4,1.2),fireT:rnd(1.0,3.0)});
+ }
+ banner('🌮 WAVE '+waveNum+': '+count+' ROBOT TACO TROOPERS INCOMING! 🚀<br><span style="font-size:22px">Defend Your Space House! Press F or Click to slice &amp; blast!</span>',3);
+ tune([330,392,440,523]);
+}
+
+function hitTacoTrooper(w,tr){
+ if(tr.dead)return;
+ tr.hp--;
+ poof(tr.g.position.clone().add(V3(0,1.4,0)));
+ sfx(420,0.08,'square',0.06);
+ if(tr.hp<=0){
+  tr.dead=true;w.defeated++;
+  // Flying taco confetti explosion! (shell, lettuce, cheese, tomato sparks)
+  const p=tr.g.position;
+  [0xf59e0b,0x22c55e,0xfde047,0xef4444,0x38bdf8].forEach((c,i)=>{
+   for(let q=0;q<2;q++){
+    const m=mesh(BOX(0.32,0.18,0.32),G(c),p.x+rnd(-0.5,0.5),1.3+rnd(0,0.8),p.z+rnd(-0.5,0.5),scene);
+    confetti.push({m,v:V3(rnd(-5,5),rnd(3,8),rnd(-5,5)),t:1.8});
+   }
+  });
+  // Drop a $100 bill!
+  const bm=mesh(BOX(1.1,0.55,0.08),G(0x22c55e),p.x,0.9,p.z,w.group);
+  w.bills.push({m:bm});
+  // Check wave clear!
+  const left=w.troopers.filter(t=>!t.dead).length;
+  if(left===0){
+   ST.galacticDef=true;save();
+   W.black.money=(W.black.money||0)+500;
+   tune([523,659,784,1046,1318]);
+   banner('🏆 WAVE '+w.wave+' CLEARED! +$500 BONUS! 🎉<br><span style="font-size:22px">You\'re a GALACTIC DEFENDER! Click Summon Mega Wave for more!</span>',3.5);
+  }
+ }
+}
+
+function swingSaber(){
+ if(!cur||cur.name!=='trooper'||dlg)return;
+ saberT=0.28;sfx(720,0.09,'sawtooth',0.05);
+ const w=W.trooper;
+ for(const tr of w.troopers){
+  if(!tr.dead&&tr.g.position.distanceTo(P.pos)<5.2){
+   tr.hp=1;hitTacoTrooper(w,tr);
+  }
+ }
+}
+
+function damageSpaceHouse(w,amt,pos){
+ w.houseHp=Math.max(0,w.houseHp-amt);
+ w.shakeT=0.28;
+ poof(V3(pos.x,1.8,pos.z));
+ if(w.houseHp<=0){
+  // NO GAME OVER! Big Bear & Kitty Robot's emergency auto-shield pushes troopers back & recharges!
+  w.houseHp=100;
+  w.troopers.forEach(tr=>{
+   const dx=tr.g.position.x,dz=tr.g.position.z+24,d=Math.hypot(dx,dz)||1;
+   tr.g.position.x+=dx/d*18;tr.g.position.z+=dz/d*18;
+  });
+  tune([392,523,659,784]);
+  banner('🛡️ BIG BEAR EMERGENCY AUTO-SHIELD! 🐻⚡<br><span style="font-size:22px">Robot Taco Troopers blasted back &amp; House Shield 100%!</span>',3);
+ }
+}
+
+function repairSpaceHouse(){
+ const w=W.trooper;if(!w)return;
+ w.houseHp=100;
+ poof(V3(0,3,-17));tune([523,659,784,1046]);
+ banner('🔧 SPACE HOUSE REPAIRED TO 100%! 🛡️',2);
+ syncTrooperHUD();
+}
+
+function syncTrooperHUD(){
+ const hb=$('troopHud');if(!hb)return;
+ const on=cur&&cur.name==='trooper'&&started;
+ hb.style.display=on?'flex':'none';
+ if(!on)return;
+ const w=W.trooper;
+ $('houseBarFill').style.width=Math.round(w.houseHp)+'%';
+ $('houseBarFill').style.background=w.houseHp>50?'#22c55e':w.houseHp>25?'#facc15':'#ef4444';
+ $('houseBarTxt').textContent='🏠 Space House Shield: '+Math.round(w.houseHp)+'%  ·  🌮 Troopers: '+w.troopers.length+'  ·  Wave '+w.wave;
+}
+
+// ---------- 3. REALISTIC 3D TV "GAME IN YOUR MIND" ENGINE (Three.js WebGL PBR + Shadows + Sky + 3D Models!)
+function makePBRGroundTex(c1,c2,line){
+ const cv=document.createElement('canvas');cv.width=256;cv.height=256;const x=cv.getContext('2d');
+ x.fillStyle=c1;x.fillRect(0,0,256,256);
+ for(let k=0;k<420;k++){
+  x.fillStyle=k%2?c2:'rgba(255,255,255,0.08)';
+  x.fillRect(Math.random()*256,Math.random()*256,Math.random()*16+4,Math.random()*16+4);
+ }
+ x.strokeStyle=line;x.lineWidth=3;
+ for(let i=0;i<=256;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,256);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(256,i);x.stroke();}
+ const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(16,16);return t;
+}
+
+function buildMiniHero3D(type){
+ let g;
+ if(type==='bigbear')g=makeBear(0.95,0x8b5a2b,0xf97316);
+ else if(type==='mrbear')g=makeBear(0.95,0x8b5a2b,0xf59e0b);
+ else if(type==='moosey'){g=makeMoosey();g.scale.setScalar(0.8);}
+ else g=makeRobot();
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ return g;
+}
+
+function buildMiniEnemy3D(type){
+ let g;
+ if(type==='robber')g=makeRobber();
+ else if(type==='moosey'){g=makeMoosey();g.scale.setScalar(0.75);}
+ else if(type==='rabbid')g=makeRabbid();
+ else if(type==='taco')g=makeTacoTrooper();
+ else g=makeFishy();
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ return g;
+}
+
+function stopMini3D(){
+ if(mini3d){
+  cancelAnimationFrame(mini3d.raf);
+  try{mini3d.ren.dispose();}catch(e){}
+  mini3d=null;
+ }
+}
+
+function startMini3D(){
+ stopMini3D();
+ const wrap=$('miniWrap');if(!wrap)return;
+ wrap.innerHTML='';
+ const cv=document.createElement('canvas');
+ cv.id='miniCanvas';cv.width=560;cv.height=330;
+ cv.style.cssText='border:4px solid #1e293b;border-radius:14px;max-width:88vw;display:block;margin:0 auto;background:#0f172a';
+ wrap.appendChild(cv);
+
+ const themes={
+  block:{sky:0x7dd3fc,fog:0x93c5fd,c1:'#38bdf8',c2:'#0ea5e9',line:'rgba(255,255,255,0.35)',prop:0xfacc15,sun:0xfffbeb,metal:0.15},
+  moosey:{sky:0xbae6fd,fog:0xdbeafe,c1:'#4ade80',c2:'#22c55e',line:'rgba(255,255,255,0.18)',prop:0x78350f,sun:0xfef9c3,metal:0.08},
+  square:{sky:0x2e1065,fog:0x3b0764,c1:'#4c1d95',c2:'#5b21b6',line:'#22d3ee',prop:0xf472b6,sun:0xe0f2fe,metal:0.5},
+  rainbow:{sky:0xfef08a,fog:0xfde68a,c1:'#f472b6',c2:'#c084fc',line:'#fef08a',prop:0x38bdf8,sun:0xffffff,metal:0.2},
+  trooper:{sky:0x050816,fog:0x0f172a,c1:'#1e293b',c2:'#0f172a',line:'#38bdf8',prop:0x64748b,sun:0xbae6fd,metal:0.65}
+ };
+ const th=themes[MIND.theme]||themes.block;
+ const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+ ren.setSize(560,330,false);
+ ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+ const sc=new THREE.Scene();
+ sc.background=new THREE.Color(th.sky);
+ sc.fog=new THREE.FogExp2(th.fog,0.015);
+ const cm=new THREE.PerspectiveCamera(58,560/330,0.1,160);
+
+ // Realistic Hemisphere + Directional Sunlight with real ground shadows!
+ sc.add(new THREE.HemisphereLight(0xffffff,0x1e293b,0.75));
+ const sun=new THREE.DirectionalLight(th.sun,1.15);
+ sun.position.set(18,28,16);sun.castShadow=true;
+ sun.shadow.mapSize.width=512;sun.shadow.mapSize.height=512;
+ sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;
+ sc.add(sun);
+
+ // Textured PBR ground receiving shadows
+ const gMat=new THREE.MeshStandardMaterial({map:makePBRGroundTex(th.c1,th.c2,th.line),roughness:0.65-th.metal*0.3,metalness:th.metal});
+ const gnd=new THREE.Mesh(new THREE.PlaneGeometry(72,72),gMat);
+ gnd.rotation.x=-PI/2;gnd.receiveShadow=true;sc.add(gnd);
+
+ // Realistic sky props (clouds or stars + twin moon)
+ if(MIND.theme==='trooper'||MIND.theme==='square'){
+  for(let k=0;k<60;k++){
+   const sm=new THREE.Mesh(SPH(0.18,5,4),G([0xffffff,0x38bdf8,0xfde047][k%3]));
+   sm.position.set(rnd(-45,45),rnd(10,32),rnd(-45,-10));sc.add(sm);
+  }
+ }else{
+  for(let k=0;k<10;k++){
+   const cl=new THREE.Mesh(BOX(rnd(4,8),1.2,rnd(3,5)),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.9}));
+   cl.position.set(rnd(-32,32),rnd(14,22),rnd(-32,20));sc.add(cl);
+  }
+ }
+
+ // Walls / 3D realistic props
+ const walls=[];
+ const pMat=new THREE.MeshStandardMaterial({color:th.prop,roughness:0.35,metalness:th.metal});
+ if(MIND.style==='maze'){
+  [[-9,-5,2,12],[0,4,2,12],[9,-5,2,12]].forEach(([wx,wz,sx,sz])=>{
+   const wm=new THREE.Mesh(BOX(sx,3.5,sz),pMat);wm.position.set(wx,1.75,wz);wm.castShadow=true;wm.receiveShadow=true;sc.add(wm);
+   walls.push({x0:wx-sx/2,x1:wx+sx/2,z0:wz-sz/2,z1:wz+sz/2});
+  });
+ }else{
+  [[-16,-14],[16,-14],[-16,12],[16,12],[-22,0],[22,0]].forEach(([px,pz])=>{
+   const pm=new THREE.Mesh(BOX(2.4,4.2,2.4),pMat);pm.position.set(px,2.1,pz);pm.castShadow=true;pm.receiveShadow=true;sc.add(pm);
+  });
+ }
+
+ // 3D Hero with real dynamic point light
+ const hero=buildMiniHero3D(MIND.hero);sc.add(hero);
+ const hLight=new THREE.PointLight(0x38bdf8,0.9,10);hLight.position.set(0,2.5,0);hero.add(hLight);
+
+ // 3D Glowing Collectible Crystals
+ const items=[];
+ const iMat=new THREE.MeshStandardMaterial({color:0xfacc15,emissive:0xf59e0b,emissiveIntensity:0.55,roughness:0.2,metalness:0.7});
+ for(let k=0;k<7;k++){
+  const im=new THREE.Mesh(new THREE.OctahedronGeometry(0.65),iMat);
+  im.position.set(rnd(-18,18),1.1,rnd(-16,16));im.castShadow=true;sc.add(im);items.push(im);
+ }
+
+ // 3D Enemies!
+ const foes=[];
+ for(let k=0;k<5;k++){
+  const fg=buildMiniEnemy3D(MIND.enemy);
+  fg.position.set(rnd(-18,18),0,rnd(-16,-4));sc.add(fg);
+  foes.push({g:fg,vx:rnd(-5,5)||3.5,vz:rnd(-5,5)||3.5});
+ }
+
+ const shots=[],sparks=[];
+ const heroNm={kitty:'Box Kitty Robot',bigbear:'Big Bear',mrbear:'Mr. Bear',moosey:'Moosey'}[MIND.hero]||'Hero';
+ const foeNm={fishy:'Fishy Dudes',robber:'Robbers',moosey:'Mooseys',rabbid:'Rabbids',taco:'Robot Taco Troopers'}[MIND.enemy]||'Enemies';
+ $('miniTitle').textContent='✨ Realistic 3D: '+MIND.name+' ('+heroNm+' vs '+foeNm+')';
+ $('miniEscB').style.display='none';
+
+ const st={
+  ren,sc,cm,px:0,py:0,pz:10,vy:0,face:PI,score:0,t:0,cd:0,shake:0,unlocked:false,raf:0,
+  dir:{l:0,r:0,u:0,d:0,fire:0}
+ };
+ mini3d=st;miniRun=st;
+
+ let prev=performance.now();
+ function tick(now){
+  if(mini3d!==st)return;
+  st.raf=requestAnimationFrame(tick);
+  const dt=Math.min(0.05,(now-prev)/1000||0.016);prev=now;st.t+=dt;
+  const mvL=keys.KeyA||keys.ArrowLeft||st.dir.l, mvR=keys.KeyD||keys.ArrowRight||st.dir.r;
+  const mvU=keys.KeyW||keys.ArrowUp||st.dir.u, mvD=keys.KeyS||keys.ArrowDown||st.dir.d;
+  const mx=(mvR?1:0)-(mvL?1:0), mz=(mvD?1:0)-(mvU?1:0);
+  const sp=13;
+  if(mx||mz){
+   const ln=Math.hypot(mx,mz);
+   const nx=clamp(st.px+mx/ln*sp*dt,-24,24), nz=clamp(st.pz+mz/ln*sp*dt,-24,24);
+   const hitW=walls.some(w=>nx>w.x0-0.9&&nx<w.x1+0.9&&nz>w.z0-0.9&&nz<w.z1+0.9);
+   if(!hitW){st.px=nx;st.pz=nz;}
+   st.face=Math.atan2(mx,mz);
+  }
+  if((keys.Space||(MIND.style==='jump'&&st.dir.fire))&&st.py<=0.05){st.vy=13.5;sfx(560,0.08,'triangle',0.06);}
+  st.vy-=30*dt;st.py+=st.vy*dt;if(st.py<0){st.py=0;st.vy=0;}
+  hero.position.set(st.px,st.py,st.pz);hero.rotation.y=st.face;
+
+  // Laser Blaster!
+  if(st.cd>0)st.cd-=dt;
+  if((keys.KeyF||st.dir.fire||MIND.style==='laser'&&keys.Space)&&st.cd<=0){
+   st.cd=0.22;
+   const bm=new THREE.Mesh(BOX(0.22,0.22,1.2),G(0x38bdf8));
+   bm.position.set(st.px,st.py+1.1,st.pz);bm.rotation.y=st.face;sc.add(bm);
+   shots.push({m:bm,vx:Math.sin(st.face)*28,vz:Math.cos(st.face)*28,t:1.4});
+   sfx(880,0.05,'square',0.04);
+  }
+  for(let i=shots.length-1;i>=0;i--){
+   const s=shots[i];s.t-=dt;s.m.position.x+=s.vx*dt;s.m.position.z+=s.vz*dt;
+   if(s.t<=0){sc.remove(s.m);shots.splice(i,1);}
+  }
+  // Collectibles
+  items.forEach(im=>{
+   im.rotation.y+=dt*3;im.position.y=1.0+Math.sin(st.t*4+im.position.x)*0.22;
+   if(Math.hypot(im.position.x-st.px,im.position.z-st.pz)<2.0){
+    st.score++;im.position.set(rnd(-19,19),1.1,rnd(-19,19));sfx(880,0.08,'sine',0.06);
+   }
+  });
+  // Enemies + 3D Particle Explosions + Camera Shake!
+  foes.forEach(f=>{
+   const p=f.g.position;p.x+=f.vx*dt;p.z+=f.vz*dt;
+   if(p.x<-22||p.x>22)f.vx*=-1;if(p.z<-22||p.z>22)f.vz*=-1;
+   f.g.rotation.y=Math.atan2(f.vx,f.vz);
+   if(Math.hypot(p.x-st.px,p.z-st.pz)<1.8&&st.py<1.4){
+    st.px=0;st.pz=12;st.shake=0.25;sfx(180,0.12,'sawtooth',0.05);
+   }
+   for(let i=shots.length-1;i>=0;i--){
+    const s=shots[i];
+    if(Math.hypot(p.x-s.m.position.x,p.z-s.m.position.z)<1.9){
+     sc.remove(s.m);shots.splice(i,1);st.score++;st.shake=0.2;sfx(740,0.07,'triangle',0.06);
+     for(let q=0;q<8;q++){
+      const spm=new THREE.Mesh(BOX(0.28,0.28,0.28),G([0xfacc15,0xf97316,0x38bdf8][q%3]));
+      spm.position.set(p.x,1.2,p.z);sc.add(spm);
+      sparks.push({m:spm,vx:rnd(-6,6),vy:rnd(3,9),vz:rnd(-6,6),t:0.65});
+     }
+     p.set(rnd(-19,19),0,rnd(-19,-6));break;
+    }
+   }
+  });
+  for(let i=sparks.length-1;i>=0;i--){
+   const q=sparks[i];q.t-=dt;q.m.position.x+=q.vx*dt;q.m.position.y+=q.vy*dt;q.m.position.z+=q.vz*dt;q.vy-=20*dt;
+   if(q.t<=0){sc.remove(q.m);sparks.splice(i,1);}
+  }
+
+  // Unlock TV Escape after 4s or 3 points
+  if(!st.unlocked&&(st.t>=4||st.score>=3)){
+   st.unlocked=true;ST.mindPlayed=true;save();
+   $('miniEscB').style.display='inline-block';tune([523,659,784,1046]);
+  }
+  $('miniStat').textContent='⭐ Score: '+st.score+'  ·  ⏱️ '+Math.floor(st.t)+'s'+(st.unlocked?'  ·  ✅ TV ESCAPE READY!':'');
+
+  // Smooth 3rd-person follow camera + subtle shake!
+  if(st.shake>0)st.shake-=dt;
+  const sx=st.shake>0?rnd(-0.35,0.35):0, sy=st.shake>0?rnd(-0.25,0.25):0;
+  cm.position.lerp(V3(st.px+sx,st.py+10+sy,st.pz+14),Math.min(1,dt*8));
+  cm.lookAt(st.px,st.py+1.2,st.pz);
+  ren.render(sc,cm);
+ }
+ st.raf=requestAnimationFrame(tick);
+}
+
+// ---------- 4. Init & Step v7
+function extraBadges7(){
+ const a=[];
+ if(ST.galacticDef)a.push('🏆 Galactic Defender');
+ if(cur&&cur.name==='trooper')a.push('⚔️ Energy Saber (F / Click)');
+ return a;
+}
+
+function step7(dt){
+ if(saberM){saberM.visible=!!(cur&&cur.name==='trooper'&&started);}
+ if(cur&&cur.name==='trooper'&&keys.KeyF&&saberT<=0)swingSaber();stepBotSkins(dt);syncTrooperHUD();
+}
+
+function init7(){
+ // Glowing cyan Energy Saber on Kitty Robot (shown in Star Trooper Wars!)
+ saberM=new THREE.Group();saberM.position.set(0.85,0.95,0.4);robot.add(saberM);
+ mesh(CYL(0.08,0.09,0.45,8),0x94a3b8,0,0,0,saberM);
+ const blade=mesh(CYL(0.06,0.05,2.4,10),G(0x38bdf8),0,1.4,0,saberM);
+ mesh(CYL(0.11,0.1,2.4,10),G(0x7dd3fc,0.35),0,1.4,0,saberM);
+ saberM.rotation.x=0.7;saberM.visible=false;
+
+ setupRobotSkins();buildTrooperWorld();
+ // Add glowing Star Trooper Wars portals in Block World & Square World!
+ portal(W.black,20,32,0x38bdf8);
+ const bl=label('🌮 Star Trooper Wars!');bl.position.set(20,4.6,32);bl.scale.set(4.5,1.1,1);W.black.group.add(bl);
+ npc(W.black,new THREE.Group(),20,0,32,'Star Trooper Wars Portal',null,()=>enter('trooper'),3);
+
+ portal(W.square,-24,22,0x38bdf8);
+ const sl=label('🌮 Star Trooper Wars!');sl.position.set(-24,4.6,22);sl.scale.set(4.5,1.1,1);W.square.group.add(sl);
+ npc(W.square,new THREE.Group(),-24,0,22,'Star Trooper Wars Portal',null,()=>enter('trooper'),3);
+
+ // Wire Star Trooper Wars HUD buttons & click-to-swing
+ if($('repB'))$('repB').onclick=repairSpaceHouse;
+ if($('waveB'))$('waveB').onclick=()=>spawnTrooperWave(W.trooper.wave+1);
+ $('c').addEventListener('pointerdown',()=>{if(started&&cur&&cur.name==='trooper'&&!dlg)swingSaber();});
+
+ // Upgrade Mind Game chips & engine to Realistic 3D!
+ const origStop=stopMini;stopMini=function(){origStop();stopMini3D();};
+ startMini=startMini3D;
+ renderMindChips=function(){
+  const sets=[
+   ['mStyle','style',[['collect','⭐ Collector Rush'],['laser','🔫 Laser Blaster'],['jump','🦘 Obstacle Jump'],['maze','🧩 Maze Dash']]],
+   ['mHero','hero',[['kitty','🤖 Box Kitty Robot'],['bigbear','🐻 Big Bear'],['mrbear','🍯 Mr. Bear'],['moosey','🦌 Moosey']]],
+   ['mTheme','theme',[['block','🧱 Block World'],['moosey','🦌 Moosey Sky'],['square','🟦 Square Neon'],['rainbow','🌈 Rainbow'],['trooper','🚀 Star Trooper Base']]],
+   ['mEnemy','enemy',[['fishy','🐟 Fishy Dudes'],['robber','🦹 Robbers'],['moosey','🦌 Mooseys'],['rabbid','🐰 Rabbids'],['taco','🌮 Robot Taco Troopers']]]
+  ];
+  sets.forEach(([elId,key,opts])=>{
+   const el=$(elId);if(!el)return;el.innerHTML='';
+   opts.forEach(([v,lbl])=>{
+    const b=document.createElement('button');b.className='b';
+    const on=MIND[key]===v;
+    b.style.cssText='font-size:17px;padding:7px 12px;background:'+(on?'#16a34a':'#475569')+';border:'+(on?'3px solid #fde047':'2px solid transparent');
+    b.textContent=lbl;b.onclick=()=>{MIND[key]=v;sfx(520,0.06,'triangle',0.05);renderMindChips();};
+    el.appendChild(b);
+   });
+  });
+  const np=$('mPresets');if(np){
+   np.innerHTML='';
+   ['Super Kitty','Taco Trooper Blast','Bear Defense','Square Hero'].forEach(nm=>{
+    const b=document.createElement('button');b.className='b';b.style.cssText='font-size:15px;padding:5px 10px;background:#0ea5e9';
+    b.textContent=nm;b.onclick=()=>{MIND.name=nm;if($('mName'))$('mName').value=nm;sfx(600,0.06,'triangle',0.05);};
+    np.appendChild(b);
+   });
+  }
+  if($('mName')&&!$('mName').value)$('mName').value=MIND.name;
+ };
+}
+
+
+// ---------- 5. CHANGE ROBOT PICKER (Kitty / Dog / Parrot / Pirate — saved in localStorage, works with all powerups!)
+const BOT_TYPES=['kitty','dog','parrot','pirate'];
+const BOT_INFO={
+ kitty:{n:'🐱 Kitty Robot',col:0x9fb4c7},
+ dog:{n:'🐶 Dog Robot',col:0xd97706},
+ parrot:{n:'🦜 Parrot Robot',col:0x22c55e},
+ pirate:{n:'🏴‍☠️ Pirate Robot',col:0x1e3a8a}
+};
+let botAcc=null,botBodyMesh=null;
+
+function setupRobotSkins(){
+ const inner=robot.userData.inner;if(!inner)return;
+ inner.children.forEach(c=>{
+  if(c.isMesh&&c.geometry&&c.geometry.parameters&&c.geometry.parameters.width===1.3&&c.geometry.parameters.height===1.1){
+   botBodyMesh=c;c.material=c.material.clone();
+  }
+ });
+ // 1. Dog Robot (floppy brown ears, 3D snout + nose, red collar, wagging tail)
+ const dogG=new THREE.Group();inner.add(dogG);
+ [-0.72,0.72].forEach(x=>{
+  const e=mesh(BOX(0.22,0.68,0.42),0x78350f,x,1.15,0.12,dogG);e.rotation.z=x<0?0.25:-0.25;
+ });
+ mesh(BOX(0.55,0.34,0.48),0xfef3c7,0,0.74,0.68,dogG);
+ mesh(SPH(0.13,8,6),0x1c1917,0,0.86,0.92,dogG);
+ mesh(BOX(1.36,0.16,1.16),0xef4444,0,0.38,0,dogG);
+ mesh(SPH(0.1,6,5),G(0xfacc15),0,0.35,0.62,dogG);
+ const dTail=mesh(CYL(0.08,0.1,0.65,8),0x92400e,0,0.85,-0.72,dogG);dTail.rotation.x=-0.7;dogG.userData.tail=dTail;
+ dogG.visible=false;
+
+ // 2. Parrot Robot (curved yellow/orange beak, bright red/yellow/blue crest, colorful flapping side wings)
+ const parG=new THREE.Group();inner.add(parG);
+ const bk=mesh(new THREE.ConeGeometry(0.22,0.55,8),0xfacc15,0,0.82,0.78,parG);bk.rotation.x=PI/2+0.25;
+ mesh(BOX(0.26,0.14,0.22),0xf97316,0,0.72,0.65,parG);
+ [-0.18,0,0.18].forEach((x,i)=>mesh(BOX(0.14,0.42+(i===1?0.18:0),0.22),[0xef4444,0xfacc15,0x3b82f6][i],x,1.62,0.05,parG));
+ const wL=mesh(BOX(0.18,0.72,0.82),0xef4444,-0.76,0.9,0,parG);wL.rotation.z=0.35;
+ const wR=mesh(BOX(0.18,0.72,0.82),0xef4444,0.76,0.9,0,parG);wR.rotation.z=-0.35;
+ mesh(BOX(0.2,0.28,0.65),0xfacc15,-0.8,0.75,0,parG);
+ mesh(BOX(0.2,0.28,0.65),0xfacc15,0.8,0.75,0,parG);
+ parG.userData.wL=wL;parG.userData.wR=wR;
+ parG.visible=false;
+
+ // 3. Pirate Robot (tricorn pirate hat + gold trim, black eye patch + strap, red bandana & gold coat buttons)
+ const pirG=new THREE.Group();inner.add(pirG);
+ mesh(CYL(0.62,0.72,0.45,10),0x111827,0,1.65,0,pirG);
+ mesh(BOX(1.55,0.14,1.25),0x111827,0,1.45,0,pirG);
+ mesh(BOX(1.58,0.07,1.28),G(0xfacc15),0,1.5,0,pirG);
+ mesh(SPH(0.16,8,6),0xffffff,0,1.72,0.58,pirG);
+ mesh(SPH(0.16,8,6),0x111827,-0.25,0.96,0.58,pirG);
+ const strap=mesh(BOX(0.95,0.07,0.06),0x111827,0,1.04,0.57,pirG);strap.rotation.z=-0.35;
+ mesh(BOX(1.36,0.16,1.16),0xdc2626,0,0.4,0,pirG);
+ [-0.22,0.22].forEach(x=>[0.58,0.76].forEach(y=>mesh(SPH(0.06,6,5),G(0xfacc15),x,y,0.57,pirG)));
+ pirG.visible=false;
+
+ botAcc={dog:dogG,parrot:parG,pirate:pirG};
+ let saved='kitty';
+ try{saved=localStorage.getItem('kittyRobot3d_robotType')||ST.robotType||'kitty';}catch(e){}
+ if(!BOT_INFO[saved])saved='kitty';
+ applyRobotType(saved,true);
+}
+
+function applyRobotType(type,silent){
+ if(!BOT_INFO[type])type='kitty';
+ ST.robotType=type;
+ try{localStorage.setItem('kittyRobot3d_robotType',type);}catch(e){}
+ save();
+ if(botBodyMesh)botBodyMesh.material.color.setHex(BOT_INFO[type].col);
+ if(botAcc){
+  botAcc.dog.visible=(type==='dog');
+  botAcc.parrot.visible=(type==='parrot');
+  botAcc.pirate.visible=(type==='pirate');
+ }
+ const bp=$('botPickP');if(bp)bp.style.display='none';
+ const bBtn=$('botB');if(bBtn)bBtn.textContent='🤖 '+BOT_INFO[type].n.split(' ')[0]+' Change Robot';
+ if(!silent){
+  poof(P.pos.clone().add(V3(0,1,0)));
+  tune([523,659,784]);
+  banner('🤖 Switched to '+BOT_INFO[type].n+'! ✨',2);
+ }
+}
+
+function stepBotSkins(dt){
+ const tt=performance.now()/1000;
+ if(!botAcc)return;
+ if(botAcc.dog.visible&&botAcc.dog.userData.tail)botAcc.dog.userData.tail.rotation.z=Math.sin(tt*14)*0.45;
+ if(botAcc.parrot.visible){
+  const fl=Math.sin(tt*10)*0.25;
+  botAcc.parrot.userData.wL.rotation.z=0.35+fl;
+  botAcc.parrot.userData.wR.rotation.z=-0.35-fl;
+ }
+}
+
+window.__kt7={applyRobotType,swingSaber,repairSpaceHouse,spawnTrooperWave,damageSpaceHouse,startMini3D,mini3d:()=>mini3d};
+
+
+// ================= PART 8 (v8): Mars & Starship, Blank Magic TV (Draw to Break!), Giant 3D House (Tiny 2D You!), & Stuffy Defense =================
+let drawColor='#ef4444',drawing=false,lastDraw=null,drawMode='free',lastStamp='hammer';
+
+// ---------- Plush Stuffy 3D model helper (bear / bunny / dino / cat / boss)
+function makeStuffy(kind,col,sc){
+ const g=new THREE.Group();const C=col||0xf472b6;
+ // cuddly round body & head
+ mesh(SPH(0.62,10,8),C,0,0.75,0,g);
+ mesh(SPH(0.48,10,8),C,0,1.55,0.05,g);
+ mesh(SPH(0.22,8,6),0xfff7ed,0,1.46,0.44,g); // cute muzzle
+ [-0.16,0.16].forEach(x=>mesh(SPH(0.07,6,5),0x111827,x,1.65,0.46,g)); // button eyes
+ mesh(SPH(0.06,6,5),0x3b1d0a,0,1.5,0.62,g); // button nose
+ // little stubby limbs
+ [[-0.45,0.85],[0.45,0.85]].forEach(([x,y])=>mesh(SPH(0.22,7,6),C,x,y,0.15,g));
+ [[-0.28,0.22],[0.28,0.22]].forEach(([x,y])=>mesh(SPH(0.24,7,6),C,x,y,0.1,g));
+ if(kind==='bunny'){
+  [-0.2,0.2].forEach(x=>mesh(CYL(0.09,0.12,0.75,8),C,x,2.22,0,g));
+ }else if(kind==='dino'){
+  for(let k=0;k<4;k++)mesh(new THREE.ConeGeometry(0.14,0.3,5),0xfacc15,0,1.9-k*0.32,-0.38-k*0.08,g);
+ }else if(kind==='cat'){
+  [-0.24,0.24].forEach(x=>mesh(new THREE.ConeGeometry(0.16,0.35,4),C,x,2.05,0,g));
+ }else{
+  [-0.32,0.32].forEach(x=>mesh(SPH(0.18,7,6),C,x,1.96,0,g)); // bear ears
+ }
+ if(kind==='boss'){
+  mesh(CYL(0.32,0.42,0.32,8),G(0xfacc15),0,2.15,0,g); // gold crown!
+ }
+ if(sc)g.scale.setScalar(sc);
+ return g;
+}
+
+// ---------- 1. MARS & STARSHIP WORLD (Fly super high from Star Trooper Wars -> Space -> Mars!)
+function buildMars(){
+ const w=mkWorld('mars','🔴 Mars & Starship',0x09040a);
+ w.spawn=V3(0,0,26);w.bounds=[-95,95,-95,95];
+ // Rusty red Martian ground
+ const cv=document.createElement('canvas');cv.width=128;cv.height=128;const x=cv.getContext('2d');
+ x.fillStyle='#b45309';x.fillRect(0,0,128,128);
+ for(let k=0;k<180;k++){x.fillStyle=k%2?'#9a3412':'#c2410c';x.beginPath();x.arc(Math.random()*128,Math.random()*128,Math.random()*12+3,0,PI*2);x.fill();}
+ const mt=new THREE.CanvasTexture(cv);mt.wrapS=mt.wrapT=THREE.RepeatWrapping;mt.repeat.set(28,28);
+ const gr=mesh(new THREE.PlaneGeometry(210,210),new THREE.MeshToonMaterial({map:mt,gradientMap:grad}),0,0,0,w.group);gr.rotation.x=-PI/2;
+
+ // Starry black space sky + glowing Earth in the distance!
+ for(let k=0;k<150;k++){
+  const a=rnd(0,PI*2),r=rnd(95,140),y=rnd(16,88);
+  mesh(SPH(rnd(0.22,0.55),5,4),G([0xffffff,0xbae6fd,0xfef08a][k%3]),Math.cos(a)*r,y,Math.sin(a)*r,w.group);
+ }
+ const earth=new THREE.Group();earth.position.set(-55,52,-95);w.group.add(earth);
+ mesh(SPH(12,16,12),G(0x2563eb),0,0,0,earth);
+ mesh(SPH(12.2,12,8),G(0x22c55e,0.45),2,1,2,earth);
+ const el=label('🌍 Earth');el.position.set(0,15,0);el.scale.set(6,1.5,1);earth.add(el);
+
+ // Red Martian craters & boulders
+ [[-30,10,9],[34,15,11],[-42,-30,13],[40,-35,10],[18,45,8]].forEach(([cx,cz,r])=>{
+  const cr=mesh(new THREE.TorusGeometry(r,1.1,8,20),0x9a3412,cx,0.4,cz,w.group);cr.rotation.x=PI/2;
+ });
+ for(let k=0;k<22;k++){
+  const rx=rnd(-80,80),rz=rnd(-80,80);if(Math.hypot(rx,rz+18)<20||Math.hypot(rx,rz-26)<10)continue;
+  const s=rnd(1.2,3.4);mesh(new THREE.DodecahedronGeometry(s),0x7c2d12,rx,s*0.6,rz,w.group);
+ }
+
+ // GLEAMING SILVER STARSHIP (walk right up to the glowing hatch!)
+ const sg=new THREE.Group();sg.position.set(0,0,-24);w.group.add(sg);
+ mesh(CYL(5.2,5.6,24,18),0xe2e8f0,0,13,0,sg);
+ mesh(new THREE.ConeGeometry(5.2,10,18),0xf8fafc,0,30,0,sg);
+ // Stainless steel fins & landing legs
+ [-1,1].forEach(s=>{
+  mesh(BOX(3.6,8,0.6),0x94a3b8,s*6.2,5,0,sg);
+  mesh(BOX(2.4,4.5,0.5),0x94a3b8,s*5.0,22,0,sg);
+  mesh(CYL(0.45,0.6,3.5,8),0x334155,s*5.5,1.5,3,sg);
+  mesh(CYL(0.45,0.6,3.5,8),0x334155,s*5.5,1.5,-3,sg);
+ });
+ // Glowing cyan boarding hatch & interior Blank Magic TV glimpse!
+ mesh(BOX(4.2,5.4,1.2),G(0x38bdf8),0,3.2,5.4,sg);
+ mesh(BOX(3.2,4.4,0.4),G(0xffffff),0,3.2,6.05,sg);
+ w.solids.push({t:'c',x:0,z:-24,r:5.8,y0:0,y1:28});
+ const sl=label('🚀 STARSHIP — Enter Hatch to Find the 📺 Blank Magic TV! (E)','rgba(224,242,254,.95)');
+ sl.position.set(0,11.5,6);sl.scale.set(12,2.4,1);sg.add(sl);
+ w.hatchN=npc(w,new THREE.Group(),0,0,-16.8,'Starship Hatch (Blank Magic TV)',null,()=>enterBlankTV(),4.5);
+
+ w.goal=()=>({t:'🚀 Walk into the gleaming SILVER STARSHIP hatch on Mars to find the 📺 Blank Magic TV!',p:w.hatchN.obj.position});
+ w.update=dt=>{
+  if(!dlg&&P.pos.distanceTo(V3(0,0,-17.5))<3.0)enterBlankTV();
+ };
+ return w;
+}
+
+function enterBlankTV(){
+ enter('blanktv');
+ banner('📺 INSIDE THE BLANK MAGIC TV! ✏️<br><span style="font-size:22px">Draw tools that POP OUT in 3D to shatter the 3 TV Weak Spots!</span>',3.6);
+ tune([523,659,784,1046]);
+}
+
+// ---------- 2. BLANK MAGIC TV WORLD (Draw Anything -> Pops Out in 3D -> Break the 3 TV Glass Weak Spots -> Escape to Giant 3D House!)
+function buildBlankTV(){
+ const w=mkWorld('blanktv','📺 Blank Magic TV',0xf8fafc);
+ w.spawn=V3(0,0,14);w.bounds=[-22,22,-18,20];
+ w.cracks=[];w.popped=[];w.proj=[];w.broken=0;
+
+ // Pure crisp white blank TV floor & subtle grid
+ const gr=mesh(new THREE.PlaneGeometry(54,54),0xffffff,0,0,0,w.group);gr.rotation.x=-PI/2;
+ const bdr=mesh(new THREE.PlaneGeometry(46,42),0xf1f5f9,0,0.02,0,w.group);bdr.rotation.x=-PI/2;
+
+ // Giant TV Bezel + Front Cracked Glass Wall at z = -19
+ mesh(BOX(48,3,3),0x1e293b,0,18,-19.5,w.group);
+ mesh(BOX(3,20,3),0x1e293b,-23,9,-19.5,w.group);
+ mesh(BOX(3,20,3),0x1e293b,23,9,-19.5,w.group);
+ w.glass=mesh(BOX(44,18,0.5),G(0x7dd3fc,0.28),0,9,-19.5,w.group);
+
+ // 3 Glowing Weak Spots on the TV Glass (2 low, 1 high!)
+ [[-11,4.2,-18.9],[11,4.2,-18.9],[0,11.5,-18.9]].forEach(([wx,wy,wz],i)=>{
+  const g=new THREE.Group();g.position.set(wx,wy,wz);w.group.add(g);
+  const ring=mesh(new THREE.TorusGeometry(2.1,0.28,8,20),G(0xef4444),0,0,0,g);
+  const core=mesh(SPH(1.3,10,8),G(0xfacc15,0.8),0,0,0,g);
+  const l=label('💥 Weak Spot #'+(i+1)+' — Hit with Drawn Object! (F)','rgba(254,240,138,.95)');
+  l.position.set(0,3.2,0.5);l.scale.set(6.5,1.4,1);g.add(l);
+  w.cracks.push({i,g,ring,core,hit:false});
+ });
+
+ const sign=label('✏️ Click "Magic Drawing Pad" (or press D) → Draw & POP OUT 3D tools!');
+ sign.position.set(0,5.5,4);sign.scale.set(11,2.2,1);w.group.add(sign);
+
+ w.afterEnter=()=>{
+  w.broken=0;w.glass.visible=true;
+  w.cracks.forEach(c=>{c.hit=false;c.g.visible=true;});
+  syncV8HUD();
+ };
+ w.goal=()=>{
+  if(w.popped.length===0)return{t:'✏️ Open the MAGIC DRAWING PAD (D or top button) & pop out a 3D drawing!',p:V3(0,2,4)};
+  const nxt=w.cracks.find(c=>!c.hit);
+  if(nxt)return{t:'💥 Press F / Click to launch your 3D drawing at the glowing TV Weak Spots! ('+w.broken+'/3 broken)',p:nxt.g.position};
+  return{t:'🎉 TV SHATTERED! Stepping out into the Giant 3D House!',p:null};
+ };
+ w.update=dt=>{
+  const tt=performance.now()/1000;
+  w.cracks.forEach(c=>{if(!c.hit){c.ring.rotation.z=tt*2.5;c.core.scale.setScalar(0.9+Math.sin(tt*6)*0.15);}});
+  // Update launched 3D drawings flying toward Weak Spots!
+  w.proj=w.proj.filter(pr=>{
+   pr.t-=dt;pr.m.position.addScaledVector(pr.v,dt);pr.m.rotation.x+=dt*7;pr.m.rotation.y+=dt*5;
+   let hit=false;
+   for(const c of w.cracks){
+    if(!c.hit&&pr.m.position.distanceTo(c.g.position)<3.5){
+     hit=true;breakWeakSpot(w,c);break;
+    }
+   }
+   if(hit||pr.t<=0){w.group.remove(pr.m);return false;}
+   return true;
+  });
+ };
+ return w;
+}
+
+function breakWeakSpot(w,c){
+ if(c.hit)return;
+ c.hit=true;c.g.visible=false;w.broken++;
+ poof(c.g.position.clone());
+ for(let k=0;k<22;k++){
+  const m=mesh(BOX(0.4,0.4,0.12),G(k%2?0x7dd3fc:0xfacc15),c.g.position.x+rnd(-2,2),c.g.position.y+rnd(-2,2),c.g.position.z,scene);
+  confetti.push({m,v:V3(rnd(-6,6),rnd(2,9),rnd(2,8)),t:2.4});
+ }
+ sfx(220,0.22,'sawtooth',0.08);sfx(880,0.14,'triangle',0.07);
+ if(w.broken>=3){
+  w.glass.visible=false;
+  tune([523,659,784,1046,1318,1568]);
+  banner('📺💥 YOU SHATTERED THE BLANK TV! 🎉<br><span style="font-size:24px">Falling into the GIANT 3D HOUSE... and YOU\'RE TINY &amp; 2D!</span>',3.5);
+  setTimeout(()=>{if(cur&&cur.name==='blanktv')enter('house3d');},1500);
+ }else{
+  banner('💥 CRACK! '+w.broken+'/3 TV Weak Spots smashed!',2);
+ }
+}
+
+function openDrawPad(){
+ const p=$('drawP');if(!p)return;
+ p.style.display='flex';
+ const cv=$('drawC');
+ if(cv&&!cv.dataset.init){
+  cv.dataset.init='1';
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,256,256);
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*(256/r.width),(e.clientY-r.top)*(256/r.height)];};
+  cv.onpointerdown=e=>{drawing=true;lastDraw=pos(e);};
+  cv.onpointermove=e=>{
+   if(!drawing)return;const p2=pos(e);
+   ctx.strokeStyle=drawColor;ctx.lineWidth=10;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(lastDraw[0],lastDraw[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();
+   lastDraw=p2;
+  };
+  addEventListener('pointerup',()=>{drawing=false;});
+ }
+}
+
+function stampDraw(kind){
+ lastStamp=kind;
+ const cv=$('drawC');if(!cv)return;
+ const ctx=cv.getContext('2d');
+ ctx.fillStyle='#ffffff';ctx.fillRect(0,0,256,256);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ if(kind==='hammer'){
+  ctx.fillStyle='#92400e';ctx.fillRect(114,96,28,136);
+  ctx.fillStyle='#475569';ctx.fillRect(48,38,160,66);
+  ctx.fillStyle='#ef4444';ctx.fillRect(58,48,140,18);
+ }else if(kind==='rocket'){
+  ctx.fillStyle='#ef4444';ctx.beginPath();ctx.moveTo(128,24);ctx.lineTo(176,96);ctx.lineTo(80,96);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e2e8f0';ctx.fillRect(88,96,80,104);
+  ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.arc(128,136,22,0,PI*2);ctx.fill();
+  ctx.fillStyle='#f97316';ctx.beginPath();ctx.moveTo(96,200);ctx.lineTo(160,200);ctx.lineTo(128,244);ctx.closePath();ctx.fill();
+ }else if(kind==='ramp'){
+  ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.moveTo(30,224);ctx.lineTo(226,224);ctx.lineTo(226,64);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#78350f';ctx.lineWidth=8;ctx.stroke();
+ }else{
+  ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(128,148,74,0,PI*2);ctx.fill();
+  ctx.strokeStyle='#facc15';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(128,74);ctx.quadraticCurveTo(154,38,188,42);ctx.stroke();
+  ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(192,42,16,0,PI*2);ctx.fill();
+ }
+ sfx(620,0.08,'triangle',0.06);
+}
+
+function popOutDrawing(){
+ const cv=$('drawC');if(!cv||!W.blanktv)return;
+ const w=W.blanktv;
+ const copy=document.createElement('canvas');copy.width=256;copy.height=256;
+ copy.getContext('2d').drawImage(cv,0,0);
+ const tex=new THREE.CanvasTexture(copy);
+ const mat=new THREE.MeshBasicMaterial({map:tex});
+ const sideM=M(0xfacc15);
+ const mats=[sideM,sideM,sideM,sideM,mat,mat];
+ const px=P.pos.x, pz=P.pos.z-3.5;
+ if(lastStamp==='ramp'){
+  // Climbable 3D ramp right inside the Blank TV!
+  for(let k=0;k<5;k++)solidBox(w,px,k*1.6,pz-k*2.2,4.5,1.6,2.4,mats);
+  w.popped.push({kind:'ramp',tex});
+  banner('🪜 Your Drawn RAMP popped out in 3D! Climb it or draw a tool to smash the glass!',2.5);
+ }else{
+  const obj=mesh(BOX(2.6,2.6,0.55),mats,px,1.8,pz,w.group);
+  w.popped.push({kind:lastStamp,m:obj,tex});
+  banner('✨ Your Drawing POPPED OUT in 3D! Press F / Click to launch it at the TV glass! 💥',2.6);
+ }
+ $('drawP').style.display='none';
+ tune([523,659,784,1046]);
+}
+
+function launchDrawnObj(){
+ const w=W.blanktv;if(!w||cur.name!=='blanktv'||dlg)return;
+ const nxt=w.cracks.find(c=>!c.hit);if(!nxt)return;
+ if(w.popped.length===0){hint('✏️ Open the Magic Drawing Pad (D) & pop out a drawing first!');return;}
+ const last=w.popped[w.popped.length-1];
+ const mat=new THREE.MeshBasicMaterial({map:last.tex});
+ const m=mesh(BOX(2.2,2.2,0.5),mat,P.pos.x,P.pos.y+1.8,P.pos.z-1.2,w.group);
+ const d=nxt.g.position.clone().sub(m.position).normalize().multiplyScalar(28);
+ w.proj.push({m,v:d,t:2.2});
+ sfx(680,0.12,'triangle',0.07);
+}
+
+// ---------- 3. GIANT 3D HOUSE WHERE YOU ARE TINY & 2D (Paper-Flat!) + Giant Rug, Giant Humans, Protect Humans in Bed, & Hidden Stuffies!
+function buildGiantHouse(){
+ const w=mkWorld('house3d','🏠 Giant 3D House (2D You!)',0xfef3c7);
+ w.spawn=V3(0,0.7,26);w.bounds=[-56,56,-56,56];
+ w.stuffies=[];w.footT=2.2;w.footWarn=null;w.nightmares=[];w.protected=false;
+
+ // Warm hardwood bedroom floor
+ const cv=document.createElement('canvas');cv.width=128;cv.height=128;const x=cv.getContext('2d');
+ x.fillStyle='#d97706';x.fillRect(0,0,128,128);
+ x.fillStyle='#b45309';for(let y=0;y<128;y+=16)x.fillRect(0,y,128,3);
+ const ft=new THREE.CanvasTexture(cv);ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(16,16);
+ const gr=mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshToonMaterial({map:ft,gradientMap:grad}),0,0,0,w.group);gr.rotation.x=-PI/2;
+
+ // Bedroom walls
+ boxSolid(w,0,-58,120,2,42,0xfde68a);
+ boxSolid(w,-58,0,2,120,42,0xfef08a);
+ boxSolid(w,58,0,2,120,42,0xfef08a);
+
+ // GIANT THICK WOVEN RUG (taller than tiny 2D player's ankles!)
+ const rc=document.createElement('canvas');rc.width=128;rc.height=128;const rx=rc.getContext('2d');
+ rx.fillStyle='#ec4899';rx.fillRect(0,0,128,128);
+ rx.strokeStyle='#facc15';rx.lineWidth=10;rx.strokeRect(10,10,108,108);
+ rx.fillStyle='#38bdf8';for(let k=0;k<64;k++)rx.fillRect((k%8)*16+4,Math.floor(k/8)*16+4,6,6);
+ const rTex=new THREE.CanvasTexture(rc);rTex.wrapS=rTex.wrapT=THREE.RepeatWrapping;rTex.repeat.set(4,4);
+ solidBox(w,0,0,14,44,0.65,32,new THREE.MeshToonMaterial({map:rTex,gradientMap:grad}));
+ const rl=label('🧶 GIANT RUG (You\'re smaller than the rug!)');rl.position.set(0,3.2,28);rl.scale.set(9.5,2,1);w.group.add(rl);
+
+ // GIANT WOODEN DRESSER + BROKEN GIANT TV ON TOP (where you popped out!)
+ solidBox(w,-36,0,-10,18,16,28,0x78350f);
+ mesh(BOX(10,8,2),0x1e293b,-35,20,-10,w.group);
+ mesh(BOX(9,7,0.3),G(0x7dd3fc,0.35),-35,20,-8.9,w.group);
+ const tvl=label('📺 Broken TV you escaped from!');tvl.position.set(-35,26,-10);tvl.scale.set(8,1.8,1);w.group.add(tvl);
+
+ // GIANT GLOWING BEDROOM LAMP
+ mesh(CYL(4,5.5,10,14),0x38bdf8,42,5,-36,w.group);
+ mesh(new THREE.ConeGeometry(8,9,14,1,true),G(0xfef08a,0.9),42,16,-36,w.group);
+
+ // GIANT STACKED BOOKS & BOUNCY PILLOWS (climbing path up to the Giant Bed!)
+ [[14,0,-2,10,3,8,0xef4444],[16,3,-8,9,3,7,0x3b82f6],[14,6,-14,9,3,7,0x22c55e],[10,9,-19,9,3,7,0xa855f7]].forEach(([bx,by,bz,sx,h,sz,c])=>{
+  solidBox(w,bx,by,bz,sx,h,sz,c);
+ });
+ // Bouncy cushion right next to books
+ solidBox(w,4,0,-10,7,1.6,7,0xf472b6);
+ w.solids[w.solids.length-1].bounce=true;
+
+ // GIANT BED (y = 12!) with cozy blanket, giant pillows & SLEEPING GIANT HUMANS to protect!
+ solidBox(w,-4,0,-36,36,12,26,0x92400e); // bed frame + mattress
+ mesh(BOX(35,1.2,20),0x38bdf8,-4,12.4,-33,w.group); // blue blanket
+ [-14,6].forEach(px=>mesh(BOX(11,2.6,6.5),0xffffff,px,13.2,-44,w.group)); // giant pillows
+ // Sleeping Giant Humans tucked under the blanket!
+ [-14,6].forEach((hx,i)=>{
+  mesh(SPH(2.4,12,10),0xfdba74,hx,14.8,-43,w.group);
+  mesh(SPH(2.5,12,8,0,PI*2,0,PI*0.55),i?0x78350f:0xfacc15,hx,15.3,-43.4,w.group);
+ });
+ const bl=label('🛏️ GIANT BED — Protect the Sleeping Humans & Collect Stuffies!');
+ bl.position.set(-4,21,-40);bl.scale.set(13,2.6,1);w.group.add(bl);
+
+ // Mischievous Nightmare Mini-Stuffies on the Giant Bed (bonk/laser them away to protect the humans!)
+ [[-14,12.2,-36],[0,12.2,-38],[8,12.2,-36]].forEach(([nx,ny,nz])=>{
+  const ng=makeStuffy('dino',0x7c3aed,0.85);ng.position.set(nx,ny,nz);w.group.add(ng);
+  w.nightmares.push({g:ng,dead:false,hx:nx,hz:nz});
+ });
+
+ // 10 HIDDEN STUFFIES scattered around the rug, floor, books & Giant Bed!
+ const sData=[
+  [-14,0.65,20,'bear',0xf472b6],[16,0.65,18,'bunny',0x38bdf8],[-6,0.65,6,'dino',0x22c55e],
+  [18,0.65,4,'cat',0xf97316],[-26,0.0,16,'bear',0xa855f7],[32,0.0,12,'bunny',0xfacc15],
+  [14,3.0,-2,'cat',0xec4899],[14,9.0,-14,'dino',0x06b6d4],[-18,12.2,-28,'bear',0xfb923c],[10,12.2,-28,'bunny',0x4ade80]
+ ];
+ sData.forEach(([sx,sy,sz,kd,col],i)=>{
+  const sg=makeStuffy(kd,col,0.75);sg.position.set(sx,sy,sz);w.group.add(sg);
+  w.stuffies.push({i,g:sg,got:false});
+ });
+
+ // Glowing Plush Fort Portal on the Giant Bed -> launches "🧸 Stuffy Defense"!
+ portal(w,-4,12.2,-26,0xf472b6);
+ const sdl=label('🧸 Play STUFFY DEFENSE! (Kitty Robot Army vs. Stuffies!)','rgba(254,240,138,.95)');
+ sdl.position.set(-4,16.8,-26);sdl.scale.set(10,2.2,1);w.group.add(sdl);
+ npc(w,new THREE.Group(),-4,12.2,-26,'Play Stuffy Defense',null,()=>enter('stuffy'),3.8);
+
+ // Giant Human Foot + Red/Yellow Shadow Warning Ring!
+ const fg=new THREE.Group();fg.visible=false;w.group.add(fg);
+ mesh(CYL(3.4,3.8,24,14),0x3b82f6,0,15,0,fg); // giant jeans leg
+ mesh(BOX(7.5,3.5,11),0xef4444,0,1.8,2,fg); // giant sneaker!
+ mesh(BOX(7.7,0.8,11.2),0xffffff,0,0.4,2,fg); // white sole
+ w.giantFoot=fg;
+ const wr=mesh(new THREE.RingGeometry(4.5,6.8,24),G(0xef4444,0.75),0,0.72,0,w.group);
+ wr.rotation.x=-PI/2;wr.visible=false;w.footRing=wr;
+
+ w.afterEnter=()=>{
+  ST.stuffies=ST.stuffies||{};
+  w.stuffies.forEach(s=>{s.got=!!ST.stuffies[s.i];s.g.visible=!s.got;});
+  syncV8HUD();
+ };
+ w.goal=()=>{
+  const n=Object.keys(ST.stuffies||{}).length;
+  const aliveN=w.nightmares.filter(m=>!m.dead).length;
+  if(n<5)return{t:'🧸 Tiny 2D You! Dodge Giant Human footsteps & find Stuffies ('+n+'/10)!',p:w.stuffies.find(s=>!s.got)?.g.position||null};
+  if(aliveN>0)return{t:'🛏️ Climb the Giant Books up to the Giant Bed & protect the Sleeping Humans (F)!',p:w.nightmares.find(m=>!m.dead)?.g.position||null};
+  return{t:'🧸 Awesome! Click "Play Stuffy Defense!" to lead your Kitty Robot Army!',p:V3(-4,12.2,-26)};
+ };
+ w.update=dt=>{
+  const tt=performance.now()/1000;
+  // Collect hidden Stuffies!
+  w.stuffies.forEach(s=>{
+   if(s.got)return;
+   s.g.rotation.y+=dt*2;
+   if(s.g.position.distanceTo(P.pos)<2.2){
+    s.got=true;s.g.visible=false;ST.stuffies=ST.stuffies||{};ST.stuffies[s.i]=1;save();
+    const n=Object.keys(ST.stuffies).length;
+    tune([523,659,784,1046]);
+    banner('🧸 Found Stuffy '+n+'/10! ✨',1.8);
+    syncV8HUD();
+   }
+  });
+  // Nightmare Mini-Stuffies on the bed (player lasers or proximity F bonks them away!)
+  w.nightmares.forEach(m=>{
+   if(m.dead)return;
+   m.g.position.x=m.hx+Math.sin(tt*3+m.hx)*2.5;
+   m.g.rotation.y+=dt*3;
+   const hitB=bolts.some(b=>b.m.position.distanceTo(m.g.position.clone().add(V3(0,1,0)))<2.0);
+   if(hitB||(keys.KeyF&&m.g.position.distanceTo(P.pos)<4.2)){
+    m.dead=true;m.g.visible=false;poof(m.g.position.clone());sfx(660,0.12,'triangle',0.07);
+    if(w.nightmares.every(q=>q.dead)){
+     w.protected=true;tune([523,659,784,1046,1318]);
+     banner('🛡️ HUMANS PROTECTED IN BED! 🛏️✨<br><span style="font-size:22px">Now click "🧸 Play Stuffy Defense!"</span>',3.2);
+    }
+   }
+  });
+  // Giant Human Footsteps with clear red/yellow floor warning ring!
+  if(P.pos.y<6){
+   w.footT-=dt;
+   if(!w.footWarn&&w.footT<=0){
+    w.footWarn={x:clamp(P.pos.x+rnd(-5,5),-34,34),z:clamp(P.pos.z+rnd(-5,5),-14,34),t:1.6,landed:false};
+    w.footRing.position.set(w.footWarn.x,0.72,w.footWarn.z);w.footRing.visible=true;
+    w.giantFoot.position.set(w.footWarn.x,32,w.footWarn.z);w.giantFoot.visible=true;
+   }
+  }
+  if(w.footWarn){
+   w.footWarn.t-=dt;
+   w.footRing.material=G(Math.floor(tt*10)%2?0xef4444:0xfacc15,0.75);
+   if(w.footWarn.t>0.3){
+    w.giantFoot.position.y=Math.max(4,w.footWarn.t*20);
+   }else if(!w.footWarn.landed){
+    w.footWarn.landed=true;w.giantFoot.position.y=0.65;
+    sfx(95,0.28,'sawtooth',0.08);poof(V3(w.footWarn.x,1.2,w.footWarn.z));
+    if(Math.hypot(P.pos.x-w.footWarn.x,P.pos.z-w.footWarn.z)<5.5&&P.pos.y<4&&!ST.glitch){
+     hurt();P.vy=10;banner('👟 WATCH OUT! Giant Human footstep!',1.6);
+    }
+   }else if(w.footWarn.t<-0.9){
+    w.giantFoot.visible=false;w.footRing.visible=false;w.footWarn=null;w.footT=3.2;
+   }
+  }
+ };
+ return w;
+}
+
+// ---------- 4. "🧸 STUFFY DEFENSE" — Kitty Robot Army vs. Plush Stuffies on the Giant Bed Fort!
+function buildStuffyDefense(){
+ const w=mkWorld('stuffy','🧸 Stuffy Defense!',0xfbcfe8);
+ w.spawn=V3(0,0,10);w.bounds=[-58,58,-58,58];
+ w.wave=1;w.fortHp=100;w.soldiers=[];w.foes=[];w.sBolts=[];w.summonCd=0;w.barrageCd=0;w.won=false;
+
+ // Colorful quilted Giant Bed battleground
+ const cv=document.createElement('canvas');cv.width=128;cv.height=128;const x=cv.getContext('2d');
+ x.fillStyle='#e0f2fe';x.fillRect(0,0,128,128);
+ x.fillStyle='#bae6fd';x.fillRect(0,0,64,64);x.fillRect(64,64,64,64);
+ x.strokeStyle='#38bdf8';x.lineWidth=3;x.strokeRect(0,0,128,128);
+ const qt=new THREE.CanvasTexture(cv);qt.wrapS=qt.wrapT=THREE.RepeatWrapping;qt.repeat.set(16,16);
+ const gr=mesh(new THREE.PlaneGeometry(128,128),new THREE.MeshToonMaterial({map:qt,gradientMap:grad}),0,0,0,w.group);gr.rotation.x=-PI/2;
+
+ // Giant decorative pillows along sides
+ [[-42,-10],[-42,18],[42,-10],[42,18]].forEach(([px,pz],i)=>solidBox(w,px,0,pz,10,5,14,[0xf472b6,0xfacc15,0xa78bfa,0x4ade80][i]));
+
+ // YOUR BLANKET FORT at (0, 0, -24)
+ const fg=new THREE.Group();fg.position.set(0,0,-24);w.group.add(fg);
+ mesh(BOX(18,6,12),0x7c3aed,0,3,0,fg);
+ mesh(BOX(20,1.2,14),0xf472b6,0,6.4,0,fg);
+ w.fortShield=mesh(SPH(12,16,10),G(0x38bdf8,0.2),0,2.5,0,fg);
+ w.solids.push({t:'b',x0:-9.2,x1:9.2,z0:-30.2,z1:-17.8,y0:0,y1:7});
+ const fl=label('🏰 BLANKET FORT — Defend with your Kitty Robot Army!','rgba(254,240,138,.95)');
+ fl.position.set(0,10.5,0);fl.scale.set(11,2.3,1);fg.add(fl);
+
+ w.afterEnter=()=>{
+  w.fortHp=100;w.won=false;
+  // Clear old army & foes cleanly
+  w.soldiers.forEach(s=>w.group.remove(s.g));w.soldiers=[];
+  w.foes.forEach(f=>w.group.remove(f.g));w.foes=[];
+  for(let k=0;k<5;k++)summonKittySoldier(true);
+  spawnStuffyWave(1);
+  syncV8HUD();
+ };
+ w.goal=()=>({t:'🧸 Wave '+w.wave+'/3: Lead your Kitty Robot Army ('+w.soldiers.length+' soldiers) vs '+w.foes.length+' Stuffies! (F / Click)',p:w.foes[0]?w.foes[0].g.position:V3(0,2,-16)});
+ w.update=dt=>{
+  const tt=performance.now()/1000;
+  if(w.summonCd>0)w.summonCd-=dt;
+  if(w.barrageCd>0)w.barrageCd-=dt;
+  // Kitty Robot Soldiers follow formation & auto-shoot Stuffies!
+  w.soldiers.forEach((s,idx)=>{
+   const p=s.g.position;
+   const ang=(idx/Math.max(1,w.soldiers.length))*PI*2;
+   const tx=P.pos.x+Math.cos(ang)*4.5, tz=P.pos.z+Math.sin(ang)*4.5;
+   p.x+=(tx-p.x)*Math.min(1,dt*3.5);p.z+=(tz-p.z)*Math.min(1,dt*3.5);
+   p.y=Math.abs(Math.sin(tt*8+idx))*0.2;
+   s.cd-=dt;
+   if(s.cd<=0&&w.foes.length>0){
+    let best=w.foes[0],bd=1e9;
+    w.foes.forEach(f=>{const d=f.g.position.distanceTo(p);if(d<bd){bd=d;best=f;}});
+    if(best&&bd<42){
+     s.cd=rnd(0.75,1.25);
+     const d=best.g.position.clone().sub(p);s.g.rotation.y=Math.atan2(d.x,d.z);
+     d.y=0;d.normalize().multiplyScalar(24);
+     const bm=mesh(BOX(0.18,0.18,1.0),G(0x38bdf8),p.x,1.1,p.z,w.group);
+     bm.rotation.y=Math.atan2(d.x,d.z);
+     w.sBolts.push({m:bm,v:d,t:1.8});
+    }
+   }
+  });
+  // Army & player laser bolts hitting Stuffies
+  w.sBolts=w.sBolts.filter(b=>{
+   b.t-=dt;b.m.position.addScaledVector(b.v,dt);
+   let hit=false;
+   for(const f of w.foes){
+    if(!f.dead&&b.m.position.distanceTo(f.g.position.clone().add(V3(0,1.1,0)))<(f.boss?3.2:1.7)){
+     hit=true;hitStuffy(w,f,1);break;
+    }
+   }
+   if(hit||b.t<=0){w.group.remove(b.m);return false;}
+   return true;
+  });
+  for(const b of bolts){
+   for(const f of w.foes){
+    if(!f.dead&&b.m.position.distanceTo(f.g.position.clone().add(V3(0,1.1,0)))<(f.boss?3.4:1.9)){
+     b.t=0;hitStuffy(w,f,2);break;
+    }
+   }
+  }
+  // Stuffies march on the Blanket Fort!
+  w.foes=w.foes.filter(f=>{
+   if(f.dead){w.group.remove(f.g);return false;}
+   const p=f.g.position;
+   const dx=-p.x,dz=-17.5-p.z,d=Math.hypot(dx,dz)||1;
+   if(d>3.5){
+    p.x+=dx/d*f.sp*dt;p.z+=dz/d*f.sp*dt;
+    f.g.rotation.y=Math.atan2(dx,dz);
+    p.y=Math.abs(Math.sin(tt*9+f.ph))*(f.boss?0.5:0.35);
+   }else{
+    f.bangT-=dt;
+    if(f.bangT<=0){
+     f.bangT=1.1;w.fortHp=Math.max(0,w.fortHp-(f.boss?6:2.5));
+     poof(p.clone());
+     if(w.fortHp<=0){
+      w.fortHp=100;
+      w.foes.forEach(q=>{q.g.position.z+=18;});
+      banner('🐻 BIG BEAR PILLOW BLAST! Blanket Fort restored to 100%! 🛡️',2.6);
+      tune([392,523,659,784]);
+     }
+    }
+   }
+   return true;
+  });
+  syncV8HUD();
+ };
+ return w;
+}
+
+function summonKittySoldier(silent){
+ const w=W.stuffy;if(!w)return;
+ if(!silent&&w.summonCd>0){hint('🤖 Next Kitty Soldier ready in '+Math.ceil(w.summonCd)+'s!');return;}
+ if(w.soldiers.length>=14){hint('🤖 Max 14 Kitty Soldiers in your Army!');return;}
+ const cols=[0x38bdf8,0xf97316,0xa855f7,0x22c55e,0xfacc15,0xec4899];
+ const r=tintRobot(makeRobot(),cols[w.soldiers.length%cols.length]);
+ r.scale.setScalar(0.75);
+ r.position.set(P.pos.x+rnd(-4,4),0,P.pos.z+rnd(-4,4));
+ w.group.add(r);
+ w.soldiers.push({g:r,cd:rnd(0.2,0.8)});
+ if(!silent){w.summonCd=1.8;sfx(680,0.1,'triangle',0.07);banner('🤖 Kitty Soldier joined! Army: '+w.soldiers.length,1.4);}
+}
+
+function armyShieldBoost(){
+ const w=W.stuffy;if(!w)return;
+ w.fortHp=Math.min(100,w.fortHp+35);P.hp=10;
+ poof(V3(0,3,-18));tune([523,659,784]);
+ banner('🛡️ ARMY SHIELD BOOST! Fort +35% & Full Hearts!',2);
+}
+
+function armyLaserBarrage(){
+ const w=W.stuffy;if(!w)return;
+ if(w.barrageCd>0){hint('⚡ Barrage recharging ('+Math.ceil(w.barrageCd)+'s)!');return;}
+ w.barrageCd=4;sfx(880,0.18,'square',0.07);
+ w.soldiers.forEach((s,i)=>{
+  const f=w.foes[i%Math.max(1,w.foes.length)];if(!f)return;
+  const d=f.g.position.clone().sub(s.g.position);d.y=0;d.normalize().multiplyScalar(30);
+  const bm=mesh(BOX(0.32,0.32,1.6),G(RBW[i%6]),s.g.position.x,1.2,s.g.position.z,w.group);
+  w.sBolts.push({m:bm,v:d,t:2.0});
+ });
+ banner('⚡ KITTY ARMY LASER BARRAGE! 🌈',1.6);
+}
+
+function spawnStuffyWave(n){
+ const w=W.stuffy;if(!w)return;
+ w.wave=n;
+ const cnt=n===1?8:n===2?11:13;
+ const kinds=['bear','bunny','dino','cat'], cols=[0xf472b6,0x38bdf8,0x4ade80,0xfacc15,0xa78bfa,0xfb923c];
+ for(let k=0;k<cnt;k++){
+  const g=makeStuffy(kinds[k%4],cols[k%6],1.0);
+  g.position.set(rnd(-32,32),0,rnd(24,48));w.group.add(g);
+  w.foes.push({g,hp:n>=2?3:2,dead:false,boss:false,sp:rnd(3.0,4.5),ph:rnd(0,6),bangT:0.8});
+ }
+ if(n>=3){
+  const boss=makeStuffy('boss',0xec4899,2.8);
+  boss.position.set(0,0,46);w.group.add(boss);
+  w.foes.push({g:boss,hp:14,dead:false,boss:true,sp:2.6,ph:0,bangT:1.0});
+  banner('🧸 WAVE 3: GIANT MEGA STUFFY BOSS INCOMING! 👑',3.2);
+ }else{
+  banner('🧸 WAVE '+n+': '+cnt+' Mischievous Stuffies incoming! Lead your Kitty Robot Army! 🤖',2.8);
+ }
+ tune([392,440,523,659]);
+}
+
+function hitStuffy(w,f,dmg){
+ if(f.dead)return;
+ f.hp-=dmg;poof(f.g.position.clone().add(V3(0,1.2,0)));sfx(460,0.07,'triangle',0.05);
+ if(f.hp<=0){
+  f.dead=true;
+  for(let k=0;k<8;k++){
+   const m=mesh(BOX(0.3,0.3,0.3),G(RBW[k%6]),f.g.position.x+rnd(-0.5,0.5),1.2,f.g.position.z+rnd(-0.5,0.5),scene);
+   confetti.push({m,v:V3(rnd(-4,4),rnd(3,8),rnd(-4,4)),t:1.6});
+  }
+  const rem=w.foes.filter(q=>!q.dead).length;
+  if(rem===0){
+   if(w.wave<3){
+    banner('🎉 WAVE '+w.wave+' CLEARED! Get ready for Wave '+(w.wave+1)+'! 🤖',2.4);
+    setTimeout(()=>{if(cur&&cur.name==='stuffy')spawnStuffyWave(w.wave+1);},1400);
+   }else{
+    w.won=true;ST.stuffyChamp=true;W.black.money=(W.black.money||0)+1000;save();
+    tune([523,659,784,1046,1318,1568]);
+    banner('🏆 YOU ARE THE STUFFY DEFENSE CHAMPION! +$1,000! 🎉🧸🤖',4.2);
+   }
+  }
+ }
+}
+
+// ---------- 5. Per-frame v8 step, HUD sync, & Init
+function extraBadges8(){
+ const a=[];
+ if(cur&&cur.name==='house3d')a.push('📄 2D Tiny You! · 🧸 Stuffies: '+Object.keys(ST.stuffies||{}).length+'/10');
+ if(ST.stuffyChamp)a.push('🏆 Stuffy Defense Champ');
+ return a;
+}
+
+function syncV8HUD(){
+ const db=$('drawB');if(db)db.style.display=(cur&&cur.name==='blanktv'&&started)?'block':'none';
+ const sb=$('playStuffyB');if(sb)sb.style.display=(cur&&cur.name==='house3d'&&started)?'block':'none';
+ const sh=$('stuffyHud');
+ if(sh){
+  const on=cur&&cur.name==='stuffy'&&started;
+  sh.style.display=on?'flex':'none';
+  if(on){
+   const w=W.stuffy;
+   $('fortBarFill').style.width=Math.round(w.fortHp)+'%';
+   $('fortBarTxt').textContent='🏰 Fort: '+Math.round(w.fortHp)+'% · 🤖 Army: '+w.soldiers.length+' · 🧸 Left: '+w.foes.length+' (Wave '+w.wave+'/3)';
+  }
+ }
+}
+
+function step8(dt){
+ const w=cur;if(!w)return;
+ // Star Trooper Wars: Rocket Recharge crystals + Fly Super High -> Mars & Starship!
+ if(w.name==='trooper'){
+  if(!ST.keys){ST.keys=true;save();}
+  if(w.rkCrys)w.rkCrys.forEach(cr=>{cr.rotation.y+=dt*2;if(cr.position.distanceTo(P.pos)<2.4&&RK.cd>0){RK.cd=0;sfx(880,0.12,'sine',0.06);banner('💎 Rocket Recharged!',1.2);}});
+  if(P.pos.y>=44&&RK.on>0&&!dlg){
+   enter('mars');
+   banner('🔴 YOU FLEW INTO SPACE & LANDED ON MARS! 🚀<br><span style="font-size:22px">Find the gleaming SILVER STARSHIP!</span>',3.5);
+   tune([523,659,784,1046]);return;
+  }
+ }
+ // Blank TV: F launches popped-out drawing
+ if(w.name==='blanktv'&&keys.KeyF&&!dlg){keys.KeyF=false;launchDrawnObj();}
+ // Giant 3D House: Tiny & 2D paper-flat player! (all 4 robot types flatten cleanly!)
+ if(w.name==='house3d'){
+  robot.scale.set(0.42,0.42,0.05);
+  buddy.scale.set(0.42,0.42,0.05);
+ }else if(robot.scale.z<0.5){
+  robot.scale.set(1,1,1);buddy.scale.set(1,1,1);
+ }
+ syncV8HUD();
+}
+
+function init8(){
+ // Add Rocket Recharge crystals & Space->Mars sign to Star Trooper Wars!
+ const tw=W.trooper;
+ if(tw){
+  tw.rkCrys=[];
+  [[-16,12],[16,12],[0,28]].forEach(([cx,cz])=>tw.rkCrys.push(mesh(new THREE.OctahedronGeometry(0.95),G(0x38bdf8),cx,1.6,cz,tw.group)));
+  const ms=label('🚀 Fly SUPER HIGH with Rocket (Shift + Space) → 🔴 MARS & STARSHIP!','rgba(254,240,138,.95)');
+  ms.position.set(16,6.5,12);ms.scale.set(10,2.2,1);tw.group.add(ms);
+ }
+ buildMars();buildBlankTV();buildGiantHouse();buildStuffyDefense();
+ // Wire v8 buttons
+ if($('drawB'))$('drawB').onclick=openDrawPad;
+ if($('drawX'))$('drawX').onclick=()=>$('drawP').style.display='none';
+ if($('drawPop'))$('drawPop').onclick=popOutDrawing;
+ if($('drawClr'))$('drawClr').onclick=()=>{const cv=$('drawC');if(cv){const x=cv.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,256,256);}};
+ ['hammer','rocket','ramp','bomb'].forEach(k=>{const b=$('st_'+k);if(b)b.onclick=()=>stampDraw(k);});
+ ['#ef4444','#3b82f6','#facc15','#22c55e','#a855f7','#f97316','#111827'].forEach((c,i)=>{const b=$('dc_'+i);if(b)b.onclick=()=>{drawColor=c;};});
+ if($('playStuffyB'))$('playStuffyB').onclick=()=>enter('stuffy');
+ if($('sSumB'))$('sSumB').onclick=()=>summonKittySoldier(false);
+ if($('sShB'))$('sShB').onclick=armyShieldBoost;
+ if($('sBarB'))$('sBarB').onclick=armyLaserBarrage;
+ if($('sRepB'))$('sRepB').onclick=()=>spawnStuffyWave(1);
+ $('c').addEventListener('pointerdown',()=>{if(started&&cur&&cur.name==='blanktv'&&!dlg)launchDrawnObj();});
+ addEventListener('keydown',e=>{if(started&&e.code==='KeyD'&&cur&&cur.name==='blanktv'&&!dlg)openDrawPad();});
+}
+
+window.__kt8={enterBlankTV,openDrawPad,stampDraw,popOutDrawing,launchDrawnObj,breakWeakSpot,summonKittySoldier,armyShieldBoost,armyLaserBarrage,spawnStuffyWave};
+
 window.__kt={ST:()=>ST,P,keys,cam,enter,step:(s)=>{const n=Math.round(s/0.033);for(let i=0;i<n;i++)step(0.033);},cur:()=>cur.name,W:()=>W,tp:(x,y,z)=>{P.pos.set(x,y,z);P.vy=0;},interact,near:()=>window.__near&&window.__near.name,dlg:()=>dlg&&dlg.name,closeDlg:()=>{let k=0;while(dlg&&k<30){nextDlg();k++;}},play:()=>$('playBtn').click(),jump:doJump,unstuck,openMap};
 function loadThree(){const el=document.getElementById('three-src');try{const url=URL.createObjectURL(new Blob([el.textContent],{type:'text/javascript'}));import(url).then(m=>{try{boot(m);}catch(e){console.error(e);window.__bootErr=String(e&&e.stack||e);$('err').style.display='flex';}}).catch(e=>{window.__bootErr=String(e);$('err').style.display='flex';});}catch(e){$('err').style.display='flex';}}
-$('restoreB').onclick=()=>restoreHome();if($('pogoB'))$('pogoB').onclick=pogoBtnClick;$('shopX').onclick=()=>$('shopP').style.display='none';
+$('restoreB').onclick=()=>restoreHome();if($('botB'))$('botB').onclick=()=>{if($('botPickP'))$('botPickP').style.display=$('botPickP').style.display==='flex'?'none':'flex';};['kitty','dog','parrot','pirate'].forEach(k=>{const b=$('bp_'+k);if(b)b.onclick=()=>applyRobotType(k);});if($('bp_x'))$('bp_x').onclick=()=>$('botPickP').style.display='none';if($('pogoB'))$('pogoB').onclick=pogoBtnClick;$('shopX').onclick=()=>$('shopP').style.display='none';
 loadThree();
 })();
 
