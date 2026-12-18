@@ -1045,7 +1045,7 @@ function camUpdate(dt){const p=R.p;let pos,tgt,fov=50;
  if(typeof zoomCam==='function'){const zc=zoomCam();if(zc){pos=zc.pos;tgt=zc.tgt;fov=zc.fov}}
  const k=R.snapCam?1:Math.min(1,dt*6);R.snapCam=false;for(let i=0;i<3;i++){CAM.pos[i]=lerp(CAM.pos[i],pos[i],k);CAM.tgt[i]=lerp(CAM.tgt[i],tgt[i],k)}CAM.fov=fov;prjSetup()}
 function update(dt){R.t+=dt;if(R.scene==='play'){if(R.ride)updRide(dt);else{updPlayer(dt);updSwing(dt)}}else if(R.pm){animWalker(R.pm,false,R.t)}
- updVeins(dt);updPeople(dt);updAtmos(dt);updX(dt);updExp(dt);netTick();trTick();netUIShow();updIntro(dt);try{updLake(dt);try{updAreas(dt)}catch(e){if(ERR.length<50)ERR.push('areas upd '+e.message)}try{updRing(dt)}catch(e){if(ERR.length<50)ERR.push('ring upd '+e.message)}try{updClimb(dt)}catch(e){if(ERR.length<50)ERR.push('climb upd '+e.message)}try{updOutfit(dt)}catch(e){if(ERR.length<50)ERR.push('outfit upd '+e.message)}try{updZoneMusic(dt);updSounds(dt)}catch(e){if(ERR.length<50)ERR.push('music upd '+e.message)}try{updWeather(dt)}catch(e){if(ERR.length<50)ERR.push('weather upd '+e.message)}try{updDaily(dt)}catch(e){if(ERR.length<50)ERR.push('daily upd '+e.message)}try{updPhoto(dt)}catch(e){if(ERR.length<50)ERR.push('photo upd '+e.message)}try{updDino(dt)}catch(e){if(ERR.length<50)ERR.push('dino upd '+e.message)}try{updFountain(dt)}catch(e){if(ERR.length<50)ERR.push('fount upd '+e.message)}try{updCartCust(dt)}catch(e){if(ERR.length<50)ERR.push('cartcust upd '+e.message)}try{updChal(dt)}catch(e){if(ERR.length<50)ERR.push('chal upd '+e.message)}try{updPassport(dt)}catch(e){if(ERR.length<50)ERR.push('pass upd '+e.message)}try{updGear(dt)}catch(e){if(ERR.length<50)ERR.push('gear upd '+e.message)}updStationSight(dt);updTouch()}catch(e){if(ERR.length<50)ERR.push('lake upd '+e.message)}if(R.scene==='finale')updFinale(dt);
+ updVeins(dt);updPeople(dt);updAtmos(dt);updX(dt);updExp(dt);netTick();trTick();netUIShow();updIntro(dt);try{updLake(dt);try{updAreas(dt)}catch(e){if(ERR.length<50)ERR.push('areas upd '+e.message)}try{updRing(dt)}catch(e){if(ERR.length<50)ERR.push('ring upd '+e.message)}try{updClimb(dt)}catch(e){if(ERR.length<50)ERR.push('climb upd '+e.message)}try{updOutfit(dt)}catch(e){if(ERR.length<50)ERR.push('outfit upd '+e.message)}try{updZoneMusic(dt);updSounds(dt)}catch(e){if(ERR.length<50)ERR.push('music upd '+e.message)}try{updWeather(dt)}catch(e){if(ERR.length<50)ERR.push('weather upd '+e.message)}try{updDaily(dt)}catch(e){if(ERR.length<50)ERR.push('daily upd '+e.message)}try{updPhoto(dt)}catch(e){if(ERR.length<50)ERR.push('photo upd '+e.message)}try{updDino(dt)}catch(e){if(ERR.length<50)ERR.push('dino upd '+e.message)}try{updFountain(dt)}catch(e){if(ERR.length<50)ERR.push('fount upd '+e.message)}try{updCartCust(dt)}catch(e){if(ERR.length<50)ERR.push('cartcust upd '+e.message)}try{updChal(dt)}catch(e){if(ERR.length<50)ERR.push('chal upd '+e.message)}try{updPassport(dt)}catch(e){if(ERR.length<50)ERR.push('pass upd '+e.message)}try{updCabin(dt)}catch(e){if(ERR.length<50)ERR.push('cabin upd '+e.message)}try{updFirefly(dt)}catch(e){if(ERR.length<50)ERR.push('jar upd '+e.message)}try{updJpad(dt)}catch(e){if(ERR.length<50)ERR.push('jpad upd '+e.message)}try{updGear(dt)}catch(e){if(ERR.length<50)ERR.push('gear upd '+e.message)}updStationSight(dt);updTouch()}catch(e){if(ERR.length<50)ERR.push('lake upd '+e.message)}if(R.scene==='finale')updFinale(dt);
  R.floats.forEach(f=>f.t+=dt);R.floats=R.floats.filter(f=>f.t<1.6);if(R.p&&R.scene==='play'){reveal(R.p.x,R.p.z);_svT+=dt;if(_svT>6){_svT=0;save()}}
  camUpdate(dt);UI.hud()}
 function updSwing(dt){const pm=R.pm,U=pm.userData,a=U.arms[1],sw=R.swing;if(R.am&&(R.am.k==='climb'||R.am.k==='cfloat')&&!sw)return;
@@ -1085,7 +1085,7 @@ function interactables(){const out=[];const p=R.p||{x:0,z:0};
   out.push({id:'pp_'+o.d.id,x:o.x,z:o.z,r:2,icon:st==='saved'?'🎁':'🙋',text,fn,pr:1.3,person:o})}
  if(p.z>20){W3.kiosks.forEach((K,k)=>out.push({id:'trader_'+k,x:K.position.x,z:K.position.z,r:2.5,icon:TRADERS[k].ic,text:'Trade with '+TRADERS[k].n,fn:()=>{sfx('click');UI.openTrade(k)},pr:1.5}));
   out.push({id:'forge',x:W3.forge.position.x,z:W3.forge.position.z,r:2.7,icon:'🔨',text:'Pickaxe Forge (upgrades)',fn:()=>UI.openTrade('forge'),pr:1.5});out.push({id:'showcase',x:W3.showcase.position.x,z:W3.showcase.position.z,r:2.6,icon:'🏁',text:'Celebration Goals',fn:useShowcase,pr:1.5})}
- try{xInteractables(out,p)}catch(e){}try{xInteractables2(out,p)}catch(e){}try{xInteractablesNet(out)}catch(e){}try{lakeInteractables(out,p)}catch(e){}try{areasInteractables(out,p)}catch(e){}try{ringInteractables(out,p)}catch(e){}try{climbInteractables(out,p)}catch(e){}try{outfitInteractables(out,p)}catch(e){}try{dailyInteractables(out,p)}catch(e){}try{dinoInteractables(out,p)}catch(e){}try{fountainInteractables(out,p)}catch(e){}try{cartCustInteractables(out,p)}catch(e){}try{chalInteractables(out,p)}catch(e){}try{passportInteractables(out,p)}catch(e){}
+ try{xInteractables(out,p)}catch(e){}try{xInteractables2(out,p)}catch(e){}try{xInteractablesNet(out)}catch(e){}try{lakeInteractables(out,p)}catch(e){}try{areasInteractables(out,p)}catch(e){}try{ringInteractables(out,p)}catch(e){}try{climbInteractables(out,p)}catch(e){}try{outfitInteractables(out,p)}catch(e){}try{dailyInteractables(out,p)}catch(e){}try{dinoInteractables(out,p)}catch(e){}try{fountainInteractables(out,p)}catch(e){}try{cartCustInteractables(out,p)}catch(e){}try{chalInteractables(out,p)}catch(e){}try{passportInteractables(out,p)}catch(e){}try{cabinInteractables(out,p)}catch(e){}try{fireflyInteractables(out,p)}catch(e){}try{jpadInteractables(out,p)}catch(e){}try{postInteractables(out,p)}catch(e){}
  return out}
 function nearOK(it,p){if(it.gate)return gateDist(it.gate,p.x,p.z)<=it.r;return Math.hypot(p.x-it.x,p.z-it.z)<=it.r}
 function setPrompt(it){const e=$('prompt');const key=it?it.id+'|'+it.text:'';if(e._k===key)return;e._k=key;if(!it){e.classList.add('hide');return}
@@ -1147,6 +1147,10 @@ const INSTR=`<div class="instr">
  <div>📱 On a phone, the big button changes to <b>Shout</b>, <b>Jump</b>, <b>Bounce</b>, <b>Sit</b>, <b>Slide</b>, <b>Ride lift</b>, <b>Hop down</b> or <b>Collect</b> when you are next to those things; the stick picks your jump direction.</div>
  <div>📱 <b>On a phone or tablet:</b> drag the round stick to walk, tap the big ⛏️ button to mine and interact, and tap ☰ for gems, map, trading and the All Games button.</div>
  <div>👕 <b>Outfit Stand</b> (on the grass just east of the Trading Center): press <b>E</b> (phone: <b>Outfits</b>) to buy and wear fun <b>vest colors</b>, <b>hard hats</b>, <b>backpacks</b> and <b>pickaxe sparkle trails</b> with your Gold Coins. Online explorers see your outfit too!</div>
+ <div>🏠 <b>My Miner Cabin:</b> Visit your open-front cottage at Surface Camp to buy & place 3D <b>Rugs</b>, <b>Crystal Lamps</b>, <b>Furniture</b>, and hang up to 3 real snapshots from your <b>Photo Album</b> on the wall!</div>
+ <div>🫙 <b>Glowing Firefly Jar (J):</b> Catch drifting Fireflies in Glimmerwood Forest & Pollen Wisps in Mushroom Forest to unlock pastel & Rainbow Prism 3D Headlamp Glow tints!</div>
+ <div>🦘 <b>Bouncy Crystal Jump Pads:</b> Step onto or press E on glowing jump pads in deep caves to boing onto secret high ledges for bonus treasure stashes!</div>
+ <div>📮 <b>Cave Post Office & Gift Boxes:</b> Open daily Thank-You Parcels from rescued explorers, or wrap spare gems & coins as Gift Boxes to send live to online friends!</div>
  <div>🦖 <b>Fossil Dig & Crystal Dino:</b> Dig glowing sandy mounds at the <b>🦴 Fossil Dig</b> in Sunlit Quarry to uncover 6 Crystal Dino fossils! Each piece snaps onto the 3D <b>🦖 Crystal Dino</b> at Surface Camp (+200 🪙 when complete!).</div>
  <div>⛲ <b>Gem Wishing Fountain:</b> Toss 25 🪙 into the fountain at Surface Camp for a Lucky-Gem Aura, Rainbow Confetti Burst, Goofy Fortune, or a Surprise Mystery Geode!</div>
  <div>🎨 <b>Minecart Customizer:</b> Visit the <b>Cart Paint Shop</b> near the Surface Minecart Station (or click <b>🎨 Customize Cart</b> inside any station menu) to unlock paint colors, glowing wheel trails, and front ornaments!</div>
@@ -1165,7 +1169,7 @@ function openTitle(){R.scene='title';R.dlg=null;R.fin=null;$('dlg').classList.ad
  <div class="row"><button class="btn sm grey" id="tSnd">${MUTED?'🔇':'🔊'} Sound</button> <button class="btn sm grey" id="tStory">🎬 Story</button> ${sv?'<button class="btn sm grey" id="tNew">🆕 New game</button>':''} ${allBtn('tAll','pink sm')}</div><div id="tConfirm" class="row hide"><b>Start over? All your gems will be lost.</b><br><button class="btn orange sm" id="tYes">Yes</button> <button class="btn grey sm" id="tNo">No</button></div>`;
  $('tPlay').onclick=()=>{sfx('click');startPlay()};$('tSnd').onclick=()=>{toggleSnd();openTitle()};$('tStory').onclick=()=>{sfx('click');introReplay()};
  if(sv){$('tNew').onclick=()=>$('tConfirm').classList.remove('hide');$('tYes').onclick=()=>{S=newSave();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}openTitle();introReplay()};$('tNo').onclick=()=>$('tConfirm').classList.add('hide')}}
-function applySave(){xSaveDefaults();try{applyGeodeState()}catch(e){ERR.length<50&&ERR.push('geode save '+e.message)}try{lakeApplySave()}catch(e){ERR.length<50&&ERR.push('lake save '+e.message)}try{areasApplySave()}catch(e){ERR.length<50&&ERR.push('areas save '+e.message)}try{ringApplySave()}catch(e){ERR.length<50&&ERR.push('ring save '+e.message)}try{climbApplySave()}catch(e){ERR.length<50&&ERR.push('climb save '+e.message)}try{outfitApplySave()}catch(e){ERR.length<50&&ERR.push('outfit save '+e.message)}try{dailyApplySave()}catch(e){ERR.length<50&&ERR.push('daily save '+e.message)}try{dinoApplySave()}catch(e){ERR.length<50&&ERR.push('dino save '+e.message)}try{cartCustApplySave()}catch(e){ERR.length<50&&ERR.push('cartcust save '+e.message)}try{gearApplySave()}catch(e){ERR.length<50&&ERR.push('gear save '+e.message)}applyGateState();loadSeen();setPickaxe(R.pm,S.tier||1);for(const v of VEINS)respawnVein(v);placePeople();R.offers={};W3.trophy.visible=false}
+function applySave(){xSaveDefaults();try{applyGeodeState()}catch(e){ERR.length<50&&ERR.push('geode save '+e.message)}try{lakeApplySave()}catch(e){ERR.length<50&&ERR.push('lake save '+e.message)}try{areasApplySave()}catch(e){ERR.length<50&&ERR.push('areas save '+e.message)}try{ringApplySave()}catch(e){ERR.length<50&&ERR.push('ring save '+e.message)}try{climbApplySave()}catch(e){ERR.length<50&&ERR.push('climb save '+e.message)}try{outfitApplySave()}catch(e){ERR.length<50&&ERR.push('outfit save '+e.message)}try{dailyApplySave()}catch(e){ERR.length<50&&ERR.push('daily save '+e.message)}try{dinoApplySave()}catch(e){ERR.length<50&&ERR.push('dino save '+e.message)}try{cartCustApplySave()}catch(e){ERR.length<50&&ERR.push('cartcust save '+e.message)}try{cabinApplySave()}catch(e){ERR.length<50&&ERR.push('cabin save '+e.message)}try{jarApplyTint()}catch(e){}try{jpadApplySave()}catch(e){}try{postRefreshNpcParcels()}catch(e){}try{gearApplySave()}catch(e){ERR.length<50&&ERR.push('gear save '+e.message)}applyGateState();loadSeen();setPickaxe(R.pm,S.tier||1);for(const v of VEINS)respawnVein(v);placePeople();R.offers={};W3.trophy.visible=false}
 function startPlay(){UI.close();R.scene='play';showHud();const sp=S.pos&&walkable(S.pos[0],S.pos[1])?S.pos:[wx(SPOT.spawn[0]),wz(SPOT.spawn[1])];R.p={x:sp[0],z:sp[1],y:0,rot:Math.PI,mv:false};R.pm.visible=true;R.pm.position.set(R.p.x,0,R.p.z);R.pm.rotation.y=Math.PI;R.snapCam=true;MV.movableT=0;MV.hintShown=false;MV.nav=null;
  try{lakeStart()}catch(e){ERR.length<50&&ERR.push('lake start '+e.message)}try{areasStart()}catch(e){ERR.length<50&&ERR.push('areas start '+e.message)}R.zone=zoneAtXZ(R.p.x,R.p.z);S.flags.started=1;save();playTune('mine')}
 UI.dlg=()=>{const d=R.dlg,e=$('dlg');if(!d){e.classList.add('hide');return}const l=d.lines[d.i];e.classList.remove('hide');
@@ -1238,6 +1242,7 @@ function menuKeys(){
  if(R.dlg){if(tap('KeyE','Enter','Space','NumpadEnter')){used('KeyE','Enter','Space','NumpadEnter');dlgNext()}else if(tap('Escape')){used('Escape');dlgSkip()}return}
  if(typeof photoMenuKeys==='function'&&photoMenuKeys())return;
  if(typeof passportMenuKeys==='function'&&passportMenuKeys())return;
+ if(typeof fireflyMenuKeys==='function'&&fireflyMenuKeys())return;
  if(tap('Escape')){used('Escape');if(UI.open==='endbox')$('eKeep').click();else if(UI.open&&UI.open!=='title'){sfx('click');if(R.scene==='title')openTitle();else UI.close()}}
  if(UI.open==='title'&&tap('Enter')){used('Enter');$('tPlay').click()}
  if(UI.open==='reward'&&tap('Enter','Space','KeyE')){used('Enter','Space','KeyE');UI.close()}
@@ -1253,7 +1258,7 @@ function buildScenes(){initGeo();const w=new T.Scene();W3.world=w;w.background=n
  buildPeople();
  W3.trophy=new T.Group();W3.trophy.visible=false;// old trophy ending removed (new celebration finale in i_expand.js)
  try{R.pm=miner3D()}catch(e){ERR.push('miner '+e.message);R.pm=person3D({suit:'#2a4a7a'});R.pm.userData.pick=new T.Group();R.pm.userData.arms[1].add(R.pm.userData.pick);R.pm.userData.lampAnchor=new T.Object3D();R.pm.userData.lampAim=new T.Object3D();R.pm.add(R.pm.userData.lampAnchor,R.pm.userData.lampAim)}
- R.pm.visible=false;w.add(R.pm);try{outfitBuild()}catch(e){ERR.push('outfit '+e.message+' '+(e.stack||'').split('\n')[1])}try{weatherBuild()}catch(e){ERR.push('weather '+e.message)}try{dailyBuild()}catch(e){ERR.push('daily '+e.message)}try{photoBuild()}catch(e){ERR.push('photo '+e.message)}try{dinoBuild()}catch(e){ERR.push('dino '+e.message)}try{fountainBuild()}catch(e){ERR.push('fount '+e.message)}try{cartCustBuild()}catch(e){ERR.push('cartcust '+e.message)}try{chalBuild()}catch(e){ERR.push('chal '+e.message)}try{passportBuild()}catch(e){ERR.push('pass '+e.message)}try{mapUiInstall()}catch(e){ERR.push('mapui '+e.message)}try{gearBuild()}catch(e){ERR.push('gear '+e.message+' '+(e.stack||'').split('\n')[1])}
+ R.pm.visible=false;w.add(R.pm);try{outfitBuild()}catch(e){ERR.push('outfit '+e.message+' '+(e.stack||'').split('\n')[1])}try{weatherBuild()}catch(e){ERR.push('weather '+e.message)}try{dailyBuild()}catch(e){ERR.push('daily '+e.message)}try{photoBuild()}catch(e){ERR.push('photo '+e.message)}try{dinoBuild()}catch(e){ERR.push('dino '+e.message)}try{fountainBuild()}catch(e){ERR.push('fount '+e.message)}try{cartCustBuild()}catch(e){ERR.push('cartcust '+e.message)}try{chalBuild()}catch(e){ERR.push('chal '+e.message)}try{passportBuild()}catch(e){ERR.push('pass '+e.message)}try{mapUiInstall()}catch(e){ERR.push('mapui '+e.message)}try{cabinBuild()}catch(e){ERR.push('cabin '+e.message)}try{fireflyBuild()}catch(e){ERR.push('jar '+e.message)}try{jpadBuild()}catch(e){ERR.push('jpad '+e.message)}try{postBuild()}catch(e){ERR.push('post '+e.message)}try{gearBuild()}catch(e){ERR.push('gear '+e.message+' '+(e.stack||'').split('\n')[1])}
  const NP=900;const pm=new T.InstancedMesh(new T.OctahedronGeometry(1,0),new T.MeshBasicMaterial({color:'#ffffff'}),NP);pm.instanceMatrix.setUsage(T.DynamicDrawUsage);pm.instanceColor=new T.InstancedBufferAttribute(new Float32Array(NP*3).fill(1),3);pm.frustumCulled=false;W3.parts={m:pm,p:[]};w.add(pm)}
 function render3D(dt){const P_=W3.parts,mm=new T.Matrix4(),q4=new T.Quaternion(),e3=new T.Euler(),v3=new T.Vector3(),s3=new T.Vector3();P_.p=P_.p.filter(q=>q.t<1.8);if(P_.p.length>P_.m.count)P_.p.splice(0,P_.p.length-P_.m.count);
  for(let i=0;i<P_.m.count;i++){const q=P_.p[i];if(q){q.t+=dt;q.vy-=7*(q.g==null?1:q.g)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(q.y<.05&&q.g>0){q.y=.05;q.vy*=-.3;q.vx*=.7;q.vz*=.7}const s=q.s*(1-q.t/1.8);e3.set(q.t*5+i,q.t*3,0);q4.setFromEuler(e3);mm.compose(v3.set(q.x,q.y,q.z),q4,s3.set(s,s*1.4,s));P_.m.setColorAt(i,q.c)}else mm.makeScale(0,0,0);P_.m.setMatrixAt(i,mm)}
@@ -1771,7 +1776,7 @@ function netScan(){if(!NET.peer||NET.slot<0||NET.peer.disconnected)return;const 
   try{nlog('connect '+id);const c=NET.peer.connect(id,{serialization:'json'});if(c){NET.pending[id]={c,t:now};netSetup(c)}}catch(e){}}}
 // ---------- data ----------
 function netMsg(){const p=R.p||{x:0,z:0,rot:0};return {v:1,x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+(p.rot||0).toFixed(2),a:netArea(),t:S.tier|0,m:R.p&&R.p.mv?1:0,e:NET.emo,es:NET.es,to:NET.trOff?1:0,s:R.swing?1:0,n:NET.nick,o:(typeof outfitNetCode==='function'?outfitNetCode():undefined)}}
-function netRecv(id,d){if(!d||typeof d!=='object'||d.v!==1)return;if(typeof d.tr==='string'){try{trRecv(id,d)}catch(e){}return}if(d.t==='photo'){try{photoNetRecv(id,d)}catch(e){}return}const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):null;
+function netRecv(id,d){if(!d||typeof d!=='object'||d.v!==1)return;if(typeof d.tr==='string'){try{trRecv(id,d)}catch(e){}return}if(d.t==='photo'){try{photoNetRecv(id,d)}catch(e){}return}if(d.t==='gift'){try{postNetRecv(id,d)}catch(e){}return}const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):null;
  const x=num(d.x,-OX*TS,(MW-OX)*TS),z=num(d.z,-OZ*TS,(MH-OZ)*TS),r=num(d.r,-50,50);if(x==null||z==null)return;
  const a=typeof d.a==='string'&&/^(x|tc|[0-8])$/.test(d.a)?d.a:'x';if(!validNick(d.n))return;
  let A=NET.av[id];if(!A){A=netMakeAv(id,d.n);if(!A)return}
@@ -2402,6 +2407,7 @@ function springOut(){const a=R.am;if(!a||a.k!=='sit')return;const p=R.p;p.x=a.fr
 // ---------- the special movement modes (lava stones, ledges, slide, lift, sitting) ----------
 function updAM(dt){const a=R.am,p=R.p,pm=R.pm,U=pm.userData;const can=movableNow();MV.path=null;MV.auto=null;MV.dest=null;$('hint').classList.add('hide');
  if(a.k==='climb'||a.k==='cfloat'||a.k==='cledge'){updClimbAM(dt,a);return}
+ if(a.k==='jpad'||a.k==='jledge'){updJpadAM(dt,a);return}
  const place=(y)=>{pm.position.set(p.x,y,p.z);pm.rotation.y=p.rot||0};
  const prompt=it=>{MV.near=can?it:null;setPrompt(can?it:null);if(can&&it&&tap('KeyE','Enter','NumpadEnter','Space')){used('KeyE','Enter','NumpadEnter','Space');doInteract(it)}};
  if(!can&&(a.k==='stone'||a.k==='ledge'||a.k==='sit')){place(p.y||0);MV.near=null;setPrompt(null);return}
@@ -4928,6 +4934,9 @@ function mapUiCollectPins(){
  if(typeof FOUNT!=='undefined'&&FOUNT.built)add(FOUNT.x,FOUNT.z,'⛲','Gem Wishing Fountain','shops','#7af0ff');
  if(typeof CCUST!=='undefined'&&CCUST.built)add(CCUST.x,CCUST.z,'🎨','Minecart Paint Shop','shops','#7af0ff');
  if(typeof CHAL!=='undefined'&&CHAL.built)add(CHAL.x,CHAL.z,'📋','Daily Challenges Board','shops','#ffe08a');
+ if(typeof CABIN!=='undefined'&&CABIN.built)add(CABIN.x,CABIN.z,'🏠','My Miner Cabin','shops','#ffb86a');
+ if(typeof POST!=='undefined'&&POST.built)add(POST.x,POST.z,'📮','Cave Post Office','shops','#ff7898');
+ if(typeof JPAD!=='undefined'&&JPAD.built)for(const jp of JPAD.pads)add(jp.x,jp.z_,'🦘','Crystal Jump Pad ('+jp.name+')','people',jp.col);
  if(typeof HOUSES!=='undefined')for(const H of HOUSES)if(H.x!=null&&S.flags[H.flag])add(H.x,H.z,'🏡',H.name,'shops','#b8ff9a');
  if(typeof STATIONS!=='undefined')for(const st of STATIONS)if(S.stations[st.k]||SEEN[tj(st.z_)*MW+ti(st.x)])add(st.x,st.z_,'🚃',st.n,'stations','#7af0ff');
  if(typeof PASS!=='undefined'&&PASS.built){
@@ -5057,7 +5066,7 @@ function mapUiInstall(){
     <div class="mlegend" style="max-height:56vh;overflow:auto">
      ${typeof dailyMapHtml==='function'?dailyMapHtml():''}${typeof climbLegend==='function'?climbLegend():''}
      ${ZONES.map((Z,i)=>i===16?'':`<div style="opacity:${zs[i]?1:.45}">${Z.ic} <b>${zs[i]?esc(Z.name):'??? undiscovered cave'}</b><br><small>${TIERS[Z.tier].ic} ${TIERS[Z.tier].n}+ · 💎 ${GEMS.filter(g=>g.z===i&&S.found[g.id]).length}/${GEMS.filter(g=>g.z===i).length}</small></div>`).join('')}
-     <div><small>🟡 YOU · 🏪 Trading Center · 👕 Outfit Stand · 🦖 Dino · 🦴 Fossil Dig · ⛲ Fountain · 🎨 Cart Shop · 📋 Challenges · 🛂 Stamp Post · 🚃 Station · 🏡 Geode House · 💧 Waterfall · ✨ Daily Vein</small></div>
+     <div><small>🟡 YOU · 🏪 Trading Center · 👕 Outfit Stand · 🦖 Dino · 🦴 Fossil Dig · ⛲ Fountain · 🎨 Cart Shop · 📋 Challenges · 🏠 Cabin · 📮 Post · 🦘 Jump Pad · 🛂 Stamp Post · 🚃 Station · 🏡 Geode House · 💧 Waterfall · ✨ Daily Vein</small></div>
     </div>
    </div>
    <div class="row"><button class="btn grey" id="mpX">✔ Close (Esc)</button></div>`;
@@ -5104,6 +5113,953 @@ Object.assign(window.CC,{mapUI:{
  state:()=>({zoom:+MAPUI.zoom.toFixed(2),panX:Math.round(MAPUI.panX),panY:Math.round(MAPUI.panY),filters:Object.assign({},MAPUI.f),pins:MAPUI.pins.length}),
  setZoom:z=>{MAPUI.zoom=clamp(z,1,3);mapUiApplyTransform();return MAPUI.zoom},
  toggle:k=>{if(k in MAPUI.f){MAPUI.f[k]=!MAPUI.f[k];if($('mapc'))mapUiDraw($('mapc'))}return MAPUI.f[k]}
+}});
+// ===== Crystal Clear Caves — Decorate Your Own Miner Cabin =====
+// Charming open-front 3D cottage at Surface Camp: customize Rugs, Crystal Lamps, Furniture & Displays,
+// and hang up to 3 real snapshots from your Photo Album (ccc_album_v1) on the Framed Photo Wall!
+const CABIN_CAT={
+ rug:[
+  {id:'r0',n:'Classic Woven',cost:0,col:'#c88a5a',acc:'#f0d4a8'},
+  {id:'r1',n:'Starry Blue',cost:60,col:'#2a4aa8',acc:'#ffe88a',stars:true},
+  {id:'r2',n:'Bubblegum Heart',cost:80,col:'#ff78be',acc:'#fff0f8',heart:true},
+  {id:'r3',n:'Rainbow Rug',cost:160,col:'#ff7ad8',acc:'#ffe066',rainbow:true}
+ ],
+ lamp:[
+  {id:'l0',n:'Warm Lantern',cost:0,col:'#ffd878',glow:'#ffaa3a'},
+  {id:'l1',n:'Amethyst Glow',cost:70,col:'#c078ff',glow:'#a04aff'},
+  {id:'l2',n:'Emerald Lamp',cost:100,col:'#4ae898',glow:'#20d070'},
+  {id:'l3',n:'Starfall Chandelier',cost:220,col:'#ffe89a',glow:'#8ae8ff',starfall:true}
+ ],
+ furn:[
+  {id:'f0',n:'Wooden Table',cost:0,ic:'🪑',desc:'A sturdy oak cabin table'},
+  {id:'f1',n:'Cozy Bookshelf',cost:90,ic:'📚',desc:'Filled with colorful gem guides'},
+  {id:'f2',n:'Plush Miner Chair',cost:110,ic:'🛋️',desc:'Soft cushion chair by the lamp'},
+  {id:'f3',n:'Gem Display Pedestal',cost:140,ic:'💎',desc:'Rotating sparkling prism showcase'},
+  {id:'f4',n:'Mini Crystal Aquarium',cost:240,ic:'🐠',desc:'Glowing crystal tank with tiny fish'}
+ ]
+};
+const CABIN_TABS=[['rug','🧶 Rugs'],['lamp','💡 Crystal Lamps'],['furn','🛋️ Furniture'],['wall','🖼️ Photo Wall']];
+const CABIN={built:false,x:0,z:0,m:null,tab:'rug',tex:{},frameMeshes:[],frameMats:[],furnG:{},rugMesh:null,lampG:null,gemSpin:null,fish:null};
+
+function cabinS(){
+ if(!S.cabin||typeof S.cabin!=='object')S.cabin={own:{},rug:'r0',lamp:'l0',furn:{f0:1},frames:[null,null,null]};
+ if(!S.cabin.own||typeof S.cabin.own!=='object')S.cabin.own={};
+ if(!CABIN_CAT.rug.some(i=>i.id===S.cabin.rug))S.cabin.rug='r0';
+ if(!CABIN_CAT.lamp.some(i=>i.id===S.cabin.lamp))S.cabin.lamp='l0';
+ if(!S.cabin.furn||typeof S.cabin.furn!=='object')S.cabin.furn={f0:1};
+ if(!Array.isArray(S.cabin.frames)||S.cabin.frames.length!==3)S.cabin.frames=[null,null,null];
+ return S.cabin;
+}
+function cabinOwned(it){return it.cost===0||!!cabinS().own[it.id]}
+
+function cabinRugTex(it){
+ if(CABIN.tex[it.id])return CABIN.tex[it.id];
+ const c=document.createElement('canvas');c.width=128;c.height=96;const g=c.getContext('2d');
+ if(it.rainbow){
+  ['#ff5a8a','#ff9a3a','#ffe04a','#4ae88a','#4ac8ff','#9a6aff'].forEach((col,i)=>{g.fillStyle=col;g.fillRect(0,i*16,128,17)});
+ }else{
+  g.fillStyle=it.col;g.fillRect(0,0,128,96);
+  g.strokeStyle=it.acc;g.lineWidth=6;g.strokeRect(8,8,112,80);
+  if(it.stars){g.fillStyle=it.acc;for(let k=0;k<18;k++)g.fillRect(16+(k*29)%96,16+(k*23)%64,4,4)}
+  if(it.heart){g.fillStyle=it.acc;g.beginPath();g.arc(54,44,14,0,7);g.arc(74,44,14,0,7);g.fill();g.beginPath();g.moveTo(41,50);g.lineTo(64,74);g.lineTo(87,50);g.fill()}
+ }
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;CABIN.tex[it.id]=t;return t;
+}
+
+function cabinDefaultPaintTex(slot){
+ const k='def_'+slot;if(CABIN.tex[k])return CABIN.tex[k];
+ const c=document.createElement('canvas');c.width=128;c.height=72;const g=c.getContext('2d');
+ const bg=[['#1a1440','#5a3a9a'],['#0e303a','#3a9a8a'],['#3a1830','#b85a9a']][slot%3];
+ const gr=g.createLinearGradient(0,0,0,72);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);
+ g.fillStyle=gr;g.fillRect(0,0,128,72);
+ g.fillStyle='#ffe89a';for(let q=0;q<12;q++)g.fillRect((q*31+slot*17)%120,(q*19+7)%40,3,3);
+ g.fillStyle='#ffffff';g.beginPath();g.moveTo(64,22);g.lineTo(78,46);g.lineTo(64,58);g.lineTo(50,46);g.closePath();g.fill();
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;CABIN.tex[k]=t;return t;
+}
+
+function cabinApplyFrame(slot,photoId){
+ const mat=CABIN.frameMats[slot];if(!mat)return;
+ if(!photoId){mat.map=cabinDefaultPaintTex(slot);mat.needsUpdate=true;return}
+ let ph=null;
+ try{
+  const arr=(typeof PM!=='undefined'&&Array.isArray(PM.album))?PM.album:JSON.parse(localStorage.getItem('ccc_album_v1')||'[]');
+  ph=arr.find(p=>p&&p.id===photoId);
+ }catch(e){}
+ if(!ph||!ph.dataUrl){mat.map=cabinDefaultPaintTex(slot);mat.needsUpdate=true;return}
+ const img=new Image();
+ img.onload=()=>{
+  try{
+   const cv=document.createElement('canvas');cv.width=160;cv.height=90;
+   cv.getContext('2d').drawImage(img,0,0,160,90);
+   const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;
+   mat.map=tx;mat.needsUpdate=true;
+  }catch(e){}
+ };
+ img.src=ph.dataUrl;
+}
+
+function cabinApply3D(){
+ if(!CABIN.built)return;
+ const cs=cabinS();
+ // Rug
+ const rugIt=CABIN_CAT.rug.find(i=>i.id===cs.rug)||CABIN_CAT.rug[0];
+ if(CABIN.rugMesh){CABIN.rugMesh.material.map=cabinRugTex(rugIt);CABIN.rugMesh.material.needsUpdate=true}
+ // Lamp
+ if(CABIN.lampG){
+  while(CABIN.lampG.children.length)CABIN.lampG.remove(CABIN.lampG.children[0]);
+  const lp=CABIN_CAT.lamp.find(i=>i.id===cs.lamp)||CABIN_CAT.lamp[0];
+  mk('cyl',M('#3a2a1e'),.03,.55,.03,0,2.8,0,CABIN.lampG,true);
+  const gm=new T.MeshStandardMaterial({color:lp.col,emissive:lp.glow,emissiveIntensity:1.7,roughness:.25});
+  if(lp.starfall){
+   mk(oct(),gm,.26,.36,.26,0,2.42,0,CABIN.lampG,true);
+   for(let k=0;k<4;k++){const a=k/4*Math.PI*2;mk(oct(),gm,.11,.18,.11,Math.cos(a)*.45,2.48,Math.sin(a)*.45,CABIN.lampG,true)}
+  }else{
+   mk(oct(),gm,.22,.32,.22,0,2.45,0,CABIN.lampG,true);
+  }
+  const sp=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:lp.glow,transparent:true,opacity:.6,depthWrite:false,blending:T.AdditiveBlending}));
+  sp.scale.set(2.8,2.8,1);sp.position.set(0,2.42,0);CABIN.lampG.add(sp);
+ }
+ // Furniture visibility
+ for(const it of CABIN_CAT.furn){
+  if(CABIN.furnG[it.id])CABIN.furnG[it.id].visible=!!cs.furn[it.id];
+ }
+ // Photo wall frames
+ for(let i=0;i<3;i++)cabinApplyFrame(i,cs.frames[i]);
+}
+
+function cabinApplySave(){if(!S)return;cabinS();cabinApply3D()}
+
+function cabinBuild(){
+ if(CABIN.built)return;
+ const [x,z]=scSpotPick([[-24,60],[-20,62],[-28,58],[18,52],[20,38],[-28,38]],2.6,[-18,58]);
+ CABIN.x=x;CABIN.z=z;
+ const g=new T.Group();g.position.set(x,0,z);W3.world.add(g);CABIN.m=g;
+ const wood=W3.woodMat,wall=M('#b88454',{roughness:.75}),trim=M('#6a4224',{roughness:.7}),roof=M('#8a3a3a',{roughness:.65});
+ // Floor & front porch step
+ mk('box',M('#9a6e44',{roughness:.8}),4.6,.16,3.8,0,.08,0,g);
+ mk('box',M('#c85a7a',{roughness:.8}),1.3,.05,.65,0,.17,1.85,g,true); // Welcome mat
+ // Back & side walls (open front so player sees their 3D decor immediately!)
+ mk('box',wall,4.6,2.8,.2,0,1.48,-1.8,g);
+ mk('box',wall,.2,2.8,3.6,-2.2,1.48,0,g);
+ mk('box',wall,.2,2.8,3.6,2.2,1.48,0,g);
+ // Front corner posts & eaves
+ for(const sx of [-2.2,2.2])mk('cyl',trim,.11,2.85,.11,sx,1.5,1.8,g);
+ // Glowing side windows
+ const winM=new T.MeshStandardMaterial({color:'#fff2b8',emissive:'#ffcf66',emissiveIntensity:1.5});
+ mk('box',winM,.06,.75,.95,-2.32,1.65,.1,g,true);mk('box',winM,.06,.75,.95,2.32,1.65,.1,g,true);
+ // Pitched cozy roof
+ const rL=mk('box',roof,2.9,.18,4.3,-1.2,3.45,0,g);rL.rotation.z=.45;
+ const rR=mk('box',roof,2.9,.18,4.3,1.2,3.45,0,g);rR.rotation.z=-.45;
+ signMesh('🏠 MY CABIN','#3a1f16','#ffe8a8',3.0,.55,g,0,3.25,1.98,0);
+
+ // 3D Rug
+ const rugMat=new T.MeshStandardMaterial({color:'#ffffff',roughness:.9});
+ CABIN.rugMesh=mk('box',rugMat,2.5,.04,1.8,0,.18,.15,g,true);
+ // 3D Lamp Group
+ CABIN.lampG=new T.Group();g.add(CABIN.lampG);
+
+ // 3D Furniture pieces
+ // f0 Wooden Table
+ {const fg=new T.Group();g.add(fg);CABIN.furnG.f0=fg;
+  mk('box',trim,1.1,.08,.7,0,.72,.2,fg);
+  for(const [lx,lz] of [[-.45,-.25],[.45,-.25],[-.45,.25],[.45,.25]])mk('cyl',trim,.04,.64,.04,lx,.4,.2+lz,fg);
+ }
+ // f1 Cozy Bookshelf
+ {const fg=new T.Group();g.add(fg);CABIN.furnG.f1=fg;
+  mk('box',trim,1.1,1.6,.35,-1.45,.95,-1.45,fg);
+  const bCols=['#ff6a8a','#4aa8ff','#4ae88a','#ffe04a','#c878ff'];
+  for(let row=0;row<3;row++)for(let k=0;k<4;k++)mk('box',M(bCols[(row*3+k)%bCols.length]),.18,.28,.22,-1.82+k*.24,.55+row*.44,-1.4,fg,true);
+ }
+ // f2 Plush Miner Chair
+ {const fg=new T.Group();g.add(fg);CABIN.furnG.f2=fg;
+  const cush=M('#e85a9a',{roughness:.75});
+  mk('box',cush,.85,.35,.8,-1.35,.35,.6,fg);
+  mk('box',cush,.85,.7,.22,-1.35,.75,.28,fg);
+ }
+ // f3 Gem Display Pedestal
+ {const fg=new T.Group();g.add(fg);CABIN.furnG.f3=fg;
+  mk('cyl',M('#d8d0e8'),.35,.85,.35,1.4,.58,-1.3,fg);
+  CABIN.gemSpin=mk(oct(),gemMat('#ff6ad8',1.3),.22,.42,.22,1.4,1.32,-1.3,fg,true);
+ }
+ // f4 Mini Crystal Aquarium
+ {const fg=new T.Group();g.add(fg);CABIN.furnG.f4=fg;
+  mk('box',trim,.9,.55,.5,1.4,.44,.65,fg);
+  mk('box',new T.MeshStandardMaterial({color:'#5ae8ff',emissive:'#2a9aff',emissiveIntensity:.9,transparent:true,opacity:.68}),.84,.5,.44,1.4,.96,.65,fg,true);
+  CABIN.fish=mk('sph',new T.MeshBasicMaterial({color:'#ffaa3a'}),.1,.06,.06,1.4,.98,.65,fg,true);
+ }
+
+ // 3 Framed Photo Wall slots on the back wall
+ CABIN.frameMeshes=[];CABIN.frameMats=[];
+ for(let i=0;i<3;i++){
+  const fx=(i-1)*1.25;
+  mk('box',M('#d8a84a',{metalness:.4,roughness:.4}),1.02,.64,.06,fx,1.9,-1.66,g,true);
+  const fm=new T.MeshBasicMaterial({color:'#ffffff'});
+  const fp=mk('box',fm,.9,.52,.07,fx,1.9,-1.65,g,true);
+  CABIN.frameMeshes.push(fp);CABIN.frameMats.push(fm);
+ }
+
+ SOLIDS.push({x,z:z-1.2,r:1.7});
+ const el=document.createElement('div');el.id='cabin';el.className='panel hide';el.style.width='min(780px,96vw)';
+ const ref=$('trreq')||$('endbox');
+ if(ref&&ref.parentNode)ref.parentNode.insertBefore(el,ref);else document.body.appendChild(el);
+ if(PANELS.indexOf('cabin')<0)PANELS.push('cabin');
+ CABIN.built=true;
+ cabinApply3D();
+}
+
+function cabinBuyOrEquip(cat,id){
+ const cs=cabinS();
+ const it=CABIN_CAT[cat]&&CABIN_CAT[cat].find(q=>q.id===id);
+ if(!it)return false;
+ if(!cabinOwned(it)){
+  if(S.coins<it.cost){sfx('no');toast('🪙 Need '+it.cost+' coins for '+it.n+'!');return false}
+  S.coins-=it.cost;cs.own[it.id]=1;sfx('buy');toast('🏠 Bought '+it.n+' for your Cabin!');
+ }else sfx('equip');
+ if(cat==='rug')cs.rug=it.id;
+ else if(cat==='lamp')cs.lamp=it.id;
+ else if(cat==='furn')cs.furn[it.id]=cs.furn[it.id]?0:1;
+ cabinApply3D();save();
+ if(UI.open==='cabin')cabinRender();
+ return true;
+}
+
+function cabinSetFrame(slot,photoId){
+ if(slot<0||slot>2)return false;
+ const cs=cabinS();
+ cs.frames[slot]=photoId||null;
+ cabinApplyFrame(slot,cs.frames[slot]);
+ sfx('equip');save();
+ toast(photoId?'🖼️ Framed photo hung on Slot #'+(slot+1)+'!':'🖼️ Frame #'+(slot+1)+' cleared.');
+ if(UI.open==='cabin')cabinRender();
+ return true;
+}
+
+function cabinOpen(){
+ if(!CABIN.built)cabinBuild();
+ showOnly('cabin');
+ cabinRender();
+}
+
+function cabinRender(){
+ const el=$('cabin');if(!el)return;
+ const cs=cabinS(),tab=CABIN.tab;
+ let body='';
+ if(tab==='wall'){
+  let alb=[];
+  try{alb=(typeof PM!=='undefined'&&Array.isArray(PM.album))?PM.album:JSON.parse(localStorage.getItem('ccc_album_v1')||'[]')}catch(e){}
+  body='<div style="display:flex;flex-direction:column;gap:8px">'+[0,1,2].map(sl=>{
+   const cur=cs.frames[sl],ph=alb.find(p=>p.id===cur);
+   return '<div class="brow"><span class="bic">🖼️</span><div class="bt"><b>Wall Frame #'+(sl+1)+'</b><br><small>'+(ph?('Showing: '+esc(ph.zoneName)+' ('+esc(ph.date)+')'):'Default Cave Painting')+'</small></div>'+
+    (alb.length?('<select class="btn sm grey" data-cf="'+sl+'" style="max-width:210px"><option value="">Default Cave Painting</option>'+alb.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===cur?' selected':'')+'>'+esc(p.zoneName)+' ('+esc(p.date)+')</option>').join('')+'</select>'):'<small>Take a photo with P first!</small>')+'</div>';
+  }).join('')+'</div>';
+ }else{
+  const list=CABIN_CAT[tab];
+  body='<div class="ggrid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">'+list.map(it=>{
+   const own=cabinOwned(it),on=tab==='furn'?!!cs.furn[it.id]:cs[tab]===it.id,can=S.coins>=it.cost;
+   const sw=it.rainbow?'linear-gradient(90deg,#ff5a8a,#ffe04a,#4ae88a,#4ac8ff)':(it.col||'#c88a5a');
+   const btn=tab==='furn'
+    ?(own?('<button class="btn sm '+(on?'green':'blue')+'" data-cb="'+it.id+'">'+(on?'✔ Placed (Hide)':'🏠 Place')+'</button>'):('<button class="btn sm '+(can?'orange':'grey')+'" data-cb="'+it.id+'">'+(can?'🛒 Buy '+it.cost+' 🪙':'🔒 '+it.cost+' 🪙')+'</button>'))
+    :(on?'<button class="btn sm green" disabled>✔ Placed</button>':own?'<button class="btn sm blue" data-cb="'+it.id+'">🏠 Place</button>':'<button class="btn sm '+(can?'orange':'grey')+'" data-cb="'+it.id+'">'+(can?'🛒 Buy '+it.cost+' 🪙':'🔒 '+it.cost+' 🪙')+'</button>');
+   return '<div class="gcard '+(on?'f':'')+'" style="--rc:#ffb86a">'+(it.ic?'<div style="font-size:26px">'+it.ic+'</div>':'<div style="width:48px;height:26px;border-radius:8px;background:'+sw+';border:2px solid rgba(0,0,0,.2)"></div>')+'<b>'+esc(it.n)+'</b><small>'+(it.cost?(own?'✅ Owned':'🪙 '+it.cost):'Free')+'</small>'+btn+'</div>';
+  }).join('')+'</div>';
+ }
+ el.innerHTML=`
+  <h2>🏠 My Miner Cabin Decorator</h2>
+  <div class="row"><span class="pill money">🪙 ${S.coins}</span> <small>Everything you place appears live inside your 3D Cabin!</small></div>
+  <div class="row tabs">${CABIN_TABS.map(([k,n])=>'<button class="btn sm '+(k===tab?'pink':'grey')+'" data-ct="'+k+'">'+n+'</button>').join('')}</div>
+  ${body}
+  <div class="row"><button class="btn grey" id="cabX">✔ Close (Esc)</button></div>`;
+ wire('cabin','[data-ct]',b=>{CABIN.tab=b.dataset.ct;sfx('click');cabinRender()});
+ wire('cabin','[data-cb]',b=>{cabinBuyOrEquip(CABIN.tab,b.dataset.cb)});
+ el.querySelectorAll('[data-cf]').forEach(sel=>sel.onchange=()=>cabinSetFrame(+sel.dataset.cf,sel.value));
+ $('cabX').onclick=()=>{sfx('click');UI.close()};
+}
+
+function updCabin(dt){
+ if(!CABIN.built)return;
+ if(CABIN.gemSpin&&CABIN.gemSpin.visible)CABIN.gemSpin.rotation.y+=dt*1.4;
+ if(CABIN.fish&&CABIN.fish.visible)CABIN.fish.position.x=1.4+Math.sin(R.t*2.1)*.26;
+}
+
+function cabinInteractables(out,p){
+ if(!CABIN.built)return;
+ if(Math.hypot(p.x-CABIN.x,p.z-(CABIN.z+1.6))<14){
+  out.push({id:'my_cabin',x:CABIN.x,z:CABIN.z+1.6,r:2.7,icon:'🏠',tw:'My Cabin',text:'Decorate My Miner Cabin',fn:()=>{sfx('click');cabinOpen()},pr:1.6});
+ }
+}
+
+Object.assign(window.CC,{cabin:{
+ info:()=>({built:CABIN.built,x:CABIN.x,z:CABIN.z,open:UI.open==='cabin',rug:cabinS().rug,lamp:cabinS().lamp,furn:Object.assign({},cabinS().furn),frames:cabinS().frames.slice(),furnVis:Object.fromEntries(CABIN_CAT.furn.map(f=>[f.id,!!(CABIN.furnG[f.id]&&CABIN.furnG[f.id].visible)]))}),
+ open:()=>cabinOpen(),
+ buy:(cat,id)=>cabinBuyOrEquip(cat,id),
+ setFrame:(sl,pid)=>cabinSetFrame(sl,pid)
+}});
+// ===== Crystal Clear Caves — Glowing Firefly Jar =====
+// Catch drifting Fireflies in Glimmerwood Forest & Glowing Pollen Wisps in Mushroom Forest!
+// Press J (or tap 🫙) to open your Firefly Jar and unlock 6 pastel/rainbow 3D Headlamp Glow Tints!
+const JAR_TINTS=[
+ {id:'warm',n:'Classic Warm',need:0,col:'#fff4e0',halo:'#fff4c0'},
+ {id:'gold',n:'Firefly Gold',need:3,col:'#ffe066',halo:'#ffd84a'},
+ {id:'mint',n:'Mint Glow',need:6,col:'#7affcc',halo:'#4ae8a8'},
+ {id:'pink',n:'Pastel Pink',need:9,col:'#ffa8de',halo:'#ff78c8'},
+ {id:'lav',n:'Lavender Mist',need:12,col:'#d0a8ff',halo:'#b078ff'},
+ {id:'rainbow',n:'Rainbow Prism',need:15,col:'#ffffff',halo:'#ffffff',rainbow:true}
+];
+const JAR={built:false,bugs:[],aura:null};
+
+function jarS(){
+ if(!S.jar||typeof S.jar!=='object')S.jar={fireflies:0,pollen:0,tint:'warm'};
+ if(typeof S.jar.fireflies!=='number')S.jar.fireflies=0;
+ if(typeof S.jar.pollen!=='number')S.jar.pollen=0;
+ if(!JAR_TINTS.some(t=>t.id===S.jar.tint))S.jar.tint='warm';
+ return S.jar;
+}
+function jarTotal(){const j=jarS();return j.fireflies+j.pollen}
+
+function jarPickSpots(z,n){
+ const list=[];
+ for(let j=2;j<MH-2;j++)for(let i=2;i<MW-2;i++){
+  const k=j*MW+i;if(ZM[k]!==z)continue;
+  const t=TM[k];if(t===TL.FLOOR||t===TL.GRASS||t===TL.GRAVEL){const x=wx(i),zz=wz(j);if(walkable(x,zz,.4))list.push([x,zz])}
+ }
+ const out=[];if(!list.length)return out;
+ const r=rng(hash('jar-bugs-'+z));
+ for(let k=0;k<n;k++){
+  const sp=list[Math.floor(r()*list.length)];
+  out.push(sp);
+ }
+ return out;
+}
+
+function jarMakeBug(kind,x,z,idx){
+ const g=new T.Group();g.position.set(x,1.15,z);
+ const col=kind==='firefly'?'#ffe866':'#ff98e8';
+ const core=mk('sph',new T.MeshBasicMaterial({color:col}),.09,.09,.09,0,0,0,g,true);
+ const halo=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:col,transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending}));
+ halo.scale.set(.75,.75,1);g.add(halo);
+ W3.world.add(g);
+ return {id:'bug_'+kind+'_'+idx,kind,x,z,bx:x,bz:z,m:g,halo,cool:0,ph:idx*1.3};
+}
+
+function fireflyBuild(){
+ if(JAR.built)return;
+ JAR.bugs=[];
+ jarPickSpots(6,6).forEach(([x,z],i)=>JAR.bugs.push(jarMakeBug('firefly',x,z,i)));
+ jarPickSpots(12,6).forEach(([x,z],i)=>JAR.bugs.push(jarMakeBug('pollen',x,z,i)));
+ // Subtle tinted glow halo around the player when a Firefly Jar tint is active
+ if(R.pm&&!JAR.aura){
+  const sp=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:'#fff4c0',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));
+  sp.scale.set(2.2,2.2,1);sp.position.set(0,1.25,0);
+  R.pm.add(sp);JAR.aura=sp;
+ }
+ // Panel
+ const el=document.createElement('div');el.id='jar';el.className='panel hide';el.style.width='min(680px,96vw)';
+ const ref=$('trreq')||$('endbox');
+ if(ref&&ref.parentNode)ref.parentNode.insertBefore(el,ref);else document.body.appendChild(el);
+ if(PANELS.indexOf('jar')<0)PANELS.push('jar');
+ // HUD & Mobile Menu buttons
+ const sb=$('sbtns');
+ if(sb&&!$('bJar')){
+  const b=document.createElement('button');b.className='btn sm orange';b.id='bJar';b.title='Firefly Jar (J)';b.textContent='🫙';
+  b.onclick=()=>{if(R.scene==='play'&&!R.dlg){sfx('click');jarOpen()}};
+  sb.insertBefore(b,sb.firstChild);
+ }
+ const tg=$('tcSheet')&&$('tcSheet').querySelector('.g');
+ if(tg&&!tg.querySelector('[data-b="bJar"]')){
+  const mp=document.createElement('button');mp.className='btn orange';mp.dataset.b='bJar';mp.innerHTML='<span class="e">🫙</span>Firefly Jar';
+  mp.onclick=()=>{if(typeof tcSheetShow==='function')tcSheetShow(false);setTimeout(()=>jarOpen(),30)};
+  tg.appendChild(mp);
+ }
+ JAR.built=true;
+ jarApplyTint();
+}
+
+function jarCatch(bug){
+ if(!bug||bug.cool>0)return false;
+ bug.cool=12;
+ bug.m.visible=false;
+ const js=jarS();
+ const prev=jarTotal();
+ if(bug.kind==='firefly')js.fireflies++;else js.pollen++;
+ const now=jarTotal();
+ sfx('sparkle');
+ burst(bug.x,1.2,bug.z,bug.kind==='firefly'?'#ffe866':'#ff98e8',14,2.0);
+ R.floats.push({x:bug.x,y:1.6,z:bug.z,t:0,txt:bug.kind==='firefly'?'✨ +1 Firefly!':'🌸 +1 Pollen Wisp!'});
+ const unlocked=JAR_TINTS.find(t=>t.need>prev&&t.need<=now);
+ if(unlocked){
+  sfx('happy');
+  banner('🫙 New Headlamp Glow Unlocked!',unlocked.n+' is now ready in your Firefly Jar (J)!');
+  toast('🫙 Unlocked '+unlocked.n+' headlamp tint! Press J to equip it.');
+ }else{
+  toast('🫙 Caught a '+(bug.kind==='firefly'?'Glowing Firefly':'Pollen Wisp')+'! ('+now+' in jar)');
+ }
+ save();
+ return true;
+}
+
+function jarSetTint(id){
+ const t=JAR_TINTS.find(q=>q.id===id);
+ if(!t)return false;
+ if(jarTotal()<t.need){sfx('no');toast('🫙 Catch '+t.need+' fireflies/pollen to unlock '+t.n+'!');return false}
+ jarS().tint=t.id;
+ jarApplyTint();
+ sfx('equip');
+ toast('💡 Headlamp Glow set to '+t.n+'!');
+ save();
+ if(UI.open==='jar')jarRender();
+ return true;
+}
+
+function jarApplyTint(){
+ if(!JAR.built)return;
+ const id=jarS().tint;
+ const t=JAR_TINTS.find(q=>q.id===id)||JAR_TINTS[0];
+ if(t.rainbow){
+  const h=(R.t*.22)%1;
+  if(W3.lamp)W3.lamp.color.setHSL(h,.75,.78);
+  if(R.pm&&R.pm.userData&&R.pm.userData.halo)R.pm.userData.halo.material.color.setHSL(h,.85,.78);
+  if(JAR.aura){JAR.aura.material.color.setHSL(h,.85,.78);JAR.aura.material.opacity=.32}
+ }else{
+  if(W3.lamp)W3.lamp.color.set(t.col);
+  if(R.pm&&R.pm.userData&&R.pm.userData.halo)R.pm.userData.halo.material.color.set(t.halo);
+  if(JAR.aura){JAR.aura.material.color.set(t.halo);JAR.aura.material.opacity=id==='warm'?0:.26}
+ }
+}
+
+function jarOpen(){
+ if(!JAR.built)fireflyBuild();
+ showOnly('jar');
+ jarRender();
+}
+
+function jarRender(){
+ const el=$('jar');if(!el)return;
+ const js=jarS(),tot=jarTotal();
+ el.innerHTML=`
+  <h2>🫙 Glowing Firefly Jar</h2>
+  <div class="row"><span class="pill">✨ Fireflies: ${js.fireflies}</span> <span class="pill">🌸 Pollen Wisps: ${js.pollen}</span> <span class="pill">🫙 Total: ${tot}</span></div>
+  <div class="row"><small>Catch glowing Fireflies in <b>Glimmerwood Forest</b> & Pollen Wisps in <b>Mushroom Forest</b> to unlock pastel & rainbow Headlamp Glow tints!</small></div>
+  <div class="ggrid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+   ${JAR_TINTS.map(t=>{
+    const unl=tot>=t.need,on=js.tint===t.id;
+    const sw=t.rainbow?'linear-gradient(90deg,#ff9ad8,#ffe066,#7affcc,#8ad8ff,#d0a8ff)':t.col;
+    const btn=on?'<button class="btn sm green" disabled>✔ Active</button>':unl?'<button class="btn sm blue" data-jt="'+t.id+'">💡 Equip Glow</button>':'<button class="btn sm grey" disabled>🔒 Catch '+t.need+'</button>';
+    return '<div class="gcard '+(on?'f':'')+'" style="--rc:'+t.halo+'"><div style="width:46px;height:26px;border-radius:99px;background:'+sw+';border:2px solid rgba(0,0,0,.2)"></div><b>'+esc(t.n)+'</b><small>'+(t.need?('Unlock at '+t.need+' caught'):'Default')+'</small>'+btn+'</div>';
+   }).join('')}
+  </div>
+  <div class="row"><button class="btn grey" id="jarX">✔ Close (Esc)</button></div>`;
+ wire('jar','[data-jt]',b=>{jarSetTint(b.dataset.jt)});
+ $('jarX').onclick=()=>{sfx('click');UI.close()};
+}
+
+function updFirefly(dt){
+ if(!JAR.built)return;
+ const p=R.p;
+ for(const b of JAR.bugs){
+  if(b.cool>0){b.cool-=dt;if(b.cool<=0)b.m.visible=true;continue}
+  b.x=b.bx+Math.sin(R.t*1.1+b.ph)*.85;
+  b.z=b.bz+Math.cos(R.t*.9+b.ph)*.85;
+  const y=1.15+Math.sin(R.t*2.4+b.ph)*.25;
+  b.m.position.set(b.x,y,b.z);
+  b.m.visible=!!p&&Math.hypot(b.x-p.x,b.z-p.z)<30;
+ }
+ jarApplyTint();
+}
+
+function fireflyInteractables(out,p){
+ if(!JAR.built)return;
+ for(const b of JAR.bugs){
+  if(b.cool>0)continue;
+  if(Math.abs(b.x-p.x)>10||Math.abs(b.z-p.z)>10)continue;
+  out.push({id:b.id,x:b.x,z:b.z,r:2.3,icon:'🫙',tw:'Catch!',text:b.kind==='firefly'?'Catch Glowing Firefly':'Catch Glowing Pollen Wisp',fn:()=>jarCatch(b),pr:1.2});
+ }
+}
+
+function fireflyMenuKeys(){
+ if(!JAR.built)return false;
+ if(R.scene==='play'&&!UI.open&&!R.dlg&&!(typeof PM!=='undefined'&&PM.on)&&tap('KeyJ')){
+  used('KeyJ');sfx('click');jarOpen();return true;
+ }
+ if(UI.open==='jar'&&tap('KeyJ')){used('KeyJ');sfx('click');UI.close();return true}
+ return false;
+}
+
+Object.assign(window.CC,{jar:{
+ info:()=>({built:JAR.built,fireflies:jarS().fireflies,pollen:jarS().pollen,total:jarTotal(),tint:jarS().tint,open:UI.open==='jar',lampHex:W3.lamp?'#'+W3.lamp.color.getHexString():null,bugs:JAR.bugs.map(b=>({id:b.id,kind:b.kind,x:b.x,z:b.z,cool:b.cool}))}),
+ open:()=>jarOpen(),
+ catchBug:idx=>{const b=JAR.bugs[idx||0];if(b){b.cool=0;return jarCatch(b)}return false},
+ setTint:id=>jarSetTint(id)
+}});
+// ===== Crystal Clear Caves — Bouncy Crystal Jump Pads =====
+// 6 glowing springy Crystal Jump Pads in deep caves that launch you in a smooth parabolic arc
+// onto elevated secret rock ledges holding bonus treasure stashes!
+const JPAD_ZONES=[1,2,3,4,5,8];
+const JPAD_H=3.2;
+const JPAD={built:false,pads:[],cool:0};
+
+function jpadS(){
+ if(!S.jpads||typeof S.jpads!=='object')S.jpads={claimed:{}};
+ if(!S.jpads.claimed||typeof S.jpads.claimed!=='object')S.jpads.claimed={};
+ return S.jpads;
+}
+function jpadClaimed(id){return !!jpadS().claimed[id]}
+
+function jpadFindSpot(z){
+ const open=new Set();
+ for(let j=3;j<MH-3;j++)for(let i=3;i<MW-3;i++){
+  const k=j*MW+i;if(ZM[k]!==z)continue;
+  const t=TM[k];if(t===TL.FLOOR||t===TL.GRASS||t===TL.GRAVEL)open.add(k);
+ }
+ const seen=new Set();let bestComp=[];
+ for(const start of open){
+  if(seen.has(start))continue;
+  const q=[start],comp=[];seen.add(start);
+  for(let qi=0;qi<q.length;qi++){
+   const cur=q[qi];comp.push(cur);
+   const ci=cur%MW,cj=(cur/MW)|0;
+   for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const nk=(cj+dj)*MW+(ci+di);
+    if(open.has(nk)&&!seen.has(nk)){seen.add(nk);q.push(nk)}
+   }
+  }
+  if(comp.length>bestComp.length)bestComp=comp;
+ }
+ const clear=(x,zz)=>{
+  if(!walkable(x,zz,.5))return false;
+  if(typeof nearSpecial==='function'&&nearSpecial(x,zz,2.6))return false;
+  for(const v of VEINS)if(Math.hypot(x-v.x,zz-v.z)<2.5)return false;
+  for(const G_ of GATES)if(Math.hypot(x-G_.x,zz-G_.z)<3.4)return false;
+  for(const o of R.people)if(Math.hypot(x-o.x,zz-o.z)<2.8)return false;
+  if(typeof STATIONS!=='undefined')for(const s of STATIONS)if(Math.hypot(x-s.x,zz-(s.z_!=null?s.z_:s.z))<3.8)return false;
+  if(typeof PASS!=='undefined'&&PASS.built)for(const pt of PASS.posts)if(Math.hypot(x-pt.x,zz-pt.z_)<3.0)return false;
+  return true;
+ };
+ // Find a walkable spot adjacent to a solid rock tile (so the elevated ledge sits safely above rock)
+ const dirs=[[0,-1],[1,0],[-1,0],[0,1]];
+ for(const k of bestComp){
+  const i=k%MW,j=(k/MW)|0;
+  if(!freeAround(i,j,5))continue;
+  const x=wx(i),zz=wz(j);
+  if(!clear(x,zz))continue;
+  for(const [di,dj] of dirs){
+   const ri=i+di*2,rj=j+dj*2;
+   if(ri<1||ri>=MW-1||rj<1||rj>=MH-1)continue;
+   if(tAt(i+di,j+dj)===0||tAt(ri,rj)===0){
+    const lx=wx(tAt(ri,rj)===0?ri:i+di),lz=wz(tAt(ri,rj)===0?rj:j+dj);
+    return {x,z:zz,lx,lz};
+   }
+  }
+ }
+ // Fallback: still place safely with an offset sky-rock pillar
+ if(bestComp.length){
+  const k=bestComp[(bestComp.length/3)|0];
+  const x=wx(k%MW),zz=wz((k/MW)|0);
+  return {x,z:zz,lx:x,lz:zz-3.2};
+ }
+ return null;
+}
+
+function jpadBuild(){
+ if(JPAD.built)return;
+ JPAD.pads=[];
+ for(const z of JPAD_ZONES){
+  const sp=jpadFindSpot(z);if(!sp)continue;
+  const Z=ZONES[z],col=Z.glow||'#7af0ff',id='jpad_'+Z.id;
+  // 1. Bouncy Crystal Jump Pad on cave floor
+  const pm=new T.Group();pm.position.set(sp.x,0,sp.z);
+  mk('cyl',M('#3a3058',{roughness:.5}),.95,.18,.95,0,.09,0,pm);
+  const padMat=new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:1.5,roughness:.25});
+  const top=mk('cyl',padMat,.72,.14,.72,0,.22,0,pm,true);
+  const ring=new T.Mesh(new T.RingGeometry(.75,1.02,20),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.65,blending:T.AdditiveBlending,depthWrite:false}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=.06;pm.add(ring);
+  W3.world.add(pm);
+
+  // 2. Elevated Secret Glowing Rock Ledge + Bonus Stash
+  const lm=new T.Group();lm.position.set(sp.lx,0,sp.lz);
+  mk('cyl',M('#4a4464',{roughness:.75}),1.55,JPAD_H,1.55,0,JPAD_H/2,0,lm);
+  mk('cyl',new T.MeshStandardMaterial({color:'#6a6494',emissive:col,emissiveIntensity:.35,roughness:.55}),1.75,.18,1.75,0,JPAD_H-.05,0,lm);
+  // Sparkling treasure chest stash on top
+  const chest=new T.Group();chest.position.set(0,JPAD_H+.04,-.35);lm.add(chest);
+  mk('box',M('#8a5228'),.76,.46,.5,0,.23,0,chest);
+  mk('box',new T.MeshStandardMaterial({color:'#ffd84a',emissive:'#ffaa00',emissiveIntensity:.8,metalness:.6,roughness:.3}),.8,.1,.54,0,.44,0,chest,true);
+  const gemTop=mk(oct(),gemMat(col,1.4),.16,.28,.16,0,.78,0,chest,true);
+  W3.world.add(lm);
+  JPAD.pads.push({id,z,name:Z.short,col,x:sp.x,z_:sp.z,lx:sp.lx,lz:sp.lz,pm,top,ring,lm,chest,gemTop});
+ }
+ JPAD.built=true;
+ jpadApplySave();
+}
+
+function jpadApplySave(){
+ if(!JPAD.built)return;
+ for(const p of JPAD.pads)if(p.chest)p.chest.visible=!jpadClaimed(p.id);
+}
+
+function jpadLaunchUp(pad){
+ if(!R.p||R.am||!movableNow())return false;
+ sfx('boing');
+ burst(pad.x,.4,pad.z_,pad.col,18,2.4);
+ R.am={k:'jpad',down:false,pad,f:[R.p.x,R.p.z,R.p.y||0],to:[pad.lx,pad.lz+.35,JPAD_H],t:0,dur:.75,h:2.1};
+ return true;
+}
+
+function jpadLaunchDown(pad){
+ if(!R.p)return false;
+ sfx('boing');
+ burst(pad.lx,JPAD_H+.4,pad.lz,pad.col,14,2.0);
+ R.am={k:'jpad',down:true,pad,f:[R.p.x,R.p.z,JPAD_H],to:[pad.x,pad.z_,0],t:0,dur:.65,h:1.4};
+ return true;
+}
+
+function jpadClaimStash(pad){
+ if(jpadClaimed(pad.id))return false;
+ jpadS().claimed[pad.id]=1;
+ if(pad.chest)pad.chest.visible=false;
+ const coins=75+ZONES[pad.z].tier*10;
+ S.coins+=coins;
+ sfx('fanfare');
+ for(const c of [pad.col,'#ffe04a','#ffffff'])burst(pad.lx,JPAD_H+.9,pad.lz,c,16,2.6);
+ const unfound=GEMS.filter(g=>g.z===pad.z&&!S.found[g.id]);
+ if(unfound.length){
+  const g=unfound[Math.floor(Math.random()*unfound.length)];
+  addGem(g.id,1);
+  banner('🦘 Secret Ledge Stash!','💎 '+g.n+' + '+coins+' 🪙!');
+  toast('🦘 Found '+g.n+' & +'+coins+' 🪙 on the '+pad.name+' high ledge!');
+ }else{
+  S.geodes=(S.geodes||0)+1;
+  banner('🦘 Secret Ledge Stash!','🪨 +1 Mystery Geode + '+coins+' 🪙!');
+  toast('🦘 Found a Mystery Geode & +'+coins+' 🪙 on the '+pad.name+' high ledge!');
+ }
+ try{checkAllGems()}catch(e){}
+ save();
+ return true;
+}
+
+function updJpadAM(dt,a){
+ const p=R.p,pm=R.pm,U=pm.userData,can=movableNow();
+ const place=y=>{pm.position.set(p.x,y,p.z);pm.rotation.y=p.rot||0};
+ if(a.k==='jpad'){
+  a.t+=dt;const u=Math.min(1,a.t/a.dur);
+  p.x=a.f[0]+(a.to[0]-a.f[0])*u;
+  p.z=a.f[1]+(a.to[1]-a.f[1])*u;
+  p.y=a.f[2]+(a.to[2]-a.f[2])*u+Math.sin(u*Math.PI)*a.h;
+  p.rot=Math.atan2(a.to[0]-a.f[0],a.to[1]-a.f[1]);
+  if(U.legs){U.legs[0].rotation.x=-.5;U.legs[1].rotation.x=.5}
+  if(U.arms){U.arms[0].rotation.x=-2.5;U.arms[1].rotation.x=-2.5}
+  place(p.y);
+  if(Math.random()<.55)sparkle(p.x,p.y+.4,p.z,a.pad.col,2);
+  MV.near=null;setPrompt(null);
+  if(u>=1){
+   if(a.down){
+    R.am=null;p.y=0;JPAD.cool=1.1;place(0);
+    sfx('tick');
+   }else{
+    R.am={k:'jledge',pad:a.pad};p.y=JPAD_H;place(JPAD_H);
+    sfx('happy');
+   }
+  }
+  return;
+ }
+ if(a.k==='jledge'){
+  const pad=a.pad;p.y=JPAD_H;
+  if(can){
+   const ax=((held.ArrowRight||held.KeyD)?1:0)-((held.ArrowLeft||held.KeyA)?1:0),az=((held.ArrowDown||held.KeyS)?1:0)-((held.ArrowUp||held.KeyW)?1:0);
+   if(ax||az){
+    const l=Math.hypot(ax,az),nx=p.x+ax/l*3.6*dt,nz=p.z+az/l*3.6*dt;
+    if(Math.hypot(nx-pad.lx,nz-pad.lz)<1.25){p.x=nx;p.z=nz;p.rot=Math.atan2(ax,az)}
+   }
+  }
+  place(JPAD_H);
+  const unclaimed=!jpadClaimed(pad.id);
+  const it=unclaimed
+   ?{id:'jpad_stash',x:pad.lx,z:pad.lz,r:3,icon:'🎁',tw:'Open Stash',text:'Open Secret Ledge Stash!',fn:()=>jpadClaimStash(pad)}
+   :{id:'jpad_down',x:pad.lx,z:pad.lz,r:3,icon:'🦘',tw:'Bounce Down',text:'Bounce Back Down to Cave Floor',fn:()=>jpadLaunchDown(pad)};
+  MV.near=can?it:null;setPrompt(can?it:null);
+  if(can&&tap('KeyE','Enter','NumpadEnter','Space')){used('KeyE','Enter','NumpadEnter','Space');doInteract(it)}
+ }
+}
+
+function updJpad(dt){
+ if(!JPAD.built)return;
+ if(JPAD.cool>0)JPAD.cool=Math.max(0,JPAD.cool-dt);
+ const p=R.p;
+ for(const pd of JPAD.pads){
+  const vis=!!p&&Math.hypot(pd.x-p.x,pd.z_-p.z)<36;
+  pd.pm.visible=vis;pd.lm.visible=vis;
+  if(!vis)continue;
+  pd.top.position.y=.22+Math.sin(R.t*4+pd.z)*.04;
+  pd.ring.scale.setScalar(.95+.1*Math.sin(R.t*3.5+pd.z));
+  if(pd.gemTop&&pd.chest.visible){pd.gemTop.rotation.y+=dt*2;pd.gemTop.position.y=.78+Math.sin(R.t*3)*.06}
+  // Auto-bounce when stepping directly onto the center of the crystal pad
+  if(R.scene==='play'&&!R.am&&movableNow()&&JPAD.cool<=0&&Math.hypot(p.x-pd.x,p.z-pd.z_)<.8){
+   jpadLaunchUp(pd);
+  }
+ }
+}
+
+function jpadInteractables(out,p){
+ if(!JPAD.built||R.am)return;
+ for(const pd of JPAD.pads){
+  if(Math.abs(pd.x-p.x)>12||Math.abs(pd.z_-p.z)>12)continue;
+  out.push({id:pd.id,x:pd.x,z:pd.z_,r:2.1,icon:'🦘',tw:'Bounce Up!',text:'Bounce on Crystal Jump Pad!',fn:()=>jpadLaunchUp(pd),pr:1.2});
+ }
+}
+
+Object.assign(window.CC,{jpad:{
+ info:()=>({built:JPAD.built,mode:R.am&&R.am.k,y:R.p?+(R.p.y||0).toFixed(2):0,claimed:Object.keys(jpadS().claimed),pads:JPAD.pads.map(p=>({id:p.id,z:p.z,name:p.name,x:p.x,z_:p.z_,lx:p.lx,lz:p.lz,claimed:jpadClaimed(p.id)}))}),
+ bounceUp:idx=>{const pd=JPAD.pads[idx||0];return pd?jpadLaunchUp(pd):false},
+ claim:idx=>{const pd=JPAD.pads[idx||0];return pd?jpadClaimStash(pd):false},
+ bounceDown:idx=>{const pd=JPAD.pads[idx||0];return pd?jpadLaunchDown(pd):false}
+}});
+// ===== Crystal Clear Caves — Cave Post Office & Gift Boxes =====
+// Cute wooden Cave Post stand at Surface Camp:
+// - Receive wrapped Thank-You Parcels from rescued cave explorers!
+// - Wrap spare gems (>1) or coin gifts and send live Gift Boxes to online players via PeerJS!
+const POST_WRAPS=[
+ {id:'pink',n:'Pink Bow',ic:'🎀',col:'#ff78be'},
+ {id:'blue',n:'Starry Blue',ic:'⭐',col:'#4aa8ff'},
+ {id:'rainbow',n:'Rainbow Box',ic:'🌈',col:'#ffe066'},
+ {id:'gold',n:'Golden Parcel',ic:'👑',col:'#ffc82a'}
+];
+const NPC_NOTES=[
+ 'Thank you so much for rescuing me in the caves!',
+ 'I found this shiny surprise and wanted to share it with you!',
+ 'You are the kindest miner in Crystal Clear Caves!',
+ 'Sending you lucky cave sparkles from camp!'
+];
+const POST={built:false,x:0,z:0,m:null,tab:'inbox',wrap:'pink',giftKind:'coins',coinsAmt:25,gemId:'',lastSendAt:0,peerAt:{},rejectCount:0};
+
+function postDateStr(){
+ const d=new Date();
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function postS(){
+ if(!S.post||typeof S.post!=='object')S.post={inbox:[],opened:0,npcDay:{},seenIds:{}};
+ if(!Array.isArray(S.post.inbox))S.post.inbox=[];
+ if(typeof S.post.opened!=='number')S.post.opened=0;
+ if(!S.post.npcDay||typeof S.post.npcDay!=='object')S.post.npcDay={};
+ if(!S.post.seenIds||typeof S.post.seenIds!=='object')S.post.seenIds={};
+ return S.post;
+}
+
+function postRefreshNpcParcels(){
+ if(!S||!Array.isArray(PEOPLE))return 0;
+ const ps=postS(),today=postDateStr();
+ let added=0;
+ for(const p of PEOPLE){
+  const st=S.people&&S.people[p.id];
+  if(st!=='saved'&&st!=='done')continue;
+  if(ps.npcDay[p.id]===today)continue;
+  ps.npcDay[p.id]=today;
+  const h=hash('npc-parcel:'+p.id+':'+today);
+  const w=POST_WRAPS[h%POST_WRAPS.length];
+  const note=NPC_NOTES[h%NPC_NOTES.length];
+  const roll=h%3;
+  const item=roll===0?{kind:'coins',coins:40+(h%21)}:roll===1?{kind:'geode',geodes:1}:{kind:'coins',coins:55};
+  ps.inbox.unshift({
+   id:'npc_'+p.id+'_'+today,
+   from:p.n,
+   npc:true,
+   wrap:w.id,
+   note,
+   kind:item.kind,
+   coins:item.coins||0,
+   geodes:item.geodes||0,
+   gemId:'',
+   date:today
+  });
+  added++;
+ }
+ if(added>0)save();
+ return added;
+}
+
+function postBuild(){
+ if(POST.built)return;
+ const [x,z]=scSpotPick([[-6,52],[-2,56],[4,50],[-16,46],[12,50],[-10,48]],1.6,[-4,52]);
+ POST.x=x;POST.z=z;
+ const g=new T.Group();g.position.set(x,0,z);W3.world.add(g);POST.m=g;
+ // Wooden post-office stand + cute red-and-cream mailbox
+ mk('box',M('#9a6e44'),2.0,.12,1.6,0,.06,0,g);
+ mk('cyl',W3.woodMat,.1,1.3,.1,-.55,.68,0,g);
+ mk('box',M('#e84a5a',{roughness:.45}),.65,.46,.9,-.55,1.45,0,g);
+ mk('box',M('#fff4e0'),.68,.08,.92,-.55,1.68,0,g);
+ // Little wrapped gift boxes on the counter
+ mk('box',W3.woodMat,1.0,.9,.75,.45,.48,0,g);
+ mk('box',M('#ff78be'),.34,.34,.34,.35,1.1,.05,g);
+ mk('box',M('#4aa8ff'),.28,.28,.28,.65,1.07,-.1,g);
+ signMesh('📮 CAVE POST','#3a1a24','#ffe8a8',2.3,.46,g,0,2.25,0,0);
+ SOLIDS.push({x,z,r:1.25});
+
+ const el=document.createElement('div');el.id='post';el.className='panel hide';el.style.width='min(740px,96vw)';
+ const ref=$('trreq')||$('endbox');
+ if(ref&&ref.parentNode)ref.parentNode.insertBefore(el,ref);else document.body.appendChild(el);
+ if(PANELS.indexOf('post')<0)PANELS.push('post');
+ POST.built=true;
+}
+
+function postOpenGift(id){
+ const ps=postS();
+ const idx=ps.inbox.findIndex(g=>g.id===id);
+ if(idx<0)return false;
+ const g=ps.inbox.splice(idx,1)[0];
+ ps.opened++;
+ sfx('fanfare');
+ if(R.p){
+  for(const col of ['#ff6ad8','#ffe04a','#4ae88a','#4ac8ff'])burst(R.p.x,1.4,R.p.z,col,12,2.4);
+ }
+ let txt='';
+ if(g.kind==='gem'&&g.gemId&&GEM[g.gemId]){
+  addGem(g.gemId,1);
+  txt='💎 +1 '+GEM[g.gemId].n;
+ }else if(g.kind==='geode'){
+  S.geodes=(S.geodes||0)+(g.geodes||1);
+  txt='🪨 +'+(g.geodes||1)+' Mystery Geode';
+ }else if(g.kind==='rainbow'){
+  S.rainbow=(S.rainbow||0)+1;
+  txt='🌈 +1 Rainbow Crystal';
+ }else{
+  const c=g.coins||35;
+  S.coins+=c;
+  txt='🪙 +'+c+' coins';
+ }
+ banner('🎁 Gift Opened!',txt+' from '+g.from+'!');
+ toast('🎁 Opened gift from '+g.from+': '+txt+'!');
+ save();
+ if(UI.open==='post')postRender();
+ return true;
+}
+
+function postSendGift(opts){
+ const o=opts||{};
+ const wrap=POST_WRAPS.some(w=>w.id===o.wrap)?o.wrap:POST.wrap;
+ const kind=o.kind||POST.giftKind;
+ const now=performance.now();
+ if(now-POST.lastSendAt<2500){toast('⏳ Wait a moment before sending another gift.');return {ok:false,reason:'rate_limit'}}
+ const peers=(typeof NET!=='undefined'&&NET.conns)?Object.values(NET.conns).filter(c=>c&&c.open):[];
+ if(!peers.length){
+  toast('📮 No other explorers are online right now — Gift Boxes deliver live to explorers in your online room!');
+  return {ok:false,reason:'no_peers'};
+ }
+ let payload={v:1,t:'gift',id:'gf_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6),from:(typeof NET!=='undefined'&&NET.nick&&typeof nickStr==='function')?nickStr(NET.nick):'Explorer',wrap,kind,coins:0,gemId:'',ts:Date.now()};
+ if(kind==='gem'){
+  const gid=o.gemId||POST.gemId;
+  if(!gid||!GEM[gid]||(S.gems[gid]||0)<=1){
+   sfx('no');toast('💎 Pick a spare gem (you always keep at least 1 of every gem!).');
+   return {ok:false,reason:'no_spare_gem'};
+  }
+  S.gems[gid]--;
+  payload.gemId=gid;
+ }else{
+  const amt=[25,50,100].includes(o.coins)?o.coins:POST.coinsAmt;
+  if(S.coins<amt){sfx('no');toast('🪙 Need '+amt+' coins to wrap that gift!');return {ok:false,reason:'coins'}}
+  S.coins-=amt;
+  payload.kind='coins';
+  payload.coins=amt;
+ }
+ let sent=0;
+ for(const c of peers){try{c.send(payload);sent++}catch(e){}}
+ if(sent>0){
+  POST.lastSendAt=now;
+  sfx('happy');save();
+  toast('📮 Gift Box sent live to '+sent+' online explorer'+(sent===1?'':'s')+'!');
+  if(UI.open==='post')postRender();
+  return {ok:true,sent,id:payload.id};
+ }
+ return {ok:false,reason:'send_failed'};
+}
+
+function postNetRecv(peerId,d){
+ if(!d||typeof d!=='object'||d.t!=='gift')return false;
+ if(typeof d.id!=='string'||d.id.length<3||d.id.length>64){POST.rejectCount++;return false}
+ if(!POST_WRAPS.some(w=>w.id===d.wrap)){POST.rejectCount++;return false}
+ const now=performance.now();
+ if(now-(POST.peerAt[peerId]||-1e9)<1200){POST.rejectCount++;return false}
+ POST.peerAt[peerId]=now;
+ const ps=postS();
+ if(ps.seenIds[d.id]||ps.inbox.some(g=>g.id===d.id))return false;
+ let kind='',coins=0,gemId='';
+ if(d.kind==='coins'&&[25,50,100].includes(d.coins)){kind='coins';coins=d.coins}
+ else if(d.kind==='gem'&&typeof d.gemId==='string'&&GEM[d.gemId]){kind='gem';gemId=d.gemId}
+ else{POST.rejectCount++;return false}
+ let sender='Explorer';
+ if(typeof NET!=='undefined'&&NET.av&&NET.av[peerId]&&NET.av[peerId].n&&typeof nickStr==='function')sender=nickStr(NET.av[peerId].n);
+ else if(typeof d.from==='string'){const cl=d.from.replace(/[^A-Za-z0-9 \-]/g,'').trim().slice(0,32);if(cl)sender=cl}
+ ps.seenIds[d.id]=1;
+ ps.inbox.unshift({id:d.id,from:sender,npc:false,wrap:d.wrap,note:'A wrapped Gift Box from an online explorer!',kind,coins,gemId,geodes:0,date:postDateStr()});
+ save();
+ try{sfx('pop')}catch(_){}
+ toast('📮 '+sender+' sent you a gift box! Open it at the Cave Post Office!');
+ if(UI.open==='post')postRender();
+ return true;
+}
+
+function postOpen(){
+ if(!POST.built)postBuild();
+ postRefreshNpcParcels();
+ showOnly('post');
+ postRender();
+}
+
+function postRender(){
+ const el=$('post');if(!el)return;
+ const ps=postS(),tab=POST.tab;
+ const spares=GEMS.filter(g=>(S.gems[g.id]||0)>1);
+ if(!POST.gemId&&spares.length)POST.gemId=spares[0].id;
+ let body='';
+ if(tab==='inbox'){
+  body=ps.inbox.length?('<div style="display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow:auto">'+ps.inbox.map(g=>{
+   const w=POST_WRAPS.find(q=>q.id===g.wrap)||POST_WRAPS[0];
+   return '<div class="brow"><span class="bic">'+w.ic+'</span><div class="bt"><b>'+w.n+' from '+esc(g.from)+'</b><br><small>'+esc(g.note)+' · 📅 '+esc(g.date)+'</small></div><button class="btn sm green" data-po="'+esc(g.id)+'">🎁 Open Gift</button></div>';
+  }).join('')+'</div>'):'<div class="empty big">📭 <b>Your Inbox is empty!</b><br>Rescued cave explorers leave Thank-You Parcels here each day, and online friends can send you Gift Boxes!</div>';
+ }else{
+  body=`
+   <div style="display:flex;flex-direction:column;gap:8px">
+    <div class="row"><small>Choose a Gift Box wrap:</small> ${POST_WRAPS.map(w=>'<button class="btn sm '+(POST.wrap===w.id?'pink':'grey')+'" data-pw="'+w.id+'">'+w.ic+' '+w.n+'</button>').join('')}</div>
+    <div class="row">
+     <button class="btn sm ${POST.giftKind==='coins'?'blue':'grey'}" data-pk="coins">🪙 Coin Gift</button>
+     <button class="btn sm ${POST.giftKind==='gem'?'blue':'grey'}" data-pk="gem">💎 Spare Gem (${spares.length})</button>
+    </div>
+    ${POST.giftKind==='coins'
+     ?('<div class="row">'+[25,50,100].map(a=>'<button class="btn sm '+(POST.coinsAmt===a?'green':'grey')+'" data-pa="'+a+'">'+a+' 🪙</button>').join('')+'</div>')
+     :(spares.length?('<div class="row"><select id="postGemSel" class="btn sm grey">'+spares.map(g=>'<option value="'+g.id+'"'+(POST.gemId===g.id?' selected':'')+'>'+esc(g.n)+' (×'+S.gems[g.id]+')</option>').join('')+'</select></div>'):'<div class="empty">💎 Mine extra copies of gems (>1) to gift spares — you always keep at least 1!</div>')}
+    <div class="row"><button class="btn pink" id="postSendBtn">📮 Send Gift Box to Online Room</button></div>
+   </div>`;
+ }
+ el.innerHTML=`
+  <h2>📮 Cave Post Office & Gift Boxes</h2>
+  <div class="row tabs">
+   <button class="btn sm ${tab==='inbox'?'pink':'grey'}" data-pt="inbox">📬 Inbox (${ps.inbox.length})</button>
+   <button class="btn sm ${tab==='send'?'pink':'grey'}" data-pt="send">📤 Send Gift Box</button>
+   <span class="pill money">🪙 ${S.coins}</span>
+  </div>
+  ${body}
+  <div class="row"><button class="btn grey" id="postX">✔ Close (Esc)</button></div>`;
+ wire('post','[data-pt]',b=>{POST.tab=b.dataset.pt;sfx('click');postRender()});
+ wire('post','[data-po]',b=>{postOpenGift(b.dataset.po)});
+ wire('post','[data-pw]',b=>{POST.wrap=b.dataset.pw;sfx('tick');postRender()});
+ wire('post','[data-pk]',b=>{POST.giftKind=b.dataset.pk;sfx('tick');postRender()});
+ wire('post','[data-pa]',b=>{POST.coinsAmt=+b.dataset.pa;sfx('tick');postRender()});
+ if($('postGemSel'))$('postGemSel').onchange=e=>{POST.gemId=e.target.value};
+ if($('postSendBtn'))$('postSendBtn').onclick=()=>postSendGift();
+ $('postX').onclick=()=>{sfx('click');UI.close()};
+}
+
+function postInteractables(out,p){
+ if(!POST.built)return;
+ if(Math.hypot(p.x-POST.x,p.z-POST.z)<14){
+  const n=postS().inbox.length;
+  out.push({id:'cave_post',x:POST.x,z:POST.z,r:2.5,icon:'📮',tw:'Post Office',text:'Cave Post Office'+(n?' ('+n+' gift'+(n===1?'':'s')+'!)':''),fn:()=>{sfx('click');postOpen()},pr:1.4});
+ }
+}
+
+Object.assign(window.CC,{post:{
+ info:()=>({built:POST.built,x:POST.x,z:POST.z,open:UI.open==='post',inbox:postS().inbox.length,opened:postS().opened,rejectCount:POST.rejectCount,items:postS().inbox.map(g=>({id:g.id,from:g.from,npc:!!g.npc,kind:g.kind,coins:g.coins,gemId:g.gemId,wrap:g.wrap}))}),
+ open:()=>postOpen(),
+ refreshNpc:()=>postRefreshNpcParcels(),
+ openGift:id=>postOpenGift(id),
+ send:o=>postSendGift(o),
+ netRecv:(pid,d)=>postNetRecv(pid,d)
 }});
 // ===== Crystal Clear Caves — phone / touch controls: a big thumb joystick, one big action button, quick Gem Book / Map buttons and a roomy menu sheet.
 // Everything feeds the same key state the keyboard uses, so walking, mining, rescuing, rowing the boat and the cutscene all work with a thumb. Desktop play is unchanged. =====
