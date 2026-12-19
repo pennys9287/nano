@@ -3,100 +3,92 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Orange Cat House Builder 3D</title>
+<title>Orange Cat House Builder 3D v2</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#7fd4ff;font-family:'Fredoka','Comic Sans MS','Trebuchet MS',system-ui,sans-serif;color:#1e293b}
 #gameCanvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-
-/* Top HUD */
-#topHud{position:fixed;top:10px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:20;flex-wrap:wrap}
-.hudGroup{display:flex;align-items:center;gap:8px;pointer-events:auto;flex-wrap:wrap}
-.pill{background:rgba(255,255,255,0.94);border:3px solid #f59e0b;border-radius:999px;padding:6px 14px;display:flex;align-items:center;gap:7px;box-shadow:0 4px 12px rgba(0,0,0,0.16);font-weight:800;font-size:15px;color:#1e293b}
-.pill.coins{border-color:#f59e0b;background:linear-gradient(180deg,#fffbeb,#fef3c7);color:#92400e;font-size:17px}
+#topHud{position:fixed;top:8px;left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:20;flex-wrap:wrap}
+.hudGroup{display:flex;align-items:center;gap:7px;pointer-events:auto;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,0.94);border:3px solid #f59e0b;border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,0.16);font-weight:800;font-size:15px;color:#1e293b}
+.pill.coins{border-color:#f59e0b;background:linear-gradient(180deg,#fffbeb,#fef3c7);color:#92400e;font-size:16px}
 .pill.hearts{border-color:#fb7185;background:linear-gradient(180deg,#fff1f2,#ffe4e6);color:#be123c}
 .pill.sold{border-color:#22c55e;background:linear-gradient(180deg,#f0fdf4,#dcfce7);color:#166534}
-.coinIcon{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,#fde047,#f59e0b);border:2px solid #b45309;border-radius:50%;font-size:15px;box-shadow:inset 0 -2px 0 rgba(180,83,9,0.4)}
-.hudBtn{background:linear-gradient(180deg,#ffffff,#f1f5f9);border:3px solid #38bdf8;border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px;color:#0369a1;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.15);transition:transform .1s,filter .1s;font-family:inherit}
-.hudBtn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.coinIcon{width:25px;height:25px;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,#fde047,#f59e0b);border:2px solid #b45309;border-radius:50%;font-size:14px}
+.hudBtn{background:linear-gradient(180deg,#ffffff,#f1f5f9);border:3px solid #38bdf8;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px;color:#0369a1;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.15);font-family:inherit}
 .hudBtn:active{transform:translateY(1px) scale(.97)}
 .hudBtn.active{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;border-color:#0369a1}
 .hudBtn.unstuck{border-color:#f97316;color:#c2410c}
-
-/* Action Right Floating Controls */
-#rightActions{position:fixed;right:12px;top:66px;display:flex;flex-direction:column;gap:8px;z-index:20;pointer-events:auto}
-#shootTpBtn{background:linear-gradient(180deg,#ffffff,#e2e8f0);border:4px solid #f97316;border-radius:18px;padding:10px 16px;font-size:16px;font-weight:900;color:#c2410c;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,0.2);display:flex;align-items:center;gap:8px;font-family:inherit;transition:transform .1s}
-#shootTpBtn:hover{transform:scale(1.04)}
+#lotBar{position:fixed;top:52px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.93);border:3px solid #fb923c;border-radius:999px;padding:4px 8px;z-index:21;box-shadow:0 5px 14px rgba(0,0,0,0.18);max-width:96vw;flex-wrap:wrap;justify-content:center}
+#lotBar .lbTitle{font-weight:900;font-size:13px;color:#c2410c;padding:0 4px;white-space:nowrap}
+.lotPill{border:2px solid #fed7aa;background:#fff7ed;color:#7c2d12;border-radius:999px;padding:4px 10px;font-weight:900;font-size:12.5px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.lotPill:hover{background:#ffedd5}
+.lotPill.active{background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;border-color:#9a3412;box-shadow:0 2px 6px rgba(234,88,12,0.4)}
+.lotPill .soldTag{font-size:11px;opacity:.9;margin-left:3px}
+#rightActions{position:fixed;right:10px;top:100px;display:flex;flex-direction:column;gap:7px;z-index:20;pointer-events:auto;align-items:stretch}
+#shootTpBtn{background:linear-gradient(180deg,#ffffff,#e2e8f0);border:4px solid #f97316;border-radius:18px;padding:9px 14px;font-size:16px;font-weight:900;color:#c2410c;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,0.2);font-family:inherit}
 #shootTpBtn:active{transform:scale(.95)}
-#floorToggleBox{background:rgba(255,255,255,0.94);border:3px solid #6366f1;border-radius:16px;padding:6px;display:flex;flex-direction:column;gap:5px;box-shadow:0 5px 12px rgba(0,0,0,0.16)}
-.floorBtn{border:2px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:11px;padding:6px 11px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;transition:all .12s}
-.floorBtn.active{background:linear-gradient(180deg,#6366f1,#4f46e5);color:#fff;border-color:#312e81;box-shadow:0 2px 6px rgba(79,70,229,0.4)}
-.miniHint{font-size:11px;font-weight:700;color:#475569;text-align:center;background:rgba(255,255,255,0.88);border-radius:10px;padding:5px 8px;border:2px solid rgba(148,163,184,0.4);max-width:162px;line-height:1.25}
-
-/* Bottom Build Dock */
-#buildDock{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(96vw,900px);background:rgba(255,255,255,0.95);border:4px solid #fb923c;border-radius:22px;padding:8px 10px 10px;box-shadow:0 10px 28px rgba(0,0,0,0.22);z-index:22;display:flex;flex-direction:column;gap:7px}
+#floorToggleBox{background:rgba(255,255,255,0.94);border:3px solid #6366f1;border-radius:16px;padding:5px;display:flex;flex-direction:column;gap:4px;box-shadow:0 5px 12px rgba(0,0,0,0.16)}
+.floorBtn{border:2px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:11px;padding:5px 9px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit}
+.floorBtn.active{background:linear-gradient(180deg,#6366f1,#4f46e5);color:#fff;border-color:#312e81}
+.miniHint{font-size:11px;font-weight:700;color:#475569;text-align:center;background:rgba(255,255,255,0.88);border-radius:10px;padding:4px 7px;border:2px solid rgba(148,163,184,0.4);max-width:158px;line-height:1.25}
+#buildDock{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);width:min(96vw,940px);background:rgba(255,255,255,0.95);border:4px solid #fb923c;border-radius:22px;padding:7px 10px 9px;box-shadow:0 10px 28px rgba(0,0,0,0.22);z-index:22;display:flex;flex-direction:column;gap:6px}
+#buildDock.parked{border-color:#38bdf8;width:min(96vw,680px)}
 #modeTabs{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.tabGroup{display:flex;gap:6px;flex-wrap:wrap}
-.modeTab{border:3px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:14px;padding:6px 13px;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit;transition:all .12s}
-.modeTab:hover{transform:translateY(-1px)}
+.tabGroup{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#dockLotName{font-weight:900;font-size:14px;color:#9a3412;background:#ffedd5;border:2px solid #fdba74;border-radius:999px;padding:4px 11px;white-space:nowrap}
+#parkNote{font-weight:900;font-size:15px;color:#0369a1}
+.modeTab{border:3px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:14px;padding:5px 12px;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit}
 .modeTab.active[data-mode="rooms"]{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;border-color:#15803d}
 .modeTab.active[data-mode="furniture"]{background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;border-color:#c2410c}
 .modeTab.active[data-mode="sell"]{background:linear-gradient(180deg,#facc15,#eab308);color:#713f12;border-color:#a16207}
 .toolBtns{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .toolBtn{border:2px solid #94a3b8;background:#f1f5f9;color:#1e293b;border-radius:11px;padding:5px 10px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
-.toolBtn:hover{background:#e2e8f0}
 .toolBtn.primary{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;border-color:#0369a1}
 .toolBtn.danger{background:#fee2e2;color:#b91c1c;border-color:#f87171}
-
 #catalogRow{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;align-items:stretch}
 #catalogRow::-webkit-scrollbar{height:6px}
 #catalogRow::-webkit-scrollbar-thumb{background:#fdba74;border-radius:999px}
-.catItem{flex:0 0 auto;min-width:116px;background:#fff7ed;border:3px solid #fed7aa;border-radius:14px;padding:7px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit;transition:transform .1s,border-color .1s,background .1s}
+.catItem{flex:0 0 auto;min-width:112px;background:#fff7ed;border:3px solid #fed7aa;border-radius:14px;padding:6px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit}
 .catItem:hover{transform:translateY(-2px);border-color:#fb923c}
 .catItem.selected{background:linear-gradient(180deg,#ffedd5,#fed7aa);border-color:#ea580c;box-shadow:0 0 0 3px rgba(234,88,12,0.2)}
 .catItem.locked{opacity:.55}
-.catEmoji{font-size:22px;line-height:1.1}
+.catEmoji{font-size:21px;line-height:1.1}
 .catName{font-size:12px;font-weight:900;color:#1e293b;white-space:nowrap}
 .catPrice{font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:1px 7px;border-radius:999px}
 .catPrice.cost{color:#92400e;background:#fef3c7}
 .catGroupTag{font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.03em}
-
-/* Sell Panel inside Dock */
-#sellBar{display:none;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(90deg,#fef9c3,#dcfce7);border:3px solid #22c55e;border-radius:14px;padding:9px 14px;flex-wrap:wrap}
-#sellSummary{font-size:14px;font-weight:800;color:#14532d;line-height:1.35}
-#sellHouseBtn{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;border:3px solid #15803d;border-radius:16px;padding:10px 22px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 5px 14px rgba(22,163,74,0.35);transition:transform .12s}
-#sellHouseBtn:hover:not(:disabled){transform:scale(1.04)}
+#sellBar{display:none;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(90deg,#fef9c3,#dcfce7);border:3px solid #22c55e;border-radius:14px;padding:8px 14px;flex-wrap:wrap}
+#sellSummary{font-size:14px;font-weight:800;color:#14532d;line-height:1.35;flex:1;min-width:220px}
+.sellBtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#sellHouseBtn{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;border:3px solid #15803d;border-radius:16px;padding:9px 20px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 5px 14px rgba(22,163,74,0.35)}
+#sellHouseBtn.resell{background:linear-gradient(180deg,#60a5fa,#2563eb);border-color:#1d4ed8}
 #sellHouseBtn:disabled{opacity:.5;cursor:not-allowed}
-
-/* Floating Bubbles & Toasts */
+#clearLotBtn{background:#fff;color:#b91c1c;border:3px solid #f87171;border-radius:14px;padding:8px 13px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit}
+#clearLotBtn.confirm{background:#dc2626;color:#fff;border-color:#991b1b}
+#clearLotBtn:disabled{opacity:.45;cursor:not-allowed}
 #bubbleLayer{position:fixed;inset:0;pointer-events:none;z-index:18;overflow:hidden}
 .speechBubble{position:absolute;transform:translate(-50%,-100%);background:#fff;border:3px solid #f59e0b;border-radius:16px;padding:6px 11px;font-size:13px;font-weight:900;color:#1e293b;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,0.2)}
 .speechBubble::after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border-width:9px 8px 0 8px;border-style:solid;border-color:#f59e0b transparent transparent transparent}
 .floatPop{position:absolute;transform:translate(-50%,-50%);font-size:18px;font-weight:900;color:#f59e0b;text-shadow:0 2px 0 #78350f,0 0 8px #fff;pointer-events:none;animation:popUp 1.1s ease-out forwards}
 @keyframes popUp{0%{opacity:1;transform:translate(-50%,-50%) scale(.8)}30%{opacity:1;transform:translate(-50%,-95%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-165%) scale(1)}}
-
-#toast{position:fixed;top:66px;left:50%;transform:translateX(-50%);background:rgba(30,41,59,0.92);color:#fff;padding:8px 18px;border-radius:999px;font-weight:800;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 6px 18px rgba(0,0,0,0.25);border:2px solid #fbbf24}
+#toast{position:fixed;top:100px;left:50%;transform:translateX(-50%);background:rgba(30,41,59,0.92);color:#fff;padding:8px 18px;border-radius:999px;font-weight:800;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 6px 18px rgba(0,0,0,0.25);border:2px solid #fbbf24;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
-
-/* Sold Celebration Modal */
-#soldModal{position:fixed;inset:0;background:rgba(15,23,42,0.45);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+#soldModal{position:fixed;inset:0;background:rgba(15,23,42,0.4);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
 #soldModal.show{display:flex}
-.modalCard{background:linear-gradient(180deg,#fffbeb,#ffffff);border:5px solid #f59e0b;border-radius:28px;padding:24px 28px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35)}
-.modalCard h2{font-size:28px;color:#ea580c;margin-bottom:6px}
-.starsRow{font-size:32px;letter-spacing:4px;margin:6px 0}
-.payoutBig{font-size:30px;font-weight:900;color:#15803d;background:#dcfce7;border:3px solid #22c55e;border-radius:16px;padding:8px 14px;margin:10px 0;display:inline-block}
-.breakdown{font-size:14px;font-weight:700;color:#475569;margin:8px 0 16px;line-height:1.5}
-.nextLotBtn{background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;border:4px solid #c2410c;border-radius:18px;padding:12px 26px;font-size:18px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(234,88,12,0.35)}
-.nextLotBtn:hover{transform:scale(1.04)}
-
-/* Start Splash */
+.modalCard{background:linear-gradient(180deg,#fffbeb,#ffffff);border:5px solid #f59e0b;border-radius:28px;padding:22px 28px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35)}
+.modalCard h2{font-size:27px;color:#ea580c;margin-bottom:4px}
+.starsRow{font-size:31px;letter-spacing:4px;margin:5px 0}
+.payoutBig{font-size:28px;font-weight:900;color:#15803d;background:#dcfce7;border:3px solid #22c55e;border-radius:16px;padding:7px 14px;margin:8px 0;display:inline-block}
+.breakdown{font-size:14px;font-weight:700;color:#475569;margin:6px 0 14px;line-height:1.5}
+.keepNote{font-size:14px;font-weight:900;color:#1d4ed8;margin-bottom:12px}
+.nextLotBtn{background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;border:4px solid #c2410c;border-radius:18px;padding:11px 26px;font-size:18px;font-weight:900;cursor:pointer;font-family:inherit}
 #startOverlay{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,rgba(255,237,213,0.92),rgba(125,211,252,0.94));display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
-.startCard{background:#fff;border:5px solid #fb923c;border-radius:30px;padding:26px 30px;max-width:490px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.22)}
-.startCard h1{font-size:32px;color:#ea580c;margin:6px 0 8px;line-height:1.1}
-.startCard p{font-size:15px;font-weight:700;color:#475569;margin-bottom:16px;line-height:1.45}
-.startSteps{text-align:left;background:#fff7ed;border:3px solid #fed7aa;border-radius:16px;padding:12px 15px;margin-bottom:18px;font-size:14px;font-weight:800;color:#7c2d12;display:flex;flex-direction:column;gap:6px}
-#playBtn{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;border:4px solid #15803d;border-radius:20px;padding:13px 34px;font-size:21px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 8px 18px rgba(22,163,74,0.35)}
-#playBtn:hover{transform:scale(1.05)}
+.startCard{background:#fff;border:5px solid #fb923c;border-radius:30px;padding:24px 30px;max-width:520px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.22)}
+.startCard h1{font-size:31px;color:#ea580c;margin:6px 0 8px;line-height:1.1}
+.startCard p{font-size:15px;font-weight:700;color:#475569;margin-bottom:14px;line-height:1.45}
+.startSteps{text-align:left;background:#fff7ed;border:3px solid #fed7aa;border-radius:16px;padding:12px 15px;margin-bottom:16px;font-size:14px;font-weight:800;color:#7c2d12;display:flex;flex-direction:column;gap:6px}
+#playBtn{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;border:4px solid #15803d;border-radius:20px;padding:12px 34px;font-size:21px;font-weight:900;cursor:pointer;font-family:inherit}
 #errBox{position:fixed;inset:0;background:#1e293b;color:#fff;display:none;align-items:center;justify-content:center;z-index:99;padding:24px;text-align:center;font-size:18px}
 </style>
 </head>
@@ -107,19 +99,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#7fd4ff;font-family:
 
 <div id="topHud">
   <div class="hudGroup">
-    <div class="pill coins" id="coinsPill" title="Kitty Coins">
-      <span class="coinIcon">🐱</span>
-      <span id="coinsVal">250</span>
-      <span style="font-size:13px;opacity:.85">Kitty Coins</span>
-    </div>
-    <div class="pill hearts" id="heartsPill">
-      <span>❤️</span>
-      <span id="heartsVal">10/10</span>
-    </div>
-    <div class="pill sold" id="soldPill">
-      <span>🏡</span>
-      <span>Sold: <b id="soldVal">0</b></span>
-    </div>
+    <div class="pill coins" id="coinsPill" title="Kitty Coins"><span class="coinIcon">🐱</span><span id="coinsVal">250</span><span style="font-size:13px;opacity:.85">Kitty Coins</span></div>
+    <div class="pill hearts" id="heartsPill"><span>❤️</span><span id="heartsVal">10/10</span></div>
+    <div class="pill sold" id="soldPill"><span>🏡</span><span>Sold: <b id="soldVal">0</b></span></div>
   </div>
   <div class="hudGroup">
     <button class="hudBtn" id="musicBtn">🎵 Music: Off</button>
@@ -127,54 +109,63 @@ html,body{width:100%;height:100%;overflow:hidden;background:#7fd4ff;font-family:
   </div>
 </div>
 
+<div id="lotBar"><span class="lbTitle">🗺️ Quick Walk:</span></div>
+
 <div id="rightActions">
   <button id="shootTpBtn">🧻 Shoot TP! <span style="font-size:12px;opacity:.75">(F)</span></button>
   <div id="floorToggleBox">
     <button class="floorBtn active" id="floor1Btn">⬇️ Floor 1</button>
     <button class="floorBtn" id="floor2Btn">⬆️ Floor 2 (Optional!)</button>
   </div>
-  <div class="miniHint">WASD Move • Space Jump<br>Q/E or Drag Rotate<br>Click Yard Rabbids w/ TP for +15 🐱🪙!</div>
+  <div class="miniHint">WASD Walk • Shift Sprint<br>Space Jump • Q/E or Drag Look<br>B Place • R Rotate</div>
 </div>
 
 <div id="buildDock">
   <div id="modeTabs">
     <div class="tabGroup">
+      <span id="dockLotName">🏡 Cottage</span>
+      <span id="parkNote" style="display:none">🌳 Sunny Town Park — pick a lot in the 🗺️ Quick Walk bar to build!</span>
       <button class="modeTab active" data-mode="rooms" id="tabRooms">1️⃣ Place Rooms (FREE)</button>
       <button class="modeTab" data-mode="furniture" id="tabFurniture">2️⃣ Decorate Furniture</button>
       <button class="modeTab" data-mode="sell" id="tabSell">3️⃣ Sell House!</button>
     </div>
-    <div class="toolBtns">
-      <button class="toolBtn primary" id="placeHereBtn">➕ Place Here (B)</button>
+    <div class="toolBtns" id="toolBtns">
+      <button class="toolBtn primary" id="placeHereBtn">➕ Place Room Here (B)</button>
       <button class="toolBtn" id="rotateBtn" style="display:none">🔄 Rotate (R)</button>
-      <button class="toolBtn danger" id="refundBtn" style="display:none">↩️ Refund Last</button>
+      <button class="toolBtn danger" id="refundBtn" style="display:none">🗑️ Remove Last Room</button>
     </div>
   </div>
   <div id="catalogRow"></div>
   <div id="sellBar">
     <div id="sellSummary">Place at least 1 free room and 1 piece of furniture to sell your house!</div>
-    <button id="sellHouseBtn" disabled>🏡 Sell House!</button>
+    <div class="sellBtns">
+      <button id="sellHouseBtn" disabled>🏡 Sell House!</button>
+      <button id="clearLotBtn" disabled>🧹 Clear This Lot</button>
+    </div>
   </div>
 </div>
 
 <div id="soldModal">
   <div class="modalCard">
-    <h2>🎉 HOUSE SOLD! 🎉</h2>
+    <h2 id="soldTitle">🎉 HOUSE SOLD! 🎉</h2>
     <div class="starsRow" id="soldStars">⭐⭐⭐⭐⭐</div>
     <div class="payoutBig" id="soldPayout">+500 🐱🪙</div>
     <div class="breakdown" id="soldBreakdown"></div>
-    <button class="nextLotBtn" id="nextLotBtn">🏗️ Build Next House!</button>
+    <div class="keepNote">🏠 Your house stays standing! You can 🔁 Resell it anytime.</div>
+    <button class="nextLotBtn" id="nextLotBtn">👍 Keep Building!</button>
   </div>
 </div>
 
 <div id="startOverlay">
   <div class="startCard">
-    <div style="font-size:56px;line-height:1">🐱🧻🏠</div>
-    <h1>Orange Cat House Builder 3D</h1>
-    <p>Play as an orange tabby cat, blast Toilet Paper Rolls, build awesome houses, and sell them for Kitty Coins!</p>
+    <div style="font-size:54px;line-height:1">🐱🧻🏘️</div>
+    <h1>Orange Cat House Builder 3D v2</h1>
+    <p>Walk all around the big sunny neighborhood, shoot Toilet Paper Rolls, build 4 different houses, and resell them for Kitty Coins!</p>
     <div class="startSteps">
+      <div>🌍 <b>Big Neighborhood:</b> Walk the roads, sidewalks &amp; Sunny Town Park, and visit 4 house lots!</div>
       <div>1️⃣ <b>Place Rooms FREE:</b> Bedroom, Bathroom, Kitchen &amp; Living Room (+ optional 2nd Floor!)</div>
       <div>2️⃣ <b>Decorate with Furniture:</b> Spend your 250 starting 🐱🪙 Kitty Coins!</div>
-      <div>3️⃣ <b>Sell Your House:</b> Happy buyers walk in and shower you with Kitty Coins!</div>
+      <div>3️⃣ <b>Sell &amp; Resell:</b> Buyers walk in and pay — and your house <b>stays standing</b> so you can 🔁 resell it!</div>
       <div>🧻 <b>Bonus Fun:</b> Press <b>F</b> or click <b>Shoot TP!</b> to bonk silly Yard Rabbids for +15 🐱🪙!</div>
     </div>
     <button id="playBtn">▶ Let's Build!</button>
@@ -200,66 +191,33 @@ const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-/* ============ AUDIO (WebAudio SFX + Optional Music) ============ */
+/* ============ AUDIO ============ */
 const AudioFX = {
-  ctx: null,
-  musicOn: false,
-  musicTimer: null,
-  step: 0,
+  ctx: null, musicOn: false, musicTimer: null, step: 0,
   ensure() {
-    if (!this.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) this.ctx = new AC();
-    }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
-    }
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
   },
   tone(freq, dur, type = 'sine', vol = 0.14, slide = null) {
     try {
-      this.ensure();
-      if (!this.ctx) return;
+      this.ensure(); if (!this.ctx) return;
       const t = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t);
+      const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, t);
       if (slide) osc.frequency.exponentialRampToValueAtTime(slide, t + dur);
-      g.gain.setValueAtTime(vol, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      osc.connect(g);
-      g.connect(this.ctx.destination);
-      osc.start(t);
-      osc.stop(t + dur + 0.02);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + dur + 0.02);
     } catch (e) {}
   },
-  tpShoot() {
-    this.tone(240, 0.09, 'triangle', 0.18, 520);
-    setTimeout(() => this.tone(360, 0.13, 'sine', 0.15, 190), 55);
-  },
-  tpBoing() {
-    this.tone(280, 0.14, 'sine', 0.14, 620);
-  },
-  coin() {
-    this.tone(880, 0.08, 'triangle', 0.14);
-    setTimeout(() => this.tone(1320, 0.16, 'triangle', 0.15), 70);
-  },
-  roomPop() {
-    this.tone(330, 0.09, 'triangle', 0.16, 495);
-    setTimeout(() => this.tone(523, 0.14, 'sine', 0.15, 659), 65);
-  },
-  furnPlop() {
-    this.tone(420, 0.08, 'sine', 0.15, 290);
-    setTimeout(() => this.tone(580, 0.11, 'triangle', 0.14), 50);
-  },
-  meow() {
-    this.tone(620, 0.12, 'triangle', 0.12, 860);
-    setTimeout(() => this.tone(840, 0.18, 'sine', 0.11, 510), 110);
-  },
-  fanfare() {
-    const notes = [523, 659, 784, 1046, 784, 1046];
-    notes.forEach((n, i) => setTimeout(() => this.tone(n, i === 5 ? 0.35 : 0.14, 'triangle', 0.16), i * 115));
-  },
+  tpShoot() { this.tone(240, 0.09, 'triangle', 0.18, 520); setTimeout(() => this.tone(360, 0.13, 'sine', 0.15, 190), 55); },
+  tpBoing() { this.tone(280, 0.14, 'sine', 0.14, 620); },
+  coin() { this.tone(880, 0.08, 'triangle', 0.14); setTimeout(() => this.tone(1320, 0.16, 'triangle', 0.15), 70); },
+  kaching() { this.tone(1180, 0.1, 'square', 0.06); setTimeout(() => this.tone(1560, 0.25, 'triangle', 0.14), 90); },
+  roomPop() { this.tone(330, 0.09, 'triangle', 0.16, 495); setTimeout(() => this.tone(523, 0.14, 'sine', 0.15, 659), 65); },
+  furnPlop() { this.tone(420, 0.08, 'sine', 0.15, 290); setTimeout(() => this.tone(580, 0.11, 'triangle', 0.14), 50); },
+  meow() { this.tone(620, 0.12, 'triangle', 0.12, 860); setTimeout(() => this.tone(840, 0.18, 'sine', 0.11, 510), 110); },
+  fanfare() { [523, 659, 784, 1046, 784, 1046].forEach((n, i) => setTimeout(() => this.tone(n, i === 5 ? 0.35 : 0.14, 'triangle', 0.16), i * 115)); },
   toggleMusic() {
     this.musicOn = !this.musicOn;
     $('musicBtn').textContent = this.musicOn ? '🎵 Music: On' : '🎵 Music: Off';
@@ -274,94 +232,105 @@ const AudioFX = {
         if (this.step % 2 === 0) this.tone(n * 0.5, 0.22, 'triangle', 0.03);
         this.step++;
       }, 310);
-    } else if (this.musicTimer) {
-      clearInterval(this.musicTimer);
-      this.musicTimer = null;
-    }
+    } else if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
   }
 };
 
-/* ============ GAME CATALOGS ============ */
+/* ============ CATALOGS ============ */
 // Exactly 4 room types: Bedroom, Bathroom, Kitchen, Living Room
 const ROOM_TYPES = [
-  { id: 'bedroom',    name: 'Bedroom',     emoji: '🛏️', cost: 0, floorA: '#e8bc84', floorB: '#dfb074', wall: '#efe2ff', trim: '#c084fc', accent: '#a855f7' },
-  { id: 'bathroom',   name: 'Bathroom',    emoji: '🛁', cost: 0, floorA: '#bae6fd', floorB: '#ffffff', wall: '#dff7ff', trim: '#38bdf8', accent: '#0284c7' },
-  { id: 'kitchen',    name: 'Kitchen',     emoji: '🍳', cost: 0, floorA: '#fef08a', floorB: '#ffffff', wall: '#fff8db', trim: '#f59e0b', accent: '#d97706' },
-  { id: 'livingroom', name: 'Living Room', emoji: '🛋️', cost: 0, floorA: '#d49a62', floorB: '#c58b52', wall: '#ffeedd', trim: '#fb923c', accent: '#ea580c' }
+  { id: 'bedroom',    name: 'Bedroom',     emoji: '🛏️', cost: 0, floor: 'wood',  woodA: '#c98f55', woodB: '#b57b44', tileA: '', tileB: '', wall: '#efe2ff', trim: '#c084fc', accent: '#a855f7', curtain: '#c4b5fd' },
+  { id: 'bathroom',   name: 'Bathroom',    emoji: '🛁', cost: 0, floor: 'tile',  woodA: '', woodB: '', tileA: '#e0f2fe', tileB: '#ffffff', wall: '#e6f8ff', trim: '#38bdf8', accent: '#0284c7', curtain: '#7dd3fc' },
+  { id: 'kitchen',    name: 'Kitchen',     emoji: '🍳', cost: 0, floor: 'tile',  woodA: '', woodB: '', tileA: '#fde68a', tileB: '#fffdf2', wall: '#fff8db', trim: '#f59e0b', accent: '#d97706', curtain: '#fcd34d' },
+  { id: 'livingroom', name: 'Living Room', emoji: '🛋️', cost: 0, floor: 'wood',  woodA: '#b9793f', woodB: '#a86a33', tileA: '', tileB: '', wall: '#ffeedd', trim: '#fb923c', accent: '#ea580c', curtain: '#fdba74' }
 ];
 
 const FURNITURE_CATALOG = [
-  // Bedroom
   { id: 'bed',      name: 'Cozy Bed',     emoji: '🛏️', cost: 50, room: 'Bedroom' },
   { id: 'lamp',     name: 'Star Lamp',    emoji: '💡', cost: 25, room: 'Bedroom' },
   { id: 'dresser',  name: 'Dresser',      emoji: '🗄️', cost: 40, room: 'Bedroom' },
-  // Bathroom
   { id: 'tub',      name: 'Bubble Tub',   emoji: '🛁', cost: 55, room: 'Bathroom' },
   { id: 'toilet',   name: 'Shiny Toilet', emoji: '🚽', cost: 30, room: 'Bathroom' },
   { id: 'sink',     name: 'Sink',         emoji: '🚰', cost: 30, room: 'Bathroom' },
-  // Kitchen
   { id: 'stove',    name: 'Stove',        emoji: '🍳', cost: 50, room: 'Kitchen' },
   { id: 'fridge',   name: 'Fridge',       emoji: '🧊', cost: 50, room: 'Kitchen' },
   { id: 'table',    name: 'Dining Table', emoji: '🪑', cost: 40, room: 'Kitchen' },
-  // Living Room
   { id: 'couch',    name: 'Comfy Couch',  emoji: '🛋️', cost: 50, room: 'Living Room' },
   { id: 'tv',       name: 'Big TV',       emoji: '📺', cost: 45, room: 'Living Room' },
   { id: 'rug',      name: 'Cozy Rug',     emoji: '🧶', cost: 25, room: 'Living Room' },
   { id: 'cattree',  name: 'Cat Tree',     emoji: '🐱', cost: 35, room: 'Living Room' }
 ];
 
-const GRID_COLS = 3;
-const GRID_ROWS = 3;
-const ROOM_SIZE = 6.0;
-const WALL_H = 3.6;
-const LOT_ORIGIN_X = -ROOM_SIZE; // cols 0,1,2 -> x = -6, 0, +6
-const LOT_ORIGIN_Z = -8.0;       // rows 0,1,2 -> z = -8, -2, +4
+const GRID = 3;
+const ROOM_SIZE = 5.6;
+const WALL_H = 3.4;
+const HALF_LOT = GRID * ROOM_SIZE / 2; // 8.4
+const WORLD = 60;
+const ROAD_POS = [-33, 0, 33];
+const ROAD_W = 7;
 
-function slotCenter(col, row, floor) {
-  return {
-    x: LOT_ORIGIN_X + col * ROOM_SIZE,
-    y: floor * WALL_H,
-    z: LOT_ORIGIN_Z + row * ROOM_SIZE
-  };
-}
-function slotKey(col, row, floor) {
-  return col + ',' + row + ',' + floor;
-}
+// 4 distinct house lots. front: +1 means the front/driveway faces +z, -1 faces -z.
+const LOT_DEFS = [
+  { id: 0, key: 'cottage', name: 'Cozy Suburban Cottage', short: '🏡 Cottage', emoji: '🏡', cx: -46, cz: -16, front: 1,
+    siding: 'clapboard', wallColor: '#f6ecd4', trimColor: '#b45309', roofColor: '#b5462f', ground: 'grass', fence: 'picket' },
+  { id: 1, key: 'beach', name: 'Sunny Beach House', short: '🏖️ Beach', emoji: '🏖️', cx: 46, cz: -16, front: 1,
+    siding: 'clapboard', wallColor: '#7fd6cf', trimColor: '#ffffff', roofColor: '#3b82c4', ground: 'sand', fence: 'posts' },
+  { id: 2, key: 'cabin', name: 'Pine Mountain Cabin', short: '🌲 Cabin', emoji: '🌲', cx: -46, cz: 16, front: -1,
+    siding: 'log', wallColor: '#a8682f', trimColor: '#5b3a1a', roofColor: '#3f5d3a', ground: 'grass', fence: 'rail' },
+  { id: 3, key: 'mansion', name: 'Fancy Mansion Lot', short: '🏰 Mansion', emoji: '🏰', cx: 46, cz: 16, front: -1,
+    siding: 'marble', wallColor: '#f1ece1', trimColor: '#d4a017', roofColor: '#334155', ground: 'grass', fence: 'hedge' }
+];
 
-/* ============ GAME STATE ============ */
+function slotKey(col, row, floor) { return col + ',' + row + ',' + floor; }
+
+/* ============ STATE ============ */
 const state = {
   started: false,
   coins: 250,
   hearts: 10,
   maxHearts: 10,
   housesSold: 0,
-  mode: 'rooms',          // 'rooms' | 'furniture' | 'sell'
-  activeFloor: 0,         // 0 = Floor 1, 1 = Floor 2
+  mode: 'rooms',
   selectedRoomType: 'bedroom',
   selectedFurnId: 'bed',
-  furnRotation: 0,        // 0..3 quarter turns
-  rooms: new Map(),       // key -> { col, row, floor, type, group }
-  furniture: [],          // { id, item, col, row, floor, x, y, z, rot, group }
-  staircaseGroup: null,
-  stairSlot: null,        // { col, row }
-  selling: false,
+  furnRotation: 0,
+  activeLot: -1,       // -1 = park / street
+  lots: [],            // runtime lot objects
+  sellingLot: -1,
   buyers: [],
   tpRolls: [],
   rabbids: [],
   boxes: [],
   particles: [],
-  bubbles: [],
+  clouds: [],
   tpShotCount: 0,
-  rabbidsBonked: 0
+  rabbidsBonked: 0,
+  textureCount: 0,
+  clearArmedUntil: 0
 };
-
 let toastTimer = null;
 function showToast(msg) {
   const el = $('toast');
   el.textContent = msg;
   el.classList.add('show');
   if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+}
+function activeLot() { return state.activeLot >= 0 ? state.lots[state.activeLot] : null; }
+
+function estimateLotPayout(lot) {
+  const roomCount = lot.rooms.size;
+  const furnValue = lot.furniture.reduce((s, f) => s + f.item.cost, 0);
+  const hasFloor2 = [...lot.rooms.values()].some(r => r.floor === 1);
+  const uniqueTypes = new Set([...lot.rooms.values()].map(r => r.type.id));
+  const allFourBonus = uniqueTypes.size === 4 ? 150 : 0;
+  const floor2Bonus = hasFloor2 ? 250 : 0;
+  const total = roomCount * 180 + furnValue * 2 + floor2Bonus + allFourBonus;
+  let stars = 2;
+  if (roomCount >= 2 && lot.furniture.length >= 2) stars = 3;
+  if (roomCount >= 3 && lot.furniture.length >= 4) stars = 4;
+  if ((roomCount >= 4 && lot.furniture.length >= 4) || hasFloor2 || allFourBonus > 0) stars = 5;
+  return { roomCount, furnValue, hasFloor2, floor2Bonus, allFourBonus, total, stars };
 }
 
 function updateHud() {
@@ -369,82 +338,78 @@ function updateHud() {
   $('heartsVal').textContent = state.hearts + '/' + state.maxHearts;
   $('soldVal').textContent = state.housesSold;
 
-  const canSell = state.rooms.size >= 1 && state.furniture.length >= 1 && !state.selling;
-  $('sellHouseBtn').disabled = !canSell;
-  const est = estimateHousePayout();
-  if (state.rooms.size === 0) {
-    $('sellSummary').innerHTML = 'Step 1: Place at least <b>1 free room</b> first, then add furniture!';
-  } else if (state.furniture.length === 0) {
-    $('sellSummary').innerHTML = 'Awesome rooms! Now add at least <b>1 piece of furniture</b> so buyers can move in!';
+  const lot = activeLot();
+  const busy = state.sellingLot >= 0;
+  const lotBar = $('lotBar');
+  lotBar.querySelectorAll('.lotPill').forEach(p => {
+    const i = Number(p.dataset.lot);
+    p.classList.toggle('active', i === state.activeLot);
+    const L = state.lots[i];
+    const tg = p.querySelector('.soldTag'); if (tg) tg.textContent = (L && L.soldCount > 0) ? 'SOLD×' + L.soldCount : '';
+  });
+
+  const parked = !lot;
+  $('buildDock').classList.toggle('parked', parked);
+  ['tabRooms', 'tabFurniture', 'tabSell'].forEach(id => { $(id).style.display = parked ? 'none' : ''; });
+  $('dockLotName').style.display = parked ? 'none' : '';
+  $('parkNote').style.display = parked ? '' : 'none';
+  $('toolBtns').style.display = parked ? 'none' : '';
+  if (parked) {
+    $('catalogRow').style.display = 'none';
+    $('sellBar').style.display = 'none';
   } else {
-    const f2Count = [...state.rooms.values()].filter(r => r.floor === 1).length;
-    $('sellSummary').innerHTML =
-      '🏠 <b>' + state.rooms.size + ' room' + (state.rooms.size > 1 ? 's' : '') + '</b>' +
-      (f2Count > 0 ? ' (with ⬆️ 2nd Floor!)' : '') +
-      ' + 🛋️ <b>' + state.furniture.length + ' furniture</b> • Est. Payout: <b style="color:#15803d">+' + est.total + ' 🐱🪙</b> (' + '⭐'.repeat(est.stars) + ')';
+    $('dockLotName').textContent = lot.def.emoji + ' ' + lot.def.name + (lot.soldCount > 0 ? ' • SOLD! (x' + lot.soldCount + ')' : '');
+    if (state.mode === 'sell') { $('catalogRow').style.display = 'none'; $('sellBar').style.display = 'flex'; }
+    else { $('catalogRow').style.display = 'flex'; $('sellBar').style.display = 'none'; }
+
+    const canSell = lot.rooms.size >= 1 && lot.furniture.length >= 1 && !busy;
+    const btn = $('sellHouseBtn');
+    btn.disabled = !canSell;
+    btn.textContent = lot.soldCount > 0 ? '🔁 Resell House!' : '🏡 Sell House!';
+    btn.classList.toggle('resell', lot.soldCount > 0);
+    const cb = $('clearLotBtn');
+    cb.disabled = busy || (lot.rooms.size === 0 && lot.furniture.length === 0);
+    if (Date.now() > state.clearArmedUntil) { cb.textContent = '🧹 Clear This Lot'; cb.classList.remove('confirm'); }
+
+    const est = estimateLotPayout(lot);
+    const verb = lot.soldCount > 0 ? 'Resell' : 'Sell';
+    if (lot.rooms.size === 0) {
+      $('sellSummary').innerHTML = 'Step 1: Place at least <b>1 free room</b> on the ' + lot.def.short + ' lot, then add furniture!';
+    } else if (lot.furniture.length === 0) {
+      $('sellSummary').innerHTML = 'Awesome rooms! Now add at least <b>1 piece of furniture</b> so buyers can move in!';
+    } else {
+      const f2 = [...lot.rooms.values()].filter(r => r.floor === 1).length;
+      $('sellSummary').innerHTML =
+        lot.def.emoji + ' <b>' + lot.rooms.size + ' room' + (lot.rooms.size > 1 ? 's' : '') + '</b>' +
+        (f2 > 0 ? ' (with ⬆️ 2nd Floor!)' : '') + ' + 🛋️ <b>' + lot.furniture.length + ' furniture</b>' +
+        (lot.soldCount > 0 ? ' • Already sold <b>' + lot.soldCount + '×</b>' : '') +
+        ' • ' + verb + ' for: <b style="color:#15803d">+' + est.total + ' 🐱🪙</b> (' + '⭐'.repeat(est.stars) + ')' +
+        '<br><span style="font-weight:700;color:#1d4ed8">Your house stays standing after the sale — resell it again anytime!</span>';
+    }
+    $('floor1Btn').classList.toggle('active', lot.activeFloor === 0);
+    $('floor2Btn').classList.toggle('active', lot.activeFloor === 1);
   }
-  refreshCatalogLockState();
-}
-
-function estimateHousePayout() {
-  const roomCount = state.rooms.size;
-  const furnValue = state.furniture.reduce((s, f) => s + f.item.cost, 0);
-  const hasFloor2 = [...state.rooms.values()].some(r => r.floor === 1);
-  const uniqueTypes = new Set([...state.rooms.values()].map(r => r.type.id));
-  const allFourBonus = uniqueTypes.size === 4 ? 150 : 0;
-  const floor2Bonus = hasFloor2 ? 250 : 0;
-  const total = roomCount * 180 + furnValue * 2 + floor2Bonus + allFourBonus;
-  let stars = 2;
-  if (roomCount >= 2 && state.furniture.length >= 2) stars = 3;
-  if (roomCount >= 3 && state.furniture.length >= 4) stars = 4;
-  if ((roomCount >= 4 && state.furniture.length >= 4) || hasFloor2 || allFourBonus > 0) stars = 5;
-  return { roomCount, furnValue, hasFloor2, floor2Bonus, allFourBonus, total, stars };
-}
-
-function refreshCatalogLockState() {
-  const items = document.querySelectorAll('.catItem');
-  items.forEach(btn => {
-    const cost = Number(btn.dataset.cost || 0);
-    btn.classList.toggle('locked', cost > state.coins);
+  document.querySelectorAll('.catItem').forEach(b => {
+    b.classList.toggle('locked', Number(b.dataset.cost || 0) > state.coins);
   });
 }
 
-/* ============ UI RENDERING ============ */
+/* ============ UI CATALOG ============ */
 function renderCatalog() {
   const row = $('catalogRow');
-  const sellBar = $('sellBar');
   row.innerHTML = '';
-
   $('rotateBtn').style.display = state.mode === 'furniture' ? 'inline-block' : 'none';
   $('refundBtn').style.display = (state.mode === 'furniture' || state.mode === 'rooms') ? 'inline-block' : 'none';
   $('placeHereBtn').style.display = state.mode === 'sell' ? 'none' : 'inline-block';
-
-  if (state.mode === 'sell') {
-    row.style.display = 'none';
-    sellBar.style.display = 'flex';
-    updateHud();
-    return;
-  }
-  row.style.display = 'flex';
-  sellBar.style.display = 'none';
-
   if (state.mode === 'rooms') {
     $('placeHereBtn').textContent = '➕ Place Room Here (B)';
     $('refundBtn').textContent = '🗑️ Remove Last Room';
     ROOM_TYPES.forEach(rt => {
       const btn = document.createElement('button');
       btn.className = 'catItem' + (state.selectedRoomType === rt.id ? ' selected' : '');
-      btn.dataset.roomId = rt.id;
-      btn.dataset.cost = '0';
-      btn.innerHTML =
-        '<div class="catEmoji">' + rt.emoji + '</div>' +
-        '<div class="catName">' + rt.name + '</div>' +
-        '<div class="catPrice">FREE</div>';
-      btn.onclick = () => {
-        state.selectedRoomType = rt.id;
-        renderCatalog();
-        AudioFX.tone(520, 0.06, 'sine', 0.09);
-      };
+      btn.dataset.roomId = rt.id; btn.dataset.cost = '0';
+      btn.innerHTML = '<div class="catEmoji">' + rt.emoji + '</div><div class="catName">' + rt.name + '</div><div class="catPrice">FREE</div>';
+      btn.onclick = () => { state.selectedRoomType = rt.id; renderCatalog(); AudioFX.tone(520, 0.06, 'sine', 0.09); };
       row.appendChild(btn);
     });
   } else if (state.mode === 'furniture') {
@@ -453,18 +418,9 @@ function renderCatalog() {
     FURNITURE_CATALOG.forEach(item => {
       const btn = document.createElement('button');
       btn.className = 'catItem' + (state.selectedFurnId === item.id ? ' selected' : '') + (item.cost > state.coins ? ' locked' : '');
-      btn.dataset.furnId = item.id;
-      btn.dataset.cost = String(item.cost);
-      btn.innerHTML =
-        '<div class="catGroupTag">' + item.room + '</div>' +
-        '<div class="catEmoji">' + item.emoji + '</div>' +
-        '<div class="catName">' + item.name + '</div>' +
-        '<div class="catPrice cost">🐱🪙 ' + item.cost + '</div>';
-      btn.onclick = () => {
-        state.selectedFurnId = item.id;
-        renderCatalog();
-        AudioFX.tone(580, 0.06, 'sine', 0.09);
-      };
+      btn.dataset.furnId = item.id; btn.dataset.cost = String(item.cost);
+      btn.innerHTML = '<div class="catGroupTag">' + item.room + '</div><div class="catEmoji">' + item.emoji + '</div><div class="catName">' + item.name + '</div><div class="catPrice cost">🐱🪙 ' + item.cost + '</div>';
+      btn.onclick = () => { state.selectedFurnId = item.id; renderCatalog(); AudioFX.tone(580, 0.06, 'sine', 0.09); };
       row.appendChild(btn);
     });
   }
@@ -479,871 +435,1057 @@ function setMode(mode) {
 }
 
 function setActiveFloor(floor) {
-  state.activeFloor = floor;
-  $('floor1Btn').classList.toggle('active', floor === 0);
-  $('floor2Btn').classList.toggle('active', floor === 1);
-  if (floor === 1 && ![...state.rooms.values()].some(r => r.floor === 0)) {
+  const lot = activeLot();
+  if (!lot) { showToast('Walk onto a house lot first to pick a floor!'); return; }
+  lot.activeFloor = floor;
+  if (floor === 1 && ![...lot.rooms.values()].some(r => r.floor === 0)) {
     showToast('Place at least one Floor 1 room first so Floor 2 has support!');
   }
-  updateFloorVisibility();
+  updateFloorVisibility(lot);
   updateBuildPads();
+  updateHud();
 }
 
-/* ============ THREE.JS ENGINE ============ */
+/* ============ THREE ============ */
 let scene, camera, renderer, raycaster;
-let catGroup, catParts, houseRoot, padRoot, furnRoot, dynamicRoot, envRoot;
+let catGroup, catParts, envRoot, lotRoot, padRoot, dynamicRoot;
 const slotPads = [];
 const keys = {};
-const cat = {
-  x: 0, y: 0, z: 12.5,
-  vx: 0, vy: 0, vz: 0,
-  yaw: Math.PI,
-  onGround: true,
-  walkPhase: 0,
-  tailPhase: 0,
-  shootCooldown: 0
-};
-const camState = {
-  yaw: 0,
-  pitch: 0.46,
-  dist: 17.5,
-  dragging: false,
-  dragMoved: false,
-  lastX: 0,
-  lastY: 0
-};
+const cat = { x: -46, y: 0, z: -0.5, vx: 0, vy: 0, vz: 0, yaw: Math.PI, onGround: true, walkPhase: 0, tailPhase: 0, shootCooldown: 0, moving: false, sprint: false };
+const camState = { yaw: 0, pitch: 0.42, dist: 15, dragging: false, dragMoved: false, lastX: 0, lastY: 0, override: null };
 
-function makeCheckerTexture(colorA, colorB, repeats = 6) {
+/* ============ PROCEDURAL TEXTURES ============ */
+function canvasTex(w, h, draw, rx = 1, ry = 1) {
   const c = document.createElement('canvas');
-  c.width = 128; c.height = 128;
-  const g = c.getContext('2d');
-  g.fillStyle = colorA;
-  g.fillRect(0, 0, 128, 128);
-  g.fillStyle = colorB;
-  g.fillRect(0, 0, 64, 64);
-  g.fillRect(64, 64, 64, 64);
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(repeats, repeats);
+  tex.repeat.set(rx, ry);
+  if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  state.textureCount++;
   return tex;
 }
-
-function makeWoodTexture(colorA, colorB) {
-  const c = document.createElement('canvas');
-  c.width = 128; c.height = 128;
-  const g = c.getContext('2d');
-  g.fillStyle = colorA;
-  g.fillRect(0, 0, 128, 128);
-  g.fillStyle = colorB;
-  for (let y = 0; y < 128; y += 16) {
-    g.fillRect(0, y, 128, 3);
+function speckle(g, w, h, n, colors, size = 2) {
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = colors[i % colors.length];
+    g.globalAlpha = 0.25 + Math.random() * 0.35;
+    g.fillRect(Math.random() * w, Math.random() * h, size * (0.5 + Math.random()), size * (0.5 + Math.random()));
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 3);
-  return tex;
+  g.globalAlpha = 1;
+}
+const TEX = {};
+function buildTextures() {
+  TEX.grass = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#5fbf52'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1800; i++) {
+      g.strokeStyle = ['#4faa45', '#6fd060', '#7bd86a', '#53b04a'][i % 4];
+      g.lineWidth = 1.2;
+      const x = Math.random() * w, y = Math.random() * h;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 3, y - 3 - Math.random() * 4); g.stroke();
+    }
+    speckle(g, w, h, 300, ['#4a9e3f', '#7ccf66'], 3);
+  }, 34, 34);
+  TEX.sand = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#efd79b'; g.fillRect(0, 0, w, h);
+    speckle(g, w, h, 2200, ['#e2c684', '#f7e6bb', '#d9bb78', '#f3dfaa'], 2.4);
+    g.strokeStyle = 'rgba(200,170,110,0.35)'; g.lineWidth = 2;
+    for (let y = 20; y < h; y += 46) { g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, y + Math.sin(x * 0.05) * 4); g.stroke(); }
+  }, 5, 5);
+  TEX.asphalt = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#3d4148'; g.fillRect(0, 0, w, h);
+    speckle(g, w, h, 2600, ['#4b5059', '#2f3238', '#555b65', '#34373d'], 2);
+  }, 1, 1);
+  TEX.sidewalk = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#d6d3cc'; g.fillRect(0, 0, w, h);
+    speckle(g, w, h, 900, ['#c9c5bd', '#e2dfd8', '#bfbbb3'], 2);
+    g.strokeStyle = '#a8a49c'; g.lineWidth = 3;
+    for (let i = 0; i <= w; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+  }, 1, 1);
+  TEX.driveway = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#bfc3c7'; g.fillRect(0, 0, w, h);
+    speckle(g, w, h, 1400, ['#aeb3b8', '#d0d3d6', '#a2a7ac'], 2);
+    g.strokeStyle = '#9aa0a6'; g.lineWidth = 3;
+    g.strokeRect(0, 0, w, h);
+  }, 2, 4);
+  TEX.wood = (a, b) => canvasTex(256, 256, (g, w, h) => {
+    const rows = 8, rh = h / rows;
+    for (let r = 0; r < rows; r++) {
+      g.fillStyle = r % 2 ? a : b; g.fillRect(0, r * rh, w, rh);
+      g.strokeStyle = 'rgba(90,50,20,0.18)'; g.lineWidth = 1;
+      for (let k = 0; k < 7; k++) { const y = r * rh + 3 + Math.random() * (rh - 6); g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x * 0.07 + k) * 1.4); g.stroke(); }
+      g.fillStyle = 'rgba(60,30,10,0.45)'; g.fillRect(0, r * rh, w, 1.6);
+      const off = (r % 2) * 64;
+      for (let x = off; x < w; x += 128) g.fillRect(x, r * rh, 1.8, rh);
+    }
+  }, 3, 3);
+  TEX.tile = (a, b) => canvasTex(256, 256, (g, w, h) => {
+    const n = 4, s = w / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      g.fillStyle = (i + j) % 2 ? a : b; g.fillRect(i * s, j * s, s, s);
+      const grd = g.createLinearGradient(i * s, j * s, i * s + s, j * s + s);
+      grd.addColorStop(0, 'rgba(255,255,255,0.22)'); grd.addColorStop(1, 'rgba(0,0,0,0.06)');
+      g.fillStyle = grd; g.fillRect(i * s + 3, j * s + 3, s - 6, s - 6);
+    }
+    g.strokeStyle = '#9ca3af'; g.lineWidth = 3;
+    for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, h); g.stroke(); g.beginPath(); g.moveTo(0, i * s); g.lineTo(w, i * s); g.stroke(); }
+  }, 4, 4);
+  TEX.clapboard = (color) => canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = color; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 22) {
+      const grd = g.createLinearGradient(0, y, 0, y + 22);
+      grd.addColorStop(0, 'rgba(255,255,255,0.18)'); grd.addColorStop(0.8, 'rgba(0,0,0,0.02)'); grd.addColorStop(1, 'rgba(0,0,0,0.28)');
+      g.fillStyle = grd; g.fillRect(0, y, w, 22);
+    }
+  }, 2, 1);
+  TEX.log = canvasTex(256, 256, (g, w, h) => {
+    const rows = 6, rh = h / rows;
+    for (let r = 0; r < rows; r++) {
+      const grd = g.createLinearGradient(0, r * rh, 0, (r + 1) * rh);
+      grd.addColorStop(0, '#c98a4b'); grd.addColorStop(0.45, '#a8682f'); grd.addColorStop(1, '#6e4019');
+      g.fillStyle = grd; g.fillRect(0, r * rh, w, rh);
+      g.strokeStyle = 'rgba(70,38,12,0.35)'; g.lineWidth = 1;
+      for (let k = 0; k < 5; k++) { const y = r * rh + 4 + Math.random() * (rh - 8); g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 12) g.lineTo(x, y + Math.sin(x * 0.05 + k) * 1.2); g.stroke(); }
+      g.fillStyle = 'rgba(40,20,6,0.55)'; g.fillRect(0, (r + 1) * rh - 2.5, w, 2.5);
+    }
+  }, 2, 1);
+  TEX.marble = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#f1ece1'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(150,140,125,0.35)';
+    for (let k = 0; k < 9; k++) {
+      g.lineWidth = 0.8 + Math.random() * 1.6; g.beginPath();
+      let x = Math.random() * w, y = 0; g.moveTo(x, y);
+      while (y < h) { y += 14; x += (Math.random() - 0.5) * 26; g.lineTo(x, y); }
+      g.stroke();
+    }
+    g.strokeStyle = 'rgba(120,110,95,0.35)'; g.lineWidth = 2;
+    for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); }
+    for (let j = 0; j < 4; j++) for (let i = 0; i <= 2; i++) { const x = i * 128 + (j % 2) * 64; g.beginPath(); g.moveTo(x, j * 64); g.lineTo(x, (j + 1) * 64); g.stroke(); }
+  }, 2, 1);
+  TEX.roof = (color) => canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = color; g.fillRect(0, 0, w, h);
+    const rh = 32, rw = 48;
+    for (let r = 0, y = 0; y < h; y += rh, r++) {
+      const off = (r % 2) * rw / 2;
+      for (let x = -rw; x < w + rw; x += rw) {
+        g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(x + off, y + rh - 4, rw, 4);
+        g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(x + off + 2, y + 2, rw - 4, 6);
+        g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(x + off, y, 2, rh);
+      }
+    }
+  }, 3, 2);
+  TEX.rug = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#e11d48'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#fde68a'; g.fillRect(18, 18, w - 36, h - 36);
+    g.fillStyle = '#be123c'; g.fillRect(36, 36, w - 72, h - 72);
+    g.fillStyle = '#fb7185';
+    g.beginPath(); g.moveTo(w / 2, 56); g.lineTo(w - 56, h / 2); g.lineTo(w / 2, h - 56); g.lineTo(56, h / 2); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1;
+    for (let i = 0; i < w; i += 4) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+  }, 1, 1);
+  TEX.sign = (text, sub, bg, fg) => canvasTex(256, 160, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.strokeStyle = fg; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'bold 52px "Comic Sans MS", sans-serif'; g.fillText(text, w / 2, sub ? h * 0.4 : h * 0.5);
+    if (sub) { g.font = 'bold 34px "Comic Sans MS", sans-serif'; g.fillText(sub, w / 2, h * 0.72); }
+  });
+  TEX.woodPlank = TEX.wood('#b9793f', '#a86a33');
+  TEX.woodBed = TEX.wood('#c98f55', '#b57b44');
+  TEX.bathTile = TEX.tile('#dbeafe', '#ffffff');
+  TEX.kitchenTile = TEX.tile('#fde68a', '#fffdf2');
 }
 
-/* ============ BUILD ORANGE CAT ============ */
+/* ============ ORANGE CAT ============ */
 function buildOrangeCat() {
   const g = new THREE.Group();
-  const orange = new THREE.MeshStandardMaterial({ color: 0xff8c24, roughness: 0.55 });
-  const stripe = new THREE.MeshStandardMaterial({ color: 0xd95f08, roughness: 0.6 });
-  const cream  = new THREE.MeshStandardMaterial({ color: 0xfff3d6, roughness: 0.65 });
+  const orange = new THREE.MeshStandardMaterial({ color: 0xff8c24, roughness: 0.62 });
+  const stripe = new THREE.MeshStandardMaterial({ color: 0xd95f08, roughness: 0.65 });
+  const cream  = new THREE.MeshStandardMaterial({ color: 0xfff3d6, roughness: 0.7 });
   const pink   = new THREE.MeshStandardMaterial({ color: 0xff85a1, roughness: 0.5 });
   const dark   = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3 });
   const green  = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.25, emissive: 0x0a3d1c, emissiveIntensity: 0.25 });
   const white  = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
 
-  // Body
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.72, 1.35), orange);
-  body.position.set(0, 0.72, 0);
-  body.castShadow = true;
-  g.add(body);
-
-  // Cream belly
-  const belly = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.35, 1.1), cream);
-  belly.position.set(0, 0.48, 0.02);
-  g.add(belly);
-
-  // Back tabby stripes
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), orange);
+  body.scale.set(0.9, 0.72, 1.3); body.position.set(0, 0.72, 0); body.castShadow = true; g.add(body);
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10), cream);
+  belly.scale.set(0.82, 0.5, 1.2); belly.position.set(0, 0.55, 0.06); g.add(belly);
   for (let i = -1; i <= 1; i++) {
-    const st = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.14, 0.16), stripe);
-    st.position.set(0, 1.03, i * 0.35);
-    g.add(st);
+    const st = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), stripe);
+    st.scale.set(0.92, 0.2, 0.16); st.position.set(0, 1.0 + (i === 0 ? 0.04 : 0), i * 0.34); g.add(st);
   }
 
-  // Head
-  const head = new THREE.Group();
-  head.position.set(0, 1.18, 0.72);
-  const headBox = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.76, 0.78), orange);
-  headBox.castShadow = true;
-  head.add(headBox);
-
-  // Forehead M stripes
-  const fSt = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.1), stripe);
-  fSt.position.set(0, 0.27, 0.38);
-  head.add(fSt);
-
-  // Cheeks & muzzle
-  const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.28, 0.18), cream);
-  muzzle.position.set(0, -0.14, 0.41);
-  head.add(muzzle);
-
-  // Pink nose
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.12, 3), pink);
-  nose.rotation.x = Math.PI * 0.5;
-  nose.rotation.z = Math.PI;
-  nose.position.set(0, -0.05, 0.52);
-  head.add(nose);
-
-  // Big bright eyes
-  [-0.21, 0.21].forEach(ex => {
-    const eyeBg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 0.06), green);
-    eyeBg.position.set(ex, 0.07, 0.39);
-    head.add(eyeBg);
-    const pupil = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.15, 0.07), dark);
-    pupil.position.set(ex, 0.07, 0.4);
-    head.add(pupil);
-    const shine = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.08), white);
-    shine.position.set(ex + 0.03, 0.12, 0.41);
-    head.add(shine);
-  });
-
-  // Whiskers
+  const head = new THREE.Group(); head.position.set(0, 1.2, 0.72);
+  const headBox = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 14), orange);
+  headBox.scale.set(1.0, 0.9, 0.92); headBox.castShadow = true; head.add(headBox);
+  for (let i = -1; i <= 1; i++) {
+    const s = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.13, 0.05), stripe);
+    s.position.set(i * 0.1, 0.33, 0.3 - Math.abs(i) * 0.02); head.add(s);
+  }
   [-1, 1].forEach(side => {
-    [-0.08, -0.18].forEach((wy, idx) => {
-      const w = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.025, 0.025), white);
-      w.position.set(side * 0.42, wy, 0.42);
-      w.rotation.z = side * (idx === 0 ? 0.12 : -0.12);
-      head.add(w);
+    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), cream);
+    cheek.scale.set(1, 0.7, 0.6); cheek.position.set(side * 0.13, -0.14, 0.34); head.add(cheek);
+  });
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), pink);
+  nose.scale.set(1.2, 0.8, 0.7); nose.position.set(0, -0.05, 0.46); head.add(nose);
+  [-0.2, 0.2].forEach(ex => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), green);
+    eye.scale.set(0.9, 1.05, 0.5); eye.position.set(ex, 0.07, 0.38); head.add(eye);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), dark);
+    pupil.scale.set(0.55, 1.2, 0.5); pupil.position.set(ex, 0.07, 0.43); head.add(pupil);
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 6), white);
+    shine.position.set(ex + 0.035, 0.12, 0.455); head.add(shine);
+  });
+  [-1, 1].forEach(side => {
+    [-0.1, -0.19].forEach((wy, idx) => {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.4, 4), white);
+      w.rotation.z = Math.PI / 2 + side * (idx === 0 ? -0.12 : 0.12);
+      w.position.set(side * 0.44, wy, 0.36); head.add(w);
     });
   });
-
-  // Pointy ears
-  [-0.27, 0.27].forEach(ex => {
-    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.36, 4), orange);
-    ear.position.set(ex, 0.52, 0.04);
-    ear.rotation.y = Math.PI * 0.25;
-    head.add(ear);
-    const inner = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.22, 4), pink);
-    inner.position.set(ex, 0.5, 0.11);
-    inner.rotation.y = Math.PI * 0.25;
-    head.add(inner);
+  [-0.26, 0.26].forEach(ex => {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.38, 4), orange);
+    ear.position.set(ex, 0.5, -0.02); ear.rotation.y = Math.PI * 0.25; ear.rotation.z = ex < 0 ? 0.18 : -0.18; head.add(ear);
+    const inner = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.24, 4), pink);
+    inner.position.set(ex * 1.02, 0.49, 0.05); inner.rotation.y = Math.PI * 0.25; inner.rotation.z = ex < 0 ? 0.18 : -0.18; head.add(inner);
   });
-
-  // Cute collar with golden kitty coin bell
-  const collar = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.11, 0.58), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 }));
-  collar.position.set(0, -0.35, -0.15);
-  head.add(collar);
-  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.4, roughness: 0.2 }));
-  bell.position.set(0, -0.43, 0.18);
-  head.add(bell);
-
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.05, 8, 18), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 }));
+  collar.rotation.x = Math.PI / 2; collar.position.set(0, -0.4, -0.1); head.add(collar);
+  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.6, roughness: 0.2 }));
+  bell.position.set(0, -0.47, 0.22); head.add(bell);
   g.add(head);
 
-  // 4 Paws / Legs
   const legs = [];
-  const legPos = [[-0.3, 0.42], [0.3, 0.42], [-0.3, -0.42], [0.3, -0.42]];
-  legPos.forEach(([lx, lz]) => {
-    const leg = new THREE.Group();
-    leg.position.set(lx, 0.42, lz);
-    const upper = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.42, 0.24), orange);
-    upper.position.y = -0.16;
-    upper.castShadow = true;
-    leg.add(upper);
-    const paw = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.3), cream);
-    paw.position.set(0, -0.36, 0.04);
-    leg.add(paw);
-    g.add(leg);
-    legs.push(leg);
+  [[-0.28, 0.4], [0.28, 0.4], [-0.28, -0.42], [0.28, -0.42]].forEach(([lx, lz]) => {
+    const leg = new THREE.Group(); leg.position.set(lx, 0.46, lz);
+    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.44, 10), orange);
+    upper.position.y = -0.2; upper.castShadow = true; leg.add(upper);
+    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), cream);
+    paw.scale.set(1, 0.6, 1.25); paw.position.set(0, -0.4, 0.05); leg.add(paw);
+    g.add(leg); legs.push(leg);
   });
 
-  // Wagging striped tail
-  const tailPivot = new THREE.Group();
-  tailPivot.position.set(0, 0.88, -0.66);
-  const tail1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.55, 0.18), orange);
-  tail1.position.set(0, 0.22, -0.14);
-  tail1.rotation.x = -0.45;
-  tailPivot.add(tail1);
-  const tailTip = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.22, 0.19), stripe);
-  tailTip.position.set(0, 0.5, -0.3);
-  tailTip.rotation.x = -0.25;
-  tailPivot.add(tailTip);
+  const tailPivot = new THREE.Group(); tailPivot.position.set(0, 0.9, -0.66);
+  const tailSegs = [];
+  let parent = tailPivot;
+  for (let i = 0; i < 5; i++) {
+    const seg = new THREE.Group();
+    if (i > 0) seg.position.set(0, 0.2, -0.07);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.1 - i * 0.006, 10, 8), (i >= 3) ? stripe : orange);
+    m.scale.set(1, 1.4, 1); m.position.set(0, 0.1, -0.035);
+    seg.add(m); parent.add(seg); tailSegs.push(seg); parent = seg;
+  }
+  tailPivot.rotation.x = -0.55;
   g.add(tailPivot);
 
-  return { group: g, parts: { head, legs, tailPivot, body } };
+  return { group: g, parts: { head, legs, tailPivot, tailSegs, body } };
 }
 
-/* ============ ENVIRONMENT ============ */
-function buildEnvironment() {
-  envRoot = new THREE.Group();
-  scene.add(envRoot);
+/* ============ NEIGHBORHOOD ============ */
+function mat(opts) { return new THREE.MeshStandardMaterial(opts); }
+function box(w, h, d, material, x, y, z, parent, shadow = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  m.position.set(x, y, z);
+  if (shadow) m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
 
-  // Sunny grass ground
-  const grass = new THREE.Mesh(
-    new THREE.PlaneGeometry(140, 140),
-    new THREE.MeshStandardMaterial({ color: 0x65c95c, roughness: 0.9 })
-  );
-  grass.rotation.x = -Math.PI / 2;
-  grass.receiveShadow = true;
-  envRoot.add(grass);
-
-  // House lot foundation pad (slightly raised concrete border)
-  const lotMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.85 });
-  const lotBase = new THREE.Mesh(new THREE.BoxGeometry(ROOM_SIZE * 3 + 1.2, 0.12, ROOM_SIZE * 3 + 1.2), lotMat);
-  lotBase.position.set(0, 0.04, LOT_ORIGIN_Z + ROOM_SIZE);
-  lotBase.receiveShadow = true;
-  envRoot.add(lotBase);
-
-  // Front driveway & sidewalk
-  const drive = new THREE.Mesh(
-    new THREE.BoxGeometry(5.5, 0.08, 16),
-    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 })
-  );
-  drive.position.set(0, 0.03, 15.5);
-  drive.receiveShadow = true;
-  envRoot.add(drive);
-
-  // Cute Mailbox by driveway
-  const mbGroup = new THREE.Group();
-  mbGroup.position.set(3.6, 0, 13.5);
-  const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.4, 0.2), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-  post.position.y = 0.7;
-  mbGroup.add(post);
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, 0.8), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
-  box.position.y = 1.45;
-  mbGroup.add(box);
-  const flag = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, 0.15), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-  flag.position.set(0.32, 1.6, 0.1);
-  mbGroup.add(flag);
-  envRoot.add(mbGroup);
-
-  // White picket fence around yard
-  const fenceMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
-  for (let x = -22; x <= 22; x += 2.2) {
-    // Back fence
-    const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.4, 0.15), fenceMat);
-    p1.position.set(x, 0.7, -18);
-    envRoot.add(p1);
-    // Front fence with driveway opening
-    if (Math.abs(x) > 3.8) {
-      const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.4, 0.15), fenceMat);
-      p2.position.set(x, 0.7, 22);
-      envRoot.add(p2);
+function buildTree(x, z, kind = 'round', scale = 1) {
+  const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(scale);
+  const trunkMat = mat({ color: 0x8b5a2b, roughness: 0.9 });
+  if (kind === 'palm') {
+    for (let i = 0; i < 5; i++) {
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.2 - i * 0.015, 0.24 - i * 0.015, 0.8, 8), trunkMat);
+      seg.position.set(i * 0.12, 0.4 + i * 0.75, 0); seg.rotation.z = -0.14; seg.castShadow = true; t.add(seg);
     }
-  }
-  for (let z = -18; z <= 22; z += 2.2) {
-    [-22, 22].forEach(fx => {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.4, 0.25), fenceMat);
-      p.position.set(fx, 0.7, z);
-      envRoot.add(p);
+    const leafMat = mat({ color: 0x2fae4f, roughness: 0.7 });
+    for (let i = 0; i < 7; i++) {
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), leafMat);
+      leaf.scale.set(1.7, 0.12, 0.42);
+      const a = i / 7 * Math.PI * 2;
+      leaf.position.set(0.55 + Math.cos(a) * 1.2, 4.0, Math.sin(a) * 1.2);
+      leaf.rotation.y = -a; leaf.rotation.z = -0.35; leaf.castShadow = true; t.add(leaf);
+    }
+    const coco = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), mat({ color: 0x6b4423 }));
+    coco.position.set(0.55, 3.75, 0.2); t.add(coco);
+  } else if (kind === 'pine') {
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 1.6, 8), trunkMat);
+    trunk.position.y = 0.8; trunk.castShadow = true; t.add(trunk);
+    const pineMat = mat({ color: 0x1f6b3a, roughness: 0.8 });
+    [[2.0, 2.2, 1.6], [1.55, 2.0, 2.9], [1.05, 1.8, 4.1]].forEach(([r, h, y]) => {
+      const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 10), pineMat);
+      c.position.y = y; c.castShadow = true; t.add(c);
+    });
+  } else {
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.45, 2.4, 8), trunkMat);
+    trunk.position.y = 1.2; trunk.castShadow = true; t.add(trunk);
+    const lm = mat({ color: kind === 'light' ? 0x4ade80 : 0x2f9e44, roughness: 0.85 });
+    [[0, 3.3, 0, 1.8], [1.1, 2.9, 0.3, 1.2], [-1.0, 3.0, -0.3, 1.25], [0.2, 4.2, 0.1, 1.3]].forEach(([a, b, c, r]) => {
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), lm);
+      crown.position.set(a, b, c); crown.castShadow = true; t.add(crown);
     });
   }
-
-  // Cheerful cartoon trees around the outside
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.9 });
-  const leafMats = [
-    new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 }),
-    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 }),
-    new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.8 })
-  ];
-  const treeCoords = [
-    [-16, -14], [16, -14], [-18, 2], [18, 2], [-16, 16], [16, 16],
-    [-26, -8], [26, -6], [-25, 10], [25, 11], [0, -23], [-12, -23], [12, -23]
-  ];
-  treeCoords.forEach(([tx, tz], idx) => {
-    const t = new THREE.Group();
-    t.position.set(tx, 0, tz);
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.48, 2.4, 7), trunkMat);
-    trunk.position.y = 1.2;
-    trunk.castShadow = true;
-    t.add(trunk);
-    const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.9, 1), leafMats[idx % leafMats.length]);
-    crown.position.y = 3.2;
-    crown.castShadow = true;
-    t.add(crown);
-    envRoot.add(t);
-  });
-
-  // Fluffy drifting clouds
-  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
-  for (let i = 0; i < 8; i++) {
-    const c = new THREE.Group();
-    c.position.set(rnd(-45, 45), rnd(18, 26), rnd(-40, 20));
-    for (let j = 0; j < 3; j++) {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(rnd(1.5, 2.5), 8, 8), cloudMat);
-      puff.position.set((j - 1) * 1.8, rnd(-0.3, 0.5), rnd(-0.4, 0.4));
-      c.add(puff);
-    }
-    c.userData.drift = rnd(0.4, 0.9);
-    envRoot.add(c);
-  }
-
-  // Colorful flowers near yard edges
-  const flColors = [0xf43f5e, 0xfacc15, 0xa855f7, 0x38bdf8, 0xfb923c];
-  for (let i = 0; i < 24; i++) {
-    const fx = (i % 2 === 0 ? -1 : 1) * rnd(11, 20);
-    const fz = rnd(-15, 19);
-    const fl = new THREE.Mesh(
-      new THREE.SphereGeometry(0.24, 6, 6),
-      new THREE.MeshStandardMaterial({ color: flColors[i % flColors.length] })
-    );
-    fl.position.set(fx, 0.22, fz);
-    envRoot.add(fl);
-  }
+  envRoot.add(t);
+  return t;
 }
 
-/* ============ YARD RABBIDS & MESSY BOXES (TP TARGETS) ============ */
-function buildYardRabbid() {
-  const g = new THREE.Group();
-  const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
-  const pink  = new THREE.MeshStandardMaterial({ color: 0xffa6c1, roughness: 0.6 });
-  const blue  = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 });
-  const dark  = new THREE.MeshStandardMaterial({ color: 0x111827 });
+function buildStreetlamp(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const metal = mat({ color: 0x1f2937, roughness: 0.4, metalness: 0.6 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.3, 10), metal); base.position.y = 0.15; g.add(base);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 4.6, 8), metal); pole.position.y = 2.4; pole.castShadow = true; g.add(pole);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), mat({ color: 0xfff3b0, emissive: 0xffd86b, emissiveIntensity: 0.9, roughness: 0.3 }));
+  head.position.y = 4.85; g.add(head);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.3, 10), metal); cap.position.y = 5.25; g.add(cap);
+  envRoot.add(g);
+}
 
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 1.05, 10), white);
-  body.position.y = 0.62;
-  body.castShadow = true;
-  g.add(body);
+function buildMailbox(x, z, color) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  box(0.18, 1.3, 0.18, mat({ color: 0x6b4423, roughness: 0.8 }), 0, 0.65, 0, g);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.8, 12, 1, false, 0, Math.PI), mat({ color, roughness: 0.45, metalness: 0.2 }));
+  body.rotation.z = Math.PI / 2; body.rotation.y = Math.PI / 2; body.position.y = 1.45; g.add(body);
+  box(0.52, 0.04, 0.8, mat({ color }), 0, 1.45, 0, g);
+  box(0.06, 0.34, 0.14, mat({ color: 0xef4444 }), 0.3, 1.68, 0.1, g);
+  envRoot.add(g);
+}
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.46, 10, 10), white);
-  head.position.y = 1.25;
-  g.add(head);
+function buildBench(x, z, rotY) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY;
+  const wood = mat({ color: 0x9a6232, roughness: 0.75 });
+  const iron = mat({ color: 0x1f2937, roughness: 0.5, metalness: 0.5 });
+  for (let i = 0; i < 3; i++) box(2.2, 0.1, 0.2, wood, 0, 0.55, -0.25 + i * 0.25, g);
+  for (let i = 0; i < 2; i++) box(2.2, 0.2, 0.09, wood, 0, 0.85 + i * 0.28, -0.38, g);
+  [-0.9, 0.9].forEach(lx => { box(0.1, 0.55, 0.7, iron, lx, 0.27, 0, g); box(0.1, 0.75, 0.1, iron, lx, 0.9, -0.38, g); });
+  envRoot.add(g);
+}
 
-  // Tall silly ears
-  [-0.2, 0.2].forEach((ex, i) => {
-    const ear = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.85, 0.12), white);
-    ear.position.set(ex, 1.95, 0);
-    ear.rotation.z = i === 0 ? 0.16 : -0.16;
-    g.add(ear);
-    const inner = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.62, 0.13), pink);
-    inner.position.set(ex, 1.93, 0.02);
-    inner.rotation.z = i === 0 ? 0.16 : -0.16;
-    g.add(inner);
-  });
+function buildFlowerBed(x, z, w, d) {
+  const soil = box(w, 0.18, d, mat({ color: 0x6b4423, roughness: 0.95 }), x, 0.09, z, envRoot, false);
+  const stone = mat({ color: 0xb8b2a7, roughness: 0.8 });
+  box(w + 0.3, 0.22, 0.18, stone, x, 0.11, z - d / 2, envRoot, false);
+  box(w + 0.3, 0.22, 0.18, stone, x, 0.11, z + d / 2, envRoot, false);
+  const cols = [0xf43f5e, 0xfacc15, 0xa855f7, 0xffffff, 0xfb923c, 0xec4899];
+  const n = Math.floor(w * d * 1.4);
+  for (let i = 0; i < n; i++) {
+    const fx = x + rnd(-w / 2 + 0.3, w / 2 - 0.3), fz = z + rnd(-d / 2 + 0.3, d / 2 - 0.3);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.4, 4), mat({ color: 0x2f9e44 }));
+    stem.position.set(fx, 0.35, fz); envRoot.add(stem);
+    const fl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 7, 6), mat({ color: cols[i % cols.length], roughness: 0.6 }));
+    fl.position.set(fx, 0.58, fz); envRoot.add(fl);
+  }
+  return soil;
+}
 
-  // Goofy eyes + buck teeth
-  [-0.15, 0.15].forEach(ex => {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), blue);
-    eye.position.set(ex, 1.32, 0.39);
-    g.add(eye);
-    const p = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), dark);
-    p.position.set(ex, 1.32, 0.47);
-    g.add(p);
-  });
-  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.1), pink);
-  mouth.position.set(0, 1.08, 0.41);
-  g.add(mouth);
-  const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.11), white);
-  tooth.position.set(0, 1.12, 0.43);
-  g.add(tooth);
-
+function buildFountain(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const stone = mat({ color: 0xcfc8ba, roughness: 0.75 });
+  const stoneD = mat({ color: 0xb3ab9c, roughness: 0.8 });
+  const water = mat({ color: 0x38bdf8, roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.85 });
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 0.8, 28), stone); basin.position.y = 0.4; basin.castShadow = true; basin.receiveShadow = true; g.add(basin);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(3.45, 0.22, 8, 32), stoneD); rim.rotation.x = Math.PI / 2; rim.position.y = 0.82; g.add(rim);
+  const w1 = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.1, 28), water); w1.position.y = 0.78; g.add(w1);
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 2.0, 14), stone); col.position.y = 1.6; col.castShadow = true; g.add(col);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 0.9, 0.4, 20), stone); bowl.position.y = 2.6; g.add(bowl);
+  const w2 = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.08, 20), water); w2.position.y = 2.78; g.add(w2);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.9, 10), stone); top.position.y = 3.2; g.add(top);
+  const jet = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.0, 8), water); jet.position.y = 4.0; g.add(jet);
+  const drops = [];
+  const dropMat = mat({ color: 0xbae6fd, transparent: true, opacity: 0.8, roughness: 0.1 });
+  for (let i = 0; i < 10; i++) {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), dropMat);
+    g.add(d); drops.push({ m: d, a: i / 10 * Math.PI * 2, ph: Math.random() });
+  }
+  g.userData.drops = drops;
+  envRoot.add(g);
   return g;
 }
 
-function spawnYardTargets() {
-  const spots = [
-    [-13.5, 11], [13.5, 10], [-14, -4], [14, -5], [9.5, 16.5]
-  ];
-  spots.forEach(([rx, rz], idx) => {
-    const mesh = buildYardRabbid();
-    mesh.position.set(rx, 0, rz);
-    dynamicRoot.add(mesh);
-    state.rabbids.push({
-      mesh,
-      homeX: rx,
-      homeZ: rz,
-      angle: idx * 1.3,
-      hopPhase: idx * 1.7,
-      bonkTimer: 0
+let fountain = null;
+function buildEnvironment() {
+  envRoot = new THREE.Group(); scene.add(envRoot);
+
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(WORLD * 2 + 60, WORLD * 2 + 60), mat({ map: TEX.grass, roughness: 0.95 }));
+  grass.rotation.x = -Math.PI / 2; grass.receiveShadow = true; envRoot.add(grass);
+
+  const asphaltMat = mat({ map: TEX.asphalt, roughness: 0.92 });
+  const swMat = mat({ map: TEX.sidewalk, roughness: 0.85 });
+  const curbMat = mat({ color: 0xe5e2da, roughness: 0.8 });
+  const lineMat = mat({ color: 0xfacc15, roughness: 0.6 });
+  const whiteMat = mat({ color: 0xf8fafc, roughness: 0.6 });
+
+  // Roads: 3 horizontal + 3 vertical
+  ROAD_POS.forEach(rz => { const r = box(WORLD * 2 + 20, 0.06, ROAD_W, asphaltMat, 0, 0.03, rz, envRoot, false); });
+  ROAD_POS.forEach(rx => { const r = box(ROAD_W, 0.07, WORLD * 2 + 20, asphaltMat, rx, 0.035, 0, envRoot, false); });
+  // Dashed yellow center lines (skip intersections)
+  const isNearCross = v => ROAD_POS.some(p => Math.abs(v - p) < ROAD_W / 2 + 2.2);
+  ROAD_POS.forEach(rz => { for (let x = -WORLD - 8; x < WORLD + 8; x += 4) if (!isNearCross(x)) box(2.2, 0.02, 0.22, lineMat, x, 0.07, rz, envRoot, false); });
+  ROAD_POS.forEach(rx => { for (let z = -WORLD - 8; z < WORLD + 8; z += 4) if (!isNearCross(z)) box(0.22, 0.02, 2.2, lineMat, rx, 0.075, z, envRoot, false); });
+  // Sidewalks + curbs along every road
+  ROAD_POS.forEach(rz => {
+    [-1, 1].forEach(s => {
+      const sz = rz + s * (ROAD_W / 2 + 1.3);
+      box(WORLD * 2 + 20, 0.1, 2.6, swMat, 0, 0.05, sz, envRoot, false);
+      box(WORLD * 2 + 20, 0.16, 0.25, curbMat, 0, 0.08, rz + s * (ROAD_W / 2 + 0.1), envRoot, false);
     });
   });
+  ROAD_POS.forEach(rx => {
+    [-1, 1].forEach(s => {
+      const sx = rx + s * (ROAD_W / 2 + 1.3);
+      box(2.6, 0.11, WORLD * 2 + 20, swMat, sx, 0.055, 0, envRoot, false);
+      box(0.25, 0.16, WORLD * 2 + 20, curbMat, rx + s * (ROAD_W / 2 + 0.1), 0.08, 0, envRoot, false);
+    });
+  });
+  // Crosswalks
+  ROAD_POS.forEach(cx => ROAD_POS.forEach(cz => {
+    [-1, 1].forEach(s => {
+      for (let k = -2; k <= 2; k++) {
+        box(0.55, 0.02, 2.4, whiteMat, cx + k * 1.2, 0.08, cz + s * (ROAD_W / 2 + 1.3), envRoot, false);
+        box(2.4, 0.02, 0.55, whiteMat, cx + s * (ROAD_W / 2 + 1.3), 0.08, cz + k * 1.2, envRoot, false);
+      }
+    });
+  }));
 
-  // 3 messy cardboard boxes on the lawn edge to bonk with TP
-  const boxCoords = [[-9.5, 15], [11.5, 15.5], [-12.5, 4.5]];
-  const boxMat = new THREE.MeshStandardMaterial({ color: 0xc98a4b, roughness: 0.85 });
-  const tapeMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.5 });
-  boxCoords.forEach(([bx, bz]) => {
-    const bg = new THREE.Group();
-    const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.95, 1.1), boxMat);
-    b.position.y = 0.48;
-    b.castShadow = true;
-    bg.add(b);
-    const tape = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.12, 0.2), tapeMat);
-    tape.position.y = 0.92;
-    bg.add(tape);
-    bg.position.set(bx, 0, bz);
-    dynamicRoot.add(bg);
-    state.boxes.push({ mesh: bg, homeX: bx, homeZ: bz, respawnTimer: 0 });
+  // Streetlamps along sidewalks
+  [[-20, -5.4], [20, -5.4], [-20, 5.4], [20, 5.4], [-48, -27.6], [-20, -27.6], [20, -27.6], [48, -27.6],
+   [-48, 27.6], [-20, 27.6], [20, 27.6], [48, 27.6], [-27.6, -48], [-27.6, -16], [-27.6, 16], [-27.6, 48],
+   [27.6, -48], [27.6, -16], [27.6, 16], [27.6, 48], [-5.4, -48], [5.4, -48], [-5.4, 48], [5.4, 48]].forEach(([x, z]) => buildStreetlamp(x, z));
+
+  // Sunny Town Park (central block)
+  const parkPath = mat({ map: TEX.sidewalk, roughness: 0.9 });
+  box(4, 0.08, 46, parkPath, 0, 0.04, 0, envRoot, false);
+  box(46, 0.08, 4, parkPath, 0, 0.04, 0, envRoot, false);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(6.2, 8.4, 40), parkPath);
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06; ring.receiveShadow = true; envRoot.add(ring);
+  fountain = buildFountain(0, 0);
+  [[-9.5, 0, Math.PI / 2], [9.5, 0, -Math.PI / 2], [0, -9.5, 0], [0, 9.5, Math.PI]].forEach(([x, z, r]) => buildBench(x, z, r));
+  [[-15, -15, 8, 4], [15, -15, 8, 4], [-15, 15, 8, 4], [15, 15, 8, 4], [-21, -8, 3, 7], [21, 8, 3, 7]].forEach(([x, z, w, d]) => buildFlowerBed(x, z, w, d));
+  [[-20, -20], [20, -20], [-20, 20], [20, 20], [-11, -21], [11, 21], [-22, 6], [22, -6]].forEach(([x, z], i) => buildTree(x, z, i % 3 === 0 ? 'light' : 'round', rnd(0.9, 1.15)));
+
+  // Outer trees around the edge of the map
+  for (let i = -56; i <= 56; i += 11) {
+    if (Math.abs(i) < 6) continue;
+    buildTree(i, -66, i % 22 === 0 ? 'pine' : 'round', rnd(1, 1.3));
+    buildTree(i, 66, 'round', rnd(1, 1.3));
+    buildTree(-66, i, 'round', rnd(1, 1.3));
+    buildTree(66, i, 'pine', rnd(1, 1.2));
+  }
+
+  // Fluffy drifting clouds
+  const cloudMat = mat({ color: 0xffffff, roughness: 1 });
+  for (let i = 0; i < 12; i++) {
+    const c = new THREE.Group();
+    c.position.set(rnd(-80, 80), rnd(24, 34), rnd(-70, 50));
+    for (let j = 0; j < 4; j++) {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(rnd(1.8, 3.0), 10, 8), cloudMat);
+      puff.position.set((j - 1.5) * 2.0, rnd(-0.4, 0.6), rnd(-0.6, 0.6));
+      c.add(puff);
+    }
+    c.userData.drift = rnd(0.4, 0.9);
+    state.clouds.push(c);
+    envRoot.add(c);
+  }
+}
+
+/* ============ LOTS ============ */
+function lotSlotCenter(lot, col, row, floor) {
+  return { x: lot.def.cx + (col - 1) * ROOM_SIZE, y: 0.25 + floor * WALL_H, z: lot.def.cz + (row - 1) * ROOM_SIZE };
+}
+// Front-facing row: front +1 -> row 2 is front; front -1 -> row 0 is front.
+
+function buildSignTexture(lot) {
+  const sold = lot.soldCount > 0;
+  const tex = sold
+    ? TEX.sign('SOLD!', '(x' + lot.soldCount + ')', '#dc2626', '#ffffff')
+    : TEX.sign('FOR SALE', lot.def.short.replace(/^\S+\s/, ''), '#ffffff', '#1d4ed8');
+  return tex;
+}
+
+function buildLotBase(lot) {
+  const d = lot.def;
+  const g = new THREE.Group();
+  lotRoot.add(g);
+  lot.baseGroup = g;
+  // Yard ground
+  if (d.ground === 'sand') {
+    const sand = new THREE.Mesh(new THREE.PlaneGeometry(29, 28), mat({ map: TEX.sand, roughness: 1 }));
+    sand.rotation.x = -Math.PI / 2; sand.position.set(d.cx, 0.02, d.cz); sand.receiveShadow = true; g.add(sand);
+  } else if (d.key === 'mansion') {
+    const lawn = new THREE.Mesh(new THREE.PlaneGeometry(29, 28), mat({ color: 0x4caf50, roughness: 0.9 }));
+    lawn.rotation.x = -Math.PI / 2; lawn.position.set(d.cx, 0.02, d.cz); lawn.receiveShadow = true; g.add(lawn);
+  }
+  // House foundation slab (raised)
+  // Subtle marked building plot (no giant gray slab): lot-colored ground + thin stone border
+  const plotColor = d.ground === 'sand' ? 0xe6cf95 : (d.key === 'mansion' ? 0x5cb85c : 0x6cc45e);
+  const plot = new THREE.Mesh(new THREE.PlaneGeometry(GRID * ROOM_SIZE + 1.0, GRID * ROOM_SIZE + 1.0), mat({ color: plotColor, roughness: 0.95 }));
+  plot.rotation.x = -Math.PI / 2; plot.position.set(d.cx, 0.03, d.cz); plot.receiveShadow = true; g.add(plot);
+  const edgeMat = mat({ color: d.key === 'cabin' ? 0x8d8a84 : 0xd6d3cc, roughness: 0.85 });
+  const pe = GRID * ROOM_SIZE + 1.0;
+  [-1, 1].forEach(sg => {
+    box(pe + 0.3, 0.12, 0.3, edgeMat, d.cx, 0.06, d.cz + sg * pe / 2, g, false);
+    box(0.3, 0.12, pe + 0.3, edgeMat, d.cx + sg * pe / 2, 0.06, d.cz, g, false);
+  });
+
+  // Driveway + front walk toward the street
+  const frontZ = d.cz + d.front * (HALF_LOT + 0.4);
+  const streetZ = d.front > 0 ? -4.9 : 4.9;
+  const dz0 = Math.min(frontZ, streetZ), dz1 = Math.max(frontZ, streetZ);
+  const driveMat = d.key === 'beach' ? mat({ color: 0xc9a56b, roughness: 0.9 }) : mat({ map: TEX.driveway, roughness: 0.9 });
+  box(4.2, 0.08, dz1 - dz0, driveMat, d.cx + 4.2, 0.04, (dz0 + dz1) / 2, g, false);
+  // stone path to front door
+  const pathMat = mat({ map: TEX.sidewalk, roughness: 0.9 });
+  box(2.0, 0.08, dz1 - dz0, pathMat, d.cx, 0.04, (dz0 + dz1) / 2, g, false);
+
+  // Yard Sign
+  const signG = new THREE.Group();
+  signG.position.set(d.cx - 4.6, 0, d.cz + d.front * (HALF_LOT + 3.2));
+  const postMat = mat({ color: 0x6b4423, roughness: 0.85 });
+  box(0.16, 2.3, 0.16, postMat, 0, 1.15, 0, signG);
+  box(1.9, 0.14, 0.14, postMat, 0, 2.3, 0, signG);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.1, 0.08), mat({ color: 0xffffff, roughness: 0.6 }));
+  board.position.set(0, 1.75, 0); board.castShadow = true; signG.add(board);
+  const faceMat = new THREE.MeshStandardMaterial({ map: buildSignTexture(lot), roughness: 0.6 });
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.66, 1.06), faceMat);
+  face.position.set(0, 1.75, d.front > 0 ? 0.045 : -0.045);
+  if (d.front < 0) face.rotation.y = Math.PI;
+  signG.add(face);
+  const face2 = face.clone(); face2.position.z = -face.position.z; face2.rotation.y = d.front > 0 ? Math.PI : 0; signG.add(face2);
+  g.add(signG);
+  lot.signFaces = [face, face2];
+
+  // Fences / borders matching style
+  const x0 = d.cx - 14.5, x1 = d.cx + 14.5;
+  const zBack = d.cz - d.front * 13.5, zFront = d.cz + d.front * 13.5;
+  if (d.fence === 'picket') {
+    const fm = mat({ color: 0xffffff, roughness: 0.6 });
+    for (let x = x0; x <= x1; x += 1.1) { box(0.18, 1.25, 0.08, fm, x, 0.62, zBack, g, false); if (Math.abs(x - d.cx) > 3.2 && Math.abs(x - (d.cx + 4.2)) > 2.6) box(0.18, 1.25, 0.08, fm, x, 0.62, zFront, g, false); }
+    for (let z = zBack; (zFront > zBack ? z <= zFront : z >= zFront); z += (zFront > zBack ? 1.1 : -1.1)) { box(0.08, 1.25, 0.18, fm, x0, 0.62, z, g, false); box(0.08, 1.25, 0.18, fm, x1, 0.62, z, g, false); }
+    [zBack, zFront].forEach(zz => { box(x1 - x0, 0.1, 0.06, fm, d.cx, 0.95, zz, g, false); box(x1 - x0, 0.1, 0.06, fm, d.cx, 0.4, zz, g, false); });
+  } else if (d.fence === 'posts') {
+    const pm = mat({ color: 0xb08968, roughness: 0.85 });
+    const rope = mat({ color: 0xf5e6c8, roughness: 0.9 });
+    for (let x = x0; x <= x1; x += 2.4) { box(0.22, 1.1, 0.22, pm, x, 0.55, zBack, g, false); }
+    box(x1 - x0, 0.06, 0.06, rope, d.cx, 0.85, zBack, g, false);
+    for (let z = Math.min(zBack, zFront); z <= Math.max(zBack, zFront); z += 2.4) { box(0.22, 1.1, 0.22, pm, x0, 0.55, z, g, false); box(0.22, 1.1, 0.22, pm, x1, 0.55, z, g, false); }
+  } else if (d.fence === 'rail') {
+    const rm = mat({ color: 0x7a4b22, roughness: 0.85 });
+    for (let x = x0; x <= x1; x += 2.6) { box(0.22, 1.2, 0.22, rm, x, 0.6, zBack, g, false); }
+    [0.45, 0.9].forEach(yy => box(x1 - x0, 0.14, 0.1, rm, d.cx, yy, zBack, g, false));
+    for (let z = Math.min(zBack, zFront); z <= Math.max(zBack, zFront); z += 2.6) { box(0.22, 1.2, 0.22, rm, x0, 0.6, z, g, false); box(0.22, 1.2, 0.22, rm, x1, 0.6, z, g, false); }
+  } else if (d.fence === 'hedge') {
+    const hm = mat({ color: 0x2f7d32, roughness: 0.95 });
+    box(x1 - x0, 1.3, 0.9, hm, d.cx, 0.65, zBack, g);
+    box(0.9, 1.3, Math.abs(zFront - zBack), hm, x0, 0.65, d.cz, g);
+    box(0.9, 1.3, Math.abs(zFront - zBack), hm, x1, 0.65, d.cz, g);
+    // fountain in mansion driveway
+    const fg = new THREE.Group(); fg.position.set(d.cx + 10.5, 0, d.cz + d.front * 10.5);
+    const stone = mat({ color: 0xe7e2d6, roughness: 0.6 });
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.6, 0.5, 20), stone); b.position.y = 0.25; fg.add(b);
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 0.08, 20), mat({ color: 0x38bdf8, roughness: 0.1, metalness: 0.3 })); w.position.y = 0.5; fg.add(w);
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.1, 10), stone); c.position.y = 1.0; fg.add(c);
+    g.add(fg);
+  }
+  if (d.key === 'cabin') {
+    // rustic porch deck on the front
+    box(8, 0.2, 2.6, mat({ map: TEX.woodPlank, roughness: 0.8 }), d.cx, 0.12, d.cz + d.front * (HALF_LOT + 1.6), g, false);
+  }
+
+  // Trees/decor per style
+  if (d.key === 'cottage') { buildTree(d.cx - 11.5, d.cz - d.front * 10, 'round', 1.1); buildTree(d.cx + 11.5, d.cz - d.front * 10.5, 'light', 1.0); buildFlowerBed(d.cx - 10.5, d.cz + d.front * 10.5, 5, 1.6); }
+  if (d.key === 'beach') { buildTree(d.cx - 11.5, d.cz - d.front * 9.5, 'palm', 1.1); buildTree(d.cx + 11.5, d.cz - d.front * 10, 'palm', 1.0); buildTree(d.cx - 12, d.cz + d.front * 9, 'palm', 0.9);
+    // beach umbrella
+    const um = new THREE.Group(); um.position.set(d.cx + 11, 0, d.cz + d.front * 9);
+    box(0.08, 2.6, 0.08, mat({ color: 0xffffff }), 0, 1.3, 0, um);
+    const top = new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.7, 10), mat({ color: 0xef4444, roughness: 0.7 })); top.position.y = 2.6; um.add(top); g.add(um); }
+  if (d.key === 'cabin') { [[-12, -10], [12, -10.5], [-12.5, 2], [12.5, 3], [-11, 10], [11.5, 10]].forEach(([a, b]) => buildTree(d.cx + a, d.cz + d.front * b, 'pine', rnd(0.95, 1.2))); }
+  if (d.key === 'mansion') { buildTree(d.cx - 11.5, d.cz - d.front * 10, 'light', 1.15); buildTree(d.cx + 12, d.cz - d.front * 10, 'round', 1.1); }
+
+  buildMailbox(d.cx + 7.2, d.cz + d.front * (HALF_LOT + 5.5), d.key === 'beach' ? 0x0ea5e9 : d.key === 'cabin' ? 0x7a4b22 : d.key === 'mansion' ? 0x111827 : 0x2563eb);
+
+  // Roof group (auto cutaway)
+  lot.roofGroup = new THREE.Group();
+  lotRoot.add(lot.roofGroup);
+  lot.roofOpacity = 1;
+}
+
+function exteriorMatFor(lot) {
+  const d = lot.def;
+  if (!lot.extMat) {
+    let map;
+    if (d.siding === 'log') map = TEX.log;
+    else if (d.siding === 'marble') map = TEX.marble;
+    else map = TEX.clapboard(d.wallColor);
+    lot.extMat = mat({ map, color: d.siding === 'clapboard' && d.key === 'beach' ? 0xd6f5f1 : 0xffffff, roughness: d.siding === 'marble' ? 0.35 : 0.8 });
+  }
+  return lot.extMat;
+}
+
+function initLots() {
+  lotRoot = new THREE.Group(); scene.add(lotRoot);
+  LOT_DEFS.forEach(def => {
+    const lot = { def, rooms: new Map(), furniture: [], staircaseGroup: null, stairSlot: null, soldCount: 0, activeFloor: 0, lastCleared: null };
+    lot.houseRoot = new THREE.Group(); lotRoot.add(lot.houseRoot);
+    lot.furnRoot = new THREE.Group(); lotRoot.add(lot.furnRoot);
+    buildLotBase(lot);
+    state.lots.push(lot);
   });
 }
 
-/* ============ ROOMS & STAIRCASE ============ */
-function buildRoomMesh(col, row, floor, roomType) {
-  const g = new THREE.Group();
-  const c = slotCenter(col, row, floor);
-  g.position.set(c.x, c.y, c.z);
+function lotAtPosition(x, z) {
+  for (const lot of state.lots) {
+    const d = lot.def;
+    if (Math.abs(x - d.cx) <= 14.5 && Math.abs(z - d.cz) <= 13.8) return lot.def.id;
+  }
+  return -1;
+}
 
-  const isCheck = roomType.id === 'bathroom' || roomType.id === 'kitchen';
-  const floorTex = isCheck
-    ? makeCheckerTexture(roomType.floorA, roomType.floorB, 5)
-    : makeWoodTexture(roomType.floorA, roomType.floorB);
-  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.7 });
-  const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(ROOM_SIZE, 0.2, ROOM_SIZE), floorMat);
-  floorMesh.position.y = 0.1;
+function buildRoomMesh(lot, col, row, floor, roomType) {
+  const g = new THREE.Group();
+  const c = lotSlotCenter(lot, col, row, floor);
+  g.position.set(c.x, c.y, c.z);
+  let floorTex;
+  if (roomType.floor === 'tile') floorTex = roomType.id === 'bathroom' ? TEX.bathTile : TEX.kitchenTile;
+  else floorTex = roomType.id === 'bedroom' ? TEX.woodBed : TEX.woodPlank;
+  const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(ROOM_SIZE, 0.2, ROOM_SIZE), mat({ map: floorTex, roughness: roomType.floor === 'tile' ? 0.35 : 0.65 }));
+  floorMesh.position.y = -0.1;
   floorMesh.receiveShadow = true;
   floorMesh.userData.isRoomFloor = true;
-  floorMesh.userData.slot = { col, row, floor };
+  floorMesh.userData.slot = { lot: lot.def.id, col, row, floor };
   g.add(floorMesh);
-
-  // Store wall container so we can rebuild doorways cleanly whenever neighbors change
   const wallGroup = new THREE.Group();
   g.add(wallGroup);
   g.userData.wallGroup = wallGroup;
   g.userData.roomType = roomType;
-  g.userData.slot = { col, row, floor };
   return g;
 }
 
-function rebuildAllRoomWalls() {
-  state.rooms.forEach(room => {
+function rebuildLotWalls(lot) {
+  const d = lot.def;
+  const extMat = exteriorMatFor(lot);
+  const trimMat = mat({ color: d.trimColor, roughness: 0.5 });
+  lot.rooms.forEach(room => {
     const wg = room.group.userData.wallGroup;
     while (wg.children.length) wg.remove(wg.children[0]);
-
     const { col, row, floor, type } = room;
-    const wallMat = new THREE.MeshStandardMaterial({ color: type.wall, roughness: 0.75 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: type.trim, roughness: 0.5 });
-    const glassMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.2, transparent: true, opacity: 0.65 });
-    const t = 0.22;
-    const h = WALL_H;
-    const half = ROOM_SIZE / 2;
+    const innerMat = mat({ color: type.wall, roughness: 0.8 });
+    const t = 0.24, h = WALL_H, half = ROOM_SIZE / 2;
 
-    const hasNorth = state.rooms.has(slotKey(col, row - 1, floor));
-    const hasSouth = state.rooms.has(slotKey(col, row + 1, floor));
-    const hasWest  = state.rooms.has(slotKey(col - 1, row, floor));
-    const hasEast  = state.rooms.has(slotKey(col + 1, row, floor));
+    const hasN = lot.rooms.has(slotKey(col, row - 1, floor));
+    const hasS = lot.rooms.has(slotKey(col, row + 1, floor));
+    const hasW = lot.rooms.has(slotKey(col - 1, row, floor));
+    const hasE = lot.rooms.has(slotKey(col + 1, row, floor));
+    const frontRow = d.front > 0 ? GRID - 1 : 0;
+    const frontSide = d.front > 0 ? 'S' : 'N';
 
-    // Helper: add solid wall with window OR open doorway wall
-    function addSideWall(side, hasNeighbor, isFrontDoor) {
-      const sideGroup = new THREE.Group();
-      if (side === 'N') sideGroup.position.set(0, 0, -half + t / 2);
-      if (side === 'S') { sideGroup.position.set(0, 0, half - t / 2); sideGroup.rotation.y = Math.PI; }
-      if (side === 'W') { sideGroup.position.set(-half + t / 2, 0, 0); sideGroup.rotation.y = Math.PI / 2; }
-      if (side === 'E') { sideGroup.position.set(half - t / 2, 0, 0); sideGroup.rotation.y = -Math.PI / 2; }
-
-      if (hasNeighbor) {
-        // Wide open arched doorway between adjacent rooms so Orange Cat walks smoothly
-        const pillarW = 1.4;
-        [-half + pillarW / 2, half - pillarW / 2].forEach(px => {
-          const p = new THREE.Mesh(new THREE.BoxGeometry(pillarW, h, t), wallMat);
-          p.position.set(px, h / 2, 0);
-          sideGroup.add(p);
-        });
-        const topBeam = new THREE.Mesh(new THREE.BoxGeometry(ROOM_SIZE, 0.75, t), trimMat);
-        topBeam.position.set(0, h - 0.375, 0);
-        sideGroup.add(topBeam);
-      } else if (isFrontDoor) {
-        // Welcoming front entrance doorway facing the sunny yard!
-        const pillarW = 1.7;
-        [-half + pillarW / 2, half - pillarW / 2].forEach(px => {
-          const p = new THREE.Mesh(new THREE.BoxGeometry(pillarW, h, t), wallMat);
-          p.position.set(px, h / 2, 0);
-          sideGroup.add(p);
-        });
-        const topBeam = new THREE.Mesh(new THREE.BoxGeometry(ROOM_SIZE, 0.85, t), trimMat);
-        topBeam.position.set(0, h - 0.425, 0);
-        sideGroup.add(topBeam);
-        // Welcome mat on front step!
-        const mat = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 0.9), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
-        mat.position.set(0, 0.06, -0.6);
-        sideGroup.add(mat);
-      } else {
-        // Exterior wall with cheerful window (cut lower/side for easy viewing on South wall)
-        const wallH = (side === 'S') ? 1.05 : h;
-        const w = new THREE.Mesh(new THREE.BoxGeometry(ROOM_SIZE, wallH, t), wallMat);
-        w.position.set(0, wallH / 2, 0);
-        w.castShadow = true;
-        w.receiveShadow = true;
-        sideGroup.add(w);
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(ROOM_SIZE, 0.18, t + 0.06), trimMat);
-        cap.position.set(0, wallH, 0);
-        sideGroup.add(cap);
-        if (side !== 'S') {
-          const winFrame = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.45, t + 0.08), trimMat);
-          winFrame.position.set(0, 2.05, 0);
-          sideGroup.add(winFrame);
-          const winGlass = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.15, t + 0.11), glassMat);
-          winGlass.position.set(0, 2.05, 0);
-          sideGroup.add(winGlass);
-        }
+    function sideGroupFor(side) {
+      const sg = new THREE.Group();
+      if (side === 'N') sg.position.set(0, 0, -half + t / 2);
+      if (side === 'S') { sg.position.set(0, 0, half - t / 2); sg.rotation.y = Math.PI; }
+      if (side === 'W') { sg.position.set(-half + t / 2, 0, 0); sg.rotation.y = Math.PI / 2; }
+      if (side === 'E') { sg.position.set(half - t / 2, 0, 0); sg.rotation.y = -Math.PI / 2; }
+      return sg;
+    }
+    // Walls: outer face uses lot siding, inner face uses room wall color. Camera-facing side (toward street) is low for a dollhouse view.
+    function wallSeg(sg, w, hh, x, y, cameraSide) {
+      if (cameraSide) {
+        const m = box(w, hh, t, extMat, x, y, 0, sg);
+        return m;
       }
-      wg.add(sideGroup);
+      box(w, hh, t * 0.55, extMat, x, y, -t * 0.225, sg);
+      box(w, hh, t * 0.5, innerMat, x, y, t * 0.25, sg);
     }
 
-    // Front doorway on south-most Floor 1 room(s)
-    const isFrontDoor = (floor === 0 && !hasSouth);
-    addSideWall('N', hasNorth, false);
-    addSideWall('S', hasSouth, isFrontDoor);
-    addSideWall('W', hasWest, false);
-    addSideWall('E', hasEast, false);
+    function addSideWall(side, hasNeighbor, isFrontDoor) {
+      const sg = sideGroupFor(side);
+      const cameraSide = side === frontSide;
+      if (hasNeighbor || isFrontDoor) {
+        const pillarW = hasNeighbor ? 1.3 : 1.6;
+        const openW = ROOM_SIZE - pillarW * 2;
+        [-half + pillarW / 2, half - pillarW / 2].forEach(px => wallSeg(sg, pillarW, h, px, h / 2, cameraSide));
+        const topH = isFrontDoor ? 0.9 : 0.8;
+        box(openW + 0.05, topH, t, cameraSide ? extMat : innerMat, 0, h - topH / 2, 0, sg);
+        // doorway arch trim
+        box(openW + 0.3, 0.16, t + 0.08, trimMat, 0, h - topH - 0.08, 0, sg, false);
+        [-openW / 2 - 0.08, openW / 2 + 0.08].forEach(px => box(0.16, h - topH, t + 0.08, trimMat, px, (h - topH) / 2, 0, sg, false));
+        if (isFrontDoor) {
+          // front door (open, swung to the side) + welcome mat + porch lamp
+          const door = box(0.12, h - topH - 0.1, openW * 0.48, mat({ color: d.key === 'mansion' ? 0x7c2d12 : 0x9a3412, roughness: 0.6 }), -openW / 2 + 0.06, (h - topH - 0.1) / 2, openW * 0.24, sg);
+          door.rotation.y = 0.0;
+          const matM = box(1.8, 0.05, 0.9, mat({ color: 0x92400e, roughness: 0.95 }), 0, 0.03, -0.75, sg, false);
+          box(openW + 0.6, 0.12, 0.7, trimMat, 0, h - 0.06, -0.3, sg, false);
+        }
+      } else if (cameraSide) {
+        // Low cutaway front wall with windows so you can see inside
+        const wallH = 1.0;
+        wallSeg(sg, ROOM_SIZE, wallH, 0, wallH / 2, true);
+        box(ROOM_SIZE, 0.14, t + 0.08, trimMat, 0, wallH, 0, sg, false);
+        box(ROOM_SIZE, 0.18, t + 0.06, trimMat, 0, 0.09, 0, sg, false);
+        [-1.55, 1.55].forEach(wx => {
+          if (Math.abs(wx) > half - 0.9) return;
+          box(1.3, 0.62, t + 0.06, trimMat, wx, 0.55, 0, sg, false);
+          box(1.1, 0.44, t + 0.1, mat({ color: 0xbfe6fb, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.8 }), wx, 0.55, 0, sg, false);
+        });
+      } else {
+        wallSeg(sg, ROOM_SIZE, h, 0, h / 2, false);
+        // baseboard trim
+        box(ROOM_SIZE, 0.2, t + 0.06, trimMat, 0, 0.1, t * 0.05, sg, false);
+        box(ROOM_SIZE, 0.18, t + 0.1, trimMat, 0, h - 0.05, 0, sg, false);
+        // framed glass window with sill & curtains
+        const frame = mat({ color: 0xffffff, roughness: 0.4 });
+        box(2.1, 1.5, t + 0.08, frame, 0, 2.0, 0, sg, false);
+        box(1.8, 1.22, t + 0.12, mat({ color: 0xbfe6fb, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.78 }), 0, 2.0, 0, sg, false);
+        box(0.07, 1.22, t + 0.16, frame, 0, 2.0, 0, sg, false);
+        box(1.8, 0.07, t + 0.16, frame, 0, 2.0, 0, sg, false);
+        box(2.4, 0.12, t + 0.3, frame, 0, 1.2, 0, sg, false);
+        const curt = mat({ color: type.curtain, roughness: 0.9 });
+        [-1.12, 1.12].forEach(cx => box(0.3, 1.55, 0.08, curt, cx, 1.95, t * 0.5 + 0.06, sg, false));
+        box(2.6, 0.22, 0.08, curt, 0, 2.78, t * 0.5 + 0.06, sg, false);
+      }
+      wg.add(sg);
+    }
 
-    // Cute floating room badge on back wall
-    const trimAccent = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.22, 0.12), new THREE.MeshStandardMaterial({ color: type.accent }));
-    trimAccent.position.set(0, 3.2, -half + 0.22);
-    wg.add(trimAccent);
+    const isFront = (row === frontRow && floor === 0);
+    addSideWall('N', hasN, isFront && frontSide === 'N' && !hasN);
+    addSideWall('S', hasS, isFront && frontSide === 'S' && !hasS);
+    addSideWall('W', hasW, false);
+    addSideWall('E', hasE, false);
+
+    // corner posts for a finished look
+    [[-half, -half], [half, -half], [-half, half], [half, half]].forEach(([px, pz]) => {
+      const isFrontCorner = (frontSide === 'S' ? pz > 0 : pz < 0);
+      box(0.3, isFrontCorner ? 1.0 : h, 0.3, trimMat, px, (isFrontCorner ? 1.0 : h) / 2, pz, wg, false);
+    });
   });
-
-  rebuildStaircase();
-  updateFloorVisibility();
+  rebuildStaircase(lot);
+  rebuildRoof(lot);
+  updateFloorVisibility(lot);
 }
 
-function rebuildStaircase() {
-  if (state.staircaseGroup) {
-    houseRoot.remove(state.staircaseGroup);
-    state.staircaseGroup = null;
-    state.stairSlot = null;
-  }
-  const f2Rooms = [...state.rooms.values()].filter(r => r.floor === 1);
-  if (f2Rooms.length === 0) return;
-
-  // Attach cute wooden staircase on the front-right side of the first Floor 2 room's column
-  const firstF2 = f2Rooms[0];
-  state.stairSlot = { col: firstF2.col, row: firstF2.row };
-  const c = slotCenter(firstF2.col, firstF2.row, 0);
+function rebuildStaircase(lot) {
+  if (lot.staircaseGroup) { lot.houseRoot.remove(lot.staircaseGroup); lot.staircaseGroup = null; lot.stairSlot = null; }
+  const f2 = [...lot.rooms.values()].filter(r => r.floor === 1);
+  if (f2.length === 0) return;
+  const first = f2[0];
+  lot.stairSlot = { col: first.col, row: first.row };
+  const c = lotSlotCenter(lot, first.col, first.row, 0);
   const sg = new THREE.Group();
-  sg.position.set(c.x + ROOM_SIZE / 2 + 0.85, 0, c.z);
-
-  const woodMat = new THREE.MeshStandardMaterial({ color: 0xc27b38, roughness: 0.7 });
-  const railMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
+  // Inside along the back-facing wall of the room, climbing along z toward -front
+  const dir = lot.def.front; // stairs ascend toward the back (-front direction)
+  sg.position.set(c.x + ROOM_SIZE / 2 - 0.95, 0, c.z);
+  const woodMat = mat({ map: TEX.woodPlank, roughness: 0.7 });
+  const railMat = mat({ color: 0x8b5a2b, roughness: 0.5 });
   const steps = 10;
+  const run = ROOM_SIZE - 1.0;
   for (let i = 0; i < steps; i++) {
-    const step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.24, 0.52), woodMat);
-    step.position.set(0, (i + 0.5) * (WALL_H / steps), 2.3 - i * 0.48);
-    step.castShadow = true;
-    step.receiveShadow = true;
-    sg.add(step);
+    const zOff = dir * (run / 2 - (i + 0.5) * (run / steps));
+    const step = box(1.4, (i + 1) * (WALL_H / steps), run / steps + 0.02, woodMat, 0, (i + 1) * (WALL_H / steps) / 2, zOff, sg);
   }
-  // Handrail
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 5.8), railMat);
-  rail.position.set(0.7, WALL_H * 0.5 + 0.8, 0.1);
-  rail.rotation.x = Math.atan2(WALL_H, 4.8);
-  sg.add(rail);
-
-  houseRoot.add(sg);
-  state.staircaseGroup = sg;
+  const rail = box(0.1, 0.12, run + 0.3, railMat, -0.72, WALL_H * 0.5 + 0.75, 0, sg, false);
+  rail.rotation.x = -dir * Math.atan2(WALL_H, run);
+  for (let i = 0; i <= 4; i++) {
+    const zOff = dir * (run / 2 - i * (run / 4));
+    box(0.08, 0.8, 0.08, railMat, -0.72, (i / 4) * WALL_H + 0.4, zOff, sg, false);
+  }
+  lot.houseRoot.add(sg);
+  lot.staircaseGroup = sg;
 }
 
-function updateFloorVisibility() {
-  state.rooms.forEach(r => {
-    const dimUpper = (state.activeFloor === 0 && r.floor === 1 && state.mode !== 'sell');
+function rebuildRoof(lot) {
+  const rg = lot.roofGroup;
+  while (rg.children.length) rg.remove(rg.children[0]);
+  if (lot.rooms.size === 0) return;
+  const d = lot.def;
+  if (!lot.roofMat) lot.roofMat = mat({ map: TEX.roof(d.roofColor), roughness: 0.75, transparent: true, opacity: 1 });
+  if (!lot.roofTrimMat) lot.roofTrimMat = mat({ color: d.trimColor, roughness: 0.5, transparent: true, opacity: 1 });
+  // top floor present?
+  const topFloor = [...lot.rooms.values()].some(r => r.floor === 1) ? 1 : 0;
+  const tops = [...lot.rooms.values()].filter(r => r.floor === topFloor);
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  tops.forEach(r => {
+    const c = lotSlotCenter(lot, r.col, r.row, 0);
+    minX = Math.min(minX, c.x - ROOM_SIZE / 2); maxX = Math.max(maxX, c.x + ROOM_SIZE / 2);
+    minZ = Math.min(minZ, c.z - ROOM_SIZE / 2); maxZ = Math.max(maxZ, c.z + ROOM_SIZE / 2);
+  });
+  const baseY = 0.25 + (topFloor + 1) * WALL_H;
+  const over = 0.55;
+  const W = maxX - minX + over * 2, D = maxZ - minZ + over * 2;
+  const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+  // eaves band
+  const eaves = new THREE.Mesh(new THREE.BoxGeometry(W, 0.22, D), lot.roofTrimMat);
+  eaves.position.set(cx, baseY + 0.1, cz); eaves.castShadow = true; rg.add(eaves);
+  // pitched roof: triangular prism via scaled geometry
+  const rise = Math.min(2.6, Math.min(W, D) * 0.28);
+  const shape = new THREE.Shape();
+  shape.moveTo(-D / 2, 0); shape.lineTo(D / 2, 0); shape.lineTo(0, rise); shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: W, bevelEnabled: false });
+  geo.rotateY(Math.PI / 2);
+  geo.translate(-W / 2, 0, 0);
+  const roof = new THREE.Mesh(geo, lot.roofMat);
+  roof.position.set(cx, baseY + 0.2, cz); roof.castShadow = true; rg.add(roof);
+  // ridge cap
+  const ridge = new THREE.Mesh(new THREE.BoxGeometry(W + 0.1, 0.16, 0.3), lot.roofTrimMat);
+  ridge.position.set(cx, baseY + 0.2 + rise, cz); rg.add(ridge);
+  // gable ends fill (triangles) in siding color
+  [-1, 1].forEach(s => {
+    const gs = new THREE.Shape(); gs.moveTo(-D / 2 + over, 0); gs.lineTo(D / 2 - over, 0); gs.lineTo(0, rise * (1 - over / (D / 2))); gs.closePath();
+    const gm = new THREE.Mesh(new THREE.ShapeGeometry(gs), exteriorMatFor(lot).clone());
+    gm.material.transparent = true; gm.material.side = THREE.DoubleSide;
+    gm.rotation.y = Math.PI / 2;
+    gm.position.set(cx + s * (W / 2 - over - 0.02), baseY + 0.2, cz);
+    gm.userData.isGable = true;
+    rg.add(gm);
+  });
+  if (d.key === 'cabin' || d.key === 'cottage' || d.key === 'mansion') {
+    const chim = new THREE.Mesh(new THREE.BoxGeometry(0.9, rise + 1.4, 0.9), mat({ color: d.key === 'cabin' ? 0x8d8a84 : 0xb45309, roughness: 0.9, transparent: true }));
+    chim.position.set(cx + W * 0.25, baseY + 0.2 + (rise + 1.4) / 2 - 0.3, cz - D * 0.18); chim.castShadow = true; chim.userData.isChimney = true; rg.add(chim);
+  }
+  lot.roofBaseY = baseY;
+}
+
+function updateFloorVisibility(lot) {
+  const building = state.activeLot === lot.def.id && state.sellingLot < 0;
+  lot.rooms.forEach(r => {
+    const dimUpper = building && lot.activeFloor === 0 && r.floor === 1;
     r.group.traverse(obj => {
       if (obj.isMesh && obj.material) {
-        if (dimUpper) {
-          obj.material.transparent = true;
-          obj.material.opacity = 0.28;
-        } else {
-          if (obj.material.color && obj.material.color.getHex() === 0xbae6fd) {
-            obj.material.transparent = true;
-            obj.material.opacity = 0.65;
-          } else {
-            obj.material.transparent = false;
-            obj.material.opacity = 1;
-          }
-        }
+        const m = obj.material;
+        if (dimUpper) { m.transparent = true; m.opacity = 0.28; }
+        else if (m.opacity < 0.99 && m.opacity !== 0.78) { m.transparent = false; m.opacity = 1; }
       }
     });
   });
-  state.furniture.forEach(f => {
-    const hideUpper = (state.activeFloor === 0 && f.floor === 1 && state.mode !== 'sell');
-    f.group.visible = !hideUpper;
-  });
+  lot.furniture.forEach(f => { f.group.visible = !(building && lot.activeFloor === 0 && f.floor === 1); });
 }
 
-function placeRoom(col, row, floor, typeId) {
+function updateAllFloorVisibility() { state.lots.forEach(updateFloorVisibility); }
+
+function placeRoom(lotId, col, row, floor, typeId) {
+  const lot = state.lots[lotId];
+  if (!lot) return false;
+  if (state.sellingLot === lotId) { showToast('Wait for the buyers to finish touring!'); return false; }
   const key = slotKey(col, row, floor);
-  if (state.rooms.has(key)) {
-    showToast('There is already a room in that spot!');
-    return false;
-  }
-  if (floor === 1 && !state.rooms.has(slotKey(col, row, 0))) {
-    showToast('Place a Floor 1 room underneath first!');
-    return false;
-  }
+  if (lot.rooms.has(key)) { showToast('There is already a room in that spot!'); return false; }
+  if (floor === 1 && !lot.rooms.has(slotKey(col, row, 0))) { showToast('Place a Floor 1 room underneath first!'); return false; }
   const rt = ROOM_TYPES.find(r => r.id === typeId) || ROOM_TYPES[0];
-  const group = buildRoomMesh(col, row, floor, rt);
-  houseRoot.add(group);
-  state.rooms.set(key, { col, row, floor, type: rt, group });
-  rebuildAllRoomWalls();
+  const group = buildRoomMesh(lot, col, row, floor, rt);
+  lot.houseRoot.add(group);
+  lot.rooms.set(key, { col, row, floor, type: rt, group });
+  rebuildLotWalls(lot);
   updateBuildPads();
   updateHud();
   AudioFX.roomPop();
-  const c = slotCenter(col, row, floor);
+  const c = lotSlotCenter(lot, col, row, floor);
   spawnBurst(c.x, c.y + 1.5, c.z, 0x4ade80, 14);
-  showToast(rt.emoji + ' Placed ' + rt.name + (floor === 1 ? ' (Floor 2!)' : '') + ' — FREE!');
+  showToast(rt.emoji + ' Placed ' + rt.name + (floor === 1 ? ' (Floor 2!)' : '') + ' at ' + lot.def.short + ' — FREE!');
   return true;
 }
 
 function removeLastRoom() {
-  if (state.rooms.size === 0) {
-    showToast('No rooms to remove yet!');
-    return false;
-  }
-  const keysArr = [...state.rooms.keys()];
+  const lot = activeLot();
+  if (!lot || lot.rooms.size === 0) { showToast('No rooms to remove on this lot yet!'); return false; }
+  const keysArr = [...lot.rooms.keys()];
   const lastKey = keysArr[keysArr.length - 1];
-  const rm = state.rooms.get(lastKey);
-  // Don't remove a Floor 1 room if Floor 2 sits on top of it
-  if (rm.floor === 0 && state.rooms.has(slotKey(rm.col, rm.row, 1))) {
-    showToast('Remove the Floor 2 room above it first!');
-    return false;
+  const rm = lot.rooms.get(lastKey);
+  if (rm.floor === 0 && lot.rooms.has(slotKey(rm.col, rm.row, 1))) { showToast('Remove the Floor 2 room above it first!'); return false; }
+  for (let i = lot.furniture.length - 1; i >= 0; i--) {
+    const f = lot.furniture[i];
+    if (f.col === rm.col && f.row === rm.row && f.floor === rm.floor) { state.coins += f.item.cost; lot.furnRoot.remove(f.group); lot.furniture.splice(i, 1); }
   }
-  // Refund any furniture inside this room
-  for (let i = state.furniture.length - 1; i >= 0; i--) {
-    const f = state.furniture[i];
-    if (f.col === rm.col && f.row === rm.row && f.floor === rm.floor) {
-      state.coins += f.item.cost;
-      furnRoot.remove(f.group);
-      state.furniture.splice(i, 1);
-    }
-  }
-  houseRoot.remove(rm.group);
-  state.rooms.delete(lastKey);
-  rebuildAllRoomWalls();
+  lot.houseRoot.remove(rm.group);
+  lot.rooms.delete(lastKey);
+  rebuildLotWalls(lot);
   updateBuildPads();
   updateHud();
   showToast('🗑️ Removed ' + rm.type.name + '!');
   return true;
 }
 
-/* ============ BUILD GRID PADS ============ */
 function updateBuildPads() {
   while (padRoot.children.length) padRoot.remove(padRoot.children[0]);
   slotPads.length = 0;
-
-  if (state.mode !== 'rooms' || state.selling) return;
-
-  const padMat = new THREE.MeshStandardMaterial({
-    color: state.activeFloor === 0 ? 0x4ade80 : 0x38bdf8,
-    emissive: state.activeFloor === 0 ? 0x16a34a : 0x0284c7,
-    emissiveIntensity: 0.35,
-    transparent: true,
-    opacity: 0.55
-  });
+  const lot = activeLot();
+  if (!lot || state.mode !== 'rooms' || state.sellingLot >= 0) return;
+  const padMat = mat({ color: lot.activeFloor === 0 ? 0x4ade80 : 0x38bdf8, emissive: lot.activeFloor === 0 ? 0x16a34a : 0x0284c7, emissiveIntensity: 0.35, transparent: true, opacity: 0.55 });
   const borderMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true });
-
-  for (let col = 0; col < GRID_COLS; col++) {
-    for (let row = 0; row < GRID_ROWS; row++) {
-      const key = slotKey(col, row, state.activeFloor);
-      if (state.rooms.has(key)) continue;
-      if (state.activeFloor === 1 && !state.rooms.has(slotKey(col, row, 0))) continue;
-
-      const c = slotCenter(col, row, state.activeFloor);
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(ROOM_SIZE - 0.35, 0.16, ROOM_SIZE - 0.35), padMat.clone());
-      pad.position.set(c.x, c.y + 0.16, c.z);
-      pad.userData.isSlotPad = true;
-      pad.userData.slot = { col, row, floor: state.activeFloor };
-      const wire = new THREE.Mesh(new THREE.BoxGeometry(ROOM_SIZE - 0.3, 0.2, ROOM_SIZE - 0.3), borderMat);
-      pad.add(wire);
-      padRoot.add(pad);
-      slotPads.push(pad);
-    }
+  for (let col = 0; col < GRID; col++) for (let row = 0; row < GRID; row++) {
+    if (lot.rooms.has(slotKey(col, row, lot.activeFloor))) continue;
+    if (lot.activeFloor === 1 && !lot.rooms.has(slotKey(col, row, 0))) continue;
+    const c = lotSlotCenter(lot, col, row, lot.activeFloor);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(ROOM_SIZE - 0.35, 0.14, ROOM_SIZE - 0.35), padMat.clone());
+    pad.position.set(c.x, c.y + 0.1, c.z);
+    pad.userData.isSlotPad = true;
+    pad.userData.slot = { lot: lot.def.id, col, row, floor: lot.activeFloor };
+    pad.add(new THREE.Mesh(new THREE.BoxGeometry(ROOM_SIZE - 0.3, 0.18, ROOM_SIZE - 0.3), borderMat));
+    padRoot.add(pad);
+    slotPads.push(pad);
   }
 }
 
-/* ============ 3D FURNITURE MODELS ============ */
+/* ============ FURNITURE ============ */
 function buildFurnitureMesh(itemId) {
   const g = new THREE.Group();
-  const wood  = new THREE.MeshStandardMaterial({ color: 0xb97a45, roughness: 0.7 });
-  const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
-  const metal = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.5, roughness: 0.25 });
-  const dark  = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
-
+  const wood  = mat({ map: TEX.woodPlank, roughness: 0.6 });
+  const white = mat({ color: 0xffffff, roughness: 0.25 });
+  const porcelain = mat({ color: 0xfbfdff, roughness: 0.12, metalness: 0.05 });
+  const metal = mat({ color: 0xcbd5e1, metalness: 0.75, roughness: 0.2 });
+  const dark  = mat({ color: 0x1e293b, roughness: 0.4 });
   switch (itemId) {
     case 'bed': {
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.42, 2.5), wood);
-      frame.position.y = 0.28; frame.castShadow = true; g.add(frame);
-      const head = new THREE.Mesh(new THREE.BoxGeometry(1.95, 1.15, 0.18), wood);
-      head.position.set(0, 0.65, -1.2); g.add(head);
-      const matt = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.32, 2.3), white);
-      matt.position.y = 0.58; g.add(matt);
-      const blank = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.35, 1.55), new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.8 }));
-      blank.position.set(0, 0.6, 0.35); g.add(blank);
-      [-0.45, 0.45].forEach(px => {
-        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.22, 0.45), new THREE.MeshStandardMaterial({ color: 0xfde047 }));
-        pil.position.set(px, 0.82, -0.78); g.add(pil);
-      });
+      box(1.9, 0.42, 2.5, wood, 0, 0.28, 0, g);
+      box(1.95, 1.2, 0.18, wood, 0, 0.68, -1.2, g);
+      box(1.75, 0.32, 2.3, mat({ color: 0xfffbeb, roughness: 0.9 }), 0, 0.58, 0, g);
+      const blanket = box(1.8, 0.22, 1.55, mat({ color: 0x8b5cf6, roughness: 0.95 }), 0, 0.82, 0.38, g);
+      box(1.82, 0.1, 0.3, mat({ color: 0xfde68a, roughness: 0.9 }), 0, 0.9, -0.3, g);
+      [-0.45, 0.45].forEach(px => { const p = box(0.66, 0.2, 0.44, mat({ color: 0xffffff, roughness: 0.95 }), px, 0.82, -0.8, g); p.rotation.x = -0.08; });
+      const throwP = box(0.4, 0.32, 0.14, mat({ color: 0xf472b6, roughness: 0.95 }), 0, 0.98, -0.5, g);
+      [[-0.85, -1.15], [0.85, -1.15], [-0.85, 1.15], [0.85, 1.15]].forEach(([a, b]) => box(0.14, 0.14, 0.14, wood, a, 0.07, b, g, false));
       break;
     }
     case 'lamp': {
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.18, 10), wood);
-      base.position.y = 0.09; g.add(base);
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.35, 8), metal);
-      pole.position.y = 0.78; g.add(pole);
-      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.52, 8), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.6 }));
-      shade.position.y = 1.52; g.add(shade);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.18, 14), metal); base.position.y = 0.09; g.add(base);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.35, 10), metal); pole.position.y = 0.78; g.add(pole);
+      const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.46, 0.5, 16, 1, true), mat({ color: 0xfff3c4, emissive: 0xffc94d, emissiveIntensity: 0.75, roughness: 0.6, side: THREE.DoubleSide }));
+      shade.position.y = 1.55; g.add(shade);
+      const glow = new THREE.PointLight(0xffd27a, 1.2, 6, 2); glow.position.y = 1.45; g.add(glow);
       break;
     }
     case 'dresser': {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 0.85), wood);
-      body.position.y = 0.6; body.castShadow = true; g.add(body);
+      box(1.6, 1.2, 0.85, wood, 0, 0.6, 0, g);
       [0.3, 0.62, 0.94].forEach(dy => {
-        const dr = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.24, 0.08), new THREE.MeshStandardMaterial({ color: 0xd99b66 }));
-        dr.position.set(0, dy, 0.43); g.add(dr);
-        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-        knob.position.set(0, dy, 0.49); g.add(knob);
+        box(1.38, 0.24, 0.08, mat({ color: 0xd99b66, roughness: 0.6 }), 0, dy, 0.43, g, false);
+        [-0.3, 0.3].forEach(kx => { const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), metal); knob.position.set(kx, dy, 0.49); g.add(knob); });
       });
+      box(1.7, 0.08, 0.95, wood, 0, 1.24, 0, g, false);
       break;
     }
     case 'tub': {
-      const outer = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.72, 2.2), white);
-      outer.position.y = 0.42; outer.castShadow = true; g.add(outer);
-      const water = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.14, 1.95), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2 }));
-      water.position.y = 0.74; g.add(water);
-      for (let i = 0; i < 6; i++) {
-        const bub = new THREE.Mesh(new THREE.SphereGeometry(0.14 + (i % 2) * 0.05, 8, 8), white);
-        bub.position.set((i % 2 === 0 ? -0.25 : 0.25), 0.88, -0.6 + i * 0.24);
-        g.add(bub);
-      }
-      const faucet = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.35, 0.26), metal);
-      faucet.position.set(0, 0.92, -0.95); g.add(faucet);
+      const outer = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.72, 2.2), porcelain); outer.position.y = 0.42; outer.castShadow = true; g.add(outer);
+      box(1.12, 0.1, 1.95, mat({ color: 0x7dd3fc, roughness: 0.05, metalness: 0.2 }), 0, 0.76, 0, g, false);
+      for (let i = 0; i < 7; i++) { const bub = new THREE.Mesh(new THREE.SphereGeometry(0.13 + (i % 2) * 0.06, 10, 8), mat({ color: 0xffffff, roughness: 0.3 })); bub.position.set((i % 2 === 0 ? -0.25 : 0.25), 0.86, -0.65 + i * 0.22); g.add(bub); }
+      const faucet = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 8), metal); faucet.position.set(0, 0.95, -0.98); g.add(faucet);
+      const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.25, 8), metal); spout.rotation.x = Math.PI / 2; spout.position.set(0, 1.12, -0.86); g.add(spout);
+      [[-0.5, -0.9], [0.5, -0.9], [-0.5, 0.9], [0.5, 0.9]].forEach(([a, b]) => { const f = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), metal); f.position.set(a, 0.08, b); g.add(f); });
       break;
     }
     case 'toilet': {
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.5, 10), white);
-      base.position.set(0, 0.25, 0.12); g.add(base);
-      const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.36, 0.12, 10), white);
-      seat.position.set(0, 0.54, 0.12); g.add(seat);
-      const tank = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 0.34), white);
-      tank.position.set(0, 0.82, -0.26); g.add(tank);
-      const tp = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.18, 10), white);
-      tp.rotation.z = Math.PI / 2;
-      tp.position.set(0.46, 0.65, -0.15); g.add(tp);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.24, 0.5, 14), porcelain); base.position.set(0, 0.25, 0.12); g.add(base);
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.3, 0.3, 16), porcelain); bowl.position.set(0, 0.55, 0.14); g.add(bowl);
+      const seat = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.06, 8, 18), porcelain); seat.rotation.x = Math.PI / 2; seat.position.set(0, 0.71, 0.14); g.add(seat);
+      box(0.68, 0.72, 0.34, porcelain, 0, 0.86, -0.28, g);
+      box(0.72, 0.06, 0.38, porcelain, 0, 1.24, -0.28, g, false);
+      const tp = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.18, 12), white); tp.rotation.z = Math.PI / 2; tp.position.set(0.46, 0.65, -0.15); g.add(tp);
       break;
     }
     case 'sink': {
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.85, 0.75), new THREE.MeshStandardMaterial({ color: 0x7dd3fc }));
-      cab.position.y = 0.43; g.add(cab);
-      const basin = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.15, 0.8), white);
-      basin.position.y = 0.92; g.add(basin);
-      const tap = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.16), metal);
-      tap.position.set(0, 1.1, -0.24); g.add(tap);
-      const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.08), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, metalness: 0.6, roughness: 0.1 }));
-      mirror.position.set(0, 1.68, -0.34); g.add(mirror);
+      box(1.15, 0.85, 0.75, mat({ color: 0x7dd3fc, roughness: 0.5 }), 0, 0.43, 0, g);
+      box(1.2, 0.12, 0.8, porcelain, 0, 0.92, 0, g);
+      const basin = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 10), porcelain); basin.scale.set(1.3, 0.35, 0.9); basin.position.set(0, 0.99, 0.03); g.add(basin);
+      const tap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.3, 8), metal); tap.position.set(0, 1.12, -0.26); g.add(tap);
+      box(0.95, 0.85, 0.06, mat({ color: 0xdbeafe, metalness: 0.9, roughness: 0.05 }), 0, 1.68, -0.36, g, false);
+      box(1.05, 0.95, 0.04, mat({ color: 0xffffff }), 0, 1.68, -0.4, g, false);
       break;
     }
     case 'stove': {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.0, 1.05), white);
-      body.position.y = 0.5; body.castShadow = true; g.add(body);
-      const oven = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.55, 0.08), dark);
-      oven.position.set(0, 0.44, 0.52); g.add(oven);
-      [[-0.32, -0.2], [0.32, -0.2], [-0.32, 0.24], [0.32, 0.24]].forEach(([bx, bz]) => {
-        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 10), dark);
-        b.position.set(bx, 1.03, bz); g.add(b);
-      });
-      const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.08, 10), metal);
-      pan.position.set(0.32, 1.09, 0.24); g.add(pan);
+      box(1.3, 1.0, 1.05, mat({ color: 0xf1f5f9, roughness: 0.3, metalness: 0.2 }), 0, 0.5, 0, g);
+      box(0.95, 0.55, 0.06, dark, 0, 0.42, 0.53, g, false);
+      box(0.7, 0.3, 0.07, mat({ color: 0x334155, roughness: 0.1, metalness: 0.3 }), 0, 0.42, 0.54, g, false);
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.8, 8), metal); handle.rotation.z = Math.PI / 2; handle.position.set(0, 0.8, 0.6); g.add(handle);
+      [[-0.32, -0.2], [0.32, -0.2], [-0.32, 0.24], [0.32, 0.24]].forEach(([bx, bz]) => { const b = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 6, 16), dark); b.rotation.x = Math.PI / 2; b.position.set(bx, 1.02, bz); g.add(b); });
+      const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.08, 12), metal); pan.position.set(0.32, 1.07, 0.24); g.add(pan);
+      box(1.3, 0.5, 0.14, mat({ color: 0xe2e8f0, roughness: 0.3, metalness: 0.3 }), 0, 1.25, -0.46, g, false);
+      [0.2, 0.4, 0.6, 0.8].forEach(kx => { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 8), dark); k.rotation.x = Math.PI / 2; k.position.set(-0.65 + kx * 1.3, 1.25, -0.37); g.add(k); });
+      // range hood
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.3, 0.8), metal); hood.position.set(0, 2.35, -0.2); g.add(hood);
+      box(0.6, 0.8, 0.5, metal, 0, 2.85, -0.3, g, false);
       break;
     }
     case 'fridge': {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.25, 1.05), new THREE.MeshStandardMaterial({ color: 0xd1fae5, roughness: 0.3 }));
-      body.position.y = 1.125; body.castShadow = true; g.add(body);
-      const h1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.1), metal);
-      h1.position.set(-0.42, 1.75, 0.55); g.add(h1);
-      const h2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.1), metal);
-      h2.position.set(-0.42, 0.95, 0.55); g.add(h2);
-      const seam = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.04, 0.04), metal);
-      seam.position.set(0, 1.45, 0.52); g.add(seam);
+      box(1.2, 2.25, 1.05, mat({ color: 0xdbe4ea, roughness: 0.2, metalness: 0.6 }), 0, 1.125, 0, g);
+      box(0.07, 0.5, 0.08, metal, -0.44, 1.75, 0.56, g, false);
+      box(0.07, 0.8, 0.08, metal, -0.44, 0.9, 0.56, g, false);
+      box(1.22, 0.04, 0.04, dark, 0, 1.45, 0.53, g, false);
+      box(0.3, 0.22, 0.02, mat({ color: 0xfde047 }), 0.2, 1.85, 0.53, g, false);
       break;
     }
     case 'table': {
-      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.14, 14), wood);
-      top.position.y = 0.85; top.castShadow = true; g.add(top);
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 0.85, 10), wood);
-      leg.position.y = 0.42; g.add(leg);
-      [-1.25, 1.25].forEach(cx => {
-        const ch = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.48, 0.55), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
-        ch.position.set(cx, 0.24, 0); g.add(ch);
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.12, 20), wood); top.position.y = 0.85; top.castShadow = true; g.add(top);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.3, 0.85, 12), wood); leg.position.y = 0.42; g.add(leg);
+      [-1.3, 1.3].forEach(cx => {
+        box(0.55, 0.1, 0.55, mat({ color: 0xf97316, roughness: 0.7 }), cx, 0.5, 0, g);
+        box(0.55, 0.6, 0.08, mat({ color: 0xf97316, roughness: 0.7 }), cx + (cx < 0 ? -0.25 : 0.25), 0.85, 0, g);
+        [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]].forEach(([a, b]) => box(0.06, 0.5, 0.06, wood, cx + a, 0.25, b, g, false));
       });
-      const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-      bowl.position.set(0, 1.0, 0); g.add(bowl);
+      const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 8), mat({ color: 0xef4444, roughness: 0.3 })); bowl.scale.y = 0.6; bowl.position.set(0, 0.97, 0); g.add(bowl);
       break;
     }
     case 'couch': {
-      const couchMat = new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.75 });
-      const base = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.52, 1.05), couchMat);
-      base.position.y = 0.32; base.castShadow = true; g.add(base);
-      const back = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.82, 0.28), couchMat);
-      back.position.set(0, 0.78, -0.4); g.add(back);
-      [-1.06, 1.06].forEach(ax => {
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.65, 1.05), couchMat);
-        arm.position.set(ax, 0.48, 0); g.add(arm);
-      });
-      [-0.6, 0.6].forEach(px => {
-        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.38, 0.22), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-        pil.position.set(px, 0.74, -0.14); g.add(pil);
-      });
+      const cm = mat({ color: 0x0d9488, roughness: 0.9 });
+      const cush = mat({ color: 0x14b8a6, roughness: 0.95 });
+      box(2.3, 0.4, 1.05, cm, 0, 0.28, 0, g);
+      box(2.3, 0.85, 0.28, cm, 0, 0.8, -0.4, g);
+      [-1.06, 1.06].forEach(ax => { const arm = box(0.26, 0.62, 1.05, cm, ax, 0.5, 0, g); });
+      [-0.48, 0.48].forEach(px => { box(0.92, 0.18, 0.8, cush, px, 0.56, 0.08, g, false); const b = box(0.92, 0.6, 0.18, cush, px, 0.85, -0.2, g, false); b.rotation.x = -0.1; });
+      [-0.72, 0.72].forEach(px => { const p = box(0.4, 0.38, 0.18, mat({ color: 0xfacc15, roughness: 0.95 }), px, 0.8, -0.08, g, false); p.rotation.z = px < 0 ? 0.2 : -0.2; });
+      [[-1, -0.42], [1, -0.42], [-1, 0.42], [1, 0.42]].forEach(([a, b]) => box(0.1, 0.1, 0.1, wood, a, 0.05, b, g, false));
       break;
     }
     case 'tv': {
-      const stand = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.55, 0.72), wood);
-      stand.position.y = 0.28; g.add(stand);
-      const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.05, 0.14), dark);
-      bezel.position.set(0, 1.12, -0.05); g.add(bezel);
-      const screen = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.88, 0.16), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55 }));
-      screen.position.set(0, 1.12, -0.04); g.add(screen);
+      box(1.9, 0.55, 0.72, wood, 0, 0.28, 0, g);
+      box(1.8, 0.04, 0.76, mat({ color: 0x8b5a2b }), 0, 0.57, 0, g, false);
+      box(1.75, 1.05, 0.1, mat({ color: 0x0f172a, roughness: 0.3 }), 0, 1.14, -0.05, g);
+      const scr = box(1.62, 0.92, 0.02, mat({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6, roughness: 0.1 }), 0, 1.14, 0.01, g, false);
+      box(0.5, 0.1, 0.02, mat({ color: 0xfde047, emissive: 0xfacc15, emissiveIntensity: 0.5 }), -0.3, 1.25, 0.025, g, false);
+      box(0.3, 0.5, 0.25, dark, 0, 0.63, -0.05, g, false);
       break;
     }
     case 'rug': {
-      const rug = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.06, 20), new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.9 }));
-      rug.position.y = 0.04; g.add(rug);
-      const inner = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.07, 20), new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.9 }));
-      inner.position.y = 0.045; g.add(inner);
+      const rug = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.05, 2.1), mat({ map: TEX.rug, roughness: 1 }));
+      rug.position.y = 0.03; rug.receiveShadow = true; g.add(rug);
       break;
     }
     case 'cattree': {
-      const carpet = new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.9 });
-      const rope   = new THREE.MeshStandardMaterial({ color: 0xd6b88d, roughness: 0.95 });
-      const base = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.16, 1.25), carpet);
-      base.position.y = 0.08; g.add(base);
-      const post1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.1, 10), rope);
-      post1.position.set(-0.25, 0.65, 0); g.add(post1);
-      const post2 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.9, 10), rope);
-      post2.position.set(0.28, 1.05, 0); g.add(post2);
-      const shelf1 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.14, 0.85), carpet);
-      shelf1.position.set(-0.25, 1.2, 0); g.add(shelf1);
-      const perch = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.22, 12), carpet);
-      perch.position.set(0.28, 2.05, 0); g.add(perch);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-      ball.position.set(-0.18, 1.65, 0.25); g.add(ball);
+      const carpet = mat({ color: 0xfdba74, roughness: 0.95 });
+      const rope = mat({ color: 0xd6b88d, roughness: 1 });
+      box(1.25, 0.16, 1.25, carpet, 0, 0.08, 0, g);
+      const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.1, 12), rope); p1.position.set(-0.25, 0.65, 0); g.add(p1);
+      const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.9, 12), rope); p2.position.set(0.28, 1.05, 0); g.add(p2);
+      box(0.9, 0.14, 0.85, carpet, -0.25, 1.2, 0, g);
+      const perch = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.2, 16), carpet); perch.position.set(0.28, 2.05, 0); g.add(perch);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), mat({ color: 0xef4444 })); ball.position.set(-0.18, 1.6, 0.25); g.add(ball);
       break;
     }
   }
   return g;
 }
 
-function placeFurnitureInRoom(col, row, floor, itemId, worldX, worldZ) {
-  const rm = state.rooms.get(slotKey(col, row, floor));
-  if (!rm) {
-    showToast('Place a free room first, then put furniture inside it!');
-    return false;
-  }
+function placeFurnitureInRoom(lotId, col, row, floor, itemId, worldX, worldZ) {
+  const lot = state.lots[lotId];
+  if (!lot) return false;
+  if (state.sellingLot === lotId) { showToast('Wait for the buyers to finish touring!'); return false; }
+  const rm = lot.rooms.get(slotKey(col, row, floor));
+  if (!rm) { showToast('Place a free room first, then put furniture inside it!'); return false; }
   const item = FURNITURE_CATALOG.find(f => f.id === itemId) || FURNITURE_CATALOG[0];
-  if (state.coins < item.cost) {
-    showToast('Need ' + item.cost + ' 🐱🪙 Kitty Coins! Shoot Yard Rabbids with TP for +15 🐱🪙!');
-    return false;
+  if (state.coins < item.cost) { showToast('Need ' + item.cost + ' 🐱🪙 Kitty Coins! Shoot Yard Rabbids with TP for +15 🐱🪙!'); return false; }
+  const c = lotSlotCenter(lot, col, row, floor);
+  let px = clamp(worldX, c.x - ROOM_SIZE * 0.34, c.x + ROOM_SIZE * 0.34);
+  let pz = clamp(worldZ, c.z - ROOM_SIZE * 0.34, c.z + ROOM_SIZE * 0.34);
+  // keep clear of staircase
+  if (lot.stairSlot && lot.stairSlot.col === col && lot.stairSlot.row === row) {
+    const sx = c.x + ROOM_SIZE / 2 - 0.95;
+    if (Math.abs(px - sx) < 1.0) px = sx - 1.2;
   }
-  const c = slotCenter(col, row, floor);
-  const px = clamp(worldX, c.x - ROOM_SIZE * 0.34, c.x + ROOM_SIZE * 0.34);
-  const pz = clamp(worldZ, c.z - ROOM_SIZE * 0.34, c.z + ROOM_SIZE * 0.34);
-  const py = c.y + 0.2;
-
+  const py = c.y;
   const group = buildFurnitureMesh(item.id);
   group.position.set(px, py, pz);
   group.rotation.y = state.furnRotation * (Math.PI / 2);
-  furnRoot.add(group);
-
+  lot.furnRoot.add(group);
   state.coins -= item.cost;
-  state.furniture.push({ id: item.id, item, col, row, floor, x: px, y: py, z: pz, rot: state.furnRotation, group });
+  lot.furniture.push({ id: item.id, item, col, row, floor, x: px, y: py, z: pz, rot: state.furnRotation, group });
+  updateFloorVisibility(lot);
   AudioFX.furnPlop();
   spawnBurst(px, py + 0.9, pz, 0xfbbf24, 12);
   updateHud();
@@ -1352,12 +1494,10 @@ function placeFurnitureInRoom(col, row, floor, itemId, worldX, worldZ) {
 }
 
 function refundLastFurniture() {
-  if (state.furniture.length === 0) {
-    showToast('No furniture to refund yet!');
-    return false;
-  }
-  const last = state.furniture.pop();
-  furnRoot.remove(last.group);
+  const lot = activeLot();
+  if (!lot || lot.furniture.length === 0) { showToast('No furniture to refund on this lot yet!'); return false; }
+  const last = lot.furniture.pop();
+  lot.furnRoot.remove(last.group);
   state.coins += last.item.cost;
   AudioFX.coin();
   updateHud();
@@ -1365,469 +1505,469 @@ function refundLastFurniture() {
   return true;
 }
 
-/* ============ SHOOT TOILET PAPER ROLLS! ============ */
+/* ============ CLEAR LOT (optional, undo-friendly refund) ============ */
+function clearLotContents(lot) {
+  lot.rooms.forEach(r => lot.houseRoot.remove(r.group));
+  lot.rooms.clear();
+  lot.furniture.forEach(f => lot.furnRoot.remove(f.group));
+  lot.furniture.length = 0;
+  if (lot.staircaseGroup) { lot.houseRoot.remove(lot.staircaseGroup); lot.staircaseGroup = null; lot.stairSlot = null; }
+  rebuildLotWalls(lot);
+}
+function clearThisLot() {
+  const lot = activeLot();
+  if (!lot || state.sellingLot >= 0) return false;
+  if (lot.rooms.size === 0 && lot.furniture.length === 0) { showToast('This lot is already empty!'); return false; }
+  const cb = $('clearLotBtn');
+  if (Date.now() > state.clearArmedUntil) {
+    state.clearArmedUntil = Date.now() + 4000;
+    cb.textContent = '⚠️ Tap again to clear (refunds furniture)';
+    cb.classList.add('confirm');
+    setTimeout(() => { if (Date.now() > state.clearArmedUntil) { cb.textContent = '🧹 Clear This Lot'; cb.classList.remove('confirm'); } }, 4100);
+    return false;
+  }
+  state.clearArmedUntil = 0;
+  cb.textContent = '🧹 Clear This Lot'; cb.classList.remove('confirm');
+  const refund = lot.furniture.reduce((s, f) => s + f.item.cost, 0);
+  state.coins += refund;
+  clearLotContents(lot);
+  lot.activeFloor = 0;
+  updateBuildPads();
+  updateHud();
+  AudioFX.furnPlop();
+  showToast('🧹 Cleared the ' + lot.def.short + ' lot! Refunded +' + refund + ' 🐱🪙');
+  return true;
+}
+
+/* ============ TP ROLLS ============ */
 function shootToiletPaper() {
   if (cat.shootCooldown > 0) return;
   cat.shootCooldown = 0.16;
   state.tpShotCount++;
-
   const tpGroup = new THREE.Group();
-  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 });
-  const tubeMat  = new THREE.MeshStandardMaterial({ color: 0xc8a06e, roughness: 0.85 });
-
-  const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.42, 14), whiteMat);
-  roll.rotation.z = Math.PI / 2;
-  roll.castShadow = true;
-  tpGroup.add(roll);
-
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.44, 10), tubeMat);
-  tube.rotation.z = Math.PI / 2;
-  tpGroup.add(tube);
-
-  // Unrolling white TP streamer ribbon trailing behind!
-  const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 0.6 });
+  const whiteMat = mat({ color: 0xffffff, roughness: 0.6 });
+  const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.42, 16), whiteMat);
+  roll.rotation.z = Math.PI / 2; roll.castShadow = true; tpGroup.add(roll);
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.44, 12), mat({ color: 0xc8a06e, roughness: 0.85 }));
+  tube.rotation.z = Math.PI / 2; tpGroup.add(tube);
+  const ribbonMat = mat({ color: 0xffffff, side: THREE.DoubleSide, roughness: 0.6 });
   const ribbonSegs = [];
-  for (let i = 0; i < 6; i++) {
-    const seg = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.48), ribbonMat);
-    seg.rotation.x = Math.PI / 2;
-    dynamicRoot.add(seg);
-    ribbonSegs.push(seg);
-  }
-
-  const fx = Math.sin(cat.yaw);
-  const fz = Math.cos(cat.yaw);
-  const startX = cat.x + fx * 1.1;
-  const startY = cat.y + 1.15;
-  const startZ = cat.z + fz * 1.1;
+  for (let i = 0; i < 6; i++) { const seg = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.48), ribbonMat); seg.rotation.x = Math.PI / 2; dynamicRoot.add(seg); ribbonSegs.push(seg); }
+  const fx = Math.sin(cat.yaw), fz = Math.cos(cat.yaw);
+  const startX = cat.x + fx * 1.1, startY = cat.y + 1.15, startZ = cat.z + fz * 1.1;
   tpGroup.position.set(startX, startY, startZ);
   dynamicRoot.add(tpGroup);
-
   const trail = [];
   for (let i = 0; i < 7; i++) trail.push({ x: startX, y: startY, z: startZ });
-
-  state.tpRolls.push({
-    mesh: tpGroup,
-    ribbonSegs,
-    trail,
-    x: startX, y: startY, z: startZ,
-    vx: fx * 18.5,
-    vy: 5.2,
-    vz: fz * 18.5,
-    life: 3.2,
-    bounces: 0
-  });
-
+  state.tpRolls.push({ mesh: tpGroup, ribbonSegs, trail, x: startX, y: startY, z: startZ, vx: fx * 18.5, vy: 5.2, vz: fz * 18.5, life: 3.2, bounces: 0 });
   AudioFX.tpShoot();
 }
 
-/* ============ PARTICLES & FLOATING TEXT ============ */
 function spawnBurst(x, y, z, colorHex, count = 12) {
-  const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+  const m0 = new THREE.MeshBasicMaterial({ color: colorHex });
   const geo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
   for (let i = 0; i < count; i++) {
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(x, y, z);
-    dynamicRoot.add(m);
-    state.particles.push({
-      mesh: m,
-      vx: rnd(-5.5, 5.5),
-      vy: rnd(3.0, 9.5),
-      vz: rnd(-5.5, 5.5),
-      life: rnd(0.55, 1.15)
-    });
+    const m = new THREE.Mesh(geo, m0);
+    m.position.set(x, y, z); dynamicRoot.add(m);
+    state.particles.push({ mesh: m, vx: rnd(-5.5, 5.5), vy: rnd(3.0, 9.5), vz: rnd(-5.5, 5.5), life: rnd(0.55, 1.15) });
   }
 }
-
 function spawnFloatText(worldPos, text) {
   const v = worldPos.clone().project(camera);
   if (v.z > 1) return;
-  const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
-  const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
   const el = document.createElement('div');
   el.className = 'floatPop';
-  el.style.left = sx + 'px';
-  el.style.top = sy + 'px';
+  el.style.left = ((v.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+  el.style.top = ((-v.y * 0.5 + 0.5) * window.innerHeight) + 'px';
   el.textContent = text;
   $('bubbleLayer').appendChild(el);
   setTimeout(() => el.remove(), 1100);
 }
 
-/* ============ BUYERS & SELLING HOUSE ============ */
+/* ============ YARD RABBIDS & BOXES ============ */
+function buildYardRabbid() {
+  const g = new THREE.Group();
+  const white = mat({ color: 0xffffff, roughness: 0.55 });
+  const pink  = mat({ color: 0xffa6c1, roughness: 0.6 });
+  const blue  = mat({ color: 0x38bdf8, roughness: 0.3 });
+  const dark  = mat({ color: 0x111827 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 1.05, 12), white); body.position.y = 0.62; body.castShadow = true; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 10), white); head.position.y = 1.25; g.add(head);
+  [-0.2, 0.2].forEach((ex, i) => {
+    const ear = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.85, 0.12), white); ear.position.set(ex, 1.95, 0); ear.rotation.z = i === 0 ? 0.16 : -0.16; g.add(ear);
+    const inner = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.62, 0.13), pink); inner.position.set(ex, 1.93, 0.02); inner.rotation.z = i === 0 ? 0.16 : -0.16; g.add(inner);
+  });
+  [-0.15, 0.15].forEach(ex => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), blue); eye.position.set(ex, 1.32, 0.39); g.add(eye);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), dark); p.position.set(ex, 1.32, 0.47); g.add(p);
+  });
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.1), pink); mouth.position.set(0, 1.08, 0.41); g.add(mouth);
+  const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.11), white); tooth.position.set(0, 1.12, 0.43); g.add(tooth);
+  return g;
+}
+
+function spawnYardTargets() {
+  const spots = [[-24, -16], [24, -16], [-24, 16], [24, 16], [-14, -22], [14, 22], [-22, 14], [22, -14], [-46, -33 + 6], [46, 33 - 6], [0, -48], [0, 48]];
+  spots.forEach(([rx, rz], idx) => {
+    const mesh = buildYardRabbid();
+    mesh.position.set(rx, 0, rz);
+    dynamicRoot.add(mesh);
+    state.rabbids.push({ mesh, homeX: rx, homeZ: rz, angle: idx * 1.3, hopPhase: idx * 1.7, bonkTimer: 0 });
+  });
+  const boxCoords = [[-38, -30], [38, -30], [-38, 30], [38, 30], [-10, 8], [10, -8], [-56, 0], [56, 0]];
+  const boxMat = mat({ color: 0xc98a4b, roughness: 0.85 });
+  const tapeMat = mat({ color: 0xfde68a, roughness: 0.5 });
+  boxCoords.forEach(([bx, bz]) => {
+    const bg = new THREE.Group();
+    const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.95, 1.1), boxMat); b.position.y = 0.48; b.castShadow = true; bg.add(b);
+    const tape = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.12, 0.2), tapeMat); tape.position.y = 0.92; bg.add(tape);
+    bg.position.set(bx, 0, bz);
+    dynamicRoot.add(bg);
+    state.boxes.push({ mesh: bg, respawnTimer: 0 });
+  });
+}
+
+/* ============ BUYERS & SELLING / RESELLING ============ */
 function buildBuyerMesh(kind) {
   const g = new THREE.Group();
+  const dark = mat({ color: 0x111827 });
+  const smile = (y, z, w = 0.2) => { const s = new THREE.Mesh(new THREE.TorusGeometry(w / 2, 0.018, 6, 12, Math.PI), dark); s.rotation.z = Math.PI; s.position.set(0, y, z); g.add(s); };
   if (kind === 'bear') {
-    // Friendly Mr. Bear!
-    const brown = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.7 });
-    const tan   = new THREE.MeshStandardMaterial({ color: 0xdeb887, roughness: 0.7 });
-    const vest  = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.6 });
-    const dark  = new THREE.MeshStandardMaterial({ color: 0x111827 });
-
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.1, 0.68), vest);
-    body.position.y = 0.85; body.castShadow = true; g.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.48, 12, 12), brown);
-    head.position.y = 1.72; g.add(head);
-    const snout = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), tan);
-    snout.position.set(0, 1.65, 0.4); g.add(snout);
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), dark);
-    nose.position.set(0, 1.72, 0.58); g.add(nose);
-    [-0.32, 0.32].forEach(ex => {
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), brown);
-      ear.position.set(ex, 2.12, 0); g.add(ear);
-    });
-    [-0.17, 0.17].forEach(ex => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), dark);
-      eye.position.set(ex, 1.82, 0.41); g.add(eye);
-    });
+    const brown = mat({ color: 0x8b5a2b, roughness: 0.75 });
+    const tan = mat({ color: 0xdeb887, roughness: 0.75 });
+    const vest = mat({ color: 0x2563eb, roughness: 0.6 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.1, 0.68), vest); body.position.y = 0.85; body.castShadow = true; g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.48, 14, 12), brown); head.position.y = 1.72; g.add(head);
+    const snout = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), tan); snout.position.set(0, 1.62, 0.4); g.add(snout);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), dark); nose.position.set(0, 1.7, 0.58); g.add(nose);
+    [-0.32, 0.32].forEach(ex => { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), brown); ear.position.set(ex, 2.12, 0); g.add(ear); });
+    [-0.17, 0.17].forEach(ex => { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), dark); eye.position.set(ex, 1.82, 0.41); g.add(eye); });
+    smile(1.56, 0.58, 0.16);
   } else if (kind === 'kitty') {
-    // Cute White Kitty Neighbor (Mittens)
-    const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
-    const pink  = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.6 });
-    const dark  = new THREE.MeshStandardMaterial({ color: 0x111827 });
-
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.96, 0.58), pink);
-    body.position.y = 0.76; body.castShadow = true; g.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), white);
-    head.position.y = 1.56; g.add(head);
-    [-0.24, 0.24].forEach(ex => {
-      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 4), white);
-      ear.position.set(ex, 1.98, 0); g.add(ear);
-    });
-    [-0.14, 0.14].forEach(ex => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), dark);
-      eye.position.set(ex, 1.62, 0.37); g.add(eye);
-    });
+    const white = mat({ color: 0xffffff, roughness: 0.6 });
+    const pink = mat({ color: 0xf472b6, roughness: 0.6 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.96, 0.58), pink); body.position.y = 0.76; body.castShadow = true; g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 12), white); head.position.y = 1.56; g.add(head);
+    [-0.24, 0.24].forEach(ex => { const ear = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 4), white); ear.position.set(ex, 1.98, 0); g.add(ear); });
+    [-0.14, 0.14].forEach(ex => { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), dark); eye.position.set(ex, 1.62, 0.37); g.add(eye); });
+    smile(1.48, 0.4, 0.14);
+  } else if (kind === 'dog') {
+    const fur = mat({ color: 0xd9a066, roughness: 0.75 });
+    const shirt = mat({ color: 0xf59e0b, roughness: 0.6 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.84, 1.0, 0.6), shirt); body.position.y = 0.8; body.castShadow = true; g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 12), fur); head.position.y = 1.62; g.add(head);
+    const snout = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), mat({ color: 0xf3d7b0 })); snout.scale.set(1, 0.8, 1.1); snout.position.set(0, 1.52, 0.38); g.add(snout);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), dark); nose.position.set(0, 1.58, 0.58); g.add(nose);
+    [-0.36, 0.36].forEach(ex => { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), mat({ color: 0xa86b3c })); ear.scale.set(0.6, 1.5, 0.5); ear.position.set(ex, 1.55, 0); g.add(ear); });
+    [-0.15, 0.15].forEach(ex => { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), dark); eye.position.set(ex, 1.72, 0.37); g.add(eye); });
   } else {
-    // Friendly Neighbor Sunny
-    const shirt = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.6 });
-    const skin  = new THREE.MeshStandardMaterial({ color: 0xfcd5b5, roughness: 0.6 });
-    const cap   = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 });
-    const dark  = new THREE.MeshStandardMaterial({ color: 0x111827 });
-
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.0, 0.58), shirt);
-    body.position.y = 0.8; body.castShadow = true; g.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 12), skin);
-    head.position.y = 1.6; g.add(head);
-    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.2, 12), cap);
-    hat.position.y = 1.94; g.add(hat);
-    [-0.14, 0.14].forEach(ex => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), dark);
-      eye.position.set(ex, 1.64, 0.36); g.add(eye);
-    });
+    const shirt = mat({ color: 0x22c55e, roughness: 0.6 });
+    const skin = mat({ color: 0xfcd5b5, roughness: 0.6 });
+    const cap = mat({ color: 0xef4444, roughness: 0.5 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.0, 0.58), shirt); body.position.y = 0.8; body.castShadow = true; g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 14, 12), skin); head.position.y = 1.6; g.add(head);
+    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.2, 14), cap); hat.position.y = 1.94; g.add(hat);
+    [-0.14, 0.14].forEach(ex => { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), dark); eye.position.set(ex, 1.64, 0.36); g.add(eye); });
+    smile(1.5, 0.38, 0.16);
   }
   return g;
 }
 
-function startSellHouse() {
-  if (state.selling) return;
-  if (state.rooms.size < 1 || state.furniture.length < 1) {
-    showToast('Place at least 1 room and 1 furniture piece first!');
-    return;
-  }
-  state.selling = true;
-  setActiveFloor(1); // Show full house including 2nd floor!
+function clearBuyers() {
+  state.buyers.forEach(b => { dynamicRoot.remove(b.mesh); if (b.bubbleEl) b.bubbleEl.remove(); });
+  state.buyers.length = 0;
+}
+
+let sellTimers = [];
+function startSellHouse(lotId) {
+  const lot = typeof lotId === 'number' ? state.lots[lotId] : activeLot();
+  if (!lot) { showToast('Walk onto a house lot to sell its house!'); return false; }
+  if (state.sellingLot >= 0) return false;
+  if (lot.rooms.size < 1 || lot.furniture.length < 1) { showToast('Place at least 1 room and 1 furniture piece on this lot first!'); return false; }
+  state.sellingLot = lot.def.id;
+  state.activeLot = lot.def.id;
+  lot.activeFloor = 1;
+  updateAllFloorVisibility();
   updateBuildPads();
   updateHud();
   AudioFX.meow();
 
-  const est = estimateHousePayout();
-  const roomArr = [...state.rooms.values()];
+  const est = estimateLotPayout(lot);
+  const roomArr = [...lot.rooms.values()];
   const hasKitchen = roomArr.some(r => r.type.id === 'kitchen');
   const hasBedroom = roomArr.some(r => r.type.id === 'bedroom');
-
+  const resale = lot.soldCount > 0;
   const lines = [
     est.hasFloor2 ? 'A 2nd floor!! ⭐⭐⭐⭐⭐' : (hasKitchen ? 'Ooh, love the Kitchen! 🍳' : 'So cozy and bright! 🏠'),
     hasBedroom ? 'Best Bedroom ever! 🛏️' : 'Amazing furniture!! 🛋️',
-    'Take my Kitty Coins! 🐱🪙'
+    resale ? 'We want it AGAIN! 🔁' : 'Take my Kitty Coins! 🐱🪙'
   ];
-  const kinds = ['bear', 'kitty', 'sunny'];
-  const names = ['Mr. Bear', 'Mittens', 'Sunny'];
-
-  // Clear any old buyers
+  const pool = [['bear', 'Mr. Bear'], ['kitty', 'Mittens'], ['sunny', 'Sunny'], ['dog', 'Whiskers']];
+  const pick = resale ? [pool[3], pool[1], pool[2]] : [pool[0], pool[1], pool[2]];
   clearBuyers();
-
+  const d = lot.def;
   for (let i = 0; i < 3; i++) {
     const targetRoom = roomArr[i % roomArr.length];
-    const tc = slotCenter(targetRoom.col, targetRoom.row, 0);
-    const mesh = buildBuyerMesh(kinds[i]);
-    mesh.position.set((i - 1) * 2.2, 0, 19 + i * 1.4);
+    const tc = lotSlotCenter(lot, targetRoom.col, targetRoom.row, 0);
+    const mesh = buildBuyerMesh(pick[i][0]);
+    mesh.position.set(d.cx + (i - 1) * 2.0, 0, d.cz + d.front * (HALF_LOT + 9 + i * 0.8));
     dynamicRoot.add(mesh);
-
     const bubbleEl = document.createElement('div');
     bubbleEl.className = 'speechBubble';
-    bubbleEl.textContent = names[i] + ': "' + lines[i] + '"';
+    bubbleEl.textContent = pick[i][1] + ': "' + lines[i] + '"';
     $('bubbleLayer').appendChild(bubbleEl);
-
-    state.buyers.push({
-      mesh,
-      bubbleEl,
-      tx: tc.x + (i - 1) * 1.1,
-      tz: tc.z + 1.2,
-      phase: i * 1.4
-    });
+    const tz = tc.z + d.front * 1.0;
+    state.buyers.push({ mesh, bubbleEl, tx: tc.x + (i - 1) * 1.1, tz, phase: i * 1.4 });
   }
 
-  // Confetti + golden coins shower after buyers walk in!
-  setTimeout(() => {
-    if (!state.selling) return;
+  sellTimers.push(setTimeout(() => {
+    if (state.sellingLot !== lot.def.id) return;
     AudioFX.fanfare();
+    setTimeout(() => AudioFX.kaching(), 400);
     state.coins += est.total;
     state.housesSold++;
+    lot.soldCount++;
+    // Update yard sign to SOLD! (xN)
+    const tex = buildSignTexture(lot);
+    lot.signFaces.forEach(f => { f.material.map = tex; f.material.needsUpdate = true; });
     updateHud();
-
     const colors = [0xfacc15, 0x4ade80, 0xf472b6, 0x38bdf8, 0xf97316];
-    for (let k = 0; k < 5; k++) {
-      spawnBurst(rnd(-5, 5), rnd(3, 6), rnd(-4, 4), colors[k % colors.length], 16);
-    }
-
+    for (let k = 0; k < 5; k++) spawnBurst(d.cx + rnd(-5, 5), rnd(3, 6), d.cz + rnd(-4, 4), colors[k % colors.length], 16);
+    $('soldTitle').textContent = lot.soldCount > 1 ? '🎉 RESOLD! (x' + lot.soldCount + ') 🎉' : '🎉 HOUSE SOLD! 🎉';
     $('soldStars').textContent = '⭐'.repeat(est.stars);
     $('soldPayout').textContent = '+' + est.total + ' 🐱🪙 Kitty Coins!';
-    let bd = '🏠 ' + est.roomCount + ' Rooms (+' + (est.roomCount * 180) + ') + 🛋️ Furniture Bonus (+' + (est.furnValue * 2) + ')';
+    let bd = d.emoji + ' ' + d.name + '<br>🏠 ' + est.roomCount + ' Rooms (+' + (est.roomCount * 180) + ') + 🛋️ Furniture Bonus (+' + (est.furnValue * 2) + ')';
     if (est.floor2Bonus > 0) bd += '<br>⬆️ 2nd Floor Bonus (+' + est.floor2Bonus + ')';
     if (est.allFourBonus > 0) bd += '<br>🌟 All 4 Room Types Bonus (+' + est.allFourBonus + ')';
     $('soldBreakdown').innerHTML = bd;
     $('soldModal').classList.add('show');
-  }, 1650);
+  }, 1900));
+  return true;
 }
 
-function clearBuyers() {
-  state.buyers.forEach(b => {
-    dynamicRoot.remove(b.mesh);
-    if (b.bubbleEl) b.bubbleEl.remove();
-  });
-  state.buyers.length = 0;
-}
-
-function startNextHouseLot() {
+function finishSale() {
   $('soldModal').classList.remove('show');
   clearBuyers();
-  state.rooms.forEach(r => houseRoot.remove(r.group));
-  state.rooms.clear();
-  state.furniture.forEach(f => furnRoot.remove(f.group));
-  state.furniture.length = 0;
-  if (state.staircaseGroup) {
-    houseRoot.remove(state.staircaseGroup);
-    state.staircaseGroup = null;
-    state.stairSlot = null;
-  }
-  state.selling = false;
-  setActiveFloor(0);
+  const lot = state.sellingLot >= 0 ? state.lots[state.sellingLot] : null;
+  state.sellingLot = -1;
+  if (lot) lot.activeFloor = 0;
+  updateAllFloorVisibility();
   setMode('rooms');
-  unstuckCat();
-  showToast('🏗️ Fresh sunny lot ready! Build your next dream house!');
+  showToast('🏠 Your house is still standing! Add more or 🔁 Resell it anytime!');
 }
 
-/* ============ QUICK PLACE (B / Button) ============ */
+/* ============ LOT SWITCHING ============ */
+function setActiveLot(i, announce = true) {
+  if (state.sellingLot >= 0 && i !== state.sellingLot) return;
+  const prev = state.activeLot;
+  state.activeLot = i;
+  if (prev !== i) { updateAllFloorVisibility(); updateBuildPads(); updateHud(); if (announce && i >= 0) showToast(state.lots[i].def.emoji + ' Now building: ' + state.lots[i].def.name + '!'); }
+}
+
+function walkToLot(i) {
+  if (i === -2) { // park
+    cat.x = 0; cat.z = 12; cat.y = 0.2; cat.vy = 0;
+    camState.yaw = 0;
+    showToast('🌳 Welcome to Sunny Town Park!');
+    return;
+  }
+  const lot = state.lots[i];
+  if (!lot) return;
+  const d = lot.def;
+  cat.x = d.cx; cat.z = d.cz + d.front * (HALF_LOT + 4.5); cat.y = 0.2; cat.vy = 0;
+  cat.yaw = d.front > 0 ? Math.PI : 0;
+  camState.yaw = d.front > 0 ? 0 : Math.PI;
+  camState.override = null;
+  setActiveLot(i);
+}
+
+function unstuckCat() {
+  const lot = activeLot();
+  if (lot) {
+    const d = lot.def;
+    cat.x = d.cx; cat.z = d.cz + d.front * (HALF_LOT + 4.5);
+    cat.yaw = d.front > 0 ? Math.PI : 0;
+  } else { cat.x = 0; cat.z = 12; cat.yaw = 0; }
+  cat.y = 0.3; cat.vx = 0; cat.vy = 0; cat.vz = 0;
+  cat.onGround = false;
+  camState.override = null;
+  showToast('🐱 Unstuck! Back on the driveway!');
+}
+
+/* ============ QUICK PLACE ============ */
 function quickPlaceHere() {
-  if (state.selling) return;
+  const lot = activeLot();
+  if (!lot || state.sellingLot >= 0) { showToast('Walk onto a house lot to build!'); return false; }
   if (state.mode === 'rooms') {
-    // Pick nearest available slot pad to the cat
     let best = null, bestD = Infinity;
-    for (let col = 0; col < GRID_COLS; col++) {
-      for (let row = 0; row < GRID_ROWS; row++) {
-        if (state.rooms.has(slotKey(col, row, state.activeFloor))) continue;
-        if (state.activeFloor === 1 && !state.rooms.has(slotKey(col, row, 0))) continue;
-        const c = slotCenter(col, row, state.activeFloor);
-        const d = Math.hypot(c.x - cat.x, c.z - cat.z);
-        if (d < bestD) { bestD = d; best = { col, row }; }
-      }
+    for (let col = 0; col < GRID; col++) for (let row = 0; row < GRID; row++) {
+      if (lot.rooms.has(slotKey(col, row, lot.activeFloor))) continue;
+      if (lot.activeFloor === 1 && !lot.rooms.has(slotKey(col, row, 0))) continue;
+      const c = lotSlotCenter(lot, col, row, lot.activeFloor);
+      const dd = Math.hypot(c.x - cat.x, c.z - cat.z);
+      if (dd < bestD) { bestD = dd; best = { col, row }; }
     }
-    if (!best) {
-      showToast(state.activeFloor === 1 ? 'Place a Floor 1 room first (or all Floor 2 slots are full)!' : 'All 9 slots on this floor are full!');
-      return false;
-    }
-    return placeRoom(best.col, best.row, state.activeFloor, state.selectedRoomType);
+    if (!best) { showToast(lot.activeFloor === 1 ? 'Place a Floor 1 room first (or all Floor 2 slots are full)!' : 'All 9 slots on this floor are full!'); return false; }
+    return placeRoom(lot.def.id, best.col, best.row, lot.activeFloor, state.selectedRoomType);
   } else if (state.mode === 'furniture') {
-    // Pick nearest room on active floor (or any floor if none on active floor)
     let best = null, bestD = Infinity;
-    state.rooms.forEach(r => {
-      if (r.floor !== state.activeFloor) return;
-      const c = slotCenter(r.col, r.row, r.floor);
-      const d = Math.hypot(c.x - cat.x, c.z - cat.z);
-      if (d < bestD) { bestD = d; best = r; }
-    });
-    if (!best) {
-      state.rooms.forEach(r => {
-        const c = slotCenter(r.col, r.row, r.floor);
-        const d = Math.hypot(c.x - cat.x, c.z - cat.z);
-        if (d < bestD) { bestD = d; best = r; }
-      });
-    }
-    if (!best) {
-      showToast('Place a free room first in Step 1!');
-      return false;
-    }
-    const c = slotCenter(best.col, best.row, best.floor);
-    const inThisRoom = state.furniture.filter(f => f.col === best.col && f.row === best.row && f.floor === best.floor).length;
-    const offsets = [[0, 0], [-1.5, -1.3], [1.5, -1.3], [-1.5, 1.2], [1.5, 1.2], [0, -1.5], [0, 1.3]];
+    lot.rooms.forEach(r => { if (r.floor !== lot.activeFloor) return; const c = lotSlotCenter(lot, r.col, r.row, r.floor); const dd = Math.hypot(c.x - cat.x, c.z - cat.z); if (dd < bestD) { bestD = dd; best = r; } });
+    if (!best) lot.rooms.forEach(r => { const c = lotSlotCenter(lot, r.col, r.row, r.floor); const dd = Math.hypot(c.x - cat.x, c.z - cat.z); if (dd < bestD) { bestD = dd; best = r; } });
+    if (!best) { showToast('Place a free room first in Step 1!'); return false; }
+    const c = lotSlotCenter(lot, best.col, best.row, best.floor);
+    const inThisRoom = lot.furniture.filter(f => f.col === best.col && f.row === best.row && f.floor === best.floor).length;
+    const offsets = [[0, 0], [-1.5, -1.2], [1.4, -1.2], [-1.5, 1.2], [1.4, 1.2], [0, -1.4], [0, 1.3]];
     const [ox, oz] = offsets[inThisRoom % offsets.length];
-    return placeFurnitureInRoom(best.col, best.row, best.floor, state.selectedFurnId, c.x + ox, c.z + oz);
+    return placeFurnitureInRoom(lot.def.id, best.col, best.row, best.floor, state.selectedFurnId, c.x + ox, c.z + oz);
   }
   return false;
 }
 
-function unstuckCat() {
-  cat.x = 0; cat.y = 0.5; cat.z = 12.5;
-  cat.vx = 0; cat.vy = 0; cat.vz = 0;
-  cat.yaw = Math.PI;
-  cat.onGround = false;
-  showToast('🐱 Back on the sunny front lawn!');
-}
-
-/* ============ CLICK INTERACTION (PLACE ROOM / FURNITURE / SHOOT TP) ============ */
 function handleCanvasClick(clientX, clientY) {
-  if (!state.started || state.selling) return;
+  if (!state.started || state.sellingLot >= 0) return;
   const rect = renderer.domElement.getBoundingClientRect();
-  const ndc = new THREE.Vector2(
-    ((clientX - rect.left) / rect.width) * 2 - 1,
-    -((clientY - rect.top) / rect.height) * 2 + 1
-  );
+  const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
-
-  if (state.mode === 'rooms' && slotPads.length > 0) {
+  const lot = activeLot();
+  if (lot && state.mode === 'rooms' && slotPads.length > 0) {
     const hits = raycaster.intersectObjects(slotPads, false);
-    if (hits.length > 0) {
-      const s = hits[0].object.userData.slot;
-      placeRoom(s.col, s.row, s.floor, state.selectedRoomType);
-      return;
-    }
+    if (hits.length > 0) { const s = hits[0].object.userData.slot; placeRoom(s.lot, s.col, s.row, s.floor, state.selectedRoomType); return; }
   }
-
-  if (state.mode === 'furniture') {
+  if (lot && state.mode === 'furniture') {
     const floors = [];
-    state.rooms.forEach(r => {
-      if (r.floor === state.activeFloor) {
-        r.group.traverse(o => { if (o.userData.isRoomFloor) floors.push(o); });
-      }
-    });
+    lot.rooms.forEach(r => { if (r.floor === lot.activeFloor) r.group.traverse(o => { if (o.userData.isRoomFloor) floors.push(o); }); });
     if (floors.length > 0) {
       const hits = raycaster.intersectObjects(floors, false);
-      if (hits.length > 0) {
-        const s = hits[0].object.userData.slot;
-        const p = hits[0].point;
-        placeFurnitureInRoom(s.col, s.row, s.floor, state.selectedFurnId, p.x, p.z);
-        return;
-      }
+      if (hits.length > 0) { const s = hits[0].object.userData.slot; const p = hits[0].point; placeFurnitureInRoom(s.lot, s.col, s.row, s.floor, state.selectedFurnId, p.x, p.z); return; }
     }
   }
-
-  // Otherwise clicking shoots a Toilet Paper Roll!
   shootToiletPaper();
 }
 
-/* ============ PHYSICS & UPDATE LOOP ============ */
+/* ============ GROUND HEIGHT ============ */
 function getGroundHeightAt(x, z, curY) {
   let ground = 0;
-  // Check staircase ramp
-  if (state.stairSlot) {
-    const c = slotCenter(state.stairSlot.col, state.stairSlot.row, 0);
-    const sx = c.x + ROOM_SIZE / 2 + 0.85;
-    if (Math.abs(x - sx) < 1.05 && z >= c.z - 2.6 && z <= c.z + 2.7) {
-      const t = clamp((c.z + 2.5 - z) / 4.8, 0, 1);
-      ground = Math.max(ground, t * WALL_H + 0.2);
-    }
-  }
-  // Check rooms (Floor 1 & Floor 2)
-  state.rooms.forEach(r => {
-    const c = slotCenter(r.col, r.row, r.floor);
-    if (Math.abs(x - c.x) <= ROOM_SIZE / 2 && Math.abs(z - c.z) <= ROOM_SIZE / 2) {
-      const floorTop = c.y + 0.2;
-      if (curY >= floorTop - 0.85) {
-        ground = Math.max(ground, floorTop);
+  state.lots.forEach(lot => {
+    if (lot.stairSlot) {
+      const c = lotSlotCenter(lot, lot.stairSlot.col, lot.stairSlot.row, 0);
+      const sx = c.x + ROOM_SIZE / 2 - 0.95;
+      const run = ROOM_SIZE - 1.0;
+      if (Math.abs(x - sx) < 0.8 && Math.abs(z - c.z) <= run / 2 + 0.1) {
+        const t = clamp(0.5 + (lot.def.front * (c.z - z)) / run, 0, 1);
+        const h = 0.25 + t * WALL_H;
+        if (curY >= h - 0.9) ground = Math.max(ground, h);
       }
     }
+    lot.rooms.forEach(r => {
+      const c = lotSlotCenter(lot, r.col, r.row, r.floor);
+      if (Math.abs(x - c.x) <= ROOM_SIZE / 2 && Math.abs(z - c.z) <= ROOM_SIZE / 2) {
+        const floorTop = c.y;
+        if (curY >= floorTop - 0.85) ground = Math.max(ground, floorTop);
+      }
+    });
   });
   return ground;
 }
 
-let lastTime = 0;
-let healTimer = 0;
+/* ============ ROOF CUTAWAY ============ */
+function updateRoofs(dt) {
+  state.lots.forEach(lot => {
+    const d = lot.def;
+    const near = Math.abs(cat.x - d.cx) < HALF_LOT + 9 && Math.abs(cat.z - d.cz) < HALF_LOT + 9;
+    const inside = Math.abs(cat.x - d.cx) < HALF_LOT + 0.6 && Math.abs(cat.z - d.cz) < HALF_LOT + 0.6;
+    const building = state.activeLot === lot.def.id && state.mode !== 'sell' && state.sellingLot < 0 && near;
+    const target = (inside || building || lot.rooms.size === 0) ? 0 : 1;
+    lot.roofOpacity += (target - lot.roofOpacity) * Math.min(1, dt * 5);
+    const op = lot.roofOpacity;
+    lot.roofGroup.visible = op > 0.03;
+    lot.roofGroup.traverse(o => {
+      if (o.isMesh && o.material) {
+        const m = o.material;
+        m.transparent = true;
+        const base = o.userData.isGable ? 1 : 1;
+        m.opacity = op * base;
+        m.depthWrite = op > 0.9;
+      }
+    });
+  });
+}
+
+/* ============ LOOP ============ */
+let lastTime = 0, healTimer = 0;
 function animate(now) {
   requestAnimationFrame(animate);
-  const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+  const dt = Math.min(0.1, (now - lastTime) / 1000 || 0.016);
   lastTime = now;
 
-  // Auto-heal hearts so there is NEVER game over
   if (state.hearts < state.maxHearts) {
     healTimer += dt;
-    if (healTimer >= 2.5) {
-      healTimer = 0;
-      state.hearts = Math.min(state.maxHearts, state.hearts + 1);
-      updateHud();
-    }
+    if (healTimer >= 2.5) { healTimer = 0; state.hearts = Math.min(state.maxHearts, state.hearts + 1); updateHud(); }
   }
 
-  // Camera orbit keys Q / E
   if (keys['KeyQ']) camState.yaw += 1.9 * dt;
   if (keys['KeyE']) camState.yaw -= 1.9 * dt;
 
-  // Cat movement
   let moveX = 0, moveZ = 0;
   if (keys['KeyW'] || keys['ArrowUp']) moveZ -= 1;
   if (keys['KeyS'] || keys['ArrowDown']) moveZ += 1;
   if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
   if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
-
   const moving = moveX !== 0 || moveZ !== 0;
+  const sprint = !!(keys['ShiftLeft'] || keys['ShiftRight']);
+  cat.moving = moving; cat.sprint = sprint;
   if (moving) {
+    camState.override = null;
     const len = Math.hypot(moveX, moveZ);
     moveX /= len; moveZ /= len;
-    const sinY = Math.sin(camState.yaw);
-    const cosY = Math.cos(camState.yaw);
+    const sinY = Math.sin(camState.yaw), cosY = Math.cos(camState.yaw);
     const wx = moveX * cosY + moveZ * sinY;
     const wz = -moveX * sinY + moveZ * cosY;
-    const speed = 9.2;
-    cat.x = clamp(cat.x + wx * speed * dt, -20.5, 20.5);
-    cat.z = clamp(cat.z + wz * speed * dt, -16.5, 20.5);
-    cat.yaw = Math.atan2(wx, wz);
-    cat.walkPhase += dt * 13;
+    const speed = sprint ? 15.5 : 9.5;
+    cat.x = clamp(cat.x + wx * speed * dt, -WORLD + 2, WORLD - 2);
+    cat.z = clamp(cat.z + wz * speed * dt, -WORLD + 2, WORLD - 2);
+    const targetYaw = Math.atan2(wx, wz);
+    let dy = targetYaw - cat.yaw;
+    while (dy > Math.PI) dy -= Math.PI * 2;
+    while (dy < -Math.PI) dy += Math.PI * 2;
+    cat.yaw += dy * Math.min(1, dt * 14);
+    cat.walkPhase += dt * (sprint ? 19 : 13);
   }
 
-  // Gravity & jump
   cat.vy -= 26 * dt;
   cat.y += cat.vy * dt;
   const gH = getGroundHeightAt(cat.x, cat.z, cat.y);
-  if (cat.y <= gH) {
-    cat.y = gH;
-    cat.vy = 0;
-    cat.onGround = true;
-  } else {
-    cat.onGround = false;
-  }
-
+  if (cat.y <= gH) { cat.y = gH; cat.vy = 0; cat.onGround = true; } else cat.onGround = false;
   if (cat.shootCooldown > 0) cat.shootCooldown -= dt;
 
-  // Animate Orange Cat
+  // Which lot is the cat on?
+  if (state.started && state.sellingLot < 0) {
+    const li = lotAtPosition(cat.x, cat.z);
+    if (li !== state.activeLot) setActiveLot(li);
+  }
+
+  // Cat animation
   catGroup.position.set(cat.x, cat.y, cat.z);
   catGroup.rotation.y = cat.yaw;
   cat.tailPhase += dt * (moving ? 9 : 4);
-  catParts.tailPivot.rotation.z = Math.sin(cat.tailPhase) * 0.42;
-  catParts.head.rotation.z = Math.sin(cat.tailPhase * 0.5) * 0.05;
-  catParts.legs.forEach((leg, i) => {
-    leg.rotation.x = moving ? Math.sin(cat.walkPhase + (i % 2 === 0 ? 0 : Math.PI)) * 0.65 : 0;
-  });
+  catParts.tailPivot.rotation.z = Math.sin(cat.tailPhase) * 0.35;
+  catParts.tailSegs.forEach((s, i) => { s.rotation.z = Math.sin(cat.tailPhase - i * 0.6) * 0.14; s.rotation.x = i === 0 ? 0 : 0.12 + Math.sin(cat.tailPhase * 0.7 - i) * 0.05; });
+  catParts.head.rotation.y = Math.sin(cat.tailPhase * 0.5) * 0.06;
+  catParts.body.position.y = 0.72 + (moving ? Math.abs(Math.sin(cat.walkPhase)) * 0.04 : Math.sin(cat.tailPhase) * 0.015);
+  catParts.legs.forEach((leg, i) => { leg.rotation.x = moving ? Math.sin(cat.walkPhase + ((i === 0 || i === 3) ? 0 : Math.PI)) * (sprint ? 0.9 : 0.65) : 0; });
 
-  // Update Toilet Paper Rolls + unrolling ribbons
+  // TP rolls
   for (let i = state.tpRolls.length - 1; i >= 0; i--) {
     const tp = state.tpRolls[i];
     tp.life -= dt;
     tp.vy -= 20 * dt;
-    tp.x += tp.vx * dt;
-    tp.y += tp.vy * dt;
-    tp.z += tp.vz * dt;
-
+    tp.x += tp.vx * dt; tp.y += tp.vy * dt; tp.z += tp.vz * dt;
     if (tp.y < 0.28) {
-      tp.y = 0.28;
-      tp.vy = Math.abs(tp.vy) * 0.58;
-      tp.vx *= 0.82;
-      tp.vz *= 0.82;
+      tp.y = 0.28; tp.vy = Math.abs(tp.vy) * 0.58; tp.vx *= 0.82; tp.vz *= 0.82;
       if (tp.bounces === 0) AudioFX.tpBoing();
       tp.bounces++;
     }
-
     tp.mesh.position.set(tp.x, tp.y, tp.z);
     tp.mesh.rotation.x += dt * 16;
-
-    // Update trailing TP ribbon
     tp.trail.unshift({ x: tp.x, y: tp.y, z: tp.z });
     if (tp.trail.length > 7) tp.trail.pop();
     tp.ribbonSegs.forEach((seg, si) => {
@@ -1836,136 +1976,105 @@ function animate(now) {
       seg.position.set((a.x + b.x) * 0.5, (a.y + b.y) * 0.5 + Math.sin(now * 0.015 + si) * 0.05, (a.z + b.z) * 0.5);
       seg.lookAt(b.x, b.y, b.z);
     });
-
-    // Check bonking Yard Rabbids (+15 Kitty Coins!)
     state.rabbids.forEach(rb => {
       if (rb.bonkTimer > 0) return;
-      const dist = Math.hypot(tp.x - rb.mesh.position.x, tp.z - rb.mesh.position.z);
-      if (dist < 1.15 && tp.y < 2.3) {
-        rb.bonkTimer = 2.4;
-        state.coins += 15;
-        state.rabbidsBonked++;
-        updateHud();
-        AudioFX.coin();
+      if (Math.hypot(tp.x - rb.mesh.position.x, tp.z - rb.mesh.position.z) < 1.15 && tp.y < 2.3) {
+        rb.bonkTimer = 2.4; state.coins += 15; state.rabbidsBonked++; updateHud(); AudioFX.coin();
         spawnBurst(rb.mesh.position.x, 1.4, rb.mesh.position.z, 0xfacc15, 14);
         spawnFloatText(new THREE.Vector3(rb.mesh.position.x, 2.2, rb.mesh.position.z), '+15 🐱🪙 BWAH!');
       }
     });
-
-    // Check bonking Cardboard Boxes (+15 Kitty Coins!)
     state.boxes.forEach(bx => {
       if (bx.respawnTimer > 0) return;
-      const dist = Math.hypot(tp.x - bx.mesh.position.x, tp.z - bx.mesh.position.z);
-      if (dist < 1.15 && tp.y < 1.6) {
-        bx.respawnTimer = 6.0;
-        bx.mesh.visible = false;
-        state.coins += 15;
-        updateHud();
-        AudioFX.coin();
+      if (Math.hypot(tp.x - bx.mesh.position.x, tp.z - bx.mesh.position.z) < 1.15 && tp.y < 1.6) {
+        bx.respawnTimer = 6.0; bx.mesh.visible = false; state.coins += 15; updateHud(); AudioFX.coin();
         spawnBurst(bx.mesh.position.x, 0.8, bx.mesh.position.z, 0xfbbf24, 12);
         spawnFloatText(new THREE.Vector3(bx.mesh.position.x, 1.6, bx.mesh.position.z), '+15 🐱🪙');
       }
     });
-
-    if (tp.life <= 0) {
-      dynamicRoot.remove(tp.mesh);
-      tp.ribbonSegs.forEach(s => dynamicRoot.remove(s));
-      state.tpRolls.splice(i, 1);
-    }
+    if (tp.life <= 0) { dynamicRoot.remove(tp.mesh); tp.ribbonSegs.forEach(s => dynamicRoot.remove(s)); state.tpRolls.splice(i, 1); }
   }
 
-  // Update Yard Rabbids
   state.rabbids.forEach(rb => {
-    if (rb.bonkTimer > 0) {
-      rb.bonkTimer -= dt;
-      rb.mesh.rotation.y += dt * 15;
-      rb.mesh.position.y = Math.abs(Math.sin(rb.bonkTimer * 8)) * 0.9;
-      return;
-    }
-    rb.angle += dt * 0.85;
-    rb.hopPhase += dt * 6;
+    if (rb.bonkTimer > 0) { rb.bonkTimer -= dt; rb.mesh.rotation.y += dt * 15; rb.mesh.position.y = Math.abs(Math.sin(rb.bonkTimer * 8)) * 0.9; return; }
+    rb.angle += dt * 0.85; rb.hopPhase += dt * 6;
     rb.mesh.position.x = rb.homeX + Math.cos(rb.angle) * 2.2;
     rb.mesh.position.z = rb.homeZ + Math.sin(rb.angle) * 2.2;
     rb.mesh.position.y = Math.max(0, Math.sin(rb.hopPhase) * 0.45);
     rb.mesh.rotation.y = -rb.angle;
   });
+  state.boxes.forEach(bx => { if (bx.respawnTimer > 0) { bx.respawnTimer -= dt; if (bx.respawnTimer <= 0) bx.mesh.visible = true; } });
 
-  // Respawn boxes
-  state.boxes.forEach(bx => {
-    if (bx.respawnTimer > 0) {
-      bx.respawnTimer -= dt;
-      if (bx.respawnTimer <= 0) bx.mesh.visible = true;
-    }
-  });
-
-  // Update Buyers walking in + speech bubbles
   state.buyers.forEach(b => {
     b.phase += dt * 8;
-    const dx = b.tx - b.mesh.position.x;
-    const dz = b.tz - b.mesh.position.z;
+    const dx = b.tx - b.mesh.position.x, dz = b.tz - b.mesh.position.z;
     const dist = Math.hypot(dx, dz);
     if (dist > 0.35) {
-      const step = Math.min(dist, 9.5 * dt);
-      b.mesh.position.x += (dx / dist) * step;
-      b.mesh.position.z += (dz / dist) * step;
+      const step = Math.min(dist, 8.5 * dt);
+      b.mesh.position.x += (dx / dist) * step; b.mesh.position.z += (dz / dist) * step;
       b.mesh.rotation.y = Math.atan2(dx, dz);
     }
-    b.mesh.position.y = Math.abs(Math.sin(b.phase)) * 0.25;
-
-    // Project 3D head to 2D bubble
+    b.mesh.position.y = getGroundHeightAt(b.mesh.position.x, b.mesh.position.z, 0.3) + Math.abs(Math.sin(b.phase)) * 0.2;
     const headPos = new THREE.Vector3(b.mesh.position.x, b.mesh.position.y + 2.5, b.mesh.position.z).project(camera);
     if (headPos.z < 1) {
       b.bubbleEl.style.display = 'block';
       b.bubbleEl.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-      b.bubbleEl.style.top  = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
-    } else {
-      b.bubbleEl.style.display = 'none';
-    }
+      b.bubbleEl.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+    } else b.bubbleEl.style.display = 'none';
   });
 
-  // Update Particles
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const p = state.particles[i];
-    p.life -= dt;
-    p.vy -= 18 * dt;
-    p.mesh.position.x += p.vx * dt;
-    p.mesh.position.y += p.vy * dt;
-    p.mesh.position.z += p.vz * dt;
-    p.mesh.rotation.x += dt * 7;
-    p.mesh.rotation.y += dt * 5;
-    if (p.life <= 0) {
-      dynamicRoot.remove(p.mesh);
-      state.particles.splice(i, 1);
-    }
+    p.life -= dt; p.vy -= 18 * dt;
+    p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
+    p.mesh.rotation.x += dt * 7; p.mesh.rotation.y += dt * 5;
+    if (p.life <= 0) { dynamicRoot.remove(p.mesh); state.particles.splice(i, 1); }
   }
 
-  // Drift clouds
-  envRoot.children.forEach(ch => {
-    if (ch.userData.drift) {
-      ch.position.x += ch.userData.drift * dt;
-      if (ch.position.x > 52) ch.position.x = -52;
-    }
-  });
+  state.clouds.forEach(ch => { ch.position.x += ch.userData.drift * dt; if (ch.position.x > 90) ch.position.x = -90; });
+  if (fountain && fountain.userData.drops) {
+    fountain.userData.drops.forEach(dp => {
+      dp.ph = (dp.ph + dt * 0.9) % 1;
+      const r = 0.3 + dp.ph * 1.2;
+      dp.m.position.set(Math.cos(dp.a) * r, 4.3 - dp.ph * dp.ph * 1.6, Math.sin(dp.a) * r);
+    });
+  }
+  slotPads.forEach((pad, idx) => { pad.material.opacity = 0.42 + Math.sin(now * 0.005 + idx) * 0.14; });
+  updateRoofs(dt);
 
-  // Pulse build pads gently
-  slotPads.forEach((pad, idx) => {
-    pad.material.opacity = 0.42 + Math.sin(now * 0.005 + idx) * 0.14;
-  });
-
-  // Smooth 3rd-person camera follow
-  const targetX = cat.x;
-  const targetY = cat.y + 1.8;
-  const targetZ = cat.z;
-  const cx = targetX + Math.sin(camState.yaw) * Math.cos(camState.pitch) * camState.dist;
-  const cy = targetY + Math.sin(camState.pitch) * camState.dist;
-  const cz = targetZ + Math.cos(camState.yaw) * Math.cos(camState.pitch) * camState.dist;
-  camera.position.lerp(new THREE.Vector3(cx, Math.max(2.2, cy), cz), 0.14);
-  camera.lookAt(targetX, targetY, targetZ);
-
+  // Camera
+  let cx, cy, cz, lx, ly, lz;
+  if (camState.override) {
+    const o = camState.override;
+    cx = o.px; cy = o.py; cz = o.pz; lx = o.lx; ly = o.ly; lz = o.lz;
+    camera.position.set(cx, cy, cz);
+  } else {
+    lx = cat.x; ly = cat.y + 1.8; lz = cat.z;
+    cx = lx + Math.sin(camState.yaw) * Math.cos(camState.pitch) * camState.dist;
+    cy = ly + Math.sin(camState.pitch) * camState.dist;
+    cz = lz + Math.cos(camState.yaw) * Math.cos(camState.pitch) * camState.dist;
+    camera.position.lerp(new THREE.Vector3(cx, Math.max(1.6, cy), cz), 0.14);
+  }
+  camera.lookAt(lx, ly, lz);
   renderer.render(scene, camera);
 }
 
-/* ============ BOOTSTRAP ============ */
+/* ============ BOOT ============ */
+function buildLotBar() {
+  const bar = $('lotBar');
+  LOT_DEFS.forEach(def => {
+    const b = document.createElement('button');
+    b.className = 'lotPill'; b.dataset.lot = String(def.id);
+    b.innerHTML = def.short + '<span class="soldTag"></span>';
+    b.onclick = () => walkToLot(def.id);
+    bar.appendChild(b);
+  });
+  const p = document.createElement('button');
+  p.className = 'lotPill'; p.dataset.lot = '-2'; p.textContent = '🌳 Park';
+  p.onclick = () => walkToLot(-2);
+  bar.appendChild(p);
+}
+
 function boot(threeMod) {
   THREE = threeMod;
   const canvas = $('gameCanvas');
@@ -1974,51 +2083,48 @@ function boot(threeMod) {
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87dcff);
-  scene.fog = new THREE.Fog(0x87dcff, 42, 115);
-
-  camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 180);
-  camera.position.set(0, 11, 26);
-
+  scene.background = new THREE.Color(0x8fdcff);
+  scene.fog = new THREE.Fog(0xbfe9ff, 70, 190);
+  camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 320);
+  camera.position.set(-46, 10, 14);
   raycaster = new THREE.Raycaster();
 
-  // Bright cheerful lighting
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x65c95c, 0.95);
-  scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfffbeb, 1.05);
-  sun.position.set(18, 30, 16);
+  scene.add(new THREE.HemisphereLight(0xdff2ff, 0x6aae55, 0.85));
+  const sun = new THREE.DirectionalLight(0xfff1d6, 2.0);
+  sun.position.set(30, 48, 24);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -26;
-  sun.shadow.camera.right = 26;
-  sun.shadow.camera.top = 26;
-  sun.shadow.camera.bottom = -26;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -75; sun.shadow.camera.right = 75; sun.shadow.camera.top = 75; sun.shadow.camera.bottom = -75;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 160;
+  sun.shadow.bias = -0.0006;
   scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xcfe8ff, 0.35);
+  fill.position.set(-30, 20, -30); scene.add(fill);
 
+  buildTextures();
   buildEnvironment();
-
-  houseRoot = new THREE.Group();
-  padRoot = new THREE.Group();
-  furnRoot = new THREE.Group();
-  dynamicRoot = new THREE.Group();
-  scene.add(houseRoot, padRoot, furnRoot, dynamicRoot);
+  padRoot = new THREE.Group(); dynamicRoot = new THREE.Group();
+  scene.add(padRoot, dynamicRoot);
+  initLots();
 
   const builtCat = buildOrangeCat();
-  catGroup = builtCat.group;
-  catParts = builtCat.parts;
+  catGroup = builtCat.group; catParts = builtCat.parts;
   catGroup.position.set(cat.x, cat.y, cat.z);
   scene.add(catGroup);
-
   spawnYardTargets();
+  buildLotBar();
 
-  // Wire UI Events
   $('playBtn').onclick = () => {
     state.started = true;
     $('startOverlay').style.display = 'none';
     AudioFX.meow();
-    showToast('🏠 Click a glowing green pad (or press B) to place your first FREE room!');
+    setActiveLot(lotAtPosition(cat.x, cat.z), false);
+    showToast('🏡 Welcome to the Cottage lot! Click a glowing green pad (or press B) to place your first FREE room!');
   };
   $('tabRooms').onclick = () => setMode('rooms');
   $('tabFurniture').onclick = () => setMode('furniture');
@@ -2027,113 +2133,61 @@ function boot(threeMod) {
   $('floor2Btn').onclick = () => setActiveFloor(1);
   $('shootTpBtn').onclick = () => shootToiletPaper();
   $('placeHereBtn').onclick = () => quickPlaceHere();
-  $('rotateBtn').onclick = () => {
-    state.furnRotation = (state.furnRotation + 1) % 4;
-    showToast('🔄 Rotated furniture ' + (state.furnRotation * 90) + '°');
-  };
-  $('refundBtn').onclick = () => {
-    if (state.mode === 'rooms') removeLastRoom();
-    else refundLastFurniture();
-  };
+  $('rotateBtn').onclick = () => { state.furnRotation = (state.furnRotation + 1) % 4; showToast('🔄 Rotated furniture ' + (state.furnRotation * 90) + '°'); };
+  $('refundBtn').onclick = () => { if (state.mode === 'rooms') removeLastRoom(); else refundLastFurniture(); };
   $('sellHouseBtn').onclick = () => startSellHouse();
-  $('nextLotBtn').onclick = () => startNextHouseLot();
+  $('clearLotBtn').onclick = () => clearThisLot();
+  $('nextLotBtn').onclick = () => finishSale();
   $('unstuckBtn').onclick = () => unstuckCat();
   $('musicBtn').onclick = () => AudioFX.toggleMusic();
 
-  // Keyboard
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
     if (!state.started) return;
-    if (e.code === 'Space' && cat.onGround) {
-      cat.vy = 11.2;
-      cat.onGround = false;
-      AudioFX.tone(360, 0.09, 'sine', 0.1, 560);
-    }
+    if (e.code === 'Space') { e.preventDefault(); if (cat.onGround) { cat.vy = 11.2; cat.onGround = false; AudioFX.tone(360, 0.09, 'sine', 0.1, 560); } }
     if (e.code === 'KeyF') shootToiletPaper();
     if (e.code === 'KeyB') quickPlaceHere();
-    if (e.code === 'KeyR' && state.mode === 'furniture') {
-      state.furnRotation = (state.furnRotation + 1) % 4;
-      showToast('🔄 Rotated ' + (state.furnRotation * 90) + '°');
-    }
+    if (e.code === 'KeyR' && state.mode === 'furniture') { state.furnRotation = (state.furnRotation + 1) % 4; showToast('🔄 Rotated ' + (state.furnRotation * 90) + '°'); }
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-  // Pointer drag to orbit + click to place/shoot
-  canvas.addEventListener('pointerdown', e => {
-    camState.dragging = true;
-    camState.dragMoved = false;
-    camState.lastX = e.clientX;
-    camState.lastY = e.clientY;
-  });
+  canvas.addEventListener('pointerdown', e => { camState.dragging = true; camState.dragMoved = false; camState.lastX = e.clientX; camState.lastY = e.clientY; });
   window.addEventListener('pointermove', e => {
     if (!camState.dragging) return;
-    const dx = e.clientX - camState.lastX;
-    const dy = e.clientY - camState.lastY;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) camState.dragMoved = true;
+    const dx = e.clientX - camState.lastX, dy = e.clientY - camState.lastY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) { camState.dragMoved = true; camState.override = null; }
     camState.yaw -= dx * 0.007;
-    camState.pitch = clamp(camState.pitch + dy * 0.005, 0.2, 1.12);
-    camState.lastX = e.clientX;
-    camState.lastY = e.clientY;
+    camState.pitch = clamp(camState.pitch + dy * 0.005, 0.15, 1.2);
+    camState.lastX = e.clientX; camState.lastY = e.clientY;
   });
   window.addEventListener('pointerup', e => {
-    if (camState.dragging && !camState.dragMoved && e.target === canvas) {
-      handleCanvasClick(e.clientX, e.clientY);
-    }
+    if (camState.dragging && !camState.dragMoved && e.target === canvas) handleCanvasClick(e.clientX, e.clientY);
     camState.dragging = false;
   });
-  canvas.addEventListener('wheel', e => {
-    camState.dist = clamp(camState.dist + e.deltaY * 0.012, 9, 28);
-  }, { passive: true });
+  canvas.addEventListener('wheel', e => { camState.dist = clamp(camState.dist + e.deltaY * 0.012, 7, 34); }, { passive: true });
+  window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  // Initial UI render
+  setActiveLot(lotAtPosition(cat.x, cat.z), false);
   setMode('rooms');
   updateHud();
 
-  // Expose clean inspection API for automated verification
   window.__GAME__ = {
     getState: () => ({
-      started: state.started,
-      coins: state.coins,
-      hearts: state.hearts,
-      maxHearts: state.maxHearts,
-      housesSold: state.housesSold,
-      mode: state.mode,
-      activeFloor: state.activeFloor,
-      roomTypes: ROOM_TYPES.map(r => r.name),
-      roomCount: state.rooms.size,
-      floor2RoomCount: [...state.rooms.values()].filter(r => r.floor === 1).length,
-      furnitureCount: state.furniture.length,
-      tpRollCount: state.tpRolls.length,
-      tpShotCount: state.tpShotCount,
-      buyerCount: state.buyers.length,
-      hasStaircase: !!state.staircaseGroup,
-      catPos: { x: cat.x, y: cat.y, z: cat.z }
+      started: state.started, coins: state.coins, hearts: state.hearts, maxHearts: state.maxHearts,
+      housesSold: state.housesSold, mode: state.mode, activeLot: state.activeLot, sellingLot: state.sellingLot,
+      roomTypes: ROOM_TYPES.map(r => r.name), textureCount: state.textureCount,
+      lots: state.lots.map(l => ({ name: l.def.name, rooms: l.rooms.size, floor2: [...l.rooms.values()].filter(r => r.floor === 1).length, furniture: l.furniture.length, soldCount: l.soldCount, hasStaircase: !!l.staircaseGroup, activeFloor: l.activeFloor })),
+      tpRollCount: state.tpRolls.length, tpShotCount: state.tpShotCount, tpRibbonCount: state.tpRolls.reduce((s, t) => s + t.ribbonSegs.length, 0),
+      buyerCount: state.buyers.length, catPos: { x: cat.x, y: cat.y, z: cat.z },
+      sellBtnText: $('sellHouseBtn').textContent
     }),
-    placeRoom,
-    placeFurnitureInRoom,
-    shootToiletPaper,
-    startSellHouse,
-    startNextHouseLot,
-    unstuckCat,
-    setMode,
-    setActiveFloor,
-    setCamera: (yaw, pitch, dist) => {
-      camState.yaw = yaw;
-      camState.pitch = pitch;
-      camState.dist = dist;
-    },
-    setCatPos: (x, y, z, yaw) => {
-      cat.x = x; cat.y = y; cat.z = z;
-      if (typeof yaw === 'number') cat.yaw = yaw;
-    }
+    placeRoom, placeFurnitureInRoom, shootToiletPaper, startSellHouse, clearThisLot, finishSale, unstuckCat,
+    setMode, setActiveFloor, walkToLot, setActiveLot,
+    setCamera: (yaw, pitch, dist) => { camState.override = null; camState.yaw = yaw; camState.pitch = pitch; camState.dist = dist; },
+    setCameraLook: (px, py, pz, lx, ly, lz) => { camState.override = { px, py, pz, lx, ly, lz }; },
+    setCatPos: (x, y, z, yaw) => { cat.x = x; cat.y = y; cat.z = z; if (typeof yaw === 'number') cat.yaw = yaw; },
+    hideToast: () => $('toast').classList.remove('show')
   };
-
   requestAnimationFrame(animate);
 }
 
@@ -2142,24 +2196,10 @@ function loadThree() {
   try {
     const url = URL.createObjectURL(new Blob([el.textContent], { type: 'text/javascript' }));
     import(url).then(m => {
-      try {
-        boot(m);
-      } catch (e) {
-        console.error(e);
-        window.__bootErr = String(e && e.stack || e);
-        $('errBox').style.display = 'flex';
-      }
-    }).catch(e => {
-      console.error(e);
-      window.__bootErr = String(e && e.stack || e);
-      $('errBox').style.display = 'flex';
-    });
-  } catch (e) {
-    console.error(e);
-    $('errBox').style.display = 'flex';
-  }
+      try { boot(m); } catch (e) { console.error(e); window.__bootErr = String(e && e.stack || e); $('errBox').style.display = 'flex'; }
+    }).catch(e => { console.error(e); window.__bootErr = String(e && e.stack || e); $('errBox').style.display = 'flex'; });
+  } catch (e) { console.error(e); $('errBox').style.display = 'flex'; }
 }
-
 loadThree();
 })();
 </script>
