@@ -543,7 +543,8 @@ const ZONES=[
  {id:'geode',name:'Giant Hollow Geode Cavern',short:'Giant Geode',ic:'🔮',tier:3,fog:'#18082a',dens:.022,hemi:.85,amb:'#dfb8ff',floor:'#5e4680',glow:'#b868ff'},
  {id:'blossom',name:'Starlight Blossom Forest',short:'Starlight Forest',ic:'🌸',tier:2,fog:'#221638',dens:.014,hemi:1.0,amb:'#ffd8f4',floor:'#88c8a8',glow:'#ff9ad8'},
  {id:'roseopal',name:'Mine 9 · Rose Opal Caverns',short:'Rose Opal Mine',ic:'🌷',tier:3,fog:'#2c1220',dens:.022,hemi:.84,amb:'#ffc8d8',floor:'#d89aa8',glow:'#ff8ab8'},
- {id:'aurora',name:'Mine 10 · Aurora Moonstone Depths',short:'Aurora Depths',ic:'🌠',tier:4,fog:'#0c1e34',dens:.021,hemi:.84,amb:'#b8f4ff',floor:'#6098b8',glow:'#58f0e8'}];
+ {id:'aurora',name:'Mine 10 · Aurora Moonstone Depths',short:'Aurora Depths',ic:'🌠',tier:4,fog:'#0c1e34',dens:.021,hemi:.84,amb:'#b8f4ff',floor:'#6098b8',glow:'#58f0e8'},
+ {id:'beach',name:'Crystal Cove Beach',short:'Crystal Cove Beach',ic:'🏖️',tier:2,fog:'#bdeeff',dens:.004,hemi:1.1,amb:'#ffffff',floor:'#ffe2a8',glow:'#7af0ff'}];
 const RAR=[{n:'Common',c:'#9aa4b0',w:40,v:4},{n:'Uncommon',c:'#3ac46a',w:24,v:8},{n:'Rare',c:'#3a8aff',w:12,v:18},{n:'Epic',c:'#a050ff',w:5,v:40},{n:'Legendary',c:'#ffb000',w:2.2,v:90}];
 // name | color hex | real-life color | luster | rarity (0 common .. 4 legendary)   — every one is a real gem or mineral
 const GEM_RAW=[
@@ -576,7 +577,9 @@ const GEM_RAW=[
 // zone 20: Mine 9 · Rose Opal Caverns (8 new gems)
 [20,`Peach Quartz|#ffc8a8|warm peach crystal|vitreous|0;Blush Calcite|#ffb0c0|soft rose blush|pearly|0;Coral Moonstone|#ff9888|glowing coral sheen|pearly|1;Rose Opal|#ff88b8|vivid rose rainbow fire|waxy|1;Sunbeam Topaz|#ffd068|golden sunbeam honey|vitreous|2;Pink Morganite|#ffa0c8|pastel pink beryl|vitreous|2;Imperial Rose Tourmaline|#ff5090|deep glowing rose|adamantine|3;Royal Sunfire Opal|#ff7840|blazing peach-rose fire|adamantine|4`],
 // zone 21: Mine 10 · Aurora Moonstone Depths (8 new gems)
-[21,`Frost Moonstone|#c8f0ff|cool icy moonbeam|pearly|0;Glacier Fluorite|#78e8d8|clear mint-teal|vitreous|0;Borealis Labradorite|#58c8e8|shimmering teal flash|vitreous|1;Nebula Amethyst|#a878ff|cosmic violet crystal|vitreous|1;Aurora Opal|#70f8e0|northern-lights rainbow fire|waxy|2;Celestial Tanzanite|#6878ff|deep starry indigo|vitreous|2;Prism Starlight Sapphire|#48b0ff|dazzling aurora blue|adamantine|3;Eternal Aurora Diamond|#d8ffff|brilliant teal-white star|adamantine|4`]];
+[21,`Frost Moonstone|#c8f0ff|cool icy moonbeam|pearly|0;Glacier Fluorite|#78e8d8|clear mint-teal|vitreous|0;Borealis Labradorite|#58c8e8|shimmering teal flash|vitreous|1;Nebula Amethyst|#a878ff|cosmic violet crystal|vitreous|1;Aurora Opal|#70f8e0|northern-lights rainbow fire|waxy|2;Celestial Tanzanite|#6878ff|deep starry indigo|vitreous|2;Prism Starlight Sapphire|#48b0ff|dazzling aurora blue|adamantine|3;Eternal Aurora Diamond|#d8ffff|brilliant teal-white star|adamantine|4`],
+// zone 22: Crystal Cove Beach (8 new beach gems)
+[22,`Sea Glass Quartz|#b8f0dc|frosted sea-green glass|vitreous|0;Coral Pearl|#ffd8cc|soft pink ocean pearl|pearly|0;Tidepool Aquamarine|#6fe0f0|clear tidepool blue|vitreous|1;Starfish Opal|#ffb070|sunset starfish shimmer|waxy|1;Sunstone Amber|#ffb030|sparkling golden sunstone|vitreous|2;Mermaid Tourmaline|#3ad8b0|teal-pink ocean glow|vitreous|2;Golden Shell Citrine|#ffd860|sunny golden shell|vitreous|3;Ocean Heart Sapphire|#2a7aff|deep ocean heart blue|adamantine|4`]];
 const GEMS=[];for(const [z,s] of GEM_RAW)for(const e of s.split(';')){const [n,c,col,lus,r]=e.split('|');const rr=+r;GEMS.push({id:n.toLowerCase().replace(/[^a-z]+/g,'_'),n,c,col,lus,r:rr,z,tier:Math.min(7,ZONES[z].tier+(rr>=2?1:0))})}
 const GEM={};GEMS.forEach(g=>GEM[g.id]=g);const NGEM=GEMS.length;
 // trapped or lost people. need = the real rock they ask for; r2 = their second reward
@@ -628,7 +631,7 @@ function hexs(c){return '#'+new T.Color(c).getHexString()}
 function sh(c,k){const r=shade(c,k).match(/\d+/g);return '#'+r.map(v=>(+v).toString(16).padStart(2,'0')).join('')}
 function signTex(txt,bg,fg,w,h){return canvasTex(w||512,h||128,(c,W,H)=>{c.fillStyle=bg;rrect(c,4,4,W-8,H-8,26);c.fill();c.strokeStyle='#ffffff';c.lineWidth=8;c.stroke();c.fillStyle=fg;let fs=H*.42;c.font='bold '+fs+'px "Trebuchet MS",sans-serif';while(c.measureText(txt).width>W-40&&fs>10){fs-=2;c.font='bold '+fs+'px "Trebuchet MS",sans-serif'}c.textAlign='center';c.textBaseline='middle';c.fillText(txt,W/2,H/2+2)})}
 const SIGN_SCALE=.7;// smaller, less intrusive in-world signs (Penny's request)
-function signMesh(txt,bg,fg,w,h,p,x,y,z,ry){const m=new T.Mesh(G.plane,new T.MeshBasicMaterial({map:signTex(txt,bg,fg),transparent:true,side:T.DoubleSide,fog:false}));const SK=SIGN_SCALE;m.scale.set(w*SK,h*SK,1);m.position.set(x,y-(1-SK)*(h*.5+.12),z);m.rotation.y=ry||0;m.userData.sign=1;p.add(m);return m}
+function signMesh(txt,bg,fg,w,h,p,x,y,z,ry){const m=new T.Mesh(G.plane,new T.MeshBasicMaterial({map:signTex(txt,bg,fg),transparent:true,side:T.DoubleSide,fog:false}));const SK=SIGN_SCALE;m.scale.set(w*SK,h*SK,1);m.position.set(x,y-(1-SK)*(h*.5+.12),z);m.rotation.y=ry||0;m.userData.sign=1;m.visible=false;/* Penny: every 3D sign is removed from the game (signs are no longer added to the scene) */return m}
 function stripeTex(a,b,n,vert){return canvasTex(128,128,(c,W,H)=>{for(let i=0;i<n;i++){c.fillStyle=i%2?b:a;if(vert)c.fillRect(i*W/n,0,W/n+1,H);else c.fillRect(0,i*H/n,W,H/n+1)}})}
 function MT(tex,o){return new T.MeshToonMaterial(Object.assign({map:tex,gradientMap:GRAD},o||{}))}
 const W3={objs:{}};
@@ -859,9 +862,9 @@ function buildRockMeshes(){const g=W3.world;const faces=ZONES.map(()=>({P:[],U:[
  const FK={},addQ=(key,i,j,y)=>{const B=FK[key]||(FK[key]={P:[],U:[],I:[]});const x0=wx(i)-1,x1=wx(i)+1,z0=wz(j)-1,z1=wz(j)+1,b=B.P.length/3;B.P.push(x0,y,z0,x1,y,z0,x0,y,z1,x1,y,z1);const sc=key==='plank'?2.5:6;for(const [x,z] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])B.U.push(x/sc,z/sc);B.I.push(b,b+2,b+1,b+1,b+2,b+3)};
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const k=j*MW+i;const t=UNDER[k]||TM[k];if(t===0&&TM[k]===0)continue;let z=ZM[k];if(z<0)z=0;const tt=t>=10?UNDER[k]:t;
   if(tt===TL.WATER||tt===TL.BRIDGE&&(z===2||z===9)){addQ('water',i,j,-.18);if(z===9)addQ('lakebed',i,j,-1.6);if(tt===TL.BRIDGE)addQ('wood',i,j,.06);continue}if(tt===TL.LAVA||tt===TL.BRIDGE&&z===4){addQ('lava',i,j,-.12);if(tt===TL.BRIDGE)addQ('wood',i,j,.06);continue}
-  const key=ROOMT[k]?'roomf':tt===TL.GRASS?(z===6?'fgrass':z===19?'bgrass':'grass'):tt===TL.GRAVEL?'gravel':tt===TL.WOOD?'plank':['gravel','dirt','moss','crys','basalt','crysw','fgrass','amberf','starf','lakef','echof','lavaf','mushf','deepf','springf','ringf','ringf','mazef','geodef','bgrass','rosef','auroraf'][z]||'crys';addQ(key,i,j,0)}
+  const key=ROOMT[k]?'roomf':tt===TL.GRASS?(z===6?'fgrass':z===19?'bgrass':z===22?'beach':'grass'):tt===TL.GRAVEL?'gravel':tt===TL.WOOD?'plank':['gravel','dirt','moss','crys','basalt','crysw','fgrass','amberf','starf','lakef','echof','lavaf','mushf','deepf','springf','ringf','ringf','mazef','geodef','bgrass','rosef','auroraf'][z]||'crys';addQ(key,i,j,0)}
  const FM={grass:pbr(TX.grass,{bump:2}),gravel:pbr(TX.gravel,{bump:3}),wood:pbr(TX.wood,{bump:2}),plank:pbr(TX.wood,{bump:1.2,color:'#e8c8a0'}),dirt:pbr(TX.dirt,{bump:3}),moss:pbr(TX.moss,{bump:2.5}),crys:pbr(TX.crystalB,{ei:.35,color:'#6a7898'}),basalt:pbr(TX.basalt,{ei:.8}),crysw:pbr(TX.crystalW,{ei:.3,color:'#9aa6b6'}),roomf:pbr(TX.moss,{bump:2.5,color:'#b8e8ff'}),fgrass:pbr(TX.grass,{bump:2,color:'#7ac898'}),amberf:pbr(TX.dirt,{bump:3,color:'#f0b070'}),starf:pbr(TX.crystalP||TX.crystalB,{ei:.35,color:'#8a7ab8'}),
-  lakef:pbr(TX.gravel,{bump:3,color:'#9ab8c8'}),echof:pbr(TX.crystalW,{ei:.3,color:'#8aa0c8'}),lavaf:pbr(TX.basalt,{ei:.9,color:'#a87868'}),mushf:pbr(TX.moss,{bump:2.5,color:'#9a88c0'}),deepf:pbr(TX.crystalB,{ei:.4,color:'#4a5888'}),springf:pbr(TX.gravel,{bump:3,color:'#d8c0a8'}),ringf:pbr(TX.crystalB,{ei:.35,color:'#7a84c8'}),mazef:pbr(TX.crystalB,{ei:.35,color:'#5a4c94'}),geodef:pbr(TX.crystalP||TX.crystalB,{ei:.42,color:'#482a74'}),bgrass:pbr(TX.grass,{bump:2,color:'#88d0b4'}),rosef:pbr(TX.crystalP||TX.crystalB,{ei:.38,color:'#c87a98'}),auroraf:pbr(TX.crystalB,{ei:.42,color:'#4a88b0'}),lakebed:pbr(TX.dirt,{bump:2,color:'#18344a'}),water:pbr(TX.water,{rough:.25,metal:.2,ei:.55,emis:'#4ac8ff',transparent:1,opacity:.9}),lava:pbr(TX.lava,{ei:2.2,emis:'#ffffff'})};W3.floorMats=FM;
+  lakef:pbr(TX.gravel,{bump:3,color:'#9ab8c8'}),echof:pbr(TX.crystalW,{ei:.3,color:'#8aa0c8'}),lavaf:pbr(TX.basalt,{ei:.9,color:'#a87868'}),mushf:pbr(TX.moss,{bump:2.5,color:'#9a88c0'}),deepf:pbr(TX.crystalB,{ei:.4,color:'#4a5888'}),springf:pbr(TX.gravel,{bump:3,color:'#d8c0a8'}),ringf:pbr(TX.crystalB,{ei:.35,color:'#7a84c8'}),mazef:pbr(TX.crystalB,{ei:.35,color:'#5a4c94'}),geodef:pbr(TX.crystalP||TX.crystalB,{ei:.42,color:'#482a74'}),bgrass:pbr(TX.grass,{bump:2,color:'#88d0b4'}),rosef:pbr(TX.crystalP||TX.crystalB,{ei:.38,color:'#c87a98'}),auroraf:pbr(TX.crystalB,{ei:.42,color:'#4a88b0'}),beach:pbr(TX.gravel,{bump:1.2,color:'#f6dca0'}),lakebed:pbr(TX.dirt,{bump:2,color:'#18344a'}),water:pbr(TX.water,{rough:.25,metal:.2,ei:.55,emis:'#4ac8ff',transparent:1,opacity:.9}),lava:pbr(TX.lava,{ei:2.2,emis:'#ffffff'})};W3.floorMats=FM;
  for(const k in FK){const B=FK[k];const m=new T.Mesh(geoFrom(B.P,B.U,null,null,B.I),FM[k]);m.receiveShadow=true;g.add(m)}}
 function buildGateMeshes(){const g=W3.world;for(const G_ of GATES){const grp=new T.Group();g.add(grp);G_.m=grp;
  if(G_.rubble){for(const [i,j] of G_.tiles){const r=rng(hash(G_.id+i+','+j));for(let k=0;k<7;k++){const s=.45+r()*.55;const b=mk('dod',W3.rubbleMat,s,s*.8,s,wx(i)+(r()-.5)*1.4,s*.5+(k>3?.7:0),wz(j)+(r()-.5)*1.4,grp);b.rotation.set(r()*3,r()*3,r()*3)}}}
@@ -928,7 +931,7 @@ function buildTrees(TP){const g=W3.world;const trunk=new T.InstancedMesh(G.cyl,W
 // ===== Crystal Clear Caves — game logic: mining, gems, breakable tunnels, rescues + 2 rewards, computer trading, forge, finale =====
 let S=null;
 const R={scene:'boot',p:null,pm:null,dlg:null,busy:0,t:0,floats:[],spd:1,camOv:null,snapCam:true,swing:null,people:[],offers:{},fin:null,zone:0,zoneSeen:{},lastIn:{},lightT:0,fade:0,showT:0};
-function newSave(){return {v:1,coins:15,tier:1,gems:{},found:{},broken:[],rubble:[],people:{},upg:{},seen:'',flags:{},geodes:0,rainbow:0,rooms:[],stations:{0:1,1:1},stats:{mined:0,trades:0,sold:0,walls:0}}}
+function newSave(){return {v:1,coins:15,tier:1,gems:{},found:{},broken:[],rubble:[],people:{},upg:{},seen:'',flags:{},geodes:0,rainbow:0,rooms:[],stations:{0:1,1:1},stats:{mined:0,trades:0,sold:0,walls:0},hs:{found:0,rounds:0,bestSec:null}}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s||s.v!==1)return null;const d=newSave();for(const k in d)if(s[k]===undefined)s[k]=d[k];return s}catch(e){return null}}
 function hasSave(){try{return !!localStorage.getItem(SAVE_KEY)}catch(e){return false}}
 let _svT=0;function save(){try{S.seen=seenStr();S.seenW=MW;if(R.p&&R.scene==="play")S.pos=(R.boat&&R.boat.on)?lakeSafePos():(R.am&&typeof areasSafePos==='function')?areasSafePos():[+R.p.x.toFixed(2),+R.p.z.toFixed(2)];localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
@@ -1066,7 +1069,7 @@ function camUpdate(dt){const p=R.p;let pos,tgt,fov=50;
  if(typeof zoomCam==='function'){const zc=zoomCam();if(zc){pos=zc.pos;tgt=zc.tgt;fov=zc.fov}}
  const k=R.snapCam?1:Math.min(1,dt*6);R.snapCam=false;for(let i=0;i<3;i++){CAM.pos[i]=lerp(CAM.pos[i],pos[i],k);CAM.tgt[i]=lerp(CAM.tgt[i],tgt[i],k)}CAM.fov=fov;prjSetup()}
 function update(dt){R.t+=dt;if(R.scene==='play'){if(R.ride)updRide(dt);else{updPlayer(dt);updSwing(dt)}}else if(R.pm){animWalker(R.pm,false,R.t)}
- updVeins(dt);updPeople(dt);updAtmos(dt);updX(dt);updExp(dt);netTick();trTick();netUIShow();updIntro(dt);try{updLake(dt);try{updAreas(dt)}catch(e){if(ERR.length<50)ERR.push('areas upd '+e.message)}try{updRing(dt)}catch(e){if(ERR.length<50)ERR.push('ring upd '+e.message)}try{updMG(dt)}catch(e){if(ERR.length<50)ERR.push('mg upd '+e.message)}try{updClimb(dt)}catch(e){if(ERR.length<50)ERR.push('climb upd '+e.message)}try{updOutfit(dt)}catch(e){if(ERR.length<50)ERR.push('outfit upd '+e.message)}try{updZoneMusic(dt);updSounds(dt)}catch(e){if(ERR.length<50)ERR.push('music upd '+e.message)}try{updWeather(dt)}catch(e){if(ERR.length<50)ERR.push('weather upd '+e.message)}try{updDaily(dt)}catch(e){if(ERR.length<50)ERR.push('daily upd '+e.message)}try{updPhoto(dt)}catch(e){if(ERR.length<50)ERR.push('photo upd '+e.message)}try{updDino(dt)}catch(e){if(ERR.length<50)ERR.push('dino upd '+e.message)}try{updFountain(dt)}catch(e){if(ERR.length<50)ERR.push('fount upd '+e.message)}try{updCartCust(dt)}catch(e){if(ERR.length<50)ERR.push('cartcust upd '+e.message)}try{updChal(dt)}catch(e){if(ERR.length<50)ERR.push('chal upd '+e.message)}try{updPassport(dt)}catch(e){if(ERR.length<50)ERR.push('pass upd '+e.message)}try{updCabin(dt)}catch(e){if(ERR.length<50)ERR.push('cabin upd '+e.message)}try{updFirefly(dt)}catch(e){if(ERR.length<50)ERR.push('jar upd '+e.message)}try{updJpad(dt)}catch(e){if(ERR.length<50)ERR.push('jpad upd '+e.message)}try{updBoatCust(dt)}catch(e){if(ERR.length<50)ERR.push('boatcust upd '+e.message)}try{updMirrorMaze(dt)}catch(e){if(ERR.length<50)ERR.push('mmaze upd '+e.message)}try{updSanctuary(dt)}catch(e){if(ERR.length<50)ERR.push('sanctuary upd '+e.message)}try{updTreehouse(dt)}catch(e){if(ERR.length<50)ERR.push('treehouse upd '+e.message)}try{updSouth(dt)}catch(e){if(ERR.length<50)ERR.push('south upd '+e.message)}try{updCamRot(dt)}catch(e){if(ERR.length<50)ERR.push('camrot upd '+e.message)}try{updGear(dt)}catch(e){if(ERR.length<50)ERR.push('gear upd '+e.message)}updStationSight(dt);updTouch()}catch(e){if(ERR.length<50)ERR.push('lake upd '+e.message)}if(R.scene==='finale')updFinale(dt);
+ updVeins(dt);updPeople(dt);updAtmos(dt);updX(dt);updExp(dt);netTick();trTick();netUIShow();updIntro(dt);try{updLake(dt);try{updAreas(dt)}catch(e){if(ERR.length<50)ERR.push('areas upd '+e.message)}try{updRing(dt)}catch(e){if(ERR.length<50)ERR.push('ring upd '+e.message)}try{updMG(dt)}catch(e){if(ERR.length<50)ERR.push('mg upd '+e.message)}try{updClimb(dt)}catch(e){if(ERR.length<50)ERR.push('climb upd '+e.message)}try{updOutfit(dt)}catch(e){if(ERR.length<50)ERR.push('outfit upd '+e.message)}try{updZoneMusic(dt);updSounds(dt)}catch(e){if(ERR.length<50)ERR.push('music upd '+e.message)}try{updWeather(dt)}catch(e){if(ERR.length<50)ERR.push('weather upd '+e.message)}try{updDaily(dt)}catch(e){if(ERR.length<50)ERR.push('daily upd '+e.message)}try{updPhoto(dt)}catch(e){if(ERR.length<50)ERR.push('photo upd '+e.message)}try{updDino(dt)}catch(e){if(ERR.length<50)ERR.push('dino upd '+e.message)}try{updFountain(dt)}catch(e){if(ERR.length<50)ERR.push('fount upd '+e.message)}try{updCartCust(dt)}catch(e){if(ERR.length<50)ERR.push('cartcust upd '+e.message)}try{updChal(dt)}catch(e){if(ERR.length<50)ERR.push('chal upd '+e.message)}try{updPassport(dt)}catch(e){if(ERR.length<50)ERR.push('pass upd '+e.message)}try{updCabin(dt)}catch(e){if(ERR.length<50)ERR.push('cabin upd '+e.message)}try{updFirefly(dt)}catch(e){if(ERR.length<50)ERR.push('jar upd '+e.message)}try{updJpad(dt)}catch(e){if(ERR.length<50)ERR.push('jpad upd '+e.message)}try{updBoatCust(dt)}catch(e){if(ERR.length<50)ERR.push('boatcust upd '+e.message)}try{updMirrorMaze(dt)}catch(e){if(ERR.length<50)ERR.push('mmaze upd '+e.message)}try{updSanctuary(dt)}catch(e){if(ERR.length<50)ERR.push('sanctuary upd '+e.message)}try{updTreehouse(dt)}catch(e){if(ERR.length<50)ERR.push('treehouse upd '+e.message)}try{updSouth(dt)}catch(e){if(ERR.length<50)ERR.push('south upd '+e.message)}try{updCamRot(dt)}catch(e){if(ERR.length<50)ERR.push('camrot upd '+e.message)}try{updHideSeek(dt)}catch(e){if(ERR.length<50)ERR.push('hs upd '+e.message)}try{updBeach(dt)}catch(e){if(ERR.length<50)ERR.push('beach upd '+e.message)}try{updGear(dt)}catch(e){if(ERR.length<50)ERR.push('gear upd '+e.message)}updStationSight(dt);updTouch()}catch(e){if(ERR.length<50)ERR.push('lake upd '+e.message)}if(R.scene==='finale')updFinale(dt);
  R.floats.forEach(f=>f.t+=dt);R.floats=R.floats.filter(f=>f.t<1.6);if(R.p&&R.scene==='play'){reveal(R.p.x,R.p.z);_svT+=dt;if(_svT>6){_svT=0;save()}}
  if(typeof hammerShake==='function')hammerShake();camUpdate(dt);UI.hud()}
 function updSwing(dt){const pm=R.pm,U=pm.userData,a=U.arms[1],sw=R.swing;if(R.am&&(R.am.k==='climb'||R.am.k==='cfloat')&&!sw)return;
@@ -1172,7 +1175,7 @@ const INSTR=`<div class="instr">
  <div>🎢 The <b>Cave Slide</b> from the Hot Spring is now a long <b>roller-coaster ride</b> with hills, dips and banked swooping turns, zooming faster on the drops, down to the Deep Hollow.</div>
  <div>📱 On a phone, the big button changes to <b>Shout</b>, <b>Jump</b>, <b>Bounce</b>, <b>Sit</b>, <b>Slide</b>, <b>Ride lift</b>, <b>Hop down</b> or <b>Collect</b> when you are next to those things; the stick picks your jump direction.</div>
  <div>📱 <b>On a phone or tablet:</b> drag the round stick to walk, tap the big ⛏️ button to mine and interact, and tap ☰ for gems, map, trading and the All Games button.</div>
- <div>👕 <b>Outfit Stand</b> (on the grass just east of the Trading Center): press <b>E</b> (phone: <b>Outfits</b>) to buy and wear fun <b>vest colors</b>, <b>hard hats</b>, <b>backpacks</b> and <b>pickaxe sparkle trails</b> with your Gold Coins. Online explorers see your outfit too!</div>
+ <div>👕 <b>Outfit Stand</b> (on the grass just east of the Trading Center): press <b>E</b> (phone: <b>Outfits</b>) to buy and wear fun <b>vest colors</b>, <b>hard hats</b>, <b>backpacks</b> and <b>pickaxe sparkle trails</b> with your Gold Coins. Look in the <b>🧥 Outfits</b>, <b>🧢 Hats</b> and <b>🦸 Capes &amp; Wings</b> tabs for lots of new clothing, like the Rainbow Disco Helmet, Starry Wizard Hat, Lava Explorer Armor and Iridescent Crystal Wings! Online explorers see your outfit too!</div>
  <div>⛵ <b>Lantern Lake Boat Shop:</b> Walk up to the <b>⛵ BOAT SHOP</b> stand next to the Lantern Lake Boat Dock to add <b>Fairy Lights</b>, <b>Colorful Sails</b>, <b>Crystal Figureheads</b> and <b>Water Sparkle Trails</b> to your rowboat — and spot the glowing koi fish swimming under the lake!</div>
  <div>🪞 <b>Crystal Mirror Maze:</b> Find the glowing <b>🪞 MIRROR MAZE</b> portal in the Quartz Cavern and walk in. Follow the softly glowing floor sparkles to the 🌈 Hidden Rainbow Treasure Chamber. Tap <b>💡 Show Hint</b> or <b>🗺️ Maze Map</b> if you need help, and <b>🚪 Exit Maze</b> (or Esc) takes you back any time.</div>
  <div>🦋 <b>Crystal Butterfly Sanctuary:</b> Find the sparkling glass <b>🦋 SANCTUARY</b> dome in the west meadow of <b>Glimmerwood Forest</b> and walk in through the open arch. Catch the 8 glowing <b>Crystal Butterflies</b> hidden around the caves (press <b>E</b>) and they flutter inside! The Fireflies &amp; Pollen Wisps you catch for your Firefly Jar shimmer inside too. Tap <b>🦋 Field Guide</b> or <b>🌸 Sprinkle Crystal Nectar</b>.</div>
@@ -1286,8 +1289,8 @@ function wireButtons(){$('bSnd').onclick=()=>toggleSnd();$('bHelp').onclick=()=>
 // ===== Crystal Clear Caves — scene build, render, main loop with auto quality, watchdog, boot, test hooks =====
 function buildScenes(){initGeo();const w=new T.Scene();W3.world=w;w.background=new T.Color('#a8d8f0');w.fog=new T.FogExp2('#a8d8f0',.006);
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
- buildTextures();initMats();genMap();try{xCarve2()}catch(e){ERR.push('xcarve2 '+e.message)}try{southCarve()}catch(e){ERR.push('southcarve '+e.message)}try{xCarve();xRails()}catch(e){ERR.push('xcarve '+e.message)}try{lakeCarve()}catch(e){ERR.push('lake carve '+e.message)}try{areasCarve()}catch(e){ERR.push('areas carve '+e.message)}try{ringCarve()}catch(e){ERR.push('ring carve '+e.message)}try{mgCarve()}catch(e){ERR.push('mg carve '+e.message)}buildLights();
- try{buildRockMeshes()}catch(e){ERR.push('rock '+e.message)}buildGateMeshes();lakeMask(true);areasMask(true);ringMask(true);mgMask(true);placeVeins();try{xVeins();xVeins2();southVeins();placeGeodes()}catch(e){ERR.push('xveins '+e.message)}lakeMask(false);buildVeinMeshes();placeDecor();try{buildSurface()}catch(e){ERR.push('surface '+e.message)}try{xBuild()}catch(e){ERR.push('xbuild '+e.message+' '+(e.stack||'').split('\n')[1])}try{xBuild2()}catch(e){ERR.push('xbuild2 '+e.message+' '+(e.stack||'').split('\n')[1])}try{southBuild()}catch(e){ERR.push('southbuild '+e.message+' '+(e.stack||'').split('\n')[1])}try{lakeBuild()}catch(e){ERR.push('lake '+e.message+' '+(e.stack||'').split('\n')[1])}areasMask(false);ringMask(false);mgMask(false);try{areasBuild();areasStations()}catch(e){ERR.push('areas '+e.message+' '+(e.stack||'').split('\n')[1])}try{ringBuild();ringStation()}catch(e){ERR.push('ring '+e.message+' '+(e.stack||'').split('\n')[1])}try{mgBuild();mgStations()}catch(e){ERR.push('mg '+e.message+' '+(e.stack||'').split('\n')[1])}try{climbBuild()}catch(e){ERR.push('climb '+e.message+' '+(e.stack||'').split('\n')[1])}
+ buildTextures();initMats();genMap();try{xCarve2()}catch(e){ERR.push('xcarve2 '+e.message)}try{southCarve()}catch(e){ERR.push('southcarve '+e.message)}try{beachCarve()}catch(e){ERR.push('beachcarve '+e.message)}try{xCarve();xRails()}catch(e){ERR.push('xcarve '+e.message)}try{lakeCarve()}catch(e){ERR.push('lake carve '+e.message)}try{areasCarve()}catch(e){ERR.push('areas carve '+e.message)}try{ringCarve()}catch(e){ERR.push('ring carve '+e.message)}try{mgCarve()}catch(e){ERR.push('mg carve '+e.message)}buildLights();
+ try{buildRockMeshes()}catch(e){ERR.push('rock '+e.message)}buildGateMeshes();lakeMask(true);areasMask(true);ringMask(true);mgMask(true);placeVeins();try{xVeins();xVeins2();southVeins();try{beachVeins()}catch(e){ERR.push('beachveins '+e.message)}placeGeodes()}catch(e){ERR.push('xveins '+e.message)}lakeMask(false);buildVeinMeshes();placeDecor();try{buildSurface()}catch(e){ERR.push('surface '+e.message)}try{xBuild()}catch(e){ERR.push('xbuild '+e.message+' '+(e.stack||'').split('\n')[1])}try{xBuild2()}catch(e){ERR.push('xbuild2 '+e.message+' '+(e.stack||'').split('\n')[1])}try{beachBuild()}catch(e){ERR.push('beachbuild '+e.message)}try{southBuild()}catch(e){ERR.push('southbuild '+e.message+' '+(e.stack||'').split('\n')[1])}try{lakeBuild()}catch(e){ERR.push('lake '+e.message+' '+(e.stack||'').split('\n')[1])}areasMask(false);ringMask(false);mgMask(false);try{areasBuild();areasStations()}catch(e){ERR.push('areas '+e.message+' '+(e.stack||'').split('\n')[1])}try{ringBuild();ringStation()}catch(e){ERR.push('ring '+e.message+' '+(e.stack||'').split('\n')[1])}try{mgBuild();mgStations()}catch(e){ERR.push('mg '+e.message+' '+(e.stack||'').split('\n')[1])}try{climbBuild()}catch(e){ERR.push('climb '+e.message+' '+(e.stack||'').split('\n')[1])}
  buildPeople();
  W3.trophy=new T.Group();W3.trophy.visible=false;// old trophy ending removed (new celebration finale in i_expand.js)
  try{R.pm=miner3D()}catch(e){ERR.push('miner '+e.message);R.pm=person3D({suit:'#2a4a7a'});R.pm.userData.pick=new T.Group();R.pm.userData.arms[1].add(R.pm.userData.pick);R.pm.userData.lampAnchor=new T.Object3D();R.pm.userData.lampAim=new T.Object3D();R.pm.add(R.pm.userData.lampAnchor,R.pm.userData.lampAim)}
@@ -1299,7 +1302,7 @@ function render3D(dt){const P_=W3.parts,mm=new T.Matrix4(),q4=new T.Quaternion()
  camera.position.set(...CAM.pos);camera.up.set(0,1,0);camera.lookAt(...CAM.tgt);if(camera.fov!==CAM.fov){camera.fov=CAM.fov;camera.updateProjectionMatrix()}renderer.render(W3.world,camera)}
 function warmModels(){prjSetup();try{renderer.compile(W3.world,camera)}catch(e){}}
 let last=0,fpsT=0,fpsN=0,frameErrs=0,lastFrameAt=0,rafId=0;
-function frame(ts){rafId=requestAnimationFrame(frame);lastFrameAt=performance.now();let gap=(ts-last)/1000;if(!(gap>=0)||gap>1.5||TABX.resetDt){gap=0;TABX.resetDt=false;fpsN=0;fpsT=0}const raw=Math.min(.05,gap);const dt=raw*R.spd;last=ts;window.__dtMax=Math.max(window.__dtMax||0,dt);
+function frame(ts){rafId=requestAnimationFrame(frame);lastFrameAt=performance.now();let gap=(ts-last)/1000;if(!(gap>=0)||gap>8||TABX.resetDt){gap=0;TABX.resetDt=false;fpsN=0;fpsT=0}/* very slow devices (frames 1.5-8 s apart) still advance by the .05 s step below instead of freezing */const raw=Math.min(.05,gap);const dt=raw*R.spd;last=ts;window.__dtMax=Math.max(window.__dtMax||0,dt);
  try{try{menuKeys();update(dt)}catch(e){if(ERR.length<50)ERR.push('update '+(e&&e.message)+' '+(e&&e.stack||'').split('\n')[1]);if(frameErrs++<5)console.warn('update error',e)}clearPressed();
   try{if(!TABX.lost)render3D(dt)}catch(e){if(ERR.length<50)ERR.push('render '+(e&&e.message))}try{updLabels()}catch(e){if(ERR.length<50)ERR.push('labels '+(e&&e.message))}
   if(document.hidden||TABX.hold>performance.now()){fpsN=0;fpsT=0}else{fpsN++;fpsT+=raw}if(fpsT>2){const fps=fpsN/fpsT;window.__fps=fps;if(fps<27&&QUAL.level<2){QUAL.level++;QUAL.pr=Math.max(.75,QUAL.pr-.35);renderer.setPixelRatio(QUAL.pr);onResize();if(QUAL.level>=2){renderer.shadowMap.enabled=false;W3.sun.castShadow=false;W3.dust.visible=false;W3.world.traverse(o=>{if(o.material&&o.material.needsUpdate!==undefined)o.material.needsUpdate=true})}}fpsN=0;fpsT=0}}
@@ -1819,7 +1822,7 @@ function netScan(){if(!NET.peer||NET.slot<0||NET.peer.disconnected)return;const 
   try{nlog('connect '+id);const c=NET.peer.connect(id,{serialization:'json'});if(c){NET.pending[id]={c,t:now};netSetup(c)}}catch(e){}}}
 // ---------- data ----------
 function netMsg(){const p=netLivePos();return {v:1,x:+p.x.toFixed(2),y:+(+p.y||0).toFixed(2),z:+p.z.toFixed(2),r:+(p.rot||0).toFixed(2),a:netArea(),t:S.tier|0,m:R.p&&R.p.mv?1:0,e:NET.emo,es:NET.es,to:NET.trOff?1:0,s:R.swing?1:0,n:NET.nick,o:(typeof outfitNetCode==='function'?outfitNetCode():undefined)}}
-function netRecv(id,d){if(!d||typeof d!=='object'||d.v!==1)return;if(typeof d.tr==='string'){try{trRecv(id,d)}catch(e){}return}if(d.t==='photo'){try{photoNetRecv(id,d)}catch(e){}return}if(d.t==='gift'){try{postNetRecv(id,d)}catch(e){}return}const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):null;
+function netRecv(id,d){if(!d||typeof d!=='object'||d.v!==1)return;if(typeof d.tr==='string'){try{trRecv(id,d)}catch(e){}return}if(d.t==='photo'){try{photoNetRecv(id,d)}catch(e){}return}if(d.t==='gift'){try{postNetRecv(id,d)}catch(e){}return}if(d.t==='hs'){try{hsNetRecv(id,d)}catch(e){}return}const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):null;
  const mmRoom=typeof d.x==='number'&&typeof d.z==='number'&&Math.abs(d.x-420)<40&&Math.abs(d.z)<40;// the Crystal Mirror Maze hall sits far outside the map
  const x=mmRoom?d.x:num(d.x,-OX*TS,(MW-OX)*TS),z=mmRoom?d.z:num(d.z,-OZ*TS,(MH-OZ)*TS),r=num(d.r,-50,50),y=num(d.y,-8,30);if(x==null||z==null)return;
  const a=typeof d.a==='string'&&/^(x|tc|mm|\d{1,2})$/.test(d.a)?d.a:'x';if(!validNick(d.n))return;
@@ -1831,7 +1834,7 @@ function netMakeAv(id,n){if(Object.keys(NET.av).length>=NET_SLOTS)return null;le
  // remote explorers use the SAME miner model as your own character (hard hat + headlamp, vest, boots, backpack, pickaxe); only the suit color comes from the nickname
  const fr=v=>v-Math.floor(v);const hue=fr((n[0]*32+n[1])*.618034+n[2]*.3819),lit=.46+.1*fr(n[2]*.7+n[0]*.31);const shirt='#'+new T.Color().setHSL(hue,.8,lit).getHexString();
  try{m=miner3D({shirt,suit:sh(shirt,.5)})}catch(e){return null}m.visible=false;W3.world.add(m);const A={id,n:n.slice(),m,x:0,z:0,tx:0,tz:0,tr:0,rot:0,area:'x',y:0,ty:0,es:null,emoT:0,mv:false,sw:false,swT:0,pt:1,seen:performance.now(),fresh:true,suit:shirt};NET.av[id]=A;return A}
-function netDropAv(id){try{trPeerGone(id)}catch(e){}const A=NET.av[id];if(!A)return;try{W3.world.remove(A.m)}catch(e){}delete NET.av[id]}
+function netDropAv(id){try{trPeerGone(id)}catch(e){}try{hsPeerGone(id)}catch(e){}const A=NET.av[id];if(!A)return;try{W3.world.remove(A.m)}catch(e){}delete NET.av[id]}
 function netEmote(e){if(R.scene!=='play'||e<1||e>3)return;const now=performance.now();if(now-(NET.emoAt||0)<1200)return;NET.emoAt=now;NET.emo=e;NET.es=(NET.es+1)%1000;
  R.floats.push({x:R.p.x,y:3,z:R.p.z,t:0,txt:NET_EMO[e]});try{sfx('pop')}catch(_){}NET.sendT=0}
 // ---------- per frame (real time, so it stays smooth even when the game is slowed) ----------
@@ -1851,7 +1854,7 @@ function netTick(){const now=performance.now();const dt=Math.min(.25,(now-(_netL
     else if(A.sw){A.swT+=dt;const f=(A.swT%.6)/.6;a.rotation.x=f<.45?lerp(-.5,-2.9,f/.45):lerp(-2.9,-.7,Math.min(1,(f-.45)/.3))}
     else{A.swT=0;a.rotation.x=lerp(a.rotation.x,moving?-.5+Math.sin(tt*10)*.2:-.5,Math.min(1,dt*8))}}}catch(e){}}
   if(near!==NET.near){NET.near=near;netBadge()}}catch(e){}}
-function netLabels(){for(const id in NET.av){const A=NET.av[id];if(!A.m.visible)continue;lbl('net'+id,`<b data-nid="${esc(id)}">🌐 ${esc(nickStr(A.n))}${A.emoT>0?' '+NET_EMO[A.emo]:''}${(!NET.trOff&&!A.toff)?' 🤝':''}</b>`,'tag netp',A.x,(A.y||0)+2.75,A.z,60)}}
+function netLabels(){for(const id in NET.av){const A=NET.av[id];if(!A.m.visible)continue;try{if(typeof hsHideFriend==='function'&&hsHideFriend(id))continue}catch(e){}lbl('net'+id,`<b data-nid="${esc(id)}">🌐 ${esc(nickStr(A.n))}${A.emoT>0?' '+NET_EMO[A.emo]:''}${(!NET.trOff&&!A.toff)?' 🤝':''}</b>`,'tag netp',A.x,(A.y||0)+2.75,A.z,60)}}
 // ---------- UI: badge + Online panel (reroll name, on/off) ----------
 function netBadge(){try{const b=$('netb');if(!b)return;const s=NET.status;let t;
  if(!NET.want)t='🌐 Solo (online off)';else if(s==='online')t=NET.near?`🌐 ${NET.near} explorer${NET.near===1?'':'s'} nearby`:`🌐 Online · ${Object.keys(NET.conns).length?Object.keys(NET.conns).length+' in other places':'nobody nearby'}`;
@@ -2142,7 +2145,7 @@ function lakeBuild(){const g=W3.world;XW.cull=XW.cull||[];const root=new T.Group
   const [mx]=lakeMoor(P);LIGHTS.push({x:ox,y:2.1,z:oz-1.2,c:'#ffd08a',i:50,d:14});
   signMesh(P===LAKE.pier?'🛶 BOAT DOCK':'💎 GEM ISLAND 💎',P===LAKE.pier?'#12486a':'#4a2a7a','#ffffff',3.4,.78,root,wx(P.tiles[0][0])+(P===LAKE.pier?0:2.6),3.1,wz(P.tiles[0][1])-.2,0)}
  // a signpost in the Sapphire tunnel where the lake tunnel branches off
- {const sx=wx(65.5),sz=wz(11.6);mk('cyl',W3.woodMat,.08,2.7,.08,sx,1.35,sz,root);signMesh('🛶 Lantern Lake ➜','#0a3a5a','#bff4ff',3.6,.84,root,sx+.6,2.7,sz,0);LIGHTS.push({x:sx,y:2.2,z:sz,c:'#7ae8ff',i:30,d:12})}
+ {const sx=wx(65.5),sz=wz(11.6);signMesh('🛶 Lantern Lake ➜','#0a3a5a','#bff4ff',3.6,.84,root,sx+.6,2.7,sz,0);LIGHTS.push({x:sx,y:2.2,z:sz,c:'#7ae8ff',i:30,d:12})}
  // glowing lily pads floating on the lake
  const mat=M('#2fb86a',{emissive:'#0a5a2a',emissiveIntensity:.6,roughness:.5});const flower=glowMat('#ff9ad8',1.3);let nP=0;
  for(let t=0;t<500&&nP<34;t++){const i=76+rr()*28,j=3+rr()*11;const x=wx(i),z=wz(j);if(tAt(ti(x),tj(z))!==TL.WATER)continue;const s=.5+rr()*.45;const p=mk('disc',mat,s,s,s,x,-.1,z,root,true);p.rotation.x=-Math.PI/2;if(rr()<.4)mk('sph',flower,.1,.1,.1,x,-.04,z,root,true);nP++}
@@ -2278,7 +2281,7 @@ function arHint(key,msg,cd){const H=AR.echo.hintT;if((H[key]||-99)+(cd||5)>R.t)r
 function areasBuild(){const g=W3.world;XW.cull=XW.cull||[];const root=new T.Group();g.add(root);AR.root=root;const rr=rng(5150);const Z=AR.Z;
  const cull=m=>{XW.cull.push(m);return m};
  // signposts in the old tunnels, pointing the way in
- for(const s of AR.signs){const [sx,sz]=AW(s.t);mk('cyl',W3.woodMat,.08,2.7,.08,sx,1.35,sz,root);signMesh(s.s,s.bg,s.fg,3.7,.84,root,sx+.2,2.7,sz,0);LIGHTS.push({x:sx,y:2.2,z:sz,c:s.c,i:30,d:12})}
+ for(const s of AR.signs){const [sx,sz]=AW(s.t);signMesh(s.s,s.bg,s.fg,3.7,.84,root,sx+.2,2.7,sz,0);LIGHTS.push({x:sx,y:2.2,z:sz,c:s.c,i:30,d:12})}
  // ---- Echo Cave: echo stones, tunnel lamps, the Echo Door and ripple rings
  {const E=AR.echo;for(const h of ['A','B']){const [x,z]=AW(E.stone[h]);const gp=new T.Group();gp.position.set(x,0,z);root.add(gp);cull(gp);
    mk('dod',M('#4a5a7a',{roughness:.7}),.7,.45,.7,0,.25,0,gp);const horn=mk('cone',glowMat('#9ad8ff',.9),.32,1.2,.32,0,1.1,0,gp);horn.rotation.z=.5;
@@ -2563,7 +2566,7 @@ function rdArch(x,z,tx,tz,col,label,bg){const g=new T.Group();g.position.set(x,0
  return g}
 function ringBuild(){const root=new T.Group();W3.world.add(root);RD.root=root;XW.cull=XW.cull||[];const rr=rng(1515);const cull=m=>{XW.cull.push(m);return m};
  // signpost in Glimmerwood Forest
- {const [sx,sz]=RDW(RD.sign);mk('cyl',W3.woodMat,.08,2.4,.08,sx,1.2,sz,root);signMesh('💍 Crystal Ring Dash ➜','#1a1a5a','#bff4ff',3.7,.84,root,sx+.2,2.45,sz,0);LIGHTS.push({x:sx,y:2.2,z:sz,c:'#8af0ff',i:30,d:12})}
+ {const [sx,sz]=RDW(RD.sign);signMesh('💍 Crystal Ring Dash ➜','#1a1a5a','#bff4ff',3.7,.84,root,sx+.2,2.45,sz,0);LIGHTS.push({x:sx,y:2.2,z:sz,c:'#8af0ff',i:30,d:12})}
  const Ln=rdLine();
  // start arch + finish arch
  {const a=rdAt(2.2);RD.arch0=rdArch(a.x,a.z,a.tx,a.tz,'#6affc8','💍 START · Ring Dash','#0a4a3a');RD.arch0P=[a.x,a.z];RD.arch0D=[a.tx,a.tz];
@@ -2964,7 +2967,7 @@ function ofRender(){const o=ofS(),c=OF.cat,list=OUTFIT[c];
  wire('outfit','[data-ofc]',e=>{OF.cat=e.dataset.ofc;sfx('click');ofRender()});wire('outfit','[data-ofb]',e=>{outfitBuy(e.dataset.ofb);ofRender()});wire('outfit','[data-ofe]',e=>{outfitEquip(e.dataset.ofe);ofRender()});
  wire('outfit','[data-ofu]',()=>{outfitUnequip(OF.cat);ofRender()});$('ofReset').onclick=()=>{const q=ofS();for(const k in OF_DEF)q.eq[k]=OF_DEF[k];outfitApply();save();sfx('equip');toast('↩️ Back to the classic miner look');ofRender()};
  $('ofX').onclick=()=>{sfx('click');UI.close()}}
-function outfitInteractables(out,p){if(!OF.built||R.am)return;if(Math.abs(p.x-OF.fx)>16||Math.abs(p.z-OF.fz)>16)return;out.push({id:'outfit',x:OF.fx,z:OF.fz,r:2.4,icon:'👕',text:'Outfit Stand · vests, hard hats, backpacks & sparkles',tw:'Outfits',fn:()=>{sfx('click');UI.openOutfit()},pr:1.6})}
+function outfitInteractables(out,p){if(!OF.built||R.am)return;if(Math.abs(p.x-OF.fx)>16||Math.abs(p.z-OF.fz)>16)return;out.push({id:'outfit',x:OF.fx,z:OF.fz,r:2.4,icon:'👕',text:'Outfit Stand · vests, outfits, hats, backpacks, capes & wings',tw:'Outfits',fn:()=>{sfx('click');UI.openOutfit()},pr:1.6})}
 function outfitDrawMap(cv){if(!OF.built)return;const i=OF.x/TS+OX,j=OF.z/TS+OZ;if(!SEEN[Math.round(j)*MW+Math.round(i)])return;const c=cv.getContext('2d'),s=8;c.font='15px sans-serif';c.textAlign='center';c.fillText('👕',i*s,j*s+5)}
 // ---------- online ----------
 function outfitNetCode(){const o=ofS();return OF_CATS.map(([c])=>Math.max(0,OUTFIT[c].findIndex(q=>q.id===o.eq[c])))}
@@ -3031,7 +3034,8 @@ const ZONE_TUNES={
  geode:{bpm:78,mood:'shimmering amethyst cathedral',echo:.35,s:{drum:7,bass:5,prog:5,root:62,arp:true,pluck:false,bassWave:'sine',lead:'sine'},fx:['chimes','pad','twinkle'],seed:381},
  blossom:{bpm:102,mood:'dreamy pastel blossom meadow',echo:.06,s:{drum:6,bass:6,prog:1,root:67,arp:true,pluck:true,bassWave:'triangle',lead:'sine'},fx:['chimes','birds','twinkle'],seed:391},
  roseopal:{bpm:94,mood:'warm rose-gold crystal caverns',echo:.16,s:{drum:5,bass:5,prog:3,root:63,arp:true,pluck:true,bassWave:'triangle',lead:'sine'},fx:['bells','pad'],seed:401},
- aurora:{bpm:84,mood:'celestial northern lights depths',echo:.28,s:{drum:7,bass:5,prog:6,root:66,arp:true,pluck:false,bassWave:'sine',lead:'sine'},fx:['twinkle','pad','chimes'],seed:411}};
+ aurora:{bpm:84,mood:'celestial northern lights depths',echo:.28,s:{drum:7,bass:5,prog:6,root:66,arp:true,pluck:false,bassWave:'sine',lead:'sine'},fx:['twinkle','pad','chimes'],seed:411},
+ beach:{bpm:106,mood:'sunny & breezy beach',s:{drum:6,bass:6,prog:1,root:65,arp:true,pluck:true,bassWave:'triangle',lead:'sine'},fx:['chimes','birds'],seed:421}};
 const CAVE_ECHO=.12;
 for(const id in ZONE_TUNES){const Z=ZONE_TUNES[id];const fl=Z.fx.map(k=>ZFX[k]).filter(Boolean);const style=Object.assign({introSteps:0,len:99999},Z.s,{fx:(...a)=>{for(const f of fl)f(...a)}});
  TUNES['z_'+id]={bpm:Z.bpm,style,seed:Z.seed,mel:makeTune(Z.seed,style.root,style.minor,8)}}
@@ -4722,7 +4726,7 @@ Object.assign(window.CC,{chal:{
 // Wooden Stamp Posts placed in open, reachable spots across 14 main playable zones.
 // Press E to stamp your Explorer Passport (open anytime with K or the 🛂 button).
 // Completing all 14 stamps unlocks the Golden Explorer reward (+300 coins + crown badge)!
-const PASS_ZONES=[0,1,2,3,4,5,6,7,8,9,10,12,14,15,19,20,21];
+const PASS_ZONES=[0,1,2,3,4,5,6,7,8,9,10,12,14,15,19,20,21,22];
 const PASS_REWARD=300;
 const PASS={built:false,posts:[]};
 
@@ -5013,7 +5017,7 @@ function mapUiCollectPins(){
 function mapUiDraw(cv){
  const c=cv.getContext('2d'),s=8;
  c.fillStyle='#0a0a14';c.fillRect(0,0,cv.width,cv.height);
- const zc=['#6aa84a','#a88a6a','#3a9a6a','#3a6ad0','#a8482a','#a8c8e8','#2a8a5a','#c87a2a','#7a5ad0','#3aa8c8','#7a9ae8','#e8602a','#c86ad8','#3a4ab0','#e8b890','#8a8ae8','#ffe9a0','#ff68b8','#9a48e8','#e88ad0','#e87a90','#48c8d8'];
+ const zc=['#6aa84a','#a88a6a','#3a9a6a','#3a6ad0','#a8482a','#a8c8e8','#2a8a5a','#c87a2a','#7a5ad0','#3aa8c8','#7a9ae8','#e8602a','#c86ad8','#3a4ab0','#e8b890','#8a8ae8','#ffe9a0','#ff68b8','#9a48e8','#e88ad0','#e87a90','#48c8d8','#f4d58a'];
  // 1. Crisp tiles + rock/zone borders
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){
   const k=j*MW+i;if(!SEEN[k])continue;
@@ -5043,7 +5047,7 @@ function mapUiDraw(cv){
 
  // 3. Readable zone name pills (dark rounded badges with bold white text)
  if(MAPUI.f.labels){
-  const labs=[[33,61,'☀️ Surface'],[61,60,'⛏️ Quarry'],[33,32,'🪵 Quartz Cavern'],[12,34,'🌿 Emerald Grotto'],[60,22,'🔷 Sapphire'],[15,7,'🌋 Obsidian'],[35,12,'💠 Crystal Abyss'],[35,3,'💎 Diamond Vault'],[95,62,'🌲 Glimmerwood'],[98,32,'🍯 Amber Root'],[118,18,'🌌 Starfall'],[88,4,'🛶 Lantern Lake'],[33,94,'🌸 Starlight Forest'],[30,125,'🌷 Rose Opal Mine'],[94,108,'🌠 Aurora Depths']];
+  const labs=[[33,61,'☀️ Surface'],[61,60,'⛏️ Quarry'],[33,32,'🪵 Quartz Cavern'],[12,34,'🌿 Emerald Grotto'],[60,22,'🔷 Sapphire'],[15,7,'🌋 Obsidian'],[35,12,'💠 Crystal Abyss'],[35,3,'💎 Diamond Vault'],[95,62,'🌲 Glimmerwood'],[98,32,'🍯 Amber Root'],[118,18,'🌌 Starfall'],[88,4,'🛶 Lantern Lake'],[33,94,'🌸 Starlight Forest'],[30,125,'🌷 Rose Opal Mine'],[94,108,'🌠 Aurora Depths'],[98,85,'🏖️ Crystal Cove Beach']];
   c.font='bold 12px sans-serif';c.textAlign='center';c.textBaseline='middle';
   for(const [i,j,txt] of labs){
    if(!SEEN[Math.round(j)*MW+Math.round(i)])continue;
@@ -5078,7 +5082,7 @@ function mapUiDraw(cv){
   c.fillStyle='#ffe866';c.fillText('YOU',px,py-17);
  }
  // 6. Online friends: glowing pins wherever they are on the whole map (all zones, including the South Expansion); maze explorers are off this map
- try{if(typeof NET!=='undefined'&&NET.av)for(const id in NET.av){const A=NET.av[id];if(!A||A.area==='mm'||A.area==='x')continue;
+ try{if(typeof NET!=='undefined'&&NET.av)for(const id in NET.av){const A=NET.av[id];if(!A||A.area==='mm'||A.area==='x')continue;if(typeof hsHideFriend==='function'&&hsHideFriend(id))continue;
   const fx=A.m.visible?A.x:A.tx,fz=A.m.visible?A.z:A.tz;
   const px=(fx/TS+OX)*s,py=(fz/TS+OZ)*s;if(!(px>=-20&&px<=cv.width+20&&py>=-20&&py<=cv.height+20))continue;
   c.strokeStyle='rgba(90,220,255,.75)';c.lineWidth=3;c.beginPath();c.arc(px,py,11,0,Math.PI*2);c.stroke();
@@ -6380,7 +6384,6 @@ function mgBuild(){
   // Signposts (standard 70% smaller signMesh)
   for(const s of MG.signs){
     const [sx,sz]=MGW(s.t);
-    mk('cyl',W3.woodMat,.08,2.4,.08,sx,1.2,sz,root);
     signMesh(s.s,s.bg,s.fg,3.7,.84,root,sx+.2,2.45,sz,0);
     LIGHTS.push({x:sx,y:2.2,z:sz,c:s.c,i:28,d:12});
   }
@@ -7959,14 +7962,26 @@ const TH_PLATS=[
  // north bridge + north treehouse + north lookout
  {x0:-1.5,x1:1.5,z0:-18.0,z1:-11.6,kind:'bridge'},
  {x0:-3.4,x1:3.4,z0:-23.8,z1:-17.4,kind:'house'},
- {x0:2.8,x1:6.6,z0:-22.4,z1:-18.8,kind:'lookout'}
+ {x0:2.8,x1:6.6,z0:-22.4,z1:-18.8,kind:'lookout'},
+ // ---- bigger village: 3 new wings ----
+ // Canopy Sky Garden north of the North Treehouse
+ {x0:-1.5,x1:1.5,z0:-28.6,z1:-23.2,kind:'bridge'},
+ {x0:-5.6,x1:5.6,z0:-35.2,z1:-28.0,kind:'garden'},
+ // Starlight Lantern Treehouse east of the East Treehouse
+ {x0:15.0,x1:19.6,z0:-11.4,z1:-8.6,kind:'bridge'},
+ {x0:19.0,x1:25.6,z0:-13.6,z1:-6.6,kind:'house'},
+ // Mossy Hammock & Tea Deck west of the West Treehouse
+ {x0:-19.6,x1:-15.0,z0:-11.4,z1:-8.6,kind:'bridge'},
+ {x0:-25.6,x1:-19.0,z0:-13.6,z1:-6.6,kind:'house'}
 ];
 const TH_STASH=[
  {id:'west',x:-13.6,z:-5.2,kind:'geode',n:'West Lookout Geode'},
  {id:'east',x:13.6,z:-5.2,kind:'chest',n:'East Lookout Treasure Chest'},
- {id:'north',x:1.9,z:-22.4,kind:'chest',n:'North Treehouse Porch Chest'}
+ {id:'north',x:1.9,z:-22.4,kind:'chest',n:'North Treehouse Porch Chest'},
+ {id:'garden',x:-4.2,z:-33.8,kind:'geode',n:'Canopy Sky Garden Geode'},
+ {id:'hammock',x:-24.2,z:-12.2,kind:'chest',n:'Mossy Hammock Treasure Chest'}
 ];
-const TH_HOUSES=[{x:-12.5,z:-10,c:'#ff9ad8'},{x:12.5,z:-10,c:'#9ad8ff'},{x:0,z:-20.6,c:'#ffe066'}];
+const TH_HOUSES=[{x:-12.5,z:-10,c:'#ff9ad8'},{x:12.5,z:-10,c:'#9ad8ff'},{x:0,z:-20.6,c:'#ffe066'},{x:22.3,z:-10.4,c:'#c8b0ff'}];
 
 function thInUnion(lx,lz){for(const P of TH_PLATS)if(lx>=P.x0&&lx<=P.x1&&lz>=P.z0&&lz<=P.z1)return true;return false}
 // walkable = inside the UNION of the platforms/bridges, kept `inset` away from the outer edge.
@@ -8062,7 +8077,7 @@ function thBuild(){
  mk('cyl',new T.MeshStandardMaterial({color:'#ffe8a8',emissive:'#ffc860',emissiveIntensity:.8}),1.25,.12,1.25,0,0,0,lift,true);
  const lr=new T.Mesh(new T.TorusGeometry(1.25,.06,6,28),new T.MeshBasicMaterial({color:'#fff0b0'}));lr.rotation.x=Math.PI/2;lr.position.y=.07;lift.add(lr);
  signMesh('🌳 TREEHOUSE','#1a4a2a','#d8ffb0',3.2,.62,base,0,3.6,1.9,0);
- mk('cyl',M('#6a4224'),.08,3.4,.08,-1.9,1.7,1.9,base);mk('cyl',M('#6a4224'),.08,3.4,.08,1.9,1.7,1.9,base);
+ 
  SOLIDS.push({x,z,r:.7});
  LIGHTS.push({x,y:2.4,z:z+1,c:'#9af0ff',i:30,d:12});
  // ---- treetop village
@@ -8114,6 +8129,33 @@ function thBuild(){
   halo.scale.set(1.8,1.8,1);halo.position.y=.6;g.add(halo);
   return Object.assign({m:g,halo},s);
  });
+ // ---- new wings decor: glowing canopy trees, lanterns, railings, hammock, tea table, flowers
+ try{
+  const leaf=(c,e)=>new T.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:.3,roughness:.8});
+  const canopy=(lx,lz,c,e,sc)=>{const g=new T.Group();g.position.set(lx,0,lz);root.add(g);mk('cyl',M('#6a4224'),.45,TH_H+3.2,.6,0,(TH_H+3.2)/2,0,g);mk('cone',leaf(c,e),2.6*sc,3.0*sc,2.6*sc,0,TH_H+4.2,0,g);mk('cone',leaf(c,e),1.9*sc,2.4*sc,1.9*sc,0,TH_H+6.0,0,g)};
+  canopy(-7.4,-31.6,'#2a9a70','#3affc8',1);canopy(7.4,-31.6,'#3a8a8a','#6affe0',1.1);canopy(0,-37.2,'#4a7a9a','#8ad8ff',1.2);
+  canopy(27.4,-10,'#4a4a9a','#9a8aff',1.1);canopy(22.3,-15.6,'#5a4a9a','#b8a0ff',1);
+  canopy(-27.4,-10,'#2a7a5a','#5affb0',1.1);canopy(-22.3,-15.6,'#3a7a4a','#8aff9a',1);
+  // railings
+  const rails2=[
+   [[-5.6,-35.2],[5.6,-35.2]],[[-5.6,-35.2],[-5.6,-28.0]],[[5.6,-35.2],[5.6,-28.0]],[[-5.6,-28.0],[-1.5,-28.0]],[[1.5,-28.0],[5.6,-28.0]],
+   [[25.6,-13.6],[25.6,-6.6]],[[19.0,-13.6],[25.6,-13.6]],[[19.0,-6.6],[25.6,-6.6]],[[19.0,-13.6],[19.0,-11.4]],[[19.0,-8.6],[19.0,-6.6]],
+   [[-25.6,-13.6],[-25.6,-6.6]],[[-25.6,-13.6],[-19.0,-13.6]],[[-25.6,-6.6],[-19.0,-6.6]],[[-19.0,-13.6],[-19.0,-11.4]],[[-19.0,-8.6],[-19.0,-6.6]]
+  ];
+  for(const [[x0,z0],[x1,z1]] of rails2)thRail(root,x0,z0,x1,z1);
+  for(const [lx,lz] of [[-5.1,-34.7],[5.1,-34.7],[-5.1,-28.5],[5.1,-28.5],[25.1,-7.1],[25.1,-13.1],[-20.0,-7.1],[-25.1,-13.1]]){
+   mk('cyl',M('#5a3a22'),.07,2.2,.07,lx,TH_H+1.1,lz,root);thLantern(root,lx,TH_H+2.2,lz);
+   LIGHTS.push({x:x+lx,y:TH_H+2,z:z+lz,c:'#ffc870',i:16,d:9});
+  }
+  // Sky Garden flower beds
+  const fc=['#ff9ad8','#ffe066','#9ad8ff','#ffb0f0','#ffffff'];
+  for(let q=0;q<14;q++){const fx=-4.6+(q%7)*1.5,fz=q<7?-29.2:-34.4;mk('sph',new T.MeshStandardMaterial({color:fc[q%5],emissive:fc[q%5],emissiveIntensity:.5}),.22,.18,.22,fx,TH_H+.16,fz,root,true)}
+  // hammock between two posts + tea table on the west deck
+  mk('cyl',M('#6a4224'),.1,2.2,.1,-24.6,TH_H+1.1,-8.0,root);mk('cyl',M('#6a4224'),.1,2.2,.1,-21.4,TH_H+1.1,-8.0,root);
+  const hm=mk('box',M('#7ad8a0',{roughness:.9}),2.8,.08,.9,-23.0,TH_H+.75,-8.0,root);hm.rotation.z=0;
+  mk('cyl',M('#9a6236'),.55,.08,.55,-21.0,TH_H+.72,-12.0,root);mk('cyl',M('#6a4224'),.08,.7,.08,-21.0,TH_H+.35,-12.0,root);
+  mk('cyl',new T.MeshStandardMaterial({color:'#ffffff',emissive:'#bfffe0',emissiveIntensity:.3}),.12,.16,.12,-21.0,TH_H+.84,-12.0,root,true);
+ }catch(e){if(ERR.length<50)ERR.push('th wings '+e.message)}
  // HUD
  const h=document.createElement('div');h.id='thHud';h.className='hide';
  h.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;background:rgba(30,50,30,.72);border:2px solid rgba(200,255,190,.6);border-radius:16px;padding:8px 10px';
@@ -8162,7 +8204,7 @@ function thClaim(s){
  if(s.kind==='geode'||!un.length){S.geodes=(S.geodes||0)+1;txt='🪨 Mystery Geode + '+coins+' 🪙'}
  else{const gm=un[Math.floor(Math.random()*un.length)];addGem(gm.id,1);txt='💎 '+gm.n+' + '+coins+' 🪙'}
  const n=TH_STASH.filter(q=>st.found[q.id]).length;
- banner('🎁 '+s.n+'!',txt+' · '+n+'/3 treetop stashes found');
+ banner('🎁 '+s.n+'!',txt+' · '+n+'/'+TH_STASH.length+' treetop stashes found');
  toast('🎁 Found the '+s.n+'! '+txt);
  try{checkAllGems()}catch(e){}
  save();
@@ -8188,7 +8230,7 @@ function updTreeAM(dt,a){
   if(Math.random()<.5)sparkle(p.x,y+.4,p.z,'#9af0ff',1);
   MV.near=null;setPrompt(null);
   if(u>=1){
-   if(a.up){R.am={k:'thtop'};p.y=TH_H;p.x=TH.ex;p.z=TH.ez+.6;sfx('happy');banner('🌳 Treetop Village!','Walk across the rope bridges to the 3 treehouses & lookouts. Find 3 hidden stashes!')}
+   if(a.up){R.am={k:'thtop'};p.y=TH_H;p.x=TH.ex;p.z=TH.ez+.6;sfx('happy');banner('🌳 Treetop Village!','Walk across the rope bridges to the treehouses, lookouts & new treetop wings. Find 5 hidden stashes!')}
    else{const [sx,sz]=thSafePos();R.am=null;p.y=0;p.x=sx;p.z=sz;p.rot=0;if(TH.lift)TH.lift.position.y=.24;toast('🌳 Back down in Glimmerwood Forest!');}
    R.snapCam=true;save();
   }
@@ -8692,8 +8734,6 @@ function southBuild(){
   // 1. Right on the south side of the Trading Center plaza (clear of spawn & rails)
   const mkSignPost=(x,z,txt,bg,fg,w,h,ry)=>{
     if(southNearRail(x,z,2.8))return;
-    mk('cyl','#6a4a30',.11,2.6,.11,x,1.3,z,g);
-    mk('sph',glowMat(fg,.9),.18,.18,.18,x,2.7,z,g,true);
     signMesh(txt,bg,fg,w||4.8,h||.95,g,x,2.95,z,ry||0);
     LIGHTS.push({x,y:2.8,z,c:fg,i:1.8,d:9});
   };
@@ -9294,6 +9334,553 @@ Object.assign(window.CC,{
     moveDir:camMoveDir
   }
 });
+// ===== Crystal Clear Caves — 🙈 Co-op Hide & Seek Mode (+ Solo Practice) =====
+// Peaceful party game: one explorer hides, the other seeks with a warmer/colder crystal compass & gentle chimes.
+// Co-op uses tiny PeerJS messages ({v:1,t:'hs',...}); no chat, no names typed. Solo Practice hides a friendly NPC Crystal Explorer.
+// During a round the SEEKER cannot see the hider's Cave Map pin or floating name tag (the hider's 3D character stays visible).
+const HS={built:false,mode:null,phase:'idle',role:null,rid:null,peer:null,cd:20,cdLeft:0,area:'world',zoneArea:null,
+ seekT:0,chimeT:0,tier:null,invite:null,waitT:0,lock:null,result:null,npc:null,npcSpot:null,swapAsk:false,ui:{},counted:false,pickRole:'hide',pickCd:20,pickArea:'world'};
+const HS_TIERS={burn:'🌋 Burning Hot!!',hot:'🔥 Hot!',warm:'🌤️ Warm',cold:'❄️ Cold',freeze:'🧊 Freezing'};
+const HS_CHIME={burn:[1.2,1318],hot:[1.7,1046],warm:[2.3,880],cold:[2.9,698],freeze:[3.5,587]};
+
+function hsSave(){if(!S)return {found:0,rounds:0,bestSec:null};let h=S.hs;
+ if(!h||typeof h!=='object'||Array.isArray(h)){h=S.hs={found:0,rounds:0,bestSec:null}}
+ h.found=Number.isFinite(+h.found)&&+h.found>=0?Math.floor(+h.found):0;h.rounds=Number.isFinite(+h.rounds)&&+h.rounds>=0?Math.floor(+h.rounds):0;
+ if(!(Number.isFinite(+h.bestSec)&&+h.bestSec>0))h.bestSec=null;else h.bestSec=+h.bestSec;return h}
+function hsActive(){return HS.phase==='hide'||HS.phase==='seek'}
+function hsFriends(){try{return Object.keys(NET.conns).filter(id=>NET.conns[id]&&NET.conns[id].open)}catch(e){return []}}
+function hsSendRaw(id,msg){try{const c=NET.conns[id];if(c&&c.open)c.send(Object.assign({v:1,t:'hs'},msg))}catch(e){}}
+function hsSend(msg,only){try{for(const id in NET.conns){if(only&&id!==only)continue;hsSendRaw(id,Object.assign({rid:HS.rid},msg))}}catch(e){}}
+function hsName(id){try{const A=NET.av[id];if(A)return nickStr(A.n)}catch(e){}return 'Your friend'}
+function hsMe(){try{const p=netLivePos();// on foot (also on treetop decks) the explorer's true spot is R.p; the drawn mesh only catches up on the next frame
+ if(R.p&&!R.ride&&!R.am&&!(R.boat&&R.boat.on))return {x:R.p.x,y:+R.p.y||0,z:R.p.z,a:netArea()};
+ return {x:p.x,y:+p.y||0,z:p.z,a:netArea()}}catch(e){return {x:R.p?R.p.x:0,y:0,z:R.p?R.p.z:0,a:String(R.zone|0)}}}
+function hsZoneName(a){if(a==='tc')return '🏪 The Trading Center';if(a==='mm')return '🪞 Crystal Mirror Maze';const Z=ZONES[+a];return Z?(Z.ic+' '+Z.name):'somewhere'}
+function hsHiderPos(){
+ if(HS.mode==='solo'){const n=HS.npc;return n&&HS.npcSpot?{x:n.position.x,y:n.position.y,z:n.position.z,a:HS.npcSpot.a}:null}
+ const A=HS.peer&&NET.av[HS.peer];if(!A)return null;
+ return {x:A.m.visible?A.x:A.tx,y:A.m.visible?(A.y||0):(A.ty||0),z:A.m.visible?A.z:A.tz,a:A.area}}
+// The Trading Center sits inside the Surface Camp (zone 0): multiplayer labels it 'tc', but for Hide & Seek it is the same place,
+// so a hider hiding in/near the Trading Center can still be sensed and tagged from the camp (and vice versa).
+function hsAreaKey(a){a=a==null?'':String(a);return a==='tc'?'0':a}
+function hsSameArea(a,b){return hsAreaKey(a)===hsAreaKey(b)}
+function hsDist(){const h=hsHiderPos();if(!h)return null;const m=hsMe();const d=Math.hypot(h.x-m.x,h.y-m.y,h.z-m.z);return {d,same:hsSameArea(h.a,m.a),h,m}}
+function hsTier(){const q=hsDist();if(!q)return 'freeze';if(!q.same&&q.h.a!=='x')return 'freeze';const d=q.d;
+ return d<8?'burn':d<16?'hot':d<28?'warm':d<=45?'cold':'freeze'}
+// Privacy: the seeker never sees the hider's map pin or floating name tag while a round is on
+function hsHideFriend(id){return HS.mode==='coop'&&hsActive()&&HS.role==='seek'&&id===HS.peer}
+
+// ---------- UI ----------
+function hsBuild(){if(HS.built)return;HS.built=true;
+ const mk=(id,css)=>{const e=document.createElement('div');e.id=id;e.style.cssText=css;document.body.appendChild(e);return e};
+ const base='position:fixed;z-index:26;font-family:inherit;';
+ HS.ui.banner=mk('hsBanner',base+'top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:none;background:rgba(30,18,60,.88);color:#fff;border:2px solid #ffb0f0;border-radius:18px;padding:8px 14px;font-size:17px;font-weight:700;text-align:center;max-width:92vw;box-shadow:0 4px 18px rgba(0,0,0,.35)');
+ HS.ui.blind=mk('hsBlind','position:fixed;inset:0;z-index:25;display:none;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(40,24,90,.62),rgba(8,6,30,.86));color:#fff;text-align:center');
+ HS.ui.blind.innerHTML='<div id="hsBlindTxt" style="position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:30px;font-weight:800;text-shadow:0 0 16px #b0a0ff;width:90vw">🔍 Eyes closed!</div><div style="position:absolute;left:0;right:0;top:12%;font-size:26px;opacity:.8">✨　　⭐　　　✨　　　🌟　　✨　　　⭐</div><div style="position:absolute;left:0;right:0;bottom:18%;font-size:26px;opacity:.8">⭐　　✨　　　🌟　　　✨　　⭐　　　✨</div>';
+ HS.ui.pill=mk('hsPill',base+'top:calc(118px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:none;background:rgba(255,255,255,.92);color:#2a1a50;border:2px solid #8a6aff;border-radius:16px;padding:6px 12px;font-size:16px;font-weight:700;text-align:center;max-width:92vw');
+ HS.ui.found=mk('hsFoundBtn',base+'bottom:calc(150px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:none');
+ HS.ui.found.innerHTML='<button class="btn big pink" id="hsFound" type="button" style="font-size:22px">🎉 Found You!</button>';
+ HS.ui.card=mk('hsCard',base+'top:calc(130px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:none;background:rgba(255,250,255,.97);color:#2a1a50;border:3px solid #ff9ad8;border-radius:20px;padding:14px 18px;font-size:17px;text-align:center;max-width:min(460px,92vw);box-shadow:0 6px 24px rgba(0,0,0,.35)');
+ const p=document.createElement('div');p.id='hideseek';p.className='panel hide';p.style.width='min(620px,96vw)';
+ const ref=$('trreq')||$('endbox');if(ref&&ref.parentNode)ref.parentNode.insertBefore(p,ref);else document.body.appendChild(p);
+ if(PANELS.indexOf('hideseek')<0)PANELS.push('hideseek');
+ const nb=document.createElement('button');nb.id='bHideSeek';nb.className='btn pink';nb.type='button';nb.innerHTML='🙈 Hide &amp; Seek';nb.title='Hide & Seek (Y)';
+ nb.onclick=()=>{if(R.scene!=='play'||R.dlg)return;sfx('click');hsOpen()};const nav=$('nav');if(nav)nav.appendChild(nb);
+ const g=$('tcSheet')&&$('tcSheet').querySelector('.g');
+ if(g){const tb=document.createElement('button');tb.id='tcHS';tb.className='btn pink';tb.type='button';tb.innerHTML='<span class="e">🙈</span>Hide &amp; Seek';
+  tb.onclick=()=>{sfx('click');try{tcSheetShow(false)}catch(e){}setTimeout(()=>{if(R.scene==='play'&&!R.dlg)hsOpen()},30)};g.insertBefore(tb,g.firstChild)}
+ $('hsFound').onclick=e=>{e.preventDefault();hsTryTag()};$('hsFound').onpointerdown=e=>e.stopPropagation();
+ // Y opens the Hide & Seek panel (H is taken by the Giant Crystal Hammer)
+ addEventListener('keydown',e=>{if(e.code!=='KeyY'||e.repeat)return;if(R.scene!=='play'||R.dlg)return;const t=e.target;if(t&&/INPUT|TEXTAREA/.test(t.tagName))return;
+  if(UI.open==='hideseek'){UI.close();return}if(UI.open)return;sfx('click');hsOpen()},true);
+ // tagging with E / Enter when close enough
+ addEventListener('keydown',e=>{if(!(e.code==='KeyE'||e.code==='Enter'||e.code==='NumpadEnter')||e.repeat)return;if(hsCanTag()){e.stopPropagation();e.preventDefault();hsTryTag()}},true);
+}
+function hsOpen(){hsBuild();if(hsActive()||HS.phase==='wait'){hsRenderRound();return}hsRenderMenu()}
+function hsRenderMenu(){const el=$('hideseek');const st=hsSave();const fr=hsFriends().length;const role=HS.pickRole,cd=HS.pickCd,area=HS.pickArea;
+ const sel=on=>on?'outline:3px solid #ffb000;':'';
+ el.innerHTML=`<h2>🙈 Hide &amp; Seek 🔍</h2>
+ <div class="tdesc">🏆 Found <b>${st.found}</b> · Rounds played <b>${st.rounds}</b>${st.bestSec?` · ⏱️ Fastest find <b>${Math.round(st.bestSec)}s</b>`:''}</div>
+ <div style="text-align:left;background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px;margin:8px 0">
+  <b>👯 Co-op Mode</b> <small>${fr?`(${fr} friend${fr===1?'':'s'} online)`:'(no friends online right now — Solo Practice works anytime!)'}</small>
+  <div class="row" style="margin:6px 0"><button class="btn pink" data-role="hide" style="${sel(role==='hide')}">🙈 I'll Hide!</button> <button class="btn blue" data-role="seek" style="${sel(role==='seek')}">🔍 I'll Seek!</button></div>
+  <div class="row" style="margin:6px 0">Hiding time: ${[15,20,30].map(c=>`<button class="btn sm ${cd===c?'yel':'grey'}" data-cd="${c}">${c}s</button>`).join(' ')}</div>
+  <div class="row" style="margin:6px 0">Play area: <button class="btn sm ${area==='world'?'green':'grey'}" data-area="world">🌍 Anywhere in the World</button> <button class="btn sm ${area==='zone'?'green':'grey'}" data-area="zone">📍 Current Zone Only</button></div>
+  <div class="row"><button class="btn big purple" id="hsCoop" ${fr?'':'disabled style="opacity:.55"'}>▶ Start Co-op Round</button></div>
+  <div style="font-size:13px;opacity:.85;margin-top:4px">Your friend gets a friendly invite and joins as the <b>other</b> role.</div>
+ </div>
+ <div style="text-align:left;background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px;margin:8px 0">
+  <b>🤖 Solo Practice Mode</b>
+  <div style="font-size:13px;opacity:.9">A friendly NPC Crystal Explorer hides somewhere in <b>${esc(hsZoneName(netArea()))}</b>. You seek with the warmer/colder crystal compass!</div>
+  <div class="row" style="margin-top:6px">Hiding time: ${[15,20,30].map(c=>`<button class="btn sm ${cd===c?'yel':'grey'}" data-cd="${c}">${c}s</button>`).join(' ')} <button class="btn big green" id="hsSolo">🤖 Practice: Find the Crystal Explorer</button></div>
+ </div>
+ <div class="row"><button class="btn grey" id="hsX">✔ Close (Esc)</button></div>`;
+ showOnly('hideseek');
+ el.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{sfx('click');HS.pickRole=b.dataset.role;hsRenderMenu()});
+ el.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{sfx('click');HS.pickCd=+b.dataset.cd;hsRenderMenu()});
+ el.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>{sfx('click');HS.pickArea=b.dataset.area;hsRenderMenu()});
+ $('hsCoop').onclick=()=>{sfx('click');hsStartCoop(role,cd,area)};
+ $('hsSolo').onclick=()=>{sfx('click');hsStartSolo(cd)};
+ $('hsX').onclick=()=>{sfx('click');UI.close()};
+}
+function hsRenderRound(){const el=$('hideseek');const me=HS.role==='hide'?'🙈 You are the HIDER':'🔍 You are the SEEKER';
+ const ph=HS.phase==='wait'?'Waiting for your friend to accept…':HS.phase==='hide'?'Hiding time…':'Seeking!';
+ el.innerHTML=`<h2>🙈 Hide &amp; Seek</h2><div style="font-size:20px;margin:8px 0">${HS.mode==='solo'?'🤖 Solo Practice · ':''}${me}</div><div class="tdesc">${ph}</div>
+ <div class="row">${HS.phase==='hide'&&HS.role==='hide'?'<button class="btn green" id="hsReady2">✅ Ready Now</button>':''}<button class="btn orange" id="hsStop2">✖ Stop Round</button></div>
+ <div class="row"><button class="btn grey" id="hsX2">↩ Back to the caves</button></div>`;
+ showOnly('hideseek');
+ if($('hsReady2'))$('hsReady2').onclick=()=>{sfx('click');UI.close();hsReady()};
+ $('hsStop2').onclick=()=>{sfx('click');UI.close();hsStop(true)};
+ $('hsX2').onclick=()=>{sfx('click');UI.close()};
+}
+function hsCard(html){const c=HS.ui.card;if(!c)return;c.innerHTML=html;c.style.display='block'}
+function hsCardHide(){if(HS.ui.card)HS.ui.card.style.display='none'}
+
+// ---------- starting ----------
+function hsReset(){HS.mode=null;HS.phase='idle';HS.role=null;HS.rid=null;HS.peer=null;HS.cdLeft=0;HS.seekT=0;HS.chimeT=0;HS.tier=null;HS.lock=null;HS.invite=null;HS.swapAsk=false;HS.counted=false;
+ if(HS.npc)HS.npc.visible=false;hsCardHide();hsHud()}
+function hsNewRid(){return Math.random().toString(36).slice(2,10)}
+function hsStartCoop(role,cd,area){hsBuild();const fr=hsFriends();if(!fr.length){toast('🙈 No friends online yet — try Solo Practice!');return}
+ if(hsActive())return;hsReset();HS.mode='coop';HS.phase='wait';HS.role=role==='seek'?'seek':'hide';HS.cd=[15,20,30].includes(cd)?cd:20;HS.area=area==='zone'?'zone':'world';HS.rid=hsNewRid();HS.waitT=45;
+ HS.zoneArea=netArea();
+ hsSend({k:'invite',role:HS.role,cd:HS.cd,area:HS.area,zone:HS.zoneArea});
+ UI.close();hsCard(`<div style="font-size:20px;font-weight:800">📨 Hide &amp; Seek invite sent!</div><div>You will be the <b>${HS.role==='hide'?'🙈 HIDER':'🔍 SEEKER'}</b>. Waiting for your friend to say yes…</div><div class="row" style="margin-top:8px"><button class="btn orange" id="hsWaitX">✖ Cancel</button></div>`);
+ $('hsWaitX').onclick=()=>{sfx('click');hsStop(true)};
+}
+function hsStartSolo(cd){hsBuild();if(hsActive())return;hsReset();HS.mode='solo';HS.role='seek';HS.cd=[15,20,30].includes(cd)?cd:20;HS.area='zone';HS.rid=hsNewRid();
+ const spot=hsNpcSpot();if(!spot){toast('🙈 No hiding spot found here — walk a little and try again!');hsReset();return}
+ HS.npcSpot=spot;hsNpcShow(false);UI.close();hsBeginHide();toast('🤖 A Crystal Explorer is hiding nearby! Close your eyes…')}
+function hsNpcSpot(){const m=hsMe();const meA=netArea();const cands=[];
+ for(let a=0;a<Math.PI*2;a+=Math.PI/16)for(let r=6;r<=26;r+=1.5){const x=m.x+Math.cos(a)*r,z=m.z+Math.sin(a)*r;
+  try{if(!walkable(x,z,.35))continue;if(meA!=='tc'&&meA!=='mm'&&String(zoneAtXZ(x,z)|0)!==meA)continue;cands.push({x,z,d:r,a:meA})}catch(e){}}
+ if(!cands.length)return null;const far=cands.filter(c=>c.d>=11);const pool=far.length?far:cands;return pool[(Math.random()*pool.length)|0]}
+function hsNpcShow(on){if(!HS.npc){try{HS.npc=miner3D({shirt:'#58f0e8',suit:'#2a8a9a'})}catch(e){return}W3.world.add(HS.npc)}
+ if(HS.npcSpot)HS.npc.position.set(HS.npcSpot.x,HS.npcSpot.y||0,HS.npcSpot.z);HS.npc.visible=!!on}
+function hsBeginHide(){HS.phase='hide';HS.cdLeft=HS.cd;const st=hsSave();st.rounds++;save();
+ if(HS.role==='seek'&&R.p)HS.lock={x:R.p.x,z:R.p.z};
+ hsHud();try{sfx('happy')}catch(e){}}
+function hsBeginSeek(){if(HS.phase!=='hide')return;HS.phase='seek';HS.seekT=0;HS.chimeT=.6;HS.lock=null;if(HS.mode==='solo')hsNpcShow(true);
+ hsHud();try{sfx('pop')}catch(e){}toast(HS.role==='seek'?'🔍 Ready or not, here you come! Follow the crystal chimes!':'🙈 Here they come! Stay sneaky!')}
+
+// ---------- network ----------
+function hsNetRecv(id,d){const k=d.k;if(typeof k!=='string')return;hsBuild();
+ if(k==='invite'){if(R.scene!=='play')return;if(hsActive()||HS.phase==='wait'||HS.phase==='joining'){hsSendRaw(id,{k:'busy',rid:d.rid});return}
+  const theirRole=d.role==='seek'?'seek':'hide';const cd=[15,20,30].includes(d.cd|0)?d.cd|0:20;const area=d.area==='zone'?'zone':'world';
+  if(HS.phase==='done')hsReset();
+  HS.invite={id,rid:typeof d.rid==='string'?d.rid.slice(0,16):hsNewRid(),role:theirRole==='hide'?'seek':'hide',cd,area,zone:typeof d.zone==='string'?d.zone:null,t:40};
+  HS.phase='invite';
+  hsCard(`<div style="font-size:20px;font-weight:800">🙈 📨 Hide &amp; Seek invite!</div><div><b>${esc(hsName(id))}</b> wants to play! They will <b>${theirRole==='hide'?'🙈 HIDE':'🔍 SEEK'}</b>, so you will be the <b>${HS.invite.role==='hide'?'🙈 HIDER':'🔍 SEEKER'}</b>.</div><div style="font-size:14px;opacity:.85">⏱️ ${cd}s hiding time · ${area==='zone'?'📍 Current Zone Only':'🌍 Anywhere in the World'}</div>
+   <div class="row" style="margin-top:8px"><button class="btn big green" id="hsAcc">✅ Let's play!</button> <button class="btn grey" id="hsDec">✖ No thanks</button></div>`);
+  $('hsAcc').onclick=()=>{sfx('click');hsAccept()};$('hsDec').onclick=()=>{sfx('click');hsDecline()};try{sfx('pop')}catch(e){}return}
+ if(k==='accept'){if(HS.phase!=='wait'||d.rid!==HS.rid){hsSendRaw(id,{k:'cancel',rid:d.rid});return}
+  HS.peer=id;hsSend({k:'go'},id);hsCardHide();hsBeginHide();toast(`🎉 ${hsName(id)} joined as the ${HS.role==='hide'?'🔍 seeker':'🙈 hider'}!`);return}
+ if(k==='go'){if(HS.phase!=='joining'||!HS.invite||HS.invite.id!==id)return;const iv=HS.invite;
+  hsReset();HS.mode='coop';HS.role=iv.role;HS.rid=iv.rid;HS.peer=id;HS.cd=iv.cd;HS.area=iv.area;HS.zoneArea=iv.zone;if(UI.open==='hideseek')UI.close();hsBeginHide();return}
+ if(k==='decline'||k==='busy'){if(HS.phase==='wait'&&d.rid===HS.rid){hsReset();toast(k==='busy'?`🙈 ${hsName(id)} is already in a round.`:`🙈 ${hsName(id)} can't play right now. Try Solo Practice!`)}return}
+ if(k==='ready'){if(d.rid===HS.rid&&HS.phase==='hide'&&id===HS.peer)hsBeginSeek();return}
+ if(k==='found'){if(d.rid===HS.rid&&hsActive()&&id===HS.peer)hsFinish(Math.max(0,+d.sec||0),false);return}
+ if(k==='stop'||k==='cancel'){if(d.rid===HS.rid&&(hsActive()||HS.phase==='wait')){const wasDone=false;hsReset();if(UI.open==='hideseek')UI.close();toast('🙈 Your friend stopped the Hide & Seek round.')}
+  else if(HS.mode==='coop'&&HS.phase==='done'&&id===HS.peer){hsReset()}
+  if(HS.invite&&HS.invite.id===id){HS.invite=null;if(HS.phase==='invite'||HS.phase==='joining')HS.phase='idle';hsCardHide()}return}
+ if(k==='swap'){if(HS.mode==='coop'&&HS.phase==='done'&&id===HS.peer){HS.swapAsk=true;hsCard(`<div style="font-size:20px;font-weight:800">🔄 Swap roles?</div><div><b>${esc(hsName(id))}</b> wants to swap roles and play again! You would be the <b>${HS.role==='hide'?'🔍 SEEKER':'🙈 HIDER'}</b>.</div><div class="row" style="margin-top:8px"><button class="btn big green" id="hsSwY">✅ Yes, swap!</button> <button class="btn grey" id="hsSwN">✖ Not now</button></div>`);
+   $('hsSwY').onclick=()=>{sfx('click');hsSwapAccept()};$('hsSwN').onclick=()=>{sfx('click');hsCardHide();HS.swapAsk=false}}return}
+ if(k==='swapok'){if(HS.swapAsk&&HS.mode==='coop'&&HS.phase==='done'&&id===HS.peer)hsSwapStart(HS.role==='hide'?'seek':'hide',typeof d.rid==='string'?d.rid:hsNewRid());return}
+ if(k==='swapgo'){if(HS.mode==='coop'&&HS.phase==='done'&&id===HS.peer&&typeof d.rid==='string'){hsSwapStart(d.role==='seek'?'seek':'hide',d.rid)}return}
+}
+function hsAccept(){const iv=HS.invite;if(!iv)return;hsSendRaw(iv.id,{k:'accept',rid:iv.rid});HS.phase='joining';hsCard('<div style="font-size:20px;font-weight:800">⏳ Starting…</div>')}
+function hsDecline(){const iv=HS.invite;if(!iv)return;hsSendRaw(iv.id,{k:'decline',rid:iv.rid});HS.invite=null;if(HS.phase==='invite')HS.phase='idle';hsCardHide()}
+function hsPeerGone(id){try{if(HS.mode==='coop'&&id===HS.peer&&(hsActive()||HS.phase==='done')){const was=hsActive();hsReset();if(was)toast('🙈 Your friend left, so the Hide & Seek round ended.')}
+  if(HS.invite&&HS.invite.id===id){HS.invite=null;if(HS.phase==='invite'||HS.phase==='joining')HS.phase='idle';hsCardHide()}
+  if(HS.phase==='wait'&&!hsFriends().length){hsReset();toast('🙈 Your friend left before the round started.')}}catch(e){}}
+
+// ---------- round actions ----------
+function hsReady(){if(HS.phase!=='hide'||HS.role!=='hide')return;if(HS.mode==='coop')hsSend({k:'ready'});hsBeginSeek()}
+function hsStop(tell){const was=HS.phase;if(HS.mode==='coop'&&tell&&HS.rid&&(hsActive()||was==='wait'))hsSend({k:was==='wait'?'cancel':'stop'});
+ hsReset();if(UI.open==='hideseek')UI.close();if(was!=='idle')toast('🙈 Hide & Seek round stopped.')}
+function hsCanTag(){if(HS.phase!=='seek'||HS.role!=='seek'||UI.open||R.dlg||R.scene!=='play')return false;const q=hsDist();return !!q&&q.same&&q.d<=2.8}
+function hsTryTag(){if(!hsCanTag())return false;hsFinish(HS.seekT,true);return true}
+function hsFinish(sec,tell){if(!hsActive())return;if(tell&&HS.mode==='coop')hsSend({k:'found',sec:+sec.toFixed(1)});
+ const h=hsHiderPos();HS.phase='done';HS.lock=null;HS.result={sec};const st=hsSave();st.found++;if(st.bestSec==null||sec<st.bestSec)st.bestSec=+sec.toFixed(1);
+ S.coins=(S.coins|0)+50;save();
+ try{const px=h?h.x:R.p.x,py=(h?h.y:0)+1.2,pz=h?h.z:R.p.z;for(const c of ['#ffd34d','#ff6ad8','#58f0e8','#9aff6a','#ffffff'])burst(px,py,pz,c,18,3);burst(R.p.x,(R.p.y||0)+1.4,R.p.z,'#ffd34d',16,3)}catch(e){}
+ try{sfx('fanfare')}catch(e){try{sfx('happy')}catch(_){}}
+ try{R.floats.push({x:R.p.x,y:3.2,z:R.p.z,t:0,txt:'🎉 +50 🪙'})}catch(e){}
+ const solo=HS.mode==='solo';
+ hsCard(`<div style="font-size:26px;font-weight:800">🎉 Found You!</div><div style="font-size:19px;margin:4px 0">⏱️ Found in <b>${Math.round(sec)}s</b>!</div><div>🪙 <b>+50 coins</b>${solo?'':' for both players'}!</div>
+  <div class="row" style="margin-top:8px"><button class="btn green" id="hsAgain">🔄 ${solo?'Play Again':'Swap Roles &amp; Play Again'}</button> <button class="btn grey" id="hsDone">✔ Done</button></div>`);
+ $('hsAgain').onclick=()=>{sfx('click');hsAgain()};$('hsDone').onclick=()=>{sfx('click');hsDone()};
+ if(HS.npc)HS.npc.visible=solo;hsHud()}
+function hsDone(){if(HS.mode==='coop'&&HS.peer)hsSend({k:'stop'});hsReset()}
+function hsAgain(){if(HS.mode==='solo'){const cd=HS.cd;hsReset();hsStartSolo(cd);return}
+ if(HS.mode==='coop'&&HS.peer){hsSend({k:'swap'});HS.swapAsk=true;hsCard(`<div style="font-size:20px;font-weight:800">🔄 Asked ${esc(hsName(HS.peer))} to swap roles…</div><div class="row" style="margin-top:8px"><button class="btn grey" id="hsSwW">✔ Done</button></div>`);$('hsSwW').onclick=()=>{sfx('click');hsDone()}}}
+function hsSwapAccept(){const id=HS.peer;if(!id||!HS.swapAsk)return;const newRole=HS.role==='hide'?'seek':'hide';const rid=hsNewRid();
+ hsSendRaw(id,{k:'swapok',rid});hsSwapStart(newRole,rid)}
+function hsSwapStart(role,rid){const peer=HS.peer,cd=HS.cd,area=HS.area,zone=HS.zoneArea;hsReset();HS.mode='coop';HS.role=role;HS.peer=peer;HS.cd=cd;HS.area=area;HS.zoneArea=zone;HS.rid=rid;hsBeginHide()}
+
+// ---------- per frame ----------
+function hsFrozen(){return HS.phase==='hide'&&HS.role==='seek'&&R.scene==='play'}
+let _hsLast=0;
+function updHideSeek(dt){if(!HS.built)return;const _n=performance.now();dt=Math.min(.5,Math.max(0,(_n-(_hsLast||_n))/1000));_hsLast=_n;// real seconds, so countdowns match the clock even on slow devices
+ try{
+ if(R.scene!=='play'&&(hsActive()||HS.phase==='wait'||HS.phase==='invite'||HS.phase==='joining'||HS.phase==='done'))hsReset();
+ if(HS.phase==='wait'){HS.waitT-=dt;if(HS.waitT<=0){hsSend({k:'cancel'});hsReset();toast('🙈 Nobody joined the Hide & Seek round.')}}
+ if(HS.phase==='joining'){HS.invite&&(HS.invite.t-=dt);if(!HS.invite||HS.invite.t<=-8){HS.invite=null;HS.phase='idle';hsCardHide()}}
+ if(HS.phase==='invite'&&HS.invite){HS.invite.t-=dt;if(HS.invite.t<=0)hsDecline()}
+ if(HS.mode==='coop'&&(hsActive()||HS.phase==='done')&&HS.peer&&!NET.av[HS.peer]&&!NET.conns[HS.peer])hsPeerGone(HS.peer);
+ if(HS.phase==='hide'){HS.cdLeft-=dt;
+  if(hsFrozen()&&HS.lock&&R.p&&!R.ride&&!(R.boat&&R.boat.on)){R.p.x=HS.lock.x;R.p.z=HS.lock.z;if(R.pm){R.pm.position.x=HS.lock.x;R.pm.position.z=HS.lock.z}MV.path=null;MV.near=null;setPrompt(null)}
+  else if(hsFrozen()&&HS.lock&&R.p&&(R.ride||(R.boat&&R.boat.on))){const m=hsMe();HS.lock={x:m.x,z:m.z}}
+  if(HS.cdLeft<=0){HS.cdLeft=0;hsBeginSeek()}}
+ if(HS.phase==='seek'){HS.seekT+=dt;
+  if(HS.role==='seek'){const t=hsTier();if(t!==HS.tier){HS.tier=t;hsHud()}
+   HS.chimeT-=dt;if(HS.chimeT<=0){const [iv,f]=HS_CHIME[t];HS.chimeT=iv;hsChime(f)}
+   const q=hsDist();if(q&&q.same&&q.d<=2.0&&!UI.open)hsFinish(HS.seekT,true)}}
+ if(HS.npc&&HS.npc.visible){try{animWalker(HS.npc,false,R.t)}catch(e){}}
+ hsHud()}catch(e){if(ERR.length<50)ERR.push('hs upd '+e.message)}}
+function hsChime(f){const a=ac();if(!a)return;try{const t=a.currentTime;osc(SFXG,'sine',f,t,.55,.05);osc(SFXG,'sine',f*2,t+.02,.35,.018);osc(SFXG,'triangle',f*1.5,t+.16,.4,.025)}catch(e){}}
+function hsHud(){if(!HS.built)return;const U=HS.ui,play=R.scene==='play';
+ const cd=Math.ceil(HS.cdLeft);let b='',blind=false,pill='',found=false;
+ if(play&&HS.phase==='hide'){
+  if(HS.role==='hide')b=`🙈 HIDE! ${cd}s left — pick a great spot! <button class="btn sm green" id="hsReady" type="button">✅ Ready Now</button> <button class="btn sm orange" id="hsStopB" type="button">✖ Stop</button>`;
+  else{blind=true;b=`🔍 Eyes closed! Counting down: ${cd}s… <button class="btn sm orange" id="hsStopB" type="button">✖ Stop</button>`}}
+ else if(play&&HS.phase==='seek'){
+  b=`${HS.role==='hide'?'🙈 Stay hidden! The seeker is looking for you…':'🔍 Find '+(HS.mode==='solo'?'the Crystal Explorer':'the hider')+'!'} <small>⏱️ ${Math.round(HS.seekT)}s</small> <button class="btn sm orange" id="hsStopB" type="button">✖ Stop Round</button>`;
+  if(HS.role==='seek'){const t=HS.tier||hsTier();const q=hsDist();pill=`🧭 Crystal Compass: <span style="font-size:19px">${HS_TIERS[t]}</span>${q&&!q.same?' <small>(different place)</small>':''}`;
+   if(HS.mode==='coop'&&HS.area==='world')pill+=` <button class="btn sm blue" id="hsHint" type="button">💡 Zone Hint</button>`;
+   found=!!(q&&q.same&&q.d<=2.8)}}
+ U.banner.style.display=b?'block':'none';if(U.banner._h!==b){U.banner._h=b;U.banner.innerHTML=b;
+  const r=$('hsReady');if(r)r.onclick=()=>{sfx('click');hsReady()};const s=$('hsStopB');if(s)s.onclick=()=>{sfx('click');hsStop(true)}}
+ U.blind.style.display=blind?'block':'none';if(blind)$('hsBlindTxt').textContent=`🔍 Eyes closed! Counting down: ${cd}s...`;
+ U.pill.style.display=pill?'block':'none';if(U.pill._h!==pill){U.pill._h=pill;U.pill.innerHTML=pill;const hh=$('hsHint');if(hh)hh.onclick=()=>{sfx('click');const h=hsHiderPos();toast(h?'💡 Zone Hint: the hider is in '+hsZoneName(h.a)+'!':'💡 Zone Hint: looking…')}}
+ U.found.style.display=found?'block':'none';
+}
+// freeze the seeker during the countdown (walking, click-to-walk, jumping): wrapping movableNow keeps every movement mode still
+try{const _mv=movableNow;movableNow=function(){if(hsFrozen())return false;return _mv()}}catch(e){}
+// Friends / Online panel: add a Hide & Seek button
+try{const _on=UI.openOnline;UI.openOnline=function(){_on();try{const el=$('online');if(el&&!$('onHS')){const row=document.createElement('div');row.className='row';row.innerHTML='<button class="btn pink" id="onHS">🙈 Play Hide &amp; Seek</button>';const x=$('onX');if(x&&x.parentNode&&x.parentNode.parentNode)x.parentNode.parentNode.insertBefore(row,x.parentNode);else el.appendChild(row);
+  $('onHS').onclick=()=>{sfx('click');hsOpen()}}}catch(e){}}}catch(e){}
+try{setInterval(()=>{try{if(HS.built&&(hsActive()||HS.phase==='wait'||HS.phase==='invite'||HS.phase==='joining'))updHideSeek(0)}catch(e){}},250)}catch(e){}// keeps countdowns on the real clock even if rendering stalls
+try{hsBuild();hsSave()}catch(e){if(ERR.length<50)ERR.push('hs build '+e.message)}
+Object.assign(window.CC,{hideSeek:{open:()=>hsOpen(),info:()=>({mode:HS.mode,phase:HS.phase,role:HS.role,rid:HS.rid,peer:HS.peer,cd:HS.cd,cdLeft:+HS.cdLeft.toFixed(2),area:HS.area,seekT:+HS.seekT.toFixed(2),tier:HS.phase==='seek'&&HS.role==='seek'?hsTier():null,
+  dist:(()=>{const q=hsDist();return q?+q.d.toFixed(2):null})(),frozen:hsFrozen(),canTag:hsCanTag(),invite:HS.invite?{id:HS.invite.id,role:HS.invite.role,phase:HS.phase}:null,save:JSON.parse(JSON.stringify(hsSave())),
+  npc:HS.npc?{vis:HS.npc.visible,x:HS.npc.position.x,z:HS.npc.position.z,walkable:HS.npcSpot?walkable(HS.npcSpot.x,HS.npcSpot.z,.3):null,a:HS.npcSpot&&HS.npcSpot.a}:null,
+  ui:{banner:HS.ui.banner&&HS.ui.banner.style.display!=='none'?HS.ui.banner.innerText:'',blind:HS.ui.blind&&HS.ui.blind.style.display!=='none',pill:HS.ui.pill&&HS.ui.pill.style.display!=='none'?HS.ui.pill.innerText:'',found:HS.ui.found&&HS.ui.found.style.display!=='none',card:HS.ui.card&&HS.ui.card.style.display!=='none'?HS.ui.card.innerText:''}}),
+ startCoop:(role,cd,area)=>hsStartCoop(role,cd,area),startSolo:cd=>hsStartSolo(cd),accept:()=>hsAccept(),decline:()=>hsDecline(),ready:()=>hsReady(),stop:()=>hsStop(true),tag:()=>hsTryTag(),again:()=>hsAgain(),done:()=>hsDone(),
+ labelHidden:id=>hsHideFriend(id),friends:()=>hsFriends()}});
+
+// ===== Crystal Clear Caves — 🧵 More clothing upgrades for the Miner Outfit Stand =====
+// New 🧢 Hats, 🧥 Outfits (worn in the vest slot, drawn over the vest) and a new 🦸 Capes & Wings slot.
+// Everything old stays: the new items are added after the old ones, so online outfit numbers for old items don't change.
+// Saves: S.outfit.own[id] and S.outfit.eq.cape (old saves simply have no cape, so they wear none).
+OUTFIT.hat.push(
+ {id:'h6',n:'Crystal Crown Deluxe',ic:'👑',cost:110},
+ {id:'h7',n:'Rainbow Disco Helmet',ic:'🪩',cost:95},
+ {id:'h8',n:'Glowing Mushroom Cap',ic:'🍄',cost:70},
+ {id:'h9',n:'Starry Wizard Hat',ic:'🧙',cost:85},
+ {id:'h10',n:'Cozy Cat-Ear Beanie',ic:'🐱',cost:45},
+ {id:'h11',n:'Captain Gem Hat',ic:'⚓',cost:60});
+OUTFIT.vest.push(
+ {id:'v8',n:'Galaxy Starlight Suit',ic:'🌌',cost:120,col:'#1c1650',tex:'galaxy',suit:1},
+ {id:'v9',n:'Rainbow Prism Jacket',ic:'🌈',cost:100,col:'#ffffff',tex:'rainbow',suit:1},
+ {id:'v10',n:'Lava Explorer Armor',ic:'🌋',cost:90,col:'#3a2a2a',suit:1},
+ {id:'v11',n:'Emerald Forest Tunic',ic:'🍃',cost:65,col:'#2a9a4a',suit:1},
+ {id:'v12',n:'Bubblegum Sparkle Hoodie',ic:'🩷',cost:55,col:'#ff7ac0',suit:1},
+ {id:'v13',n:'Royal Amethyst Robe',ic:'🔮',cost:110,col:'#6a2ab8',suit:1});
+OUTFIT.cape=[
+ {id:'c0',n:'Nothing on Back',ic:'🚫',cost:0},
+ {id:'c1',n:'Sparkling Crystal Cape',ic:'🦸',cost:80},
+ {id:'c2',n:'Iridescent Crystal Wings',ic:'🧚',cost:120},
+ {id:'c3',n:'Glowing Crystal Scarf',ic:'🧣',cost:35},
+ {id:'c4',n:'Starlight Crystal Backpack',ic:'⭐',cost:60}];
+OF_CATS.push(['cape','🦸 Capes & Wings']);
+const CL_TABS=[['vest','🦺 Vests'],['vest2','🧥 Outfits'],['hat','🧢 Hats'],['pack','🎒 Backpacks'],['cape','🦸 Capes & Wings'],['trail','✨ Sparkle Trails']];
+OF_DEF.cape='c0';
+const CL_HATS=['h6','h7','h8','h9','h10','h11'],CL_SUITS=['v8','v9','v10','v11','v12','v13'];
+const CLOTH={built:false};
+const clList=c=>c==='vest'?(OUTFIT.vest||[]).filter(q=>!q.suit):c==='vest2'?OUTFIT.vest.filter(q=>q.suit):OUTFIT[c];
+const clCatOf=(c,it)=>c==='vest'&&it.suit?'vest2':c;
+
+// ---------- new hats (head space; classic dome at y .08, radius .35) ----------
+function clHat(id,g){const U=g.userData;
+ if(id==='h6'){const gold=M('#ffd34d',{metalness:.85,roughness:.2,emissive:'#8a6010',emissiveIntensity:.4});
+  const band=mk('opencyl',gold,.31,.14,.31,0,.2,0,g,true);band.material.side=T.DoubleSide;mk('cyl',gold,.32,.03,.32,0,.13,0,g,true);
+  const cols=['#ff4a8a','#6af0ff','#b48cff','#7cff9a','#ffe06a','#ff9a3a','#ff6ad8'];
+  for(let k=0;k<7;k++){const a=k/7*Math.PI*2+Math.PI/2,tall=k%2===0;const hh=tall?.26:.16;
+   mk('cone4',gold,.06,tall?.2:.13,.06,Math.cos(a)*.3,.27+(tall?.1:.06),Math.sin(a)*.3,g,true);
+   mk(oct(),gemMat(cols[k],1.3),.055,.075,.055,Math.cos(a)*.305,.2,Math.sin(a)*.305,g,true)}
+  mk(oct(),ofGM('#ffffff',2),.06,.08,.06,0,.3,.3,g,true);ofGlow('#ffd8ff',.8,g,0,.36,.2)}
+ else if(id==='h7'){mk('dome',M('#e8ecff',{metalness:.6,roughness:.15}),.37,.34,.37,0,.07,0,g);
+  const rim=mk('cyl',ofGM('#ff6ad8',.9),.42,.035,.42,0,.07,.02,g,true);
+  // mirror tiles
+  const tc=['#ff4a6a','#ffa03a','#ffe04a','#5aff8a','#4ad8ff','#b48cff'];for(let r=0;r<2;r++)for(let k=0;k<10;k++){const a=k/10*Math.PI*2+r*.3,e=.35+r*.55;
+   const t=mk('box',M(tc[(k+r)%6],{metalness:.7,roughness:.1,emissive:tc[(k+r)%6],emissiveIntensity:.35}),.07,.06,.015,Math.cos(e)*Math.cos(a)*.36,.07+Math.sin(e)*.33,Math.cos(e)*Math.sin(a)*.36,g,true);t.lookAt(t.position.clone().multiplyScalar(3))}
+  const pr=new T.Group();pr.position.set(0,.46,0);g.add(pr);mk(oct(),new T.MeshPhysicalMaterial({color:'#ffffff',emissive:'#a0e8ff',emissiveIntensity:.6,roughness:0,transmission:0,transparent:true,opacity:.75,flatShading:true}),.1,.14,.1,0,0,0,pr,true);
+  for(let k=0;k<4;k++){const a=k/4*Math.PI*2;mk('sph',ofGM(tc[k],2),.025,.025,.025,Math.cos(a)*.16,0,Math.sin(a)*.16,pr,true)}
+  U.prism=pr;ofGlow('#ffffff',.7,pr,0,0,0);U.glowy=rim}
+ else if(id==='h8'){const cap=new T.MeshStandardMaterial({color:'#ff7a3a',emissive:'#ff5a1a',emissiveIntensity:.55,roughness:.45});
+  mk('dome',cap,.48,.36,.48,0,.1,0,g);mk('cyl',ofGM('#fff0a0',1.1),.45,.04,.45,0,.1,0,g,true);
+  for(const [a,e,s] of [[.2,.5,.08],[1.4,.85,.06],[2.5,.45,.08],[3.7,.75,.07],[4.8,.4,.08],[5.7,.9,.05],[.9,1.3,.06],[3.9,1.35,.05]])mk('sph',ofGM('#fffbe0',1.6),s,s*.55,s,Math.cos(e)*Math.cos(a)*.47,.1+Math.sin(e)*.35,Math.cos(e)*Math.sin(a)*.47,g,true);
+  ofGlow('#ffb060',1.1,g,0,.3,0)}
+ else if(id==='h9'){const pur=M('#4a2a9a',{roughness:.6,emissive:'#2a1060',emissiveIntensity:.3});
+  mk('cyl',pur,.5,.03,.5,0,.12,0,g);const cone=mk('cone',pur,.34,.62,.34,0,.44,-.02,g);cone.rotation.x=-.12;
+  mk('cyl',ofGM('#ffe06a',1.1),.345,.05,.345,0,.17,-.01,g,true);
+  for(const [x,y,z,s] of [[.1,.36,.28,.06],[-.12,.5,.2,.05],[.04,.62,.12,.045],[-.05,.3,-.3,.05],[.14,.48,-.2,.04]])mk(oct(),ofGM('#fff6a0',2),s,s*1.3,s,x,y,z,g,true);
+  mk(oct(),ofGM('#ffe86a',2.2),.07,.1,.07,0,.8,-.08,g,true);ofGlow('#ffe89a',.6,g,0,.8,-.08)}
+ else if(id==='h10'){const pink=M('#ff8ac8',{roughness:.9});mk('dome',pink,.37,.34,.37,0,.07,0,g);mk('cyl',M('#ff6ab0',{roughness:.9}),.385,.08,.385,0,.08,0,g);
+  for(const sd of [-1,1]){const ear=mk('cone',pink,.12,.24,.08,sd*.22,.42,-.02,g);ear.rotation.z=-sd*.25;const inn=mk('cone','#ffd0ea',.065,.14,.04,sd*.22,.42,.03,g,true);inn.rotation.z=-sd*.25}
+  mk('sph',ofGM('#fff0f8',.6),.07,.07,.07,0,.44,-.02,g,true)}
+ else if(id==='h11'){const navy=M('#1a2a5a',{roughness:.5});
+  mk('cyl',navy,.36,.12,.36,0,.2,0,g);const top=mk('cyl',navy,.46,.07,.46,0,.29,0,g);top.scale.z=.5;
+  const brim=mk('cyl','#10183a',.42,.025,.5,0,.13,.12,g);mk('cyl',M('#ffd34d',{metalness:.8,roughness:.3}),.365,.025,.365,0,.15,0,g,true);
+  mk(oct(),gemMat('#4ad8ff',1.2),.06,.08,.03,0,.21,.36,g,true);ofGlow('#8ae8ff',.45,g,0,.21,.4)}}
+
+// ---------- new outfits (body space; torso capsule around y .82) ----------
+function clSuit(id,g){const U=g.userData;
+ if(id==='v8'){for(const [x,y,z,s] of [[-.12,.86,.19,.05],[.11,.76,.2,.04],[0,.95,.2,.035],[.16,.9,.14,.03],[-.17,.74,.13,.03]])mk(oct(),ofGM('#fff6a0',2),s,s*1.3,s,x,y,z,g,true);
+  mk('cyl',ofGM('#8a6aff',.9),.25,.04,.2,0,.62,0,g,true);ofGlow('#a090ff',.9,g,0,.85,.2)}
+ else if(id==='v9'){for(const sd of [-1,1]){mk('box',M('#ffffff',{roughness:.4}),.1,.34,.06,sd*.1,.84,.19,g,true)}
+  mk('box',ofGM('#ffffff',.5),.03,.36,.02,0,.84,.21,g,true);
+  for(const sd of [-1,1])mk('sph',M('#ffe9a0',{metalness:.7,roughness:.3}),.025,.025,.025,sd*.06,.9,.215,g,true);
+  const cols=['#ff4a6a','#ffe04a','#5aff8a','#4ad8ff','#b48cff'];cols.forEach((c,k)=>mk('box',ofGM(c,.8),.46-k*.0,.025,.36,0,.66+k*.0,0,g,true));
+  mk('cyl',M('#ffffff',{roughness:.4}),.25,.05,.2,0,.64,0,g,true)}
+ else if(id==='v10'){const rock=M('#3a3030',{roughness:.8}),lava=ofGM('#ff6a1a',1.6);
+  for(const sd of [-1,1]){mk('sph',rock,.13,.08,.13,sd*.3,1.12,0,g);mk('sph',lava,.06,.04,.06,sd*.3,1.18,0,g,true)}
+  mk('box',rock,.34,.26,.05,0,.85,.19,g,true);mk(oct(),gemMat('#ff7a2a',1.4),.06,.08,.04,0,.86,.23,g,true);
+  for(const sd of [-1,1]){const l=mk('box',lava,.02,.22,.01,sd*.1,.85,.22,g,true);l.rotation.z=sd*.4}
+  mk('cyl',M('#5a3a2a',{roughness:.7}),.25,.05,.2,0,.62,0,g,true);ofGlow('#ff8a3a',.8,g,0,.86,.24)}
+ else if(id==='v11'){mk('box',M('#1f7a3a',{roughness:.7}),.36,.06,.3,0,1.02,.04,g,true);
+  for(const sd of [-1,1]){const lf=mk('sph',M('#6ad86a',{roughness:.6}),.06,.1,.02,sd*.09,.98,.2,g,true);lf.rotation.z=sd*.6}
+  mk('box','#8a5a2a',.47,.05,.36,0,.64,0,g,true);mk('box',M('#ffd34d',{metalness:.7,roughness:.3}),.07,.07,.03,0,.64,.19,g,true);
+  for(const sd of [-1,1]){const v=mk('box','#b88a4a',.04,.4,.03,sd*.15,.88,.17,g,true);v.rotation.z=sd*.15}}
+ else if(id==='v12'){const pk=M('#ff8ad0',{roughness:.8});mk('sph',pk,.24,.12,.1,0,1.14,-.14,g);
+  mk('box',M('#ff6ab8',{roughness:.8}),.26,.12,.04,0,.72,.19,g,true);
+  for(const x of [-.05,.05])mk('cyl','#fff0fa',.012,.16,.012,x,1.0,.19,g,true);
+  for(const [x,y] of [[-.13,.9],[.12,.84],[.02,.8],[-.06,.74],[.15,.95]])mk(oct(),ofGM('#ffffff',1.8),.025,.035,.025,x,y,.2,g,true);
+  ofGlow('#ffb0e0',.8,g,0,.88,.2)}
+ else if(id==='v13'){const rb=M('#6a2ab8',{roughness:.55,emissive:'#3a1070',emissiveIntensity:.25});
+  const skirt=mk('cone',rb,.36,.5,.3,0,.42,0,g);skirt.rotation.x=Math.PI;
+  mk('cyl',M('#ffd34d',{metalness:.8,roughness:.3}),.26,.05,.21,0,.66,0,g,true);
+  mk(oct(),gemMat('#c890ff',1.3),.055,.07,.04,0,.9,.2,g,true);
+  for(const sd of [-1,1])mk('box',M('#ffd34d',{metalness:.7,roughness:.3}),.04,.36,.03,sd*.12,.88,.17,g,true);
+  ofGlow('#c890ff',.9,g,0,.8,.2)}}
+
+// ---------- capes, wings & back accessories (body space, behind the backpack) ----------
+function clCape(id,g){const U=g.userData;
+ if(id==='c1'){const cp=new T.Group();cp.position.set(0,1.12,-.2);g.add(cp);
+  const m=new T.MeshStandardMaterial({color:'#7a4aff',emissive:'#5a2ad8',emissiveIntensity:.45,roughness:.4,side:T.DoubleSide});
+  const c=mk('box',m,.5,.78,.025,0,-.4,-.17,cp,true);c.rotation.x=.12;
+  const inr=mk('box',new T.MeshStandardMaterial({color:'#ff9ae8',emissive:'#ff6ad8',emissiveIntensity:.4,roughness:.5,side:T.DoubleSide}),.42,.7,.01,0,-.4,-.155,cp,true);inr.rotation.x=.12;
+  for(const [x,y] of [[-.15,-.25],[.12,-.4],[-.05,-.6],[.16,-.66]])mk(oct(),ofGM('#bff6ff',2),.03,.045,.02,x,y,-.19,cp,true);
+  for(const sd of [-1,1])mk('sph',M('#ffd34d',{metalness:.8,roughness:.3}),.045,.045,.045,sd*.2,1.12,.12,g,true);
+  mk('cyl',M('#ffd34d',{metalness:.8,roughness:.3}),.0,0,0,0,0,0,g,true).visible=false;
+  U.cape=cp;ofGlow('#b48cff',.9,cp,0,-.45,-.22)}
+ else if(id==='c2'){const ws=[];for(const sd of [-1,1]){const wg=new T.Group();wg.position.set(sd*.07,.98,-.33);g.add(wg);
+   const wm=new T.MeshPhysicalMaterial({color:sd<0?'#8ae8ff':'#ff9aec',emissive:sd<0?'#3ac8ff':'#ff5ad8',emissiveIntensity:.75,roughness:.05,transparent:true,opacity:.78,flatShading:true,side:T.DoubleSide,depthWrite:false});
+   const wm2=new T.MeshPhysicalMaterial({color:sd<0?'#d8b0ff':'#b8fff0',emissive:sd<0?'#a070ff':'#6affd8',emissiveIntensity:.7,roughness:.05,transparent:true,opacity:.78,flatShading:true,side:T.DoubleSide,depthWrite:false});
+   // upper wing lobe, lower wing lobe and a small tip crystal
+   const a=mk('sph',wm,.27,.17,.025,sd*.27,.14,-.02,wg,true);a.rotation.z=sd*.5;
+   const b2=mk('sph',wm2,.19,.13,.022,sd*.2,-.15,-.02,wg,true);b2.rotation.z=sd*-.45;
+   const tip=mk(shard(),wm,.05,.2,.03,sd*.52,.3,-.02,wg,true);tip.rotation.z=sd*-1.1;
+   for(const [x,y] of [[.3,.15],[.42,.22],[.22,-.15]])mk(oct(),ofGM('#ffffff',2),.028,.04,.028,sd*x,y,-.05,wg,true);
+   ws.push(wg)}
+  U.wings=ws;ofGlow('#d8f8ff',1,g,0,1.0,-.45)}
+ else if(id==='c3'){const cols=['#ff6ad8','#6af0ff','#ffe06a'];
+  const ring=mk('thin',ofGM('#ff8ae0',1.2),.2,.2,.2,0,1.2,0,g,true);ring.rotation.x=Math.PI/2;ring.scale.z=.6;
+  const tail=mk('box',ofGM('#6af0ff',1),.09,.34,.04,.1,1.0,.2,g,true);tail.rotation.z=.15;
+  mk('box',ofGM('#ffe06a',1),.08,.26,.04,-.02,.98,.2,g,true);
+  for(const [x,y] of [[.1,.86],[-.02,.88]])mk('sph',ofGM('#ffffff',1.6),.025,.025,.025,x,y,.22,g,true);
+  ofGlow('#ffb0f0',.7,g,0,1.05,.24)}
+ else if(id==='c4'){const pk=M('#2a2a6a',{roughness:.5,emissive:'#1a1a4a',emissiveIntensity:.3});
+  mk('box',pk,.34,.36,.16,0,1.02,-.44,g);const st=mk(oct(),ofGM('#ffe86a',1.8),.12,.12,.05,0,1.04,-.54,g,true);st.rotation.z=Math.PI/4;
+  for(const sd of [-1,1])mk('box',ofGM('#8af0ff',.9),.04,.36,.02,sd*.1,1.02,-.37,g,true);
+  mk(oct(),ofGM('#ffffff',2),.03,.04,.03,.12,1.16,-.53,g,true);U.star=st;ofGlow('#ffe89a',.8,g,0,1.04,-.58)}}
+
+// ---------- hook into the outfit system ----------
+(function(){
+ const _ofHat=ofHat;ofHat=function(id,g){if(CL_HATS.includes(id))return clHat(id,g);return _ofHat(id,g)};
+ const _ofParts=ofParts;ofParts=function(g){const P=_ofParts(g);if(!P.suitG){P.suitG=new T.Group();g.userData.body.add(P.suitG);P.capeG=new T.Group();g.userData.body.add(P.capeG)}return P};
+ const _apply=applyOutfit;applyOutfit=function(g,eq){_apply(g,eq);if(!g||!g.userData||!g.userData.body)return;const P=ofParts(g);eq=eq||OF_DEF;
+  const v=eq.vest;if(P.eq.suit!==v){P.eq.suit=v;ofClear(P.suitG);if(CL_SUITS.includes(v))clSuit(v,P.suitG)}
+  const hat=eq.hat;if(CL_HATS.includes(hat)&&hat!=='h10'&&hat!=='h11')P.lamp.forEach(m=>m.visible=false);
+  const c=eq.cape||'c0';if(P.eq.cape!==c){P.eq.cape=c;ofClear(P.capeG);if(c!=='c0')clCape(c,P.capeG)}};
+ const _anim=ofAnim;ofAnim=function(g,dt){_anim(g,dt);const P=g&&g.userData.of;if(!P)return;
+  for(const G_ of [P.hatG,P.capeG]){if(!G_)continue;const U=G_.userData;if(U.prism)U.prism.rotation.y+=dt*2.4;
+   if(U.wings){const f=Math.sin(R.t*6)*.35;U.wings[0].rotation.y=f;U.wings[1].rotation.y=-f}
+   if(U.cape)U.cape.rotation.x=Math.sin(R.t*2.2)*.05+(g.userData.mv?0:0);
+   if(U.star&&G_===P.capeG)U.star.rotation.z=Math.PI/4+Math.sin(R.t*2)*.2}};
+ 
+})();
+
+// ---------- shop: tabs for every section, Outfits as its own tab, Owned labels ----------
+(function(){
+ const _icon=ofIcon;ofIcon=function(c,it){if(c==='vest2'){const bg=it.tex==='rainbow'?'linear-gradient(#ff4a6a,#ffa03a,#ffe04a,#5ad87a,#4ab8ff,#8a6aff)':it.tex==='galaxy'?'radial-gradient(circle at 30% 30%,#fff 0 2px,transparent 3px),linear-gradient(#3a1a7a,#0e0a3a)':it.col;
+   return '<span class="ofic" style="background:'+bg+';box-shadow:inset 0 0 0 3px rgba(255,255,255,.6)">'+it.ic+'</span>'}return _icon(c,it)};
+ ofRender=function(){const o=ofS(),c=OF.cat,list=clList(c)||[],slot=c==='vest2'?'vest':c;
+  $('outfit').innerHTML='<h2>👕 Miner Outfit Stand</h2><div class="tdesc">Buy fun looks with your Gold Coins, then press <b>Wear</b>. Mix hats, outfits, capes & wings! Your outfit is saved, and online explorers see it too! <span class="pill money">🪙 '+S.coins+'</span></div>'+
+   '<div class="row tabs">'+CL_TABS.map(([k,n])=>'<button class="btn sm '+(k===c?'pink':'grey')+'" data-ofc="'+k+'">'+n+'</button>').join('')+'</div><div class="ofgrid">'+
+   list.map(it=>{const own=ofOwned(it),on=o.eq[slot]===it.id,can=S.coins>=it.cost;const btn=on?'<button class="btn sm green" data-ofu="'+it.id+'"'+(it.id===OF_DEF[slot]?' disabled':'')+'>✔ Wearing</button>':own?'<button class="btn sm blue" data-ofe="'+it.id+'">👕 Wear</button>':'<button class="btn sm '+(can?'orange':'grey')+'" data-ofb="'+it.id+'">'+(can?'🛒 Buy':'🔒 Need '+it.cost)+'</button>';
+    return '<div class="ofcard'+(on?' on':'')+'" data-of="'+it.id+'">'+ofIcon(c,it)+'<b>'+esc(it.n)+'</b><small>'+(it.cost?(own?'✅ Owned':'🪙 '+it.cost):'Free')+'</small>'+btn+'</div>'}).join('')+'</div>'+
+   '<div class="row"><button class="btn sm grey" id="ofReset">↩️ Classic look</button> <button class="btn grey" id="ofX">✔ Close (Esc)</button></div>';
+  wire('outfit','[data-ofc]',e=>{OF.cat=e.dataset.ofc;sfx('click');ofRender();const gr=$('outfit').querySelector('.ofgrid');if(gr)gr.scrollTop=0});
+  wire('outfit','[data-ofb]',e=>{outfitBuy(e.dataset.ofb);ofRender()});wire('outfit','[data-ofe]',e=>{outfitEquip(e.dataset.ofe);ofRender()});
+  wire('outfit','[data-ofu]',()=>{outfitUnequip(slot);ofRender()});
+  $('ofReset').onclick=()=>{const q=ofS();for(const k in OF_DEF)q.eq[k]=OF_DEF[k];outfitApply();save();sfx('equip');toast('↩️ Back to the classic miner look');ofRender()};
+  $('ofX').onclick=()=>{sfx('click');UI.close()}};
+ // unequip: the original looks up OUTFIT[c][0].n, which works for cape too
+ const _uneq=outfitUnequip;outfitUnequip=function(c){if(c==='cape'){ofS().eq.cape='c0';outfitApply();sfx('click');toast('↩️ Took off the cape / wings');save();return true}return _uneq(c)};
+ // tap-friendly buttons + smooth scrolling on phones
+ const st=document.createElement('style');st.textContent='#outfit .ofgrid{overflow-y:auto;overflow-x:hidden;scroll-behavior:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}'+
+  '#outfit .ofcard .btn{min-height:40px;min-width:84px;font-size:15px;padding:6px 10px}#outfit .tabs .btn{min-height:40px;font-size:15px;padding:6px 12px}'+
+  '#outfit .tabs{flex-wrap:wrap;justify-content:center}#outfit .ofcard b{font-size:14px}'+
+  '@media (max-height:520px){#outfit .ofgrid{max-height:46vh}#outfit h2{margin:2px 0}#outfit .tdesc{font-size:13px}}'+
+  '@media (max-width:520px){#outfit .ofgrid{grid-template-columns:repeat(2,1fr);max-height:52vh}}';document.head.appendChild(st);
+})();
+// test hooks
+Object.assign(window.CC.outfit,{clInfo:()=>{const P=R.pm.userData.of||{};const cnt=g=>g?g.children.length:0;
+  return {suitParts:cnt(P.suitG),capeParts:cnt(P.capeG),cape:ofS().eq.cape,tabs:$('outfit')?[...$('outfit').querySelectorAll('[data-ofc]')].map(b=>b.dataset.ofc):[],
+   cards:$('outfit')?[...$('outfit').querySelectorAll('[data-of]')].map(d=>({id:d.dataset.of,txt:d.textContent.replace(/\s+/g,' ').trim()})):[]}},
+ cats:()=>OF_CATS.map(c=>c[0])});
+// ===== Crystal Clear Caves — 🏖️ Zone 22: Crystal Cove Beach =====
+// Bright, sunny, cozy beach east of Starlight Blossom Forest: golden sand, turquoise ocean, palms, seashells, tide pools,
+// umbrellas, surfboards, a beach campfire, 8 new beach gems, 30+ gem veins, a secret cracked-wall Sea Cave Cove and 3 lost beachcombers.
+const BEACH={built:false,zone:22,camp:[100,83],cove:{ci:124,cj:89},people:['sandy','marina','pico'],veins:0,root:null};
+SPOT.bcamp=BEACH.camp;
+Object.assign(PEOPLE_POS,{sandy:[86,88],marina:[113,82.5],pico:[122,86]});
+PEOPLE.push(
+ {id:'sandy',n:'Sandy Shellseeker',kind:'lost',beach:1,want:'sea_glass_quartz',q:{t:'gem'},r2:{t:'coins',v:400},look:{suit:'#ffd27a',hair:'#c8702a',hat:'#ff8ab0'}},
+ {id:'marina',n:'Marina Tidepool',kind:'lost',beach:1,want:'coral_pearl',q:{t:'gem'},r2:{t:'geodes',v:3},look:{suit:'#4fd8e8',hair:'#2a1a10',hat:'#ffffff',skin:'#b07850'}},
+ {id:'pico',n:'Pico Driftwood',kind:'lost',beach:1,want:'starfish_opal',q:{t:'gem'},r2:{t:'coins',v:550},look:{suit:'#ff9a5a',hair:'#1a1a1a',hat:'#5affc8',skin:'#7a4a2a'}}
+);
+
+function beachCarve(){
+ const Z=22;
+ // sandy beach body (only carves solid rock, never overwrites existing zones)
+ for(let j=77;j<=91;j++)for(let i=62;i<=128;i++){
+  const e=Math.min(i-63,127-i,90-j,j-78)+(vn2(i*.25,j*.25,222)-.5)*2.2;
+  if(e>0){const k=j*MW+i;if(TM[k]===0)setT(i,j,TL.GRASS,Z)}
+ }
+ // turquoise ocean along the north shore
+ for(let j=77;j<=91;j++)for(let i=62;i<=128;i++){
+  const k=j*MW+i;if(ZM[k]!==Z||TM[k]===0)continue;
+  const shore=80.2+(vn2(i*.18,0,77)-.5)*1.8;
+  if(j<shore)TM[k]=TL.WATER;
+ }
+ // sunny path east from Starlight Blossom Forest into the beach
+ carveC([[58,86],[64,86],[70,86]],1.6,Z,TL.GRASS,true);
+ for(let j=83;j<=89;j++)for(let i=57;i<=62;i++){const k=j*MW+i;if(TM[k]!==0&&ZM[k]===Z)ZM[k]=19}
+ for(let j=83;j<=89;j++)for(let i=63;i<=128;i++){const k=j*MW+i;if(TM[k]!==0&&ZM[k]===19&&i>=63)ZM[k]=Z}
+ // secret Sea Cave Cove behind a discoverable cracked wall (no sign!)
+ carveC([[118,86],[121,88]],1.1,Z,TL.GRASS);
+ carveE(BEACH.cove.ci,BEACH.cove.cj,3.6,2.4,Z,TL.FLOOR);
+ mkGate('cw_beach',1,120.2,87.6,'j',{secret:1,name:'Secret Sea Cave Cove'});
+}
+
+function beachVeins(){
+ const Z=22,r=rng(424242),got=[];
+ const cand=[];
+ for(let j=77;j<=91;j++)for(let i=62;i<=128;i++){const k=j*MW+i;if(ZM[k]!==Z)continue;const t=TM[k];if(!(t===TL.GRASS||t===TL.FLOOR))continue;
+  if(!freeAround(i,j,5))continue;cand.push([i,j])}
+ for(let k=cand.length-1;k>0;k--){const q=(r()*(k+1))|0;[cand[k],cand[q]]=[cand[q],cand[k]]}
+ const people=BEACH.people.map(id=>PEOPLE_POS[id]);
+ for(const [i,j] of cand){
+  if(got.length>=34)break;
+  const inCove=Math.abs(i-BEACH.cove.ci)<=3&&Math.abs(j-BEACH.cove.cj)<=2;
+  if(inCove)continue;
+  const x=wx(i),z=wz(j);
+  if(people.some(p=>Math.hypot(x-wx(p[0]),z-wz(p[1]))<3))continue;
+  if(Math.hypot(x-wx(BEACH.camp[0]),z-wz(BEACH.camp[1]))<4)continue;
+  if(typeof southNearRail==='function'&&southNearRail(x,z,3))continue;
+  if(got.some(g=>Math.hypot(g.x-x,g.z-z)<3.6))continue;
+  let reach=false;for(let a=0;a<8;a++){const an=a/8*Math.PI*2;if(walkable(x+Math.cos(an)*1.3,z+Math.sin(an)*1.3,.35)){reach=true;break}}
+  if(!reach)continue;
+  got.push({x,z,zone:Z,tier:Math.min(7,2+(r()<.45?1:0)),rich:0});
+ }
+ // rich veins inside the secret Sea Cave Cove
+ for(const [i,j] of [[123,89],[125,89],[124,88.2],[124.8,89.8]])got.push({x:wx(i),z:wz(j),zone:Z,tier:3,rich:1});
+ const n0=VEINS.length;VEINS.push(...got);BEACH.veins=got.length;for(let k=n0;k<VEINS.length;k++){const v=VEINS[k];v.id='v'+k;v.hits=0;v.dep=0;v.back=0;v.r=.75}
+}
+
+function beachBuild(){
+ if(BEACH.built)return;BEACH.built=true;
+ const root=new T.Group();W3.world.add(root);BEACH.root=root;
+ const Z=22,r=rng(22222);
+ const isSand=(i,j)=>ZM[j*MW+i]===Z&&TM[j*MW+i]===TL.GRASS;
+ const palm=(x,z,s)=>{
+  const g=new T.Group();g.position.set(x,0,z);root.add(g);
+  const trunk=mk('cyl',M('#9a6a3a',{roughness:.9}),.18*s,.22*s,3.6*s,0,1.8*s,0,g);trunk.rotation.z=.08;
+  const leaf=M('#3ab85a',{roughness:.7});
+  for(let k=0;k<6;k++){const a=k/6*Math.PI*2;const l=mk('box',leaf,2.2*s,.06,.5*s,Math.cos(a)*1.0*s,3.55*s,Math.sin(a)*1.0*s,g);l.rotation.y=-a;l.rotation.z=-.25}
+  for(let k=0;k<3;k++){const a=k*2.1;mk('sph',M('#7a4a22'),.14*s,.16*s,.14*s,Math.cos(a)*.25*s,3.35*s,Math.sin(a)*.25*s,g)}
+  SOLIDS.push({x,z,r:.32*s});
+ };
+ // palms scattered on the sand (clear of veins, people, camp, rails)
+ let np=0;
+ for(let tries=0;tries<400&&np<16;tries++){
+  const i=66+r()*60,j=81+r()*9;const ii=Math.round(i),jj=Math.round(j);
+  if(!isSand(ii,jj))continue;const x=wx(ii),z=wz(jj);
+  if(!walkable(x,z,.4))continue;
+  if(VEINS.some(v=>Math.hypot(v.x-x,v.z-z)<2.6))continue;
+  if(BEACH.people.some(id=>Math.hypot(wx(PEOPLE_POS[id][0])-x,wz(PEOPLE_POS[id][1])-z)<3))continue;
+  if(Math.hypot(wx(BEACH.camp[0])-x,wz(BEACH.camp[1])-z)<5)continue;
+  if(typeof southNearRail==='function'&&southNearRail(x,z,3))continue;
+  if(Math.abs(jj-86)<=2&&ii<72)continue;
+  palm(x,z,.85+r()*.4);np++;
+ }
+ // seashells & starfish on the sand (decorative, flat)
+ const shellC=['#fff4e0','#ffd0e0','#ffe8b0','#ffb8a0','#f0e0ff'];
+ for(let k=0;k<70;k++){
+  const ii=64+Math.floor(r()*64),jj=80+Math.floor(r()*11);if(!isSand(ii,jj))continue;
+  const x=wx(ii)+(r()-.5)*1.6,z=wz(jj)+(r()-.5)*1.6;
+  if(k%4===0){const st=mk('sph',M('#ff8a5a',{roughness:.7}),.26,.06,.26,x,.04,z,root);st.scale.z=.26}
+  else{const sh=mk('sph',M(shellC[k%5],{roughness:.5}),.16,.07,.13,x,.04,z,root);sh.rotation.y=r()*6}
+ }
+ // tide pools near the shore: shallow glowing turquoise pools with sparkles
+ for(const [pi,pj] of [[78,81.5],[93,81.3],[108,81.4],[90,88],[116,83]]){
+  const x=wx(pi),z=wz(pj);if(!isSand(Math.round(pi),Math.round(pj)))continue;
+  const pool=new T.Mesh(new T.CircleGeometry(1.3,20),new T.MeshStandardMaterial({color:'#3ad8e8',emissive:'#1ab8d8',emissiveIntensity:.45,transparent:true,opacity:.85,roughness:.1}));
+  pool.rotation.x=-Math.PI/2;pool.position.set(x,.03,z);root.add(pool);
+  const rim=new T.Mesh(new T.TorusGeometry(1.35,.16,6,22),M('#c8b090',{roughness:.9}));rim.rotation.x=-Math.PI/2;rim.position.set(x,.06,z);root.add(rim);
+  for(let k=0;k<4;k++)mk('sph',glowMat('#bffcff',1.2),.07,.07,.07,x+Math.cos(k*1.6)*.7,.1,z+Math.sin(k*1.6)*.7,root,true);
+ }
+ // beach umbrellas + surfboards
+ const umbrella=(x,z,c1,c2)=>{const g=new T.Group();g.position.set(x,0,z);root.add(g);mk('cyl',M('#f0e0c0'),.05,.05,2.6,0,1.3,0,g);
+  for(let k=0;k<8;k++){const a=k/8*Math.PI*2;const w=mk('cone',M(k%2?c1:c2),1.6,.55,1.6,0,2.55,0,g);w.rotation.y=a;break}
+  mk('cone',M(c1),.0+1.55,.6,1.55,0,2.55,0,g);mk('cone',M(c2),1.1,.62,1.1,0,2.57,0,g);
+  mk('box',M('#ffffff'),1.5,.08,.6,.9,.05,.6,g);SOLIDS.push({x,z,r:.25})};
+ umbrella(wx(82),wz(85),'#ff6a8a','#ffffff');umbrella(wx(108),wz(86),'#4fd8ff','#ffe066');
+ const surf=(x,z,c,ry)=>{const s=mk('sph',M(c,{roughness:.4}),.32,1.25,.07,x,.95,z,root);s.rotation.z=.22;s.rotation.y=ry;mk('cyl',M('#d8c8a0'),.04,.04,1.0,x-.35,.5,z+.1,root)};
+ surf(wx(83.2),wz(85.6),'#ff9a3a',.3);surf(wx(107),wz(86.6),'#a070ff',-.2);
+ // cozy beach campfire
+ {
+  const x=wx(BEACH.camp[0]),z=wz(BEACH.camp[1]);const g=new T.Group();g.position.set(x,0,z);root.add(g);
+  for(let k=0;k<9;k++){const a=k/9*Math.PI*2;mk('dod',M('#b0a088'),.24,.18,.24,Math.cos(a)*.75,.12,Math.sin(a)*.75,g)}
+  for(const a of [0,1.2]){const lg=mk('cyl',M('#6a4224'),.09,.09,1.1,0,.2,0,g);lg.rotation.z=Math.PI/2;lg.rotation.y=a}
+  const fl=mk('cone',glowMat('#ffb040',1.6),.34,.9,.34,0,.7,0,g,true);g.userData.flame=fl;BEACH.fire=g;
+  LIGHTS.push({x,y:1.4,z,c:'#ffb060',i:40,d:14});
+  SOLIDS.push({x,z,r:.9});
+  for(let k=0;k<3;k++){const a=k*2.1+.5;const lg=mk('cyl',M('#8a5a32'),.22,.22,1.4,Math.cos(a)*2.2,.22,Math.sin(a)*2.2,g);lg.rotation.z=Math.PI/2;lg.rotation.y=a+Math.PI/2}
+ }
+ // sparkle glints over the ocean
+ {
+  const N=120,pos=new Float32Array(N*3);let n=0;
+  for(let j=77;j<=91&&n<N;j++)for(let i=62;i<=128&&n<N;i++){if(ZM[j*MW+i]===Z&&TM[j*MW+i]===TL.WATER&&r()<.25){pos[n*3]=wx(i)+(r()-.5)*1.5;pos[n*3+1]=.12;pos[n*3+2]=wz(j)+(r()-.5)*1.5;n++}}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos.slice(0,n*3),3));
+  const pts=new T.Points(geo,new T.PointsMaterial({color:'#ffffff',size:.22,transparent:true,opacity:.85,depthWrite:false}));root.add(pts);BEACH.glints=pts;
+ }
+}
+function updBeach(dt){if(!BEACH.built)return;try{if(BEACH.fire)BEACH.fire.userData.flame.scale.set(.34+Math.sin(R.t*12)*.04,.9+Math.sin(R.t*8)*.12,.34);
+ if(BEACH.glints)BEACH.glints.material.opacity=.55+.35*Math.sin(R.t*2.2)}catch(e){}}
+// rescued beachcombers gather around the beach campfire
+try{
+ const _cs=campSpot;campSpot=function(k){const d=PEOPLE[k];if(d&&d.beach){const n=PEOPLE.slice(0,k).filter(p=>p.beach).length;const a=1.2+n*1.3;return {x:wx(SPOT.bcamp[0])+Math.cos(a)*3.0,z:wz(SPOT.bcamp[1])+Math.sin(a)*3.0}}return _cs(k)};
+ const _pp=placePeople;placePeople=function(){_pp();R.people.forEach(o=>{if(o.d.beach){const st=pState(o.d.id);if(st==='saved'||st==='done'){o.rot=Math.atan2(wx(SPOT.bcamp[0])-o.x,wz(SPOT.bcamp[1])-o.z);o.m.rotation.y=o.rot}}});};
+}catch(e){if(ERR.length<50)ERR.push('beach camp '+e.message)}
+Object.assign(window.CC,{beach:{info:()=>{let n=0,w=0;for(let k=0;k<MW*MH;k++)if(ZM[k]===22){n++;if(TM[k]===TL.WATER)w++}
+ const g=GATES.find(q=>q.id==='cw_beach');
+ return {built:BEACH.built,zone:22,camp:[wx(BEACH.camp[0]),wz(BEACH.camp[1])],veins:VEINS.filter(v=>v.zone===22).length,tiles:{n,water:w},
+  people:BEACH.people.map(id=>{const o=R.people.find(q=>q.d.id===id);return {id,state:pState(id),x:o&&o.x,z:o&&o.z,home:o&&o.home}}),
+  gems:GEMS.filter(q=>q.z===22).map(q=>q.id),gate:g?{x:g.x,z:g.z,broken:S.broken.includes(g.id)}:null}},
+ rescue:id=>{const o=R.people.find(q=>q.d.id===id);if(o)rescue(o);return pState(id)}}});
 // ===== Crystal Clear Caves — phone / touch controls: a big thumb joystick, one big action button, quick Gem Book / Map buttons and a roomy menu sheet.
 // Everything feeds the same key state the keyboard uses, so walking, mining, rescuing, rowing the boat and the cutscene all work with a thumb. Desktop play is unchanged. =====
 const TCH={on:false,forced:/[?&]touch\b/.test(location.search),joy:null,sheet:false,key:'',act:false};
