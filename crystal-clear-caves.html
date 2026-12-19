@@ -1791,7 +1791,14 @@ function netLoadPrefs(){try{const m=/[?&]netroom=([a-z0-9]{1,24})/i.exec(locatio
   const s=JSON.parse(localStorage.getItem('crystalClearCaves_online')||'null');if(s&&Array.isArray(s.n)&&validNick(s.n))NET.nick=s.n;if(s&&s.off)NET.want=false;if(s&&s.to)NET.trOff=true}catch(e){}if(!NET.nick)NET.nick=netNewNick();netSavePrefs()}
 function netSavePrefs(){try{localStorage.setItem('crystalClearCaves_online',JSON.stringify({n:NET.nick,off:!NET.want,to:!!NET.trOff}))}catch(e){}}
 function validNick(n){return Array.isArray(n)&&n.length===3&&Number.isInteger(n[0])&&n[0]>=0&&n[0]<NADJ.length&&Number.isInteger(n[1])&&n[1]>=0&&n[1]<NANI.length&&Number.isInteger(n[2])&&n[2]>=1&&n[2]<=99}
-function netArea(){if(!R.p||R.scene!=='play')return 'x';try{if(atTC())return 'tc'}catch(e){}return String(R.zone|0)}
+function netArea(){if(!R.p||R.scene!=='play')return 'x';try{if(R.am&&R.am.k==='mmaze')return 'mm'}catch(e){}
+ if(R.ride&&R.ride.pos){try{return String(zoneAtXZ(R.ride.pos.x,R.ride.pos.z)|0)}catch(e){}}
+ try{if(atTC())return 'tc'}catch(e){}return String(R.zone|0)}
+// live position of the local explorer as drawn on screen: follows the minecart while riding, the boat, the elevator, tree decks, jumps, climbs, slides and the Mirror Maze
+function netLivePos(){const p=R.p||{x:0,z:0,y:0,rot:0};const pm=R.pm;
+ if(R.ride&&R.ride.pos)return {x:R.ride.pos.x,y:pm?pm.position.y:.42,z:R.ride.pos.z,rot:pm?pm.rotation.y:(p.rot||0)};
+ if(pm&&R.scene==='play')return {x:pm.position.x,y:pm.position.y,z:pm.position.z,rot:pm.rotation.y};
+ return {x:p.x,y:p.y||0,z:p.z,rot:p.rot||0}}
 // ---------- connection ----------
 function netStart(){if(!NET.want||NET.peer||NET.status==='connecting')return;if(typeof window.Peer!=='function'){NET.status='unavailable';netBadge();return}NET.tries=0;netClaim(0)}
 function netClaim(s){if(!NET.want)return;if(s>=NET_SLOTS){NET.status='full';NET.retryT=60;netBadge();return}NET.status='connecting';netBadge();let P_;
@@ -1811,18 +1818,19 @@ function netScan(){if(!NET.peer||NET.slot<0||NET.peer.disconnected)return;const 
  const n=NET_SLOTS-NET.slot-1;let tried=0;for(let q=0;q<n&&tried<3;q++){const s=NET.slot+1+((NET.rr++)%n);const id=netPrefix()+s;if(NET.conns[id])continue;const pd=NET.pending[id];if(pd&&now-pd.t<30000)continue;if(now-(NET.miss[id]||-1e9)<20000)continue;if(pd){try{pd.c.close()}catch(e){}}tried++;
   try{nlog('connect '+id);const c=NET.peer.connect(id,{serialization:'json'});if(c){NET.pending[id]={c,t:now};netSetup(c)}}catch(e){}}}
 // ---------- data ----------
-function netMsg(){const p=R.p||{x:0,z:0,rot:0};return {v:1,x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+(p.rot||0).toFixed(2),a:netArea(),t:S.tier|0,m:R.p&&R.p.mv?1:0,e:NET.emo,es:NET.es,to:NET.trOff?1:0,s:R.swing?1:0,n:NET.nick,o:(typeof outfitNetCode==='function'?outfitNetCode():undefined)}}
+function netMsg(){const p=netLivePos();return {v:1,x:+p.x.toFixed(2),y:+(+p.y||0).toFixed(2),z:+p.z.toFixed(2),r:+(p.rot||0).toFixed(2),a:netArea(),t:S.tier|0,m:R.p&&R.p.mv?1:0,e:NET.emo,es:NET.es,to:NET.trOff?1:0,s:R.swing?1:0,n:NET.nick,o:(typeof outfitNetCode==='function'?outfitNetCode():undefined)}}
 function netRecv(id,d){if(!d||typeof d!=='object'||d.v!==1)return;if(typeof d.tr==='string'){try{trRecv(id,d)}catch(e){}return}if(d.t==='photo'){try{photoNetRecv(id,d)}catch(e){}return}if(d.t==='gift'){try{postNetRecv(id,d)}catch(e){}return}const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):null;
- const x=num(d.x,-OX*TS,(MW-OX)*TS),z=num(d.z,-OZ*TS,(MH-OZ)*TS),r=num(d.r,-50,50);if(x==null||z==null)return;
- const a=typeof d.a==='string'&&/^(x|tc|[0-8])$/.test(d.a)?d.a:'x';if(!validNick(d.n))return;
+ const mmRoom=typeof d.x==='number'&&typeof d.z==='number'&&Math.abs(d.x-420)<40&&Math.abs(d.z)<40;// the Crystal Mirror Maze hall sits far outside the map
+ const x=mmRoom?d.x:num(d.x,-OX*TS,(MW-OX)*TS),z=mmRoom?d.z:num(d.z,-OZ*TS,(MH-OZ)*TS),r=num(d.r,-50,50),y=num(d.y,-8,30);if(x==null||z==null)return;
+ const a=typeof d.a==='string'&&/^(x|tc|mm|\d{1,2})$/.test(d.a)?d.a:'x';if(!validNick(d.n))return;
  let A=NET.av[id];if(!A){A=netMakeAv(id,d.n);if(!A)return}
- A.tx=x;A.tz=z;A.tr=r||0;A.area=a;A.mv=d.m===1;A.toff=d.to===1;A.sw=d.s===1;A.tier=clamp(d.t|0,1,7);A.seen=performance.now();try{outfitNetRecv(A,d.o)}catch(e){}
+ A.tx=x;A.tz=z;A.ty=y==null?0:y;A.tr=r||0;A.area=a;A.mv=d.m===1;A.toff=d.to===1;A.sw=d.s===1;A.tier=clamp(d.t|0,1,7);A.seen=performance.now();try{outfitNetRecv(A,d.o)}catch(e){}
  if(A.n.join()!==d.n.join()){netDropAv(id);return}
  const es=d.es|0,e=d.e|0;if(A.es!==es){const first=A.es==null;A.es=es;if(!first&&e>=1&&e<=3){A.emo=e;A.emoT=2.2;if(A.m.visible){R.floats.push({x:A.x,y:3,z:A.z,t:0,txt:NET_EMO[e]});try{sfx('pop')}catch(_){}}}}}
 function netMakeAv(id,n){if(Object.keys(NET.av).length>=NET_SLOTS)return null;let m;
  // remote explorers use the SAME miner model as your own character (hard hat + headlamp, vest, boots, backpack, pickaxe); only the suit color comes from the nickname
  const fr=v=>v-Math.floor(v);const hue=fr((n[0]*32+n[1])*.618034+n[2]*.3819),lit=.46+.1*fr(n[2]*.7+n[0]*.31);const shirt='#'+new T.Color().setHSL(hue,.8,lit).getHexString();
- try{m=miner3D({shirt,suit:sh(shirt,.5)})}catch(e){return null}m.visible=false;W3.world.add(m);const A={id,n:n.slice(),m,x:0,z:0,tx:0,tz:0,tr:0,rot:0,area:'x',es:null,emoT:0,mv:false,sw:false,swT:0,pt:1,seen:performance.now(),fresh:true,suit:shirt};NET.av[id]=A;return A}
+ try{m=miner3D({shirt,suit:sh(shirt,.5)})}catch(e){return null}m.visible=false;W3.world.add(m);const A={id,n:n.slice(),m,x:0,z:0,tx:0,tz:0,tr:0,rot:0,area:'x',y:0,ty:0,es:null,emoT:0,mv:false,sw:false,swT:0,pt:1,seen:performance.now(),fresh:true,suit:shirt};NET.av[id]=A;return A}
 function netDropAv(id){try{trPeerGone(id)}catch(e){}const A=NET.av[id];if(!A)return;try{W3.world.remove(A.m)}catch(e){}delete NET.av[id]}
 function netEmote(e){if(R.scene!=='play'||e<1||e>3)return;const now=performance.now();if(now-(NET.emoAt||0)<1200)return;NET.emoAt=now;NET.emo=e;NET.es=(NET.es+1)%1000;
  R.floats.push({x:R.p.x,y:3,z:R.p.z,t:0,txt:NET_EMO[e]});try{sfx('pop')}catch(_){}NET.sendT=0}
@@ -1834,16 +1842,16 @@ function netTick(){const now=performance.now();const dt=Math.min(.25,(now-(_netL
    NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=.15;const msg=netMsg();for(const id in NET.conns){const c=NET.conns[id];if(c&&c.open){try{c.send(msg)}catch(e){}}}}}
   const me=netArea();let near=0;
   for(const id in NET.av){const A=NET.av[id];if(now-A.seen>12000){netDropAv(id);continue}const vis=me!=='x'&&A.area===me&&R.scene==='play';
-   if(vis)near++;if(vis&&!A.m.visible){A.x=A.tx;A.z=A.tz;A.rot=A.tr}A.m.visible=vis;if(!vis)continue;
-   const k=Math.min(1,dt*8);A.x=lerp(A.x,A.tx,k);A.z=lerp(A.z,A.tz,k);let dr=A.tr-A.rot;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;A.rot+=dr*Math.min(1,dt*10);
-   A.m.position.set(A.x,0,A.z);A.m.rotation.y=A.rot;const moving=A.mv||Math.hypot(A.tx-A.x,A.tz-A.z)>.08;try{const U=A.m.userData,tt=now/1000;animWalker(A.m,moving,tt);if(A.pt!==A.tier){A.pt=A.tier;setPickaxe(A.m,A.tier)}
+   if(vis)near++;if(vis&&!A.m.visible){A.x=A.tx;A.z=A.tz;A.y=A.ty;A.rot=A.tr}A.m.visible=vis;if(!vis)continue;
+   const k=Math.min(1,dt*8);A.x=lerp(A.x,A.tx,k);A.z=lerp(A.z,A.tz,k);A.y=lerp(A.y||0,A.ty||0,Math.min(1,dt*10));let dr=A.tr-A.rot;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;A.rot+=dr*Math.min(1,dt*10);
+   A.m.position.set(A.x,A.y||0,A.z);A.m.rotation.y=A.rot;const moving=A.mv||Math.hypot(A.tx-A.x,A.tz-A.z)>.08;try{const U=A.m.userData,tt=now/1000;animWalker(A.m,moving,tt);if(A.pt!==A.tier){A.pt=A.tier;setPickaxe(A.m,A.tier)}
    // miners keep their arms locked in animWalker, so swing them here: left arm swings with the walk, pickaxe arm bobs / swings (synced "swinging" flag)
    if(U.arms&&U.arms.length>1){U.arms[0].rotation.x=moving?-Math.sin(tt*10)*.6:lerp(U.arms[0].rotation.x,0,Math.min(1,dt*8));const a=U.arms[1];
     if(A.emoT>0){A.emoT-=dt;a.rotation.x=-2.6+Math.sin(now/90)*.4}
     else if(A.sw){A.swT+=dt;const f=(A.swT%.6)/.6;a.rotation.x=f<.45?lerp(-.5,-2.9,f/.45):lerp(-2.9,-.7,Math.min(1,(f-.45)/.3))}
     else{A.swT=0;a.rotation.x=lerp(a.rotation.x,moving?-.5+Math.sin(tt*10)*.2:-.5,Math.min(1,dt*8))}}}catch(e){}}
   if(near!==NET.near){NET.near=near;netBadge()}}catch(e){}}
-function netLabels(){for(const id in NET.av){const A=NET.av[id];if(!A.m.visible)continue;lbl('net'+id,`<b data-nid="${esc(id)}">🌐 ${esc(nickStr(A.n))}${A.emoT>0?' '+NET_EMO[A.emo]:''}${(!NET.trOff&&!A.toff)?' 🤝':''}</b>`,'tag netp',A.x,2.75,A.z,40)}}
+function netLabels(){for(const id in NET.av){const A=NET.av[id];if(!A.m.visible)continue;lbl('net'+id,`<b data-nid="${esc(id)}">🌐 ${esc(nickStr(A.n))}${A.emoT>0?' '+NET_EMO[A.emo]:''}${(!NET.trOff&&!A.toff)?' 🤝':''}</b>`,'tag netp',A.x,(A.y||0)+2.75,A.z,60)}}
 // ---------- UI: badge + Online panel (reroll name, on/off) ----------
 function netBadge(){try{const b=$('netb');if(!b)return;const s=NET.status;let t;
  if(!NET.want)t='🌐 Solo (online off)';else if(s==='online')t=NET.near?`🌐 ${NET.near} explorer${NET.near===1?'':'s'} nearby`:`🌐 Online · ${Object.keys(NET.conns).length?Object.keys(NET.conns).length+' in other places':'nobody nearby'}`;
@@ -1863,8 +1871,8 @@ function netUIShow(){try{$('netui').classList.toggle('hide',R.scene!=='play')}ca
 try{netLoadPrefs();$('netb').onclick=()=>{sfx('click');if(UI.open==='online')UI.close();else if(R.scene==='play')UI.openOnline()};
  document.querySelectorAll('#emos [data-emo]').forEach(b=>b.onclick=()=>netEmote(+b.dataset.emo));
  window.addEventListener('pagehide',()=>{try{if(NET.peer)NET.peer.destroy()}catch(e){}})}catch(e){}
-Object.assign(window.CC,{net:()=>({want:NET.want,status:NET.status,slot:NET.slot,nick:nickStr(NET.nick),conns:Object.keys(NET.conns).length,near:NET.near||0,area:netArea(),hasPeer:typeof window.Peer==='function',
-  log:NET.log.slice(),av:Object.values(NET.av).map(A=>({nick:nickStr(A.n),x:A.x,z:A.z,area:A.area,vis:A.m.visible,emo:A.emoT>0?A.emo:0}))}),netEmote,netReroll:()=>{NET.nick=netNewNick();netSavePrefs();return nickStr(NET.nick)},netToggle:on=>{NET.want=!!on;netSavePrefs();if(on){NET.status='off';NET.retryT=0;netStart()}else netStop()},
+Object.assign(window.CC,{netMsg:()=>netMsg(),net:()=>({want:NET.want,status:NET.status,slot:NET.slot,nick:nickStr(NET.nick),conns:Object.keys(NET.conns).length,near:NET.near||0,area:netArea(),hasPeer:typeof window.Peer==='function',
+  log:NET.log.slice(),av:Object.values(NET.av).map(A=>({nick:nickStr(A.n),x:A.x,y:A.m.position.y,z:A.z,area:A.area,vis:A.m.visible,emo:A.emoT>0?A.emo:0}))}),netEmote,netReroll:()=>{NET.nick=netNewNick();netSavePrefs();return nickStr(NET.nick)},netToggle:on=>{NET.want=!!on;netSavePrefs();if(on){NET.status='off';NET.retryT=0;netStart()}else netStop()},
   netRecvTest:(id,d)=>netRecv(id,d)});
 // ===== Crystal Clear Caves — Player-to-player gem trading (rides on the PeerJS online explorers in h_net.js) =====
 // Kid-safe: NO text is ever exchanged. A trade message only carries gem ids (checked against our own gem table), whole-number counts and a coin number.
@@ -5069,6 +5077,15 @@ function mapUiDraw(cv){
   c.font='bold 11px sans-serif';c.fillStyle='#140e24';c.fillRect(px-15,py-24,30,14);
   c.fillStyle='#ffe866';c.fillText('YOU',px,py-17);
  }
+ // 6. Online friends: glowing pins wherever they are on the whole map (all zones, including the South Expansion); maze explorers are off this map
+ try{if(typeof NET!=='undefined'&&NET.av)for(const id in NET.av){const A=NET.av[id];if(!A||A.area==='mm'||A.area==='x')continue;
+  const fx=A.m.visible?A.x:A.tx,fz=A.m.visible?A.z:A.tz;
+  const px=(fx/TS+OX)*s,py=(fz/TS+OZ)*s;if(!(px>=-20&&px<=cv.width+20&&py>=-20&&py<=cv.height+20))continue;
+  c.strokeStyle='rgba(90,220,255,.75)';c.lineWidth=3;c.beginPath();c.arc(px,py,11,0,Math.PI*2);c.stroke();
+  c.fillStyle='#4fd8ff';c.beginPath();c.arc(px,py,6,0,Math.PI*2);c.fill();c.strokeStyle='#08203a';c.lineWidth=2;c.stroke();
+  const nm='🌐 '+nickStr(A.n);c.font='bold 10px sans-serif';const tw=c.measureText(nm).width+8;
+  c.fillStyle='rgba(8,20,40,.85)';c.fillRect(px-tw/2,py+10,tw,13);c.fillStyle='#bff4ff';c.fillText(nm,px,py+16.5)}}
+catch(e){}
  c.fillStyle='rgba(14,12,28,.85)';c.fillRect(cv.width-44,6,38,20);
  c.fillStyle='#fff';c.font='bold 13px sans-serif';c.fillText('N ▲',cv.width-25,16);
 }
