@@ -1131,7 +1131,8 @@ function updPlayer(dt){const p=R.p;if(!p)return;p.mv=false;const pm=R.pm;if(R.bo
   const moved=Math.hypot(p.x-sx,p.z-sz);if(moved>want*.2){p.mv=true;p.rot=Math.atan2(dx,dz);MV.moved+=moved;MV.stuckT=0}else{p.rot=Math.atan2(dx,dz);if(MV.path){MV.stuckT+=dt;if(MV.stuckT>.6){MV.path=null;MV.auto=null;MV.dest=null;MV.stuckT=0}}}}
  pm.position.set(p.x,0,p.z);let dr=p.rot-pm.rotation.y;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;pm.rotation.y+=dr*Math.min(1,dt*12);animWalker(pm,p.mv,R.t,10);
  let near=null,nd=1e9;MV.items=interactables();for(const it of MV.items){if(!nearOK(it,p))continue;const d=it.gate?gateDist(it.gate,p.x,p.z)+.3:Math.hypot(p.x-it.x,p.z-it.z);if(d<nd){nd=d;near=it}}MV.near=near;setPrompt(near);
- if(tap('KeyE','Enter','NumpadEnter','Space')){used('KeyE','Enter','NumpadEnter','Space');if(near){if(near.vein||near.gate)faceTo(near);doInteract(near)}else swingAir()}
+ if(tap('KeyE','Enter','NumpadEnter')){used('KeyE','Enter','NumpadEnter');if(near){if(near.vein||near.gate)faceTo(near);doInteract(near)}else swingAir()}
+ else if(near&&tap('Space')){used('Space');if(near.vein||near.gate)faceTo(near);doInteract(near);if(typeof JMP!=='undefined')JMP.want=false}
  const h=$('hint');MV.movableT+=dt;if(MV.moved>6||MV.movableT>25)h.classList.add('hide');else if(!MV.hintShown&&MV.movableT>.4){MV.hintShown=true;h.classList.remove('hide')}}
 // ===== Crystal Clear Caves — instructions screen, Gem Collection Book, Cave Map, Trading Center, Rescue Log, 2-reward popup, HUD, labels, keys =====
 function wire(id,sel,fn){$(id).querySelectorAll(sel).forEach(e=>e.onclick=()=>fn(e))}
@@ -8413,7 +8414,7 @@ function jumpPhotoOn(){return typeof PM!=='undefined'&&PM&&PM.on}
 function jumpBaseY(){return (R.am&&R.am.k==='thtop'&&typeof TH_H!=='undefined')?TH_H:0}
 function jumpAllowed(){
  if(R.scene!=='play'||!R.p||!R.pm)return false;
- if(UI.open||R.dlg||R.ride||R.crack||(R.busy>0))return false;
+ if(UI.open||R.dlg||R.ride||R.crack||R.swing||(R.busy>0))return false;
  if(R.boat&&R.boat.on)return false;
  if(jumpPhotoOn())return false;
  if(R.fin&&R.fin.on)return false;
