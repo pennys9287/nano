@@ -540,7 +540,10 @@ const ZONES=[
  {id:'ring',name:'Crystal Ring Dash',short:'Ring Dash',ic:'💍',tier:2,fog:'#0a1030',dens:.02,hemi:.85,amb:'#c8d8ff',floor:'#7a80b8',glow:'#8af0ff'},
  {id:'cliff',name:'Secret Cliff Ledges',short:'Cliff Ledges',ic:'🧗',tier:2,fog:'#0a1030',dens:.02,hemi:.85,amb:'#d8e8ff',floor:'#8a8aa0',glow:'#ffe9a0'},
  {id:'maze',name:'Color-Switch Crystal Maze',short:'Crystal Maze',ic:'🔀',tier:2,fog:'#140c28',dens:.02,hemi:.88,amb:'#e8d8ff',floor:'#706898',glow:'#ff9ad8'},
- {id:'geode',name:'Giant Hollow Geode Cavern',short:'Giant Geode',ic:'🔮',tier:3,fog:'#18082a',dens:.022,hemi:.85,amb:'#dfb8ff',floor:'#5e4680',glow:'#b868ff'}];
+ {id:'geode',name:'Giant Hollow Geode Cavern',short:'Giant Geode',ic:'🔮',tier:3,fog:'#18082a',dens:.022,hemi:.85,amb:'#dfb8ff',floor:'#5e4680',glow:'#b868ff'},
+ {id:'blossom',name:'Starlight Blossom Forest',short:'Starlight Forest',ic:'🌸',tier:2,fog:'#221638',dens:.014,hemi:1.0,amb:'#ffd8f4',floor:'#88c8a8',glow:'#ff9ad8'},
+ {id:'roseopal',name:'Mine 9 · Rose Opal Caverns',short:'Rose Opal Mine',ic:'🌷',tier:3,fog:'#2c1220',dens:.022,hemi:.84,amb:'#ffc8d8',floor:'#d89aa8',glow:'#ff8ab8'},
+ {id:'aurora',name:'Mine 10 · Aurora Moonstone Depths',short:'Aurora Depths',ic:'🌠',tier:4,fog:'#0c1e34',dens:.021,hemi:.84,amb:'#b8f4ff',floor:'#6098b8',glow:'#58f0e8'}];
 const RAR=[{n:'Common',c:'#9aa4b0',w:40,v:4},{n:'Uncommon',c:'#3ac46a',w:24,v:8},{n:'Rare',c:'#3a8aff',w:12,v:18},{n:'Epic',c:'#a050ff',w:5,v:40},{n:'Legendary',c:'#ffb000',w:2.2,v:90}];
 // name | color hex | real-life color | luster | rarity (0 common .. 4 legendary)   — every one is a real gem or mineral
 const GEM_RAW=[
@@ -567,7 +570,13 @@ const GEM_RAW=[
 // zone 17: brand-new made-up gems in the Color-Switch Crystal Maze (original names, not real minerals)
 [17,`Switchfire Ruby|#ff3b5c|glowing switch red|vitreous|0;Prismgate Sapphire|#38a8ff|bright gate blue|vitreous|1;Goldplate Citrine|#ffd238|radiant switch gold|adamantine|2;Labyrinth Opal|#c896ff|shimmering maze rainbow|waxy|3;Triflip Diamond|#fff8e6|dazzling tri-color flash|adamantine|4`],
 // zone 18: brand-new made-up gems in the Giant Hollow Geode Cavern (original names, not real minerals)
-[18,`Geodebloom Quartz|#d6a8ff|soft lavender crystal|vitreous|0;Spirelight Amethyst|#9c4dff|vivid hollow violet|vitreous|1;Hollowheart Druzy|#c468ff|sparkling purple druzy|adamantine|2;Cavern Shell Agate|#7856b8|banded geode rind purple|waxy|3;Royal Geode Star|#f2c8ff|glowing royal amethyst star|adamantine|4`]];
+[18,`Geodebloom Quartz|#d6a8ff|soft lavender crystal|vitreous|0;Spirelight Amethyst|#9c4dff|vivid hollow violet|vitreous|1;Hollowheart Druzy|#c468ff|sparkling purple druzy|adamantine|2;Cavern Shell Agate|#7856b8|banded geode rind purple|waxy|3;Royal Geode Star|#f2c8ff|glowing royal amethyst star|adamantine|4`],
+// zone 19: Starlight Blossom Forest (8 new gems)
+[19,`Blossom Quartz|#ffb8dc|soft sakura pink|vitreous|0;Dewdrop Peridot|#9af0b0|fresh blossom green|vitreous|0;Petal Chalcedony|#f8c8e8|silky petal pink|waxy|1;Starflower Beryl|#c8e8ff|pale starlight blue|vitreous|1;Moonpetal Opal|#e8d8ff|lavender opal fire|waxy|2;Twilight Kunzite|#d890ff|glowing orchid violet|vitreous|2;Lumina Blossom Gem|#ff8ad8|radiant flower pink|adamantine|3;Starlight Heart Pearl|#fff0ff|iridescent starlight pearl|pearly|4`],
+// zone 20: Mine 9 · Rose Opal Caverns (8 new gems)
+[20,`Peach Quartz|#ffc8a8|warm peach crystal|vitreous|0;Blush Calcite|#ffb0c0|soft rose blush|pearly|0;Coral Moonstone|#ff9888|glowing coral sheen|pearly|1;Rose Opal|#ff88b8|vivid rose rainbow fire|waxy|1;Sunbeam Topaz|#ffd068|golden sunbeam honey|vitreous|2;Pink Morganite|#ffa0c8|pastel pink beryl|vitreous|2;Imperial Rose Tourmaline|#ff5090|deep glowing rose|adamantine|3;Royal Sunfire Opal|#ff7840|blazing peach-rose fire|adamantine|4`],
+// zone 21: Mine 10 · Aurora Moonstone Depths (8 new gems)
+[21,`Frost Moonstone|#c8f0ff|cool icy moonbeam|pearly|0;Glacier Fluorite|#78e8d8|clear mint-teal|vitreous|0;Borealis Labradorite|#58c8e8|shimmering teal flash|vitreous|1;Nebula Amethyst|#a878ff|cosmic violet crystal|vitreous|1;Aurora Opal|#70f8e0|northern-lights rainbow fire|waxy|2;Celestial Tanzanite|#6878ff|deep starry indigo|vitreous|2;Prism Starlight Sapphire|#48b0ff|dazzling aurora blue|adamantine|3;Eternal Aurora Diamond|#d8ffff|brilliant teal-white star|adamantine|4`]];
 const GEMS=[];for(const [z,s] of GEM_RAW)for(const e of s.split(';')){const [n,c,col,lus,r]=e.split('|');const rr=+r;GEMS.push({id:n.toLowerCase().replace(/[^a-z]+/g,'_'),n,c,col,lus,r:rr,z,tier:Math.min(7,ZONES[z].tier+(rr>=2?1:0))})}
 const GEM={};GEMS.forEach(g=>GEM[g.id]=g);const NGEM=GEMS.length;
 // trapped or lost people. need = the real rock they ask for; r2 = their second reward
@@ -587,9 +596,14 @@ const PEOPLE=[
  {id:'poppy',n:'Poppy Larkspur',kind:'lost',forest:1,q:{t:'puzzle',pz:'stones'},r2:{t:'coins',v:450},look:{suit:'#ff9ad8',hair:'#f0c040',hat:'#9a6aff'}},
  {id:'theo',n:'Theo Brightbark',kind:'lost',forest:1,q:{t:'puzzle',pz:'mirrors'},r2:{t:'rainbow',v:1},look:{suit:'#5ab8ff',hair:'#1a1a1a',hat:'#ffd34d',skin:'#7a4a2a'}},
  {id:'rowan',n:'Rowan Hollowell',kind:'lost',forest:1,q:{t:'puzzle',pz:'totems'},r2:{t:'coins',v:600},look:{suit:'#d8702a',hair:'#d8d8d8',hat:'#2a6a4a'}},
- {id:'ivy',n:'Ivy Thornapple',kind:'lost',forest:1,q:{t:'item',item:'lantern'},r2:{t:'geodes',v:4},look:{suit:'#a050ff',hair:'#ff6a3a',hat:'#5affa0',skin:'#c88a62'}}];
+ {id:'ivy',n:'Ivy Thornapple',kind:'lost',forest:1,q:{t:'item',item:'lantern'},r2:{t:'geodes',v:4},look:{suit:'#a050ff',hair:'#ff6a3a',hat:'#5affa0',skin:'#c88a62'}},
+ // opposite-side expansion lost explorers (Starlight Blossom Forest, Rose Opal Caverns, Aurora Depths)
+ {id:'clover',n:'Clover Petalwick',kind:'lost',south:1,q:{t:'puzzle',pz:'chimes'},r2:{t:'coins',v:450},look:{suit:'#ff9ad8',hair:'#5a2a4a',hat:'#fff0a0'}},
+ {id:'bram',n:'Bram Rosequartz',kind:'lost',south:1,want:'rose_opal',q:{t:'gem'},r2:{t:'geodes',v:3},look:{suit:'#ff8a7a',hair:'#3a2018',hat:'#ffd8b0',skin:'#c88a62'}},
+ {id:'sora',n:'Sora Prismwright',kind:'lost',south:1,q:{t:'puzzle',pz:'prisms'},r2:{t:'coins',v:550},look:{suit:'#ffd068',hair:'#1a1a2a',hat:'#ff78b8',skin:'#e0b090'}},
+ {id:'nova',n:'Nova Starweaver',kind:'lost',south:1,q:{t:'puzzle',pz:'constellation'},r2:{t:'rainbow',v:1},look:{suit:'#58e8e0',hair:'#d8d8ff',hat:'#8a5aff',skin:'#8a5a3a'}}];
 const ITEMS={compass:{n:"Jasper's Brass Compass",ic:'🧭'},lantern:{n:"Ivy's Glow Lantern",ic:'🏮'}};
-const PUZZLES={stones:{n:'Stepping-Stone Lights',ic:'🪨'},mirrors:{n:'Crystal Mirror Beam',ic:'🔆'},totems:{n:'Rune Totem Order',ic:'🗿'}};
+const PUZZLES={stones:{n:'Stepping-Stone Lights',ic:'🪨'},mirrors:{n:'Crystal Mirror Beam',ic:'🔆'},totems:{n:'Rune Totem Order',ic:'🗿'},chimes:{n:'Starlight Chime Lanterns',ic:'🎐'},prisms:{n:'Rose Prism Vault',ic:'🔮'},constellation:{n:'Aurora Constellation Stones',ic:'🌠'}};
 const R2TXT={coins:r=>`💰 ${r.v} Gold Coins`,boots:()=>'👢 Fast Walk Boots (you walk 35% faster)',lamp:()=>'🔦 Super Headlamp (brighter, longer beam)',luck:()=>'🍀 Lucky Gem Charm (+1 gem from every vein)',unlock:r=>`🗝️ Secret tunnel unlocked: ${GATE_NAMES[r.v]||'hidden tunnel'}`,geodes:r=>`🪨 ${r.v} Mystery Geodes`,rainbow:r=>`🌈 ${r.v} Rainbow Crystal`};
 const GATE_NAMES={s_moss:'Hidden Moss Gem Tunnel',s_volcab:'Lava-to-Abyss Shortcut'};
 // computer traders (kiosks with a screen) — no helpers, just machines you trade with
@@ -763,7 +777,7 @@ function trophy3D(){const g=new T.Group();const gold=new T.MeshStandardMaterial(
  for(const sd of [-1,1]){const h=mk('thin',gold,.28,.28,.28,sd*.6,1.4,0,g);h.rotation.y=Math.PI/2}const d=mk(oct(),gemMat('#d8f8ff',1.2),.4,.6,.4,0,2.15,0,g);g.userData.gem=d;
  const s=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:'#bff8ff',transparent:true,depthWrite:false,blending:T.AdditiveBlending}));s.scale.set(3,3,3);s.position.y=2.1;g.add(s);return g}
 // ===== Crystal Clear Caves — the world: tile map carving (surface + 6 cave zones), merged PBR rock meshes, gates, rubble, veins, lights =====
-const MW=132,MH=78,TS=2,OX=38,OZ=39;// OX/OZ keep the original 76x78 world centred where it always was
+const MW=132,MH=142,MH0=78,TS=2,OX=38,OZ=39;// OX/OZ keep the original world centred; j=78..141 is the South Expansion
 const TL={ROCK:0,FLOOR:1,GRASS:2,GRAVEL:3,WATER:4,LAVA:5,BRIDGE:6,WOOD:7};
 const TM=new Uint8Array(MW*MH),ZM=new Int8Array(MW*MH).fill(-1),UNDER=new Uint8Array(MW*MH);
 const wx=i=>(i+.5-OX)*TS,wz=j=>(j+.5-OZ)*TS,ti=x=>Math.floor(x/TS+OX),tj=z=>Math.floor(z/TS+OZ);
@@ -786,7 +800,7 @@ const SPOT={spawn:[33,69.5],camp:[17,61],tc:[33,61],forge:[27.3,61.5],showcase:[
 const PEOPLE_POS={tilly:[38.6,45],hank:[47.2,23.5],rosa:[18.2,45.2],benny:[3.6,20.5],priya:[70.6,6.6],felix:[71.2,19.5],greta:[4.4,2.4],omar:[28.2,3],luna:[24.4,17.4]};
 function genMap(){TM.fill(0);ZM.fill(-1);GATES.length=0;
  // Surface valley (sunlit), quarry pit, Trading Center plaza, gravel paths
- for(let j=50;j<MH-1;j++)for(let i=1;i<75;i++){const e=Math.min(i-3,72-i,MH-3-j,j-53)+(vn2(i*.25,j*.25,99)-.5)*4;if(e>0)setT(i,j,TL.GRASS,0)}
+ for(let j=50;j<MH0-1;j++)for(let i=1;i<75;i++){const e=Math.min(i-3,72-i,MH0-3-j,j-53)+(vn2(i*.25,j*.25,99)-.5)*4;if(e>0)setT(i,j,TL.GRASS,0)}
  carveE(61,60,8,5.5,0,TL.GRAVEL,true);
  carveC([[33,72],[33,53]],1,0,TL.GRAVEL,true);carveC([[33,64.5],[18,61]],.9,0,TL.GRAVEL,true);carveC([[33,64.5],[54,61]],.9,0,TL.GRAVEL,true);
  for(let j=56;j<=65;j++)for(let i=26;i<=40;i++)setT(i,j,TL.WOOD,0,true);
@@ -836,18 +850,18 @@ function buildRockMeshes(){const g=W3.world;const faces=ZONES.map(()=>({P:[],U:[
    if(dj===-1)face(B,x0,z0,x1,z0,H00,H10,0,-1);else if(dj===1)face(B,x1,z1,x0,z1,H11,H01,0,1);else if(di===-1)face(B,x0,z1,x0,z0,H01,H00,-1,0);else face(B,x1,z0,x1,z1,H10,H11,1,0)}
   // top cap (grass plateau near the surface valley, dark rock elsewhere)
   let zz=nz0;if(zz<0){for(let r=1;r<=3&&zz<0;r++)for(let dj=-r;dj<=r&&zz<0;dj++)for(let di=-r;di<=r;di++){const q=zAt(i+di,j+dj);if(q>=0){zz=q;break}}}
-  const B=tops[Math.min(3,(i/33)|0)*2+((zz===0||zz===6)?0:1)];const b=B.P.length/3;B.P.push(x0,H00,z0,x1,H10,z0,x0,H01,z1,x1,H11,z1);for(const [x,z] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])B.U.push(x/6,z/6);const s=zz<0?.45:.8;for(let q=0;q<4;q++)B.C.push(s,s,s);B.I.push(b,b+2,b+1,b+1,b+2,b+3)}
+  const B=tops[Math.min(3,(i/33)|0)*2+((zz===0||zz===6||zz===19)?0:1)];const b=B.P.length/3;B.P.push(x0,H00,z0,x1,H10,z0,x0,H01,z1,x1,H11,z1);for(const [x,z] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])B.U.push(x/6,z/6);const s=zz<0?.45:.8;for(let q=0;q<4;q++)B.C.push(s,s,s);B.I.push(b,b+2,b+1,b+1,b+2,b+3)}
  const WM=[pbr(TX.rock,{vc:1,color:'#f0d8b8'}),pbr(TX.rock,{vc:1}),pbr(TX.moss,{vc:1}),pbr(TX.crystalB,{vc:1,ei:1.3}),pbr(TX.basalt,{vc:1,ei:1.2}),pbr(TX.crystalW,{vc:1,ei:.9,color:'#c8d4e4'}),pbr(TX.moss,{vc:1,color:'#a8d8b0'}),pbr(TX.basalt,{vc:1,ei:.7,color:'#e0a060'}),pbr(TX.crystalP||TX.crystalB,{vc:1,ei:1.1,color:'#c8b8f0'}),pbr(TX.crystalB,{vc:1,ei:.9,color:'#a8d4f0'}),
-  pbr(TX.crystalW,{vc:1,ei:1.0,color:'#b8d0f8'}),pbr(TX.basalt,{vc:1,ei:1.6,color:'#c89080'}),pbr(TX.moss,{vc:1,color:'#b898d8'}),pbr(TX.crystalB,{vc:1,ei:1.2,color:'#6a7ab8'}),pbr(TX.rock,{vc:1,color:'#e8c8b0'}),pbr(TX.crystalB,{vc:1,ei:1.2,color:'#a8b8ff'}),pbr(TX.crystalB,{vc:1,ei:1.0,color:'#d8d0ff'}),pbr(TX.crystalP||TX.crystalB,{vc:1,ei:1.15,color:'#b898f8'}),pbr(TX.crystalP||TX.crystalB,{vc:1,ei:1.2,color:'#8850d8'})];W3.wallMats=WM;
+  pbr(TX.crystalW,{vc:1,ei:1.0,color:'#b8d0f8'}),pbr(TX.basalt,{vc:1,ei:1.6,color:'#c89080'}),pbr(TX.moss,{vc:1,color:'#b898d8'}),pbr(TX.crystalB,{vc:1,ei:1.2,color:'#6a7ab8'}),pbr(TX.rock,{vc:1,color:'#e8c8b0'}),pbr(TX.crystalB,{vc:1,ei:1.2,color:'#a8b8ff'}),pbr(TX.crystalB,{vc:1,ei:1.0,color:'#d8d0ff'}),pbr(TX.crystalP||TX.crystalB,{vc:1,ei:1.15,color:'#b898f8'}),pbr(TX.crystalP||TX.crystalB,{vc:1,ei:1.2,color:'#8850d8'}),pbr(TX.moss,{vc:1,color:'#d8b0e8'}),pbr(TX.crystalP||TX.crystalB,{vc:1,ei:1.15,color:'#f0a0b8'}),pbr(TX.crystalB,{vc:1,ei:1.3,color:'#70e8e4'})];W3.wallMats=WM;
  faces.forEach((B,z)=>{if(!B.I.length)return;const m=new T.Mesh(geoFrom(B.P,B.U,null,B.C,B.I),WM[z]);m.receiveShadow=true;m.castShadow=z===0;g.add(m)});
  const TMt=[pbr(TX.grass,{vc:1}),pbr(TX.rock,{vc:1,color:'#8a8078'})];tops.forEach((B,k)=>{if(!B.I.length)return;const m=new T.Mesh(geoFrom(B.P,B.U,null,B.C,B.I),TMt[k%2]);m.receiveShadow=true;g.add(m)});
  // floors grouped by material
  const FK={},addQ=(key,i,j,y)=>{const B=FK[key]||(FK[key]={P:[],U:[],I:[]});const x0=wx(i)-1,x1=wx(i)+1,z0=wz(j)-1,z1=wz(j)+1,b=B.P.length/3;B.P.push(x0,y,z0,x1,y,z0,x0,y,z1,x1,y,z1);const sc=key==='plank'?2.5:6;for(const [x,z] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])B.U.push(x/sc,z/sc);B.I.push(b,b+2,b+1,b+1,b+2,b+3)};
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const k=j*MW+i;const t=UNDER[k]||TM[k];if(t===0&&TM[k]===0)continue;let z=ZM[k];if(z<0)z=0;const tt=t>=10?UNDER[k]:t;
   if(tt===TL.WATER||tt===TL.BRIDGE&&(z===2||z===9)){addQ('water',i,j,-.18);if(z===9)addQ('lakebed',i,j,-1.6);if(tt===TL.BRIDGE)addQ('wood',i,j,.06);continue}if(tt===TL.LAVA||tt===TL.BRIDGE&&z===4){addQ('lava',i,j,-.12);if(tt===TL.BRIDGE)addQ('wood',i,j,.06);continue}
-  const key=ROOMT[k]?'roomf':tt===TL.GRASS?(z===6?'fgrass':'grass'):tt===TL.GRAVEL?'gravel':tt===TL.WOOD?'plank':['gravel','dirt','moss','crys','basalt','crysw','fgrass','amberf','starf','lakef','echof','lavaf','mushf','deepf','springf','ringf','ringf','mazef','geodef'][z]||'crys';addQ(key,i,j,0)}
+  const key=ROOMT[k]?'roomf':tt===TL.GRASS?(z===6?'fgrass':z===19?'bgrass':'grass'):tt===TL.GRAVEL?'gravel':tt===TL.WOOD?'plank':['gravel','dirt','moss','crys','basalt','crysw','fgrass','amberf','starf','lakef','echof','lavaf','mushf','deepf','springf','ringf','ringf','mazef','geodef','bgrass','rosef','auroraf'][z]||'crys';addQ(key,i,j,0)}
  const FM={grass:pbr(TX.grass,{bump:2}),gravel:pbr(TX.gravel,{bump:3}),wood:pbr(TX.wood,{bump:2}),plank:pbr(TX.wood,{bump:1.2,color:'#e8c8a0'}),dirt:pbr(TX.dirt,{bump:3}),moss:pbr(TX.moss,{bump:2.5}),crys:pbr(TX.crystalB,{ei:.35,color:'#6a7898'}),basalt:pbr(TX.basalt,{ei:.8}),crysw:pbr(TX.crystalW,{ei:.3,color:'#9aa6b6'}),roomf:pbr(TX.moss,{bump:2.5,color:'#b8e8ff'}),fgrass:pbr(TX.grass,{bump:2,color:'#7ac898'}),amberf:pbr(TX.dirt,{bump:3,color:'#f0b070'}),starf:pbr(TX.crystalP||TX.crystalB,{ei:.35,color:'#8a7ab8'}),
-  lakef:pbr(TX.gravel,{bump:3,color:'#9ab8c8'}),echof:pbr(TX.crystalW,{ei:.3,color:'#8aa0c8'}),lavaf:pbr(TX.basalt,{ei:.9,color:'#a87868'}),mushf:pbr(TX.moss,{bump:2.5,color:'#9a88c0'}),deepf:pbr(TX.crystalB,{ei:.4,color:'#4a5888'}),springf:pbr(TX.gravel,{bump:3,color:'#d8c0a8'}),ringf:pbr(TX.crystalB,{ei:.35,color:'#7a84c8'}),mazef:pbr(TX.crystalB,{ei:.35,color:'#5a4c94'}),geodef:pbr(TX.crystalP||TX.crystalB,{ei:.42,color:'#482a74'}),lakebed:pbr(TX.dirt,{bump:2,color:'#18344a'}),water:pbr(TX.water,{rough:.25,metal:.2,ei:.55,emis:'#4ac8ff',transparent:1,opacity:.9}),lava:pbr(TX.lava,{ei:2.2,emis:'#ffffff'})};W3.floorMats=FM;
+  lakef:pbr(TX.gravel,{bump:3,color:'#9ab8c8'}),echof:pbr(TX.crystalW,{ei:.3,color:'#8aa0c8'}),lavaf:pbr(TX.basalt,{ei:.9,color:'#a87868'}),mushf:pbr(TX.moss,{bump:2.5,color:'#9a88c0'}),deepf:pbr(TX.crystalB,{ei:.4,color:'#4a5888'}),springf:pbr(TX.gravel,{bump:3,color:'#d8c0a8'}),ringf:pbr(TX.crystalB,{ei:.35,color:'#7a84c8'}),mazef:pbr(TX.crystalB,{ei:.35,color:'#5a4c94'}),geodef:pbr(TX.crystalP||TX.crystalB,{ei:.42,color:'#482a74'}),bgrass:pbr(TX.grass,{bump:2,color:'#88d0b4'}),rosef:pbr(TX.crystalP||TX.crystalB,{ei:.38,color:'#c87a98'}),auroraf:pbr(TX.crystalB,{ei:.42,color:'#4a88b0'}),lakebed:pbr(TX.dirt,{bump:2,color:'#18344a'}),water:pbr(TX.water,{rough:.25,metal:.2,ei:.55,emis:'#4ac8ff',transparent:1,opacity:.9}),lava:pbr(TX.lava,{ei:2.2,emis:'#ffffff'})};W3.floorMats=FM;
  for(const k in FK){const B=FK[k];const m=new T.Mesh(geoFrom(B.P,B.U,null,null,B.I),FM[k]);m.receiveShadow=true;g.add(m)}}
 function buildGateMeshes(){const g=W3.world;for(const G_ of GATES){const grp=new T.Group();g.add(grp);G_.m=grp;
  if(G_.rubble){for(const [i,j] of G_.tiles){const r=rng(hash(G_.id+i+','+j));for(let k=0;k<7;k++){const s=.45+r()*.55;const b=mk('dod',W3.rubbleMat,s,s*.8,s,wx(i)+(r()-.5)*1.4,s*.5+(k>3?.7:0),wz(j)+(r()-.5)*1.4,grp);b.rotation.set(r()*3,r()*3,r()*3)}}}
@@ -921,7 +935,7 @@ let _svT=0;function save(){try{S.seen=seenStr();S.seenW=MW;if(R.p&&R.scene==="pl
 // ---------- explored tiles for the Cave Map ----------
 const SEEN=new Uint8Array(MW*MH);
 function seenStr(){let s='';for(let k=0;k<SEEN.length;k+=4)s+=((SEEN[k]|SEEN[k+1]<<1|SEEN[k+2]<<2|SEEN[k+3]<<3)).toString(16);return s}
-function loadSeen(){SEEN.fill(0);let s=S.seen||'';if(S.seenW!==MW&&s.length===1482){const o=new Uint8Array(76*78);for(let q=0;q<s.length;q++){const v=parseInt(s[q],16);for(let b=0;b<4;b++)if(v>>b&1)o[q*4+b]=1}for(let k=0;k<o.length;k++)if(o[k])SEEN[((k/76)|0)*MW+k%76]=1;return}for(let q=0;q<s.length;q++){const v=parseInt(s[q],16);for(let b=0;b<4;b++)if(v>>b&1)SEEN[q*4+b]=1}}
+function loadSeen(){SEEN.fill(0);let s=S.seen||'';if(S.seenW!==MW&&s.length===1482){const o=new Uint8Array(76*78);for(let q=0;q<s.length;q++){const v=parseInt(s[q],16);for(let b=0;b<4;b++)if(v>>b&1)o[q*4+b]=1}for(let k=0;k<o.length;k++)if(o[k])SEEN[((k/76)|0)*MW+k%76]=1;return}for(let q=0;q<s.length;q++){const v=parseInt(s[q],16);for(let b=0;b<4;b++)if((v>>b&1)&&q*4+b<SEEN.length)SEEN[q*4+b]=1}}
 function reveal(x,z){const i0=ti(x),j0=tj(z);for(let dj=-5;dj<=5;dj++)for(let di=-5;di<=5;di++){if(di*di+dj*dj>26)continue;const i=i0+di,j=j0+dj;if(i<0||j<0||i>=MW||j>=MH)continue;SEEN[j*MW+i]=1}}
 // ---------- gems ----------
 const foundN=()=>Object.keys(S.found).length;
@@ -945,7 +959,7 @@ function doHit(it){if(it.daily){dailyHit();return}const pos=it.vein?{x:it.vein.x
 function breakVein(v){v.hits=0;v.dep=1;v.back=R.t+40;v.m.userData.cr.visible=false;v.m.userData.rock.scale.setScalar(.75);sfx('break');S.stats.mined++;
  const pool=poolFor(v.zone,v.tier);let n=1+(Math.random()<.55?1:0)+(Math.random()<.15?1:0)+(v.rich?1:0)+(S.upg.luck?1:0);const got={};
  for(let k=0;k<n;k++){const g=rollGem(pool);if(g)got[g.id]=(got[g.id]||0)+1}
- const lucky=(R.luckyUntil&&R.luckyUntil>R.t)?1:0;const c=3+ZONES[v.zone].tier*2+(v.rich?6:0)+(lucky?10:0);S.coins+=c;try{if(typeof chalBump==='function')chalBump('mine',1)}catch(e){}R.floats.push({x:v.x,y:1.6,z:v.z,t:0,txt:'+'+c+' 🪙'});
+ const lucky=(R.luckyUntil&&R.luckyUntil>R.t)?1:0;const c=3+ZONES[v.zone].tier*2+(v.rich?6:0)+(lucky?10:0);S.coins+=c;try{if(typeof chalBump==='function')chalBump('mine',1)}catch(e){}try{if(typeof southOnMine==='function')southOnMine(v.zone)}catch(e){}R.floats.push({x:v.x,y:1.6,z:v.z,t:0,txt:'+'+c+' 🪙'});
  let k=0;for(const id in got){const g=GEM[id];setTimeout(()=>{try{addGem(id,got[id]);burst(v.x,1.2,v.z,g.c,26,2.4);R.floats.push({x:v.x,y:2,z:v.z,t:-.0,txt:'💎 '+g.n})}catch(e){ERR.push('gem '+e.message)}},k*260);k++}
  sparkle(v.x,1,v.z,'#ffffff',14);try{veinGeodeDrop(v)}catch(e){}setTimeout(()=>{checkAllGems();save()},k*260+50);save()}
 function breakGate(G_){G_.hits=0;if(G_.rubble)S.rubble.push(G_.id);else{S.broken.push(G_.id);S.stats.walls++}applyGateState();sfx('break');for(const [i,j] of G_.tiles){burst(wx(i),1.4,wz(j),'#c8b090',24,3);burst(wx(i),1.4,wz(j),TIER_COL[G_.tier],12,2.4)}
@@ -958,13 +972,13 @@ function respawnVein(v){v.dep=0;v.hits=0;v.m.userData.cr.visible=true;v.m.userDa
 function buildPeople(){R.people=[];for(const d of PEOPLE){const q=PEOPLE_POS[d.id];let m;try{m=person2(d.look,d.kind==='lost')}catch(e){ERR.push('person '+d.id+' '+e.message);m=person3D({suit:'#888'})}W3.world.add(m);
  const o={d,m,home:{x:wx(q[0]),z:wz(q[1])},x:0,z:0,rot:0,ph:Math.random()*6,celeb:0,sol:{x:0,z:0,r:.45}};SOLIDS.push(o.sol);R.people.push(o)}placePeople()}
 function pState(id){return S.people[id]||(PEOPLE.find(p=>p.id===id).kind)}
-function campSpot(k){const d=PEOPLE[k];if(d&&d.forest){const n=PEOPLE.slice(0,k).filter(p=>p.forest).length;const a=-.4+n*.62;return {x:wx(SPOT.fcamp[0])+Math.cos(a)*3.4,z:wz(SPOT.fcamp[1])+Math.sin(a)*3.4}}const a=-1.2+k*.55;return {x:wx(SPOT.camp[0])+Math.cos(a)*3.4,z:wz(SPOT.camp[1])+Math.sin(a)*3.4+.4}}
-function placePeople(){R.people.forEach((o,k)=>{const st=pState(o.d.id);const at=(st==='saved'||st==='done')?campSpot(k):o.home;o.x=at.x;o.z=at.z;o.m.position.set(o.x,0,o.z);const CP=o.d.forest?SPOT.fcamp:SPOT.camp,cx=wx(CP[0]),cz=wz(CP[1]);o.rot=(st==='saved'||st==='done')?Math.atan2(cx-o.x,cz-o.z):Math.PI*.2;o.m.rotation.y=o.rot;o.sol.x=o.x;o.sol.z=o.z})}
+function campSpot(k){const d=PEOPLE[k];if(d&&d.south&&SPOT.scamp){const n=PEOPLE.slice(0,k).filter(p=>p.south).length;const a=-.6+n*.85;return {x:wx(SPOT.scamp[0])+Math.cos(a)*3.4,z:wz(SPOT.scamp[1])+Math.sin(a)*3.4}}if(d&&d.forest){const n=PEOPLE.slice(0,k).filter(p=>p.forest).length;const a=-.4+n*.62;return {x:wx(SPOT.fcamp[0])+Math.cos(a)*3.4,z:wz(SPOT.fcamp[1])+Math.sin(a)*3.4}}const a=-1.2+k*.55;return {x:wx(SPOT.camp[0])+Math.cos(a)*3.4,z:wz(SPOT.camp[1])+Math.sin(a)*3.4+.4}}
+function placePeople(){R.people.forEach((o,k)=>{const st=pState(o.d.id);const at=(st==='saved'||st==='done')?campSpot(k):o.home;o.x=at.x;o.z=at.z;o.m.position.set(o.x,0,o.z);const CP=o.d.south&&SPOT.scamp?SPOT.scamp:o.d.forest?SPOT.fcamp:SPOT.camp,cx=wx(CP[0]),cz=wz(CP[1]);o.rot=(st==='saved'||st==='done')?Math.atan2(cx-o.x,cz-o.z):Math.PI*.2;o.m.rotation.y=o.rot;o.sol.x=o.x;o.sol.z=o.z})}
 function rubbleFor(id){return GATES.find(g=>g.id==='rb_'+id)}
 function canReach(o){const rb=rubbleFor(o.d.id);return !rb||S.rubble.includes(rb.id)}
 function rescue(o){const d=o.d;if(!canReach(o)){toast('🪨 Mine the rockfall first!');return}S.people[d.id]='saved';sfx('cheer');sparkle(o.x,1.5,o.z,'#ffd34d',30);
  say([[d.n,'🥹',d.kind==='lost'?`${d.forest?"You found me! I got lost among the glowing trees and waved my flare for ages. Thank you!":"You found me! I've been lost down here waving my flare for ages. Thank you, miner!"}`:`You dug me out of the rockfall! Phew, thank you so much!`],
-  [d.n,'🙏',questAsk(d)],[d.n,'🏕️',d.forest?'I will wait for you at the Forest Camp by the glowing campfire. Look for my request tag!':'I will wait for you at the Surface Camp by the campfire. Look for my request tag!']],()=>{fadeDo(()=>{placePeople();save()})});save()}
+  [d.n,'🙏',questAsk(d)],[d.n,'🏕️',d.south?'I will wait for you at the Starlight Campfire in Starlight Blossom Forest. Look for my request tag!':d.forest?'I will wait for you at the Forest Camp by the glowing campfire. Look for my request tag!':'I will wait for you at the Surface Camp by the campfire. Look for my request tag!']],()=>{fadeDo(()=>{placePeople();save()})});save()}
 function giveGem(o){const d=o.d;if(!questReady(d)){sfx('no');toast(questNeed(d));return}const W={n:questGift(d)};
  questConsume(d);S.people[d.id]='done';o.celeb=3;sfx('fanfare');confetti(o.x,o.z,50);
  // reward 1: a rare gem you are missing; reward 2: this person's special gift
@@ -1027,10 +1041,10 @@ function updAtmos(dt){const p=(R.ride&&R.ride.pos)||R.p||{x:wx(SPOT.spawn[0]),z:
  if(z!==R.zone&&R.scene==='play'&&!R.ride){R.zone=z;if(!R.zoneSeen[z]){R.zoneSeen[z]=1}xZoneVisit(z);banner(Z.ic+' '+Z.name,z===9?'Walk out on the pier, hop in the boat and row to Gem Island!':z>=10&&typeof areaZoneMsg==='function'?areaZoneMsg(z):z?'Gems here need the '+TIERS[Z.tier].n+' or better':'Sunshine, the Trading Center and the Quarry');if((R.t-(R.lastIn[z]||-99))>20)for(const v of VEINS)if(v.zone===z&&v.dep)respawnVein(v)}
  if(R.scene==='play')R.lastIn[z]=R.t;
  _c1.set(Z.fog);f.color.lerp(_c1,k);f.density=lerp(f.density,Z.dens,k);W3.world.background.copy(f.color);
- const sunT=z===0?2.6:z===6?1.15:0;W3.sun.intensity=lerp(W3.sun.intensity,sunT,k);W3.hemi.intensity=lerp(W3.hemi.intensity,Z.hemi,k);_c2.set(Z.amb);W3.hemi.color.lerp(_c2,k);
+ const sunT=z===0?2.6:(z===6||z===19)?1.2:0;W3.sun.intensity=lerp(W3.sun.intensity,sunT,k);W3.hemi.intensity=lerp(W3.hemi.intensity,Z.hemi,k);_c2.set(Z.amb);W3.hemi.color.lerp(_c2,k);
  W3.sun.position.set(p.x-14,30,p.z+10);W3.sun.target.position.set(p.x,0,p.z);
  // headlamp
- const U=R.pm.userData;U.lampAnchor.getWorldPosition(W3.lamp.position);U.lampAim.getWorldPosition(W3.lamp.target.position);const li=(z===0?6:z===6?22:60)*(S.upg.lamp?1.7:1);W3.lamp.intensity=lerp(W3.lamp.intensity,R.pm.visible?li:0,k);W3.lamp.distance=S.upg.lamp?34:24;
+ const U=R.pm.userData;U.lampAnchor.getWorldPosition(W3.lamp.position);U.lampAim.getWorldPosition(W3.lamp.target.position);const li=(z===0?6:(z===6||z===19)?22:60)*(S.upg.lamp?1.7:1);W3.lamp.intensity=lerp(W3.lamp.intensity,R.pm.visible?li:0,k);W3.lamp.distance=S.upg.lamp?34:24;
  // pooled point lights move to the closest lanterns / crystals / flares
  R.lightT-=dt;if(R.lightT<=0&&R.scene!=='finale'){R.lightT=.25;const c=LIGHTS.filter(L=>!(L.flare&&pState(L.flare)!=='lost')).map(L=>[L,(L.x-p.x)**2+(L.z-p.z)**2]).sort((a,b)=>a[1]-b[1]).slice(0,W3.pool.length);
   W3.pool.forEach((L,q)=>{const e=c[q];if(e&&e[1]<26*26){L.position.set(e[0].x,e[0].y,e[0].z);L.color.set(e[0].c);L.userData.ti=e[0].i*(z===0?.4:z===6?.85:1);L.distance=e[0].d*1.4}else L.userData.ti=0})}
@@ -1047,12 +1061,12 @@ function camUpdate(dt){const p=R.p;let pos,tgt,fov=50;
  if(R.camOv){pos=R.camOv.pos;tgt=R.camOv.tgt;fov=R.camOv.fov||50}
  else if(R.scene==='finale'){const F=R.fin||{},sx=F.cx!=null?F.cx:wx(SPOT.showcase[0]),sz=F.cz!=null?F.cz:wz(SPOT.showcase[1]);const a=R.t*.22+.6;const rr=F.t<4?13:10;pos=[sx+Math.sin(a)*rr,F.t<4?8:6,sz+Math.cos(a)*rr];tgt=[sx,1.4,sz]}
  else if(R.scene==='play'&&R.ride&&R.ride.tg){const q=R.ride.pos,t=R.ride.tg;pos=[q.x-t.x*6.5,6,q.z-t.z*6.5+2];tgt=[q.x+t.x*3,.8,q.z+t.z*3]}
- else if(R.scene==='play'&&p){pos=[p.x,p.y+8.2,p.z+8.2];tgt=[p.x,p.y+1,p.z-.6]}
+ else if(R.scene==='play'&&p){const _cy=(typeof CAMROT!=='undefined')?CAMROT.yaw:0;pos=[p.x+Math.sin(_cy)*8.2,p.y+8.2,p.z+Math.cos(_cy)*8.2];tgt=[p.x-Math.sin(_cy)*.6,p.y+1,p.z-Math.cos(_cy)*.6]}
  else{const sx=wx(33),sz=wz(52);const a=R.t*.06;pos=[sx+Math.sin(a)*16,11,sz+16+Math.cos(a)*4];tgt=[sx,1,sz-4]}
  if(typeof zoomCam==='function'){const zc=zoomCam();if(zc){pos=zc.pos;tgt=zc.tgt;fov=zc.fov}}
  const k=R.snapCam?1:Math.min(1,dt*6);R.snapCam=false;for(let i=0;i<3;i++){CAM.pos[i]=lerp(CAM.pos[i],pos[i],k);CAM.tgt[i]=lerp(CAM.tgt[i],tgt[i],k)}CAM.fov=fov;prjSetup()}
 function update(dt){R.t+=dt;if(R.scene==='play'){if(R.ride)updRide(dt);else{updPlayer(dt);updSwing(dt)}}else if(R.pm){animWalker(R.pm,false,R.t)}
- updVeins(dt);updPeople(dt);updAtmos(dt);updX(dt);updExp(dt);netTick();trTick();netUIShow();updIntro(dt);try{updLake(dt);try{updAreas(dt)}catch(e){if(ERR.length<50)ERR.push('areas upd '+e.message)}try{updRing(dt)}catch(e){if(ERR.length<50)ERR.push('ring upd '+e.message)}try{updMG(dt)}catch(e){if(ERR.length<50)ERR.push('mg upd '+e.message)}try{updClimb(dt)}catch(e){if(ERR.length<50)ERR.push('climb upd '+e.message)}try{updOutfit(dt)}catch(e){if(ERR.length<50)ERR.push('outfit upd '+e.message)}try{updZoneMusic(dt);updSounds(dt)}catch(e){if(ERR.length<50)ERR.push('music upd '+e.message)}try{updWeather(dt)}catch(e){if(ERR.length<50)ERR.push('weather upd '+e.message)}try{updDaily(dt)}catch(e){if(ERR.length<50)ERR.push('daily upd '+e.message)}try{updPhoto(dt)}catch(e){if(ERR.length<50)ERR.push('photo upd '+e.message)}try{updDino(dt)}catch(e){if(ERR.length<50)ERR.push('dino upd '+e.message)}try{updFountain(dt)}catch(e){if(ERR.length<50)ERR.push('fount upd '+e.message)}try{updCartCust(dt)}catch(e){if(ERR.length<50)ERR.push('cartcust upd '+e.message)}try{updChal(dt)}catch(e){if(ERR.length<50)ERR.push('chal upd '+e.message)}try{updPassport(dt)}catch(e){if(ERR.length<50)ERR.push('pass upd '+e.message)}try{updCabin(dt)}catch(e){if(ERR.length<50)ERR.push('cabin upd '+e.message)}try{updFirefly(dt)}catch(e){if(ERR.length<50)ERR.push('jar upd '+e.message)}try{updJpad(dt)}catch(e){if(ERR.length<50)ERR.push('jpad upd '+e.message)}try{updBoatCust(dt)}catch(e){if(ERR.length<50)ERR.push('boatcust upd '+e.message)}try{updMirrorMaze(dt)}catch(e){if(ERR.length<50)ERR.push('mmaze upd '+e.message)}try{updSanctuary(dt)}catch(e){if(ERR.length<50)ERR.push('sanctuary upd '+e.message)}try{updTreehouse(dt)}catch(e){if(ERR.length<50)ERR.push('treehouse upd '+e.message)}try{updGear(dt)}catch(e){if(ERR.length<50)ERR.push('gear upd '+e.message)}updStationSight(dt);updTouch()}catch(e){if(ERR.length<50)ERR.push('lake upd '+e.message)}if(R.scene==='finale')updFinale(dt);
+ updVeins(dt);updPeople(dt);updAtmos(dt);updX(dt);updExp(dt);netTick();trTick();netUIShow();updIntro(dt);try{updLake(dt);try{updAreas(dt)}catch(e){if(ERR.length<50)ERR.push('areas upd '+e.message)}try{updRing(dt)}catch(e){if(ERR.length<50)ERR.push('ring upd '+e.message)}try{updMG(dt)}catch(e){if(ERR.length<50)ERR.push('mg upd '+e.message)}try{updClimb(dt)}catch(e){if(ERR.length<50)ERR.push('climb upd '+e.message)}try{updOutfit(dt)}catch(e){if(ERR.length<50)ERR.push('outfit upd '+e.message)}try{updZoneMusic(dt);updSounds(dt)}catch(e){if(ERR.length<50)ERR.push('music upd '+e.message)}try{updWeather(dt)}catch(e){if(ERR.length<50)ERR.push('weather upd '+e.message)}try{updDaily(dt)}catch(e){if(ERR.length<50)ERR.push('daily upd '+e.message)}try{updPhoto(dt)}catch(e){if(ERR.length<50)ERR.push('photo upd '+e.message)}try{updDino(dt)}catch(e){if(ERR.length<50)ERR.push('dino upd '+e.message)}try{updFountain(dt)}catch(e){if(ERR.length<50)ERR.push('fount upd '+e.message)}try{updCartCust(dt)}catch(e){if(ERR.length<50)ERR.push('cartcust upd '+e.message)}try{updChal(dt)}catch(e){if(ERR.length<50)ERR.push('chal upd '+e.message)}try{updPassport(dt)}catch(e){if(ERR.length<50)ERR.push('pass upd '+e.message)}try{updCabin(dt)}catch(e){if(ERR.length<50)ERR.push('cabin upd '+e.message)}try{updFirefly(dt)}catch(e){if(ERR.length<50)ERR.push('jar upd '+e.message)}try{updJpad(dt)}catch(e){if(ERR.length<50)ERR.push('jpad upd '+e.message)}try{updBoatCust(dt)}catch(e){if(ERR.length<50)ERR.push('boatcust upd '+e.message)}try{updMirrorMaze(dt)}catch(e){if(ERR.length<50)ERR.push('mmaze upd '+e.message)}try{updSanctuary(dt)}catch(e){if(ERR.length<50)ERR.push('sanctuary upd '+e.message)}try{updTreehouse(dt)}catch(e){if(ERR.length<50)ERR.push('treehouse upd '+e.message)}try{updSouth(dt)}catch(e){if(ERR.length<50)ERR.push('south upd '+e.message)}try{updCamRot(dt)}catch(e){if(ERR.length<50)ERR.push('camrot upd '+e.message)}try{updGear(dt)}catch(e){if(ERR.length<50)ERR.push('gear upd '+e.message)}updStationSight(dt);updTouch()}catch(e){if(ERR.length<50)ERR.push('lake upd '+e.message)}if(R.scene==='finale')updFinale(dt);
  R.floats.forEach(f=>f.t+=dt);R.floats=R.floats.filter(f=>f.t<1.6);if(R.p&&R.scene==='play'){reveal(R.p.x,R.p.z);_svT+=dt;if(_svT>6){_svT=0;save()}}
  if(typeof hammerShake==='function')hammerShake();camUpdate(dt);UI.hud()}
 function updSwing(dt){const pm=R.pm,U=pm.userData,a=U.arms[1],sw=R.swing;if(R.am&&(R.am.k==='climb'||R.am.k==='cfloat')&&!sw)return;
@@ -1092,7 +1106,7 @@ function interactables(){const out=[];const p=R.p||{x:0,z:0};
   out.push({id:'pp_'+o.d.id,x:o.x,z:o.z,r:2,icon:st==='saved'?'🎁':'🙋',text,fn,pr:1.3,person:o})}
  if(p.z>20){W3.kiosks.forEach((K,k)=>out.push({id:'trader_'+k,x:K.position.x,z:K.position.z,r:2.5,icon:TRADERS[k].ic,text:'Trade with '+TRADERS[k].n,fn:()=>{sfx('click');UI.openTrade(k)},pr:1.5}));
   out.push({id:'forge',x:W3.forge.position.x,z:W3.forge.position.z,r:2.7,icon:'🔨',text:'Pickaxe Forge (upgrades)',fn:()=>UI.openTrade('forge'),pr:1.5});out.push({id:'showcase',x:W3.showcase.position.x,z:W3.showcase.position.z,r:2.6,icon:'🏁',text:'Celebration Goals',fn:useShowcase,pr:1.5})}
- try{xInteractables(out,p)}catch(e){}try{xInteractables2(out,p)}catch(e){}try{xInteractablesNet(out)}catch(e){}try{lakeInteractables(out,p)}catch(e){}try{areasInteractables(out,p)}catch(e){}try{ringInteractables(out,p)}catch(e){}try{mgInteractables(out,p)}catch(e){}try{climbInteractables(out,p)}catch(e){}try{outfitInteractables(out,p)}catch(e){}try{dailyInteractables(out,p)}catch(e){}try{dinoInteractables(out,p)}catch(e){}try{fountainInteractables(out,p)}catch(e){}try{cartCustInteractables(out,p)}catch(e){}try{chalInteractables(out,p)}catch(e){}try{passportInteractables(out,p)}catch(e){}try{cabinInteractables(out,p)}catch(e){}try{fireflyInteractables(out,p)}catch(e){}try{jpadInteractables(out,p)}catch(e){}try{postInteractables(out,p)}catch(e){}try{boatCustInteractables(out,p)}catch(e){}try{mirrorMazeInteractables(out,p)}catch(e){}try{sancInteractables(out,p)}catch(e){}try{treehouseInteractables(out,p)}catch(e){}
+ try{xInteractables(out,p)}catch(e){}try{xInteractables2(out,p)}catch(e){}try{xInteractablesNet(out)}catch(e){}try{lakeInteractables(out,p)}catch(e){}try{areasInteractables(out,p)}catch(e){}try{ringInteractables(out,p)}catch(e){}try{mgInteractables(out,p)}catch(e){}try{climbInteractables(out,p)}catch(e){}try{outfitInteractables(out,p)}catch(e){}try{dailyInteractables(out,p)}catch(e){}try{dinoInteractables(out,p)}catch(e){}try{fountainInteractables(out,p)}catch(e){}try{cartCustInteractables(out,p)}catch(e){}try{chalInteractables(out,p)}catch(e){}try{passportInteractables(out,p)}catch(e){}try{cabinInteractables(out,p)}catch(e){}try{fireflyInteractables(out,p)}catch(e){}try{jpadInteractables(out,p)}catch(e){}try{postInteractables(out,p)}catch(e){}try{boatCustInteractables(out,p)}catch(e){}try{mirrorMazeInteractables(out,p)}catch(e){}try{sancInteractables(out,p)}catch(e){}try{treehouseInteractables(out,p)}catch(e){}try{southInteractables(out,p)}catch(e){}
  return out}
 function nearOK(it,p){if(it.gate)return gateDist(it.gate,p.x,p.z)<=it.r;return Math.hypot(p.x-it.x,p.z-it.z)<=it.r}
 function setPrompt(it){const e=$('prompt');const key=it?it.id+'|'+it.text:'';if(e._k===key)return;e._k=key;if(!it){e.classList.add('hide');return}
@@ -1103,11 +1117,11 @@ function pickInteractable(sx,sy){let best=null,bd=1e9;for(const it of interactab
 function clickWalk(sx,sy){if(!movableNow())return;if(R.am)return;if(R.boat&&R.boat.on){boatClick(sx,sy);return}const p=R.p;const it=pickInteractable(sx,sy);if(it){if(nearOK(it,p)){faceTo(it);doInteract(it);return}if(walkTarget(it.x,it.z,it))sfx('tick');return}
  const g=groundPoint(sx,sy,0);if(!g)return;if(walkTarget(g.x,g.z,null))sfx('tick')}
 function faceTo(it){const p=R.p;p.rot=Math.atan2(it.x-p.x,it.z-p.z)}
-window.addEventListener('pointerdown',e=>{if(e.button!==0||e.target!==canvas)return;try{clickWalk(e.clientX,e.clientY)}catch(err){if(ERR.length<50)ERR.push('click '+err.message)}});
+window.addEventListener('pointerdown',e=>{if(typeof camrotPointerDown==='function'){if(camrotPointerDown(e))return}if(e.button!==0||e.target!==canvas)return;try{clickWalk(e.clientX,e.clientY)}catch(err){if(ERR.length<50)ERR.push('click '+err.message)}});
 function updPlayer(dt){const p=R.p;if(!p)return;p.mv=false;const pm=R.pm;if(R.boat&&R.boat.on){updBoat(dt);return}if(R.am){updAM(dt);return}
  if(!movableNow()){MV.path=null;MV.auto=null;MV.dest=null;MV.near=null;setPrompt(null);$('hint').classList.add('hide');pm.position.set(p.x,0,p.z);animWalker(pm,false,R.t);return}
  const k=held;let ax=((k.ArrowRight||k.KeyD)?1:0)-((k.ArrowLeft||k.KeyA)?1:0),az=((k.ArrowDown||k.KeyS)?1:0)-((k.ArrowUp||k.KeyW)?1:0);let dx=0,dz=0,want=0;const spd=5.4*(S.upg.boots?1.35:1)*(R.swing?.35:1)*(R.dashBoost||1);
- if(ax||az){MV.path=null;MV.auto=null;MV.dest=null;const l=Math.hypot(ax,az);dx=ax/l;dz=az/l;want=spd*dt}
+ if(ax||az){MV.path=null;MV.auto=null;MV.dest=null;const _v=(typeof camMoveDir==='function')?camMoveDir(ax,az):[ax,az];const l=Math.hypot(_v[0],_v[1])||1;dx=_v[0]/l;dz=_v[1]/l;want=spd*dt}
  else if(MV.path&&MV.path.length){const w=MV.path[0];const ddx=w[0]-p.x,ddz=w[1]-p.z,d=Math.hypot(ddx,ddz);
   if(d<.12){MV.path.shift();if(!MV.path.length){MV.path=null;MV.dest=null;const a=MV.auto;MV.auto=null;if(a){const cur=interactables().find(i=>i.id===a.id);if(cur&&nearOK(cur,p)){faceTo(cur);doInteract(cur);return}}}}
   else{dx=ddx/d;dz=ddz/d;want=Math.min(d,spd*dt)}
@@ -1227,7 +1241,7 @@ UI.openTrade=k=>{if(k!=null)UI.tab=k;const t=UI.tab;showOnly('trade');const tabs
  if($('tSellAll'))$('tSellAll').onclick=()=>{sellAllExtras();genOffers(UI.tab);UI.openTrade()};if($('tRef'))$('tRef').onclick=()=>{sfx('think');genOffers(UI.tab);UI.openTrade()};if($('fBuy'))$('fBuy').onclick=()=>{buyPickaxe();UI.openTrade()};wire('trade','[data-gearbuy]',e=>{gearBuy(e.dataset.gearbuy);UI.openTrade()});$('trX').onclick=()=>{sfx('click');UI.close()}};
 // ---------- Rescue Log ----------
 UI.openLog=()=>{showOnly('log');$('log').innerHTML=`<h2>📜 Rescue Log · ${PEOPLE.filter(p=>['saved','done'].includes(S.people[p.id])).length}/${PEOPLE.length} rescued · ${PEOPLE.filter(p=>S.people[p.id]==='done').length}/${PEOPLE.length} side quests done</h2>${goalsHTML()}<div class="blist">${PEOPLE.map(d=>{const st=pState(d.id);const z=ZONES[zoneAtXZ(wx(PEOPLE_POS[d.id][0]),wz(PEOPLE_POS[d.id][1]))];
- const s=st==='done'?`✅ Rewarded! (${R2TXT[d.r2.t](d.r2)})`:st==='saved'?`🎁 Waiting at the ${d.forest?'Forest':'Surface'} Camp for: ${questLabel(d,20)} ${questReady(d)?'— <b style="color:#2fc47a">ready to give!</b>':`(${esc(questWhere(d))})`}`:`🆘 ${d.kind==='lost'?'Lost — look for a red flare':'Trapped behind a rockfall'} somewhere in the ${esc(z.short)}`;
+ const s=st==='done'?`✅ Rewarded! (${R2TXT[d.r2.t](d.r2)})`:st==='saved'?`🎁 Waiting at the ${d.south?'Starlight':d.forest?'Forest':'Surface'} Camp for: ${questLabel(d,20)} ${questReady(d)?'— <b style="color:#2fc47a">ready to give!</b>':`(${esc(questWhere(d))})`}`:`🆘 ${d.kind==='lost'?'Lost — look for a red flare':'Trapped behind a rockfall'} somewhere in the ${esc(z.short)}`;
  return `<div class="brow ${st==='done'?'own':''}"><span class="bic">${st==='done'?'😊':st==='saved'?'🏕️':'🆘'}</span><div class="bt"><b>${esc(st==='trapped'||st==='lost'?'??? '+(d.forest?'Lost explorer':d.kind==='lost'?'Lost miner':'Trapped miner'):d.n)}</b><br><small>${s}</small></div></div>`}).join('')}</div><div class="row"><button class="btn grey" id="lgX">✔ Close (Esc)</button></div>`;$('lgX').onclick=()=>{sfx('click');UI.close()}};
 // ---------- 2-reward popup ----------
 UI.openReward=(d,W,r1,r2)=>{showOnly('reward');$('reward').innerHTML=`<div class="big">🎉🎁🎁🎉</div><h1>${esc(d.n)} says THANK YOU!</h1><h2>${/^solved/.test(W.n)?'You '+esc(W.n):'You gave them '+esc(W.n)}. Here are your 2 rewards:</h2>
@@ -1260,6 +1274,7 @@ function menuKeys(){
  if(typeof fireflyMenuKeys==='function'&&fireflyMenuKeys())return;
  if(typeof mirrorMazeMenuKeys==='function'&&mirrorMazeMenuKeys())return;
  if(typeof treehouseMenuKeys==='function'&&treehouseMenuKeys())return;
+ if(typeof southMenuKeys==='function'&&southMenuKeys())return;
  if(tap('Escape')){used('Escape');if(UI.open==='endbox')$('eKeep').click();else if(UI.open&&UI.open!=='title'){sfx('click');if(R.scene==='title')openTitle();else UI.close()}}
  if(UI.open==='title'&&tap('Enter')){used('Enter');$('tPlay').click()}
  if(UI.open==='reward'&&tap('Enter','Space','KeyE')){used('Enter','Space','KeyE');UI.close()}
@@ -1270,12 +1285,12 @@ function wireButtons(){$('bSnd').onclick=()=>toggleSnd();$('bHelp').onclick=()=>
 // ===== Crystal Clear Caves — scene build, render, main loop with auto quality, watchdog, boot, test hooks =====
 function buildScenes(){initGeo();const w=new T.Scene();W3.world=w;w.background=new T.Color('#a8d8f0');w.fog=new T.FogExp2('#a8d8f0',.006);
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
- buildTextures();initMats();genMap();try{xCarve2()}catch(e){ERR.push('xcarve2 '+e.message)}try{xCarve();xRails()}catch(e){ERR.push('xcarve '+e.message)}try{lakeCarve()}catch(e){ERR.push('lake carve '+e.message)}try{areasCarve()}catch(e){ERR.push('areas carve '+e.message)}try{ringCarve()}catch(e){ERR.push('ring carve '+e.message)}try{mgCarve()}catch(e){ERR.push('mg carve '+e.message)}buildLights();
- try{buildRockMeshes()}catch(e){ERR.push('rock '+e.message)}buildGateMeshes();lakeMask(true);areasMask(true);ringMask(true);mgMask(true);placeVeins();try{xVeins();xVeins2();placeGeodes()}catch(e){ERR.push('xveins '+e.message)}lakeMask(false);buildVeinMeshes();placeDecor();try{buildSurface()}catch(e){ERR.push('surface '+e.message)}try{xBuild()}catch(e){ERR.push('xbuild '+e.message+' '+(e.stack||'').split('\n')[1])}try{xBuild2()}catch(e){ERR.push('xbuild2 '+e.message+' '+(e.stack||'').split('\n')[1])}try{lakeBuild()}catch(e){ERR.push('lake '+e.message+' '+(e.stack||'').split('\n')[1])}areasMask(false);ringMask(false);mgMask(false);try{areasBuild();areasStations()}catch(e){ERR.push('areas '+e.message+' '+(e.stack||'').split('\n')[1])}try{ringBuild();ringStation()}catch(e){ERR.push('ring '+e.message+' '+(e.stack||'').split('\n')[1])}try{mgBuild();mgStations()}catch(e){ERR.push('mg '+e.message+' '+(e.stack||'').split('\n')[1])}try{climbBuild()}catch(e){ERR.push('climb '+e.message+' '+(e.stack||'').split('\n')[1])}
+ buildTextures();initMats();genMap();try{xCarve2()}catch(e){ERR.push('xcarve2 '+e.message)}try{southCarve()}catch(e){ERR.push('southcarve '+e.message)}try{xCarve();xRails()}catch(e){ERR.push('xcarve '+e.message)}try{lakeCarve()}catch(e){ERR.push('lake carve '+e.message)}try{areasCarve()}catch(e){ERR.push('areas carve '+e.message)}try{ringCarve()}catch(e){ERR.push('ring carve '+e.message)}try{mgCarve()}catch(e){ERR.push('mg carve '+e.message)}buildLights();
+ try{buildRockMeshes()}catch(e){ERR.push('rock '+e.message)}buildGateMeshes();lakeMask(true);areasMask(true);ringMask(true);mgMask(true);placeVeins();try{xVeins();xVeins2();southVeins();placeGeodes()}catch(e){ERR.push('xveins '+e.message)}lakeMask(false);buildVeinMeshes();placeDecor();try{buildSurface()}catch(e){ERR.push('surface '+e.message)}try{xBuild()}catch(e){ERR.push('xbuild '+e.message+' '+(e.stack||'').split('\n')[1])}try{xBuild2()}catch(e){ERR.push('xbuild2 '+e.message+' '+(e.stack||'').split('\n')[1])}try{southBuild()}catch(e){ERR.push('southbuild '+e.message+' '+(e.stack||'').split('\n')[1])}try{lakeBuild()}catch(e){ERR.push('lake '+e.message+' '+(e.stack||'').split('\n')[1])}areasMask(false);ringMask(false);mgMask(false);try{areasBuild();areasStations()}catch(e){ERR.push('areas '+e.message+' '+(e.stack||'').split('\n')[1])}try{ringBuild();ringStation()}catch(e){ERR.push('ring '+e.message+' '+(e.stack||'').split('\n')[1])}try{mgBuild();mgStations()}catch(e){ERR.push('mg '+e.message+' '+(e.stack||'').split('\n')[1])}try{climbBuild()}catch(e){ERR.push('climb '+e.message+' '+(e.stack||'').split('\n')[1])}
  buildPeople();
  W3.trophy=new T.Group();W3.trophy.visible=false;// old trophy ending removed (new celebration finale in i_expand.js)
  try{R.pm=miner3D()}catch(e){ERR.push('miner '+e.message);R.pm=person3D({suit:'#2a4a7a'});R.pm.userData.pick=new T.Group();R.pm.userData.arms[1].add(R.pm.userData.pick);R.pm.userData.lampAnchor=new T.Object3D();R.pm.userData.lampAim=new T.Object3D();R.pm.add(R.pm.userData.lampAnchor,R.pm.userData.lampAim)}
- R.pm.visible=false;w.add(R.pm);try{outfitBuild()}catch(e){ERR.push('outfit '+e.message+' '+(e.stack||'').split('\n')[1])}try{weatherBuild()}catch(e){ERR.push('weather '+e.message)}try{dailyBuild()}catch(e){ERR.push('daily '+e.message)}try{photoBuild()}catch(e){ERR.push('photo '+e.message)}try{dinoBuild()}catch(e){ERR.push('dino '+e.message)}try{fountainBuild()}catch(e){ERR.push('fount '+e.message)}try{cartCustBuild()}catch(e){ERR.push('cartcust '+e.message)}try{chalBuild()}catch(e){ERR.push('chal '+e.message)}try{passportBuild()}catch(e){ERR.push('pass '+e.message)}try{mapUiInstall()}catch(e){ERR.push('mapui '+e.message)}try{cabinBuild()}catch(e){ERR.push('cabin '+e.message)}try{fireflyBuild()}catch(e){ERR.push('jar '+e.message)}try{jpadBuild()}catch(e){ERR.push('jpad '+e.message)}try{postBuild()}catch(e){ERR.push('post '+e.message)}try{boatCustBuild()}catch(e){ERR.push('boatcust '+e.message)}try{mirrorMazeBuild()}catch(e){ERR.push('mmaze '+e.message)}try{sancBuild()}catch(e){ERR.push('sanctuary '+e.message)}try{thBuild()}catch(e){ERR.push('treehouse '+e.message)}try{gearBuild()}catch(e){ERR.push('gear '+e.message+' '+(e.stack||'').split('\n')[1])}
+ R.pm.visible=false;w.add(R.pm);try{outfitBuild()}catch(e){ERR.push('outfit '+e.message+' '+(e.stack||'').split('\n')[1])}try{weatherBuild()}catch(e){ERR.push('weather '+e.message)}try{dailyBuild()}catch(e){ERR.push('daily '+e.message)}try{photoBuild()}catch(e){ERR.push('photo '+e.message)}try{dinoBuild()}catch(e){ERR.push('dino '+e.message)}try{fountainBuild()}catch(e){ERR.push('fount '+e.message)}try{cartCustBuild()}catch(e){ERR.push('cartcust '+e.message)}try{chalBuild()}catch(e){ERR.push('chal '+e.message)}try{passportBuild()}catch(e){ERR.push('pass '+e.message)}try{mapUiInstall()}catch(e){ERR.push('mapui '+e.message)}try{cabinBuild()}catch(e){ERR.push('cabin '+e.message)}try{fireflyBuild()}catch(e){ERR.push('jar '+e.message)}try{jpadBuild()}catch(e){ERR.push('jpad '+e.message)}try{postBuild()}catch(e){ERR.push('post '+e.message)}try{boatCustBuild()}catch(e){ERR.push('boatcust '+e.message)}try{mirrorMazeBuild()}catch(e){ERR.push('mmaze '+e.message)}try{sancBuild()}catch(e){ERR.push('sanctuary '+e.message)}try{thBuild()}catch(e){ERR.push('treehouse '+e.message)}try{camrotBuild()}catch(e){ERR.push('camrot '+e.message)}try{gearBuild()}catch(e){ERR.push('gear '+e.message+' '+(e.stack||'').split('\n')[1])}
  const NP=900;const pm=new T.InstancedMesh(new T.OctahedronGeometry(1,0),new T.MeshBasicMaterial({color:'#ffffff'}),NP);pm.instanceMatrix.setUsage(T.DynamicDrawUsage);pm.instanceColor=new T.InstancedBufferAttribute(new Float32Array(NP*3).fill(1),3);pm.frustumCulled=false;W3.parts={m:pm,p:[]};w.add(pm)}
 function render3D(dt){const P_=W3.parts,mm=new T.Matrix4(),q4=new T.Quaternion(),e3=new T.Euler(),v3=new T.Vector3(),s3=new T.Vector3();P_.p=P_.p.filter(q=>q.t<1.8);if(P_.p.length>P_.m.count)P_.p.splice(0,P_.p.length-P_.m.count);
  for(let i=0;i<P_.m.count;i++){const q=P_.p[i];if(q){q.t+=dt;q.vy-=7*(q.g==null?1:q.g)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(q.y<.05&&q.g>0){q.y=.05;q.vy*=-.3;q.vx*=.7;q.vz*=.7}const s=q.s*(1-q.t/1.8);e3.set(q.t*5+i,q.t*3,0);q4.setFromEuler(e3);mm.compose(v3.set(q.x,q.y,q.z),q4,s3.set(s,s*1.4,s));P_.m.setColorAt(i,q.c)}else mm.makeScale(0,0,0);P_.m.setMatrixAt(i,mm)}
@@ -1550,7 +1565,7 @@ const STONES={c:[95,67.5]},TOTEMS={i:[104,106.6,109.2,111.8],j:73,sym:['🌙','�
 // ---------- carving (after genMap, before xCarve so the new rooms/houses can hang off the new caves) ----------
 function xCarve2(){
  // Glimmerwood Forest: a big open twilight meadow east of the Surface Camp
- for(let j=48;j<MH-1;j++)for(let i=76;i<MW-1;i++){const e=Math.min(i-77,115-i,MH-3-j,j-49)+(vn2(i*.22,j*.22,61)-.5)*4;if(e>0)setT(i,j,TL.GRASS,6)}
+ for(let j=48;j<MH0-1;j++)for(let i=76;i<MW-1;i++){const e=Math.min(i-77,115-i,MH0-3-j,j-49)+(vn2(i*.22,j*.22,61)-.5)*4;if(e>0)setT(i,j,TL.GRASS,6)}
  carveE(106.5,55.6,6.2,5.4,6,TL.GRASS);// mirror clearing
  for(const [ci,cj,rx,ry] of FOREST.outcrops)for(let j=Math.floor(cj-ry-1);j<=cj+ry+1;j++)for(let i=Math.floor(ci-rx-1);i<=ci+rx+1;i++){if(((i-ci)/rx)**2+((j-cj)/ry)**2<1){const k=j*MW+i;if(ZM[k]===6){TM[k]=0;UNDER[k]=0}}}
  carveC([[70.5,62.6],[78,62.6]],2.6,6,TL.GRASS);// opening from the surface
@@ -1625,7 +1640,7 @@ function xBuild2(){const g=W3.world;XW.cull=XW.cull||[];const r=rng(5150);
  // Crystal Mirror Beam
  PZ.mir=[];{const [sx,sz]=mirXZ(...MIR.src);const s=crystal3D('#7af0ff',1.1,77);s.position.set(sx,0,sz);g.add(s);SOLIDS.push({x:sx,z:sz,r:.6});LIGHTS.push({x:sx,y:1.4,z:sz,c:'#7af0ff',i:18,d:9});
   const [tx,tz]=mirXZ(...MIR.tgt);const tg=new T.Group();tg.position.set(tx,0,tz);g.add(tg);mk('cyl',pbr(TX.rock,{color:'#e8e0c8'}),.6,.8,.6,0,.4,0,tg);const tm=glowMat('#ffd34d',.3);const ring=mk('thin',tm,.55,.55,.55,0,1.3,0,tg);PZ.tgt={g:tg,mat:tm,ring};SOLIDS.push({x:tx,z:tz,r:.65});
-  signMesh('🔆 Crystal Mirror Beam','#16302a','#ffd88a',2.8,.6,g,sx-2.2,2.8,sz,Math.PI/2)}
+  }
  MIR.m.forEach((c,k)=>{const [x,z]=mirXZ(...c);const grp=new T.Group();grp.position.set(x,0,z);g.add(grp);mk('cyl',M('#8a6a4a'),.18,.6,.18,0,.3,0,grp);const piv=new T.Group();piv.position.y=1.25;grp.add(piv);
   mk('box',gemMat('#cff8ff',.5),1.6,1.2,.1,0,0,0,piv);mk('box',M('#c8a040',{metalness:.8,roughness:.3}),1.75,.1,.16,0,.62,0,piv);mk('box',M('#c8a040',{metalness:.8,roughness:.3}),1.75,.1,.16,0,-.62,0,piv);
   PZ.mir.push({k,x,z,piv,grp,rot:0});SOLIDS.push({x,z,r:.55})});
@@ -1651,13 +1666,16 @@ function questReady(d){const q=d.q||{t:'gem'};if(q.t==='gem')return S.gems[d.wan
 function questConsume(d){const q=d.q||{t:'gem'};if(q.t==='gem')S.gems[d.want]--;else if(q.t==='item')S.items[q.item]=2}
 function questGift(d){const q=d.q||{t:'gem'};if(q.t==='gem')return 'a '+GEM[d.want].n;if(q.t==='item')return 'back '+ITEMS[q.item].n;return 'solved the '+PUZZLES[q.pz].n+' for them'}
 function questNeed(d){const f=d.n.split(' ')[0],q=d.q||{t:'gem'};if(q.t==='gem'){const W=GEM[d.want];return `${d.n} wants a ${W.n} (${ZONES[W.z].short}). You don't have one yet.`}
- if(q.t==='item')return `${f} is waiting for ${ITEMS[q.item].n} (${questWhere(d)}).`;return `${f} hopes you can solve the ${PUZZLES[q.pz].n} in the Glimmerwood Forest.`}
+ if(q.t==='item')return `${f} is waiting for ${ITEMS[q.item].n} (${questWhere(d)}).`;return `${f} hopes you can solve the ${PUZZLES[q.pz].n}${d.south?' in the South Expansion':' in the Glimmerwood Forest'}.`}
 function questPrompt(d){const f=d.n.split(' ')[0],q=d.q||{t:'gem'},ok=questReady(d);if(q.t==='puzzle')return ok?`Tell ${f} you solved it → 2 rewards!`:`${f} needs: ${PUZZLES[q.pz].n} solved`;return (ok?'Give ':'Needs ')+questName(d)+' to '+f+(ok?' → 2 rewards!':'')}
 function questAsk(d){const q=d.q||{t:'gem'};if(q.t==='gem'){const W=GEM[d.want];return `Could you bring me a ${W.n}? I'll give you TWO rewards! It is found in the ${ZONES[W.z].name}.`}
  if(q.t==='item'&&q.item==='compass')return `I dropped my ${ITEMS.compass.n} in the Mirror Grove, behind the enchanted vines. The vines open when someone fixes the Crystal Mirror Beam! Could you bring it back? TWO rewards!`;
  if(q.t==='item')return `My ${ITEMS.lantern.n} rolled away into the Amber Root Mine (Mine 7) — a little side pocket west of the big cavern. Could you bring it back? TWO rewards!`;
  if(q.pz==='stones')return 'Could you solve the Stepping-Stone Lights? Press E at the glowing pedestal, watch which stones light up, then hop on them in the same order. TWO rewards!';
  if(q.pz==='mirrors')return 'Could you fix the Crystal Mirror Beam? Turn the mirrors with E so the light bounces all the way into the golden target. TWO rewards!';
+ if(q.pz==='chimes')return 'Could you ring the four Starlight Chime Lanterns in Starlight Blossom Forest in the clue order (Pink, Gold, Cyan, Violet)? TWO rewards!';
+ if(q.pz==='prisms')return 'Could you match the three Rose Prism Pedestals to their floating target gem rings in the Rose Opal Caverns? TWO rewards!';
+ if(q.pz==='constellation')return 'Could you light the Aurora Constellation Stepping Stones in the Aurora Moonstone Depths? Press E at the Star Pedestal for the glow sequence! TWO rewards!';
  return 'Could you light the four Rune Totems in the right order? The stone tablet next to them has the clue. TWO rewards!'}
 // ---------- puzzles ----------
 function pzReward(name,extra){S.coins+=60;S.geodes=(S.geodes||0)+1;const miss=GEMS.filter(g=>g.z===6&&!S.found[g.id]);const g=miss.length?pick(miss):pick(GEMS.filter(q=>q.z===6));addGem(g.id,1,true);S.stats.puzzles=(S.stats.puzzles||0)+1;
@@ -2561,7 +2579,7 @@ function ringBuild(){const root=new T.Group();W3.world.add(root);RD.root=root;XW
   mk('box',wood,2.0,1.0,1.3,0,.5,0,g);for(const sx of [-.7,.7])mk('box',gold,.16,1.02,1.32,sx,.51,0,g,true);mk('box',gold,2.02,.12,1.32,0,.2,0,g,true);
   const lid=new T.Group();lid.position.set(0,1.0,-.65);g.add(lid);mk('box',wood,2.0,.3,1.3,0,.15,.65,lid);const top=mk('cyl',wood, .65,.65,2.0,0,.3,.65,lid);top.rotation.z=Math.PI/2;top.scale.set(1,1,.5);
   mk('box',gold,.3,.5,.1,0,.75,.66,g,true);const glow=mk('sph',glowMat('#fff2a0',2),.5,.35,.4,0,1.05,0,g,true);glow.visible=false;
-  signMesh('💎 Bonus Gem Chest','#3a2a0a','#ffe9a0',2.0,.46,g,0,2.6,0,0);LIGHTS.push({x:cx,y:1.8,z:cz,c:'#ffd34d',i:30,d:10});
+  LIGHTS.push({x:cx,y:1.8,z:cz,c:'#ffd34d',i:30,d:10});
   RD.chest={g,lid,glow,x:cx,z:cz,open:0};
   // 5 new gems around the chest
   const gl=GEMS.filter(q=>q.z===RD.zone).sort((a,b)=>b.r-a.r||(a.n<b.n?-1:1));const cand=[];
@@ -3001,7 +3019,10 @@ const ZONE_TUNES={
  ring:{bpm:138,mood:'upbeat racing energy',s:{drum:4,bass:2,prog:3,root:64,arp:true,pluck:true,bassWave:'sawtooth',lead:'square'},fx:['shaker'],seed:351},
  cliff:{bpm:100,mood:'breezy lofty lookout',echo:.08,s:{drum:6,bass:6,prog:1,root:67,arp:true,pluck:true,bassWave:'triangle',lead:'sine'},fx:['birds','chimes'],seed:361},
  maze:{bpm:108,mood:'playful crystal puzzle',echo:.12,s:{drum:5,bass:6,prog:4,root:64,arp:true,pluck:true,bassWave:'triangle',lead:'sine'},fx:['bells','twinkle'],seed:371},
- geode:{bpm:78,mood:'shimmering amethyst cathedral',echo:.35,s:{drum:7,bass:5,prog:5,root:62,arp:true,pluck:false,bassWave:'sine',lead:'sine'},fx:['chimes','pad','twinkle'],seed:381}};
+ geode:{bpm:78,mood:'shimmering amethyst cathedral',echo:.35,s:{drum:7,bass:5,prog:5,root:62,arp:true,pluck:false,bassWave:'sine',lead:'sine'},fx:['chimes','pad','twinkle'],seed:381},
+ blossom:{bpm:102,mood:'dreamy pastel blossom meadow',echo:.06,s:{drum:6,bass:6,prog:1,root:67,arp:true,pluck:true,bassWave:'triangle',lead:'sine'},fx:['chimes','birds','twinkle'],seed:391},
+ roseopal:{bpm:94,mood:'warm rose-gold crystal caverns',echo:.16,s:{drum:5,bass:5,prog:3,root:63,arp:true,pluck:true,bassWave:'triangle',lead:'sine'},fx:['bells','pad'],seed:401},
+ aurora:{bpm:84,mood:'celestial northern lights depths',echo:.28,s:{drum:7,bass:5,prog:6,root:66,arp:true,pluck:false,bassWave:'sine',lead:'sine'},fx:['twinkle','pad','chimes'],seed:411}};
 const CAVE_ECHO=.12;
 for(const id in ZONE_TUNES){const Z=ZONE_TUNES[id];const fl=Z.fx.map(k=>ZFX[k]).filter(Boolean);const style=Object.assign({introSteps:0,len:99999},Z.s,{fx:(...a)=>{for(const f of fl)f(...a)}});
  TUNES['z_'+id]={bpm:Z.bpm,style,seed:Z.seed,mel:makeTune(Z.seed,style.root,style.minor,8)}}
@@ -3960,12 +3981,12 @@ function scSpotPick(cands,rad,zPref){
  };
  for(const [x,z] of cands)if(ok(x,z)){window.SC_SPOTS.push([x,z,rad]);return [x,z]}
  // Fallback scan on open Zone 0 ground
- for(let j=50;j<MH-4;j+=2)for(let i=8;i<72;i+=2){
+ for(let j=50;j<MH0-4;j+=2)for(let i=8;i<72;i+=2){
   const x=wx(i),z=wz(j);
   if(zPref&&Math.abs(x-zPref[0])+Math.abs(z-zPref[1])>36)continue;
   if(ok(x,z)){window.SC_SPOTS.push([x,z,rad]);return [x,z]}
  }
- for(let j=50;j<MH-4;j+=2)for(let i=8;i<72;i+=2){
+ for(let j=50;j<MH0-4;j+=2)for(let i=8;i<72;i+=2){
   const x=wx(i),z=wz(j);
   if(ok(x,z)){window.SC_SPOTS.push([x,z,rad]);return [x,z]}
  }
@@ -4692,7 +4713,7 @@ Object.assign(window.CC,{chal:{
 // Wooden Stamp Posts placed in open, reachable spots across 14 main playable zones.
 // Press E to stamp your Explorer Passport (open anytime with K or the 🛂 button).
 // Completing all 14 stamps unlocks the Golden Explorer reward (+300 coins + crown badge)!
-const PASS_ZONES=[0,1,2,3,4,5,6,7,8,9,10,12,14,15];
+const PASS_ZONES=[0,1,2,3,4,5,6,7,8,9,10,12,14,15,19,20,21];
 const PASS_REWARD=300;
 const PASS={built:false,posts:[]};
 
@@ -4965,6 +4986,7 @@ function mapUiCollectPins(){
  if(typeof MM!=='undefined'&&MM.built)add(MM.ex,MM.ez,'🪞','Crystal Mirror Maze','shops','#d8b0ff');
  if(typeof SANC!=='undefined'&&SANC.built)add(SANC.x,SANC.z,'🦋','Crystal Butterfly Sanctuary','people','#ff9ad8');
  if(typeof TH!=='undefined'&&TH.built)add(TH.ex,TH.ez,'🌳','Glimmerwood Treehouse Village','people','#9affc8');
+ if(typeof SOUTH!=='undefined'&&SOUTH.built){add(wx(SPOT.scamp[0]),wz(SPOT.scamp[1]),'🌸','Starlight Camp & Quest Board','shops','#ff9ad8')}
  if(typeof HOUSES!=='undefined')for(const H of HOUSES)if(H.x!=null&&S.flags[H.flag])add(H.x,H.z,'🏡',H.name,'shops','#b8ff9a');
  if(typeof STATIONS!=='undefined')for(const st of STATIONS)if(S.stations[st.k]||SEEN[tj(st.z_)*MW+ti(st.x)])add(st.x,st.z_,'🚃',st.n,'stations','#7af0ff');
  if(typeof PASS!=='undefined'&&PASS.built){
@@ -4982,7 +5004,7 @@ function mapUiCollectPins(){
 function mapUiDraw(cv){
  const c=cv.getContext('2d'),s=8;
  c.fillStyle='#0a0a14';c.fillRect(0,0,cv.width,cv.height);
- const zc=['#6aa84a','#a88a6a','#3a9a6a','#3a6ad0','#a8482a','#a8c8e8','#2a8a5a','#c87a2a','#7a5ad0','#3aa8c8','#7a9ae8','#e8602a','#c86ad8','#3a4ab0','#e8b890','#8a8ae8','#ffe9a0','#ff68b8','#9a48e8'];
+ const zc=['#6aa84a','#a88a6a','#3a9a6a','#3a6ad0','#a8482a','#a8c8e8','#2a8a5a','#c87a2a','#7a5ad0','#3aa8c8','#7a9ae8','#e8602a','#c86ad8','#3a4ab0','#e8b890','#8a8ae8','#ffe9a0','#ff68b8','#9a48e8','#e88ad0','#e87a90','#48c8d8'];
  // 1. Crisp tiles + rock/zone borders
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){
   const k=j*MW+i;if(!SEEN[k])continue;
@@ -5012,7 +5034,7 @@ function mapUiDraw(cv){
 
  // 3. Readable zone name pills (dark rounded badges with bold white text)
  if(MAPUI.f.labels){
-  const labs=[[33,61,'☀️ Surface'],[61,60,'⛏️ Quarry'],[33,32,'🪵 Quartz Cavern'],[12,34,'🌿 Emerald Grotto'],[60,22,'🔷 Sapphire'],[15,7,'🌋 Obsidian'],[35,12,'💠 Crystal Abyss'],[35,3,'💎 Diamond Vault'],[95,62,'🌲 Glimmerwood'],[98,32,'🍯 Amber Root'],[118,18,'🌌 Starfall'],[88,4,'🛶 Lantern Lake']];
+  const labs=[[33,61,'☀️ Surface'],[61,60,'⛏️ Quarry'],[33,32,'🪵 Quartz Cavern'],[12,34,'🌿 Emerald Grotto'],[60,22,'🔷 Sapphire'],[15,7,'🌋 Obsidian'],[35,12,'💠 Crystal Abyss'],[35,3,'💎 Diamond Vault'],[95,62,'🌲 Glimmerwood'],[98,32,'🍯 Amber Root'],[118,18,'🌌 Starfall'],[88,4,'🛶 Lantern Lake'],[33,94,'🌸 Starlight Forest'],[30,125,'🌷 Rose Opal Mine'],[94,108,'🌠 Aurora Depths']];
   c.font='bold 12px sans-serif';c.textAlign='center';c.textBaseline='middle';
   for(const [i,j,txt] of labs){
    if(!SEEN[Math.round(j)*MW+Math.round(i)])continue;
@@ -6424,7 +6446,7 @@ function mgBuild(){
     mk('oct',glowMat('#ff3858',1.1),.45,.65,.45,-.28,0,0,prism);
     mk('oct',glowMat('#38a8ff',1.1),.45,.65,.45,.28,0,0,prism);
     mk('oct',glowMat('#ffd030',1.2),.52,.85,.52,0,.35,0,prism);
-    signMesh('🏆 Maze Treasure Chamber','#2a1448','#ffe9a0',3.0,.56,gp,0,3.3,0,0);
+    
     SOLIDS.push({x:cx,z:cz,r:1.0});
     LIGHTS.push({x:cx,y:2.2,z:cz,c:'#ffe690',i:34,d:14});
     MG.mazePrism=prism;
@@ -7217,7 +7239,7 @@ function mmBuildRoom(){
   mk('box',M('#8a5228'),.8,.46,.52,0,.23,0,chest);
   mk('box',new T.MeshStandardMaterial({color:'#ffd84a',emissive:'#ffaa00',emissiveIntensity:.8,metalness:.6,roughness:.3}),.84,.1,.56,0,.44,0,chest,true);
   MM.chest=chest;
-  signMesh('🌈 TREASURE','#4a1a4a','#ffe8a8',2.0,.42,root,x,3.0,z-1.1,0);
+  
  }
 }
 
@@ -8158,7 +8180,7 @@ function updTreeAM(dt,a){
  p.y=TH_H;
  if(UI.open){pm.position.set(p.x,TH_H,p.z);MV.near=null;setPrompt(null);return}
  // keyboard WASD/Arrows and the mobile thumb joystick (n_touch.js writes the joystick into held.Arrow*)
- const k=held;const ax=((k.ArrowRight||k.KeyD)?1:0)-((k.ArrowLeft||k.KeyA)?1:0),az=((k.ArrowDown||k.KeyS)?1:0)-((k.ArrowUp||k.KeyW)?1:0);
+ const k=held;const _ax=((k.ArrowRight||k.KeyD)?1:0)-((k.ArrowLeft||k.KeyA)?1:0),_az=((k.ArrowDown||k.KeyS)?1:0)-((k.ArrowUp||k.KeyW)?1:0);const _mv=(typeof camMoveDir==='function')?camMoveDir(_ax,_az):[_ax,_az];const ax=_mv[0],az=_mv[1];
  p.mv=false;
  if(can&&(ax||az)){
   const l=Math.hypot(ax,az),spd=4.4*dt,dx=ax/l*spd,dz=az/l*spd;
@@ -8443,6 +8465,817 @@ try{
  update=function(dt){_updateJump(dt);try{updJump(dt)}catch(e){if(ERR.length<50)ERR.push('jump '+e.message)}};
  Object.assign(window.CC,{jump:{go:()=>doJump(),info:()=>({h:+JMP.h.toFixed(3),air:JMP.air,y:R.p?+(R.p.y||0).toFixed(3):0,allowed:jumpAllowed(),n:JMP.n,btn:!!JMP.btn&&getComputedStyle(JMP.btn).display!=='none'})}});
 }catch(e){if(ERR.length<50)ERR.push('jump init '+e.message)}
+// ===== Crystal Clear Caves — Opposite-Side Expansion (South of Trading Center):
+// 🌸 Zone 19: Starlight Blossom Forest · 🌷 Zone 20: Mine 9 · Rose Opal Caverns · 🌠 Zone 21: Mine 10 · Aurora Moonstone Depths
+// 125+ new mineable gem veins, 24 new unique gem types, 3 cozy 3D puzzles, 4 lost explorers, and a trackable Side Quest Board =====
+SPOT.scamp=[33,91];
+Object.assign(PEOPLE_POS,{clover:[48,88],bram:[14,130],sora:[48,122],nova:[113,102]});
+STATION_DEFS.push(
+  {z:19,t:[42,86],n:'Starlight Forest Station'},
+  {z:20,t:[32,118],n:'Rose Opal Station'},
+  {z:21,t:[82,95],n:'Aurora Depths Station'}
+);
+STATION_FEE.push(40,100,160);
+
+const SOUTH={
+  built:false,veinCount:0,veinByZone:{19:0,20:0,21:0},
+  root:null,sparkles:null,orbMeshes:[],
+  board:{x:0,z:0},
+  chimes:{ctr:[0,0],clue:[0,0],step:0,order:[0,1,2,3],cols:['#ff78c8','#ffd858','#58e8ff','#b878ff'],names:['Pink','Gold','Cyan','Violet'],ics:['🌸','💛','🩵','💜'],nodes:[]},
+  prisms:{ctr:[0,0],target:[0,1,2],state:[1,2,0],cols:['#ff68a8','#ffd058','#58f0a8'],names:['Rose','Gold','Mint'],ics:['🌷','☀️','🌿'],nodes:[],beams:[]},
+  stars:{ctr:[0,0],ped:[0,0],seq:[0,2,4,1],ph:'idle',i:0,t:0,on:-1,onT:0,done:false,pads:[],pedOrb:null},
+  outcrops:[[24,84,2.1,1.6],[45,95,2.2,1.6],[21,100,1.8,1.5],[49,102,2.1,1.5]]
+};
+
+function southState(){
+  if(!S.southQuests||typeof S.southQuests!=='object')S.southQuests={mined:0,claimed:{},badge:0};
+  if(!S.southQuests.claimed||typeof S.southQuests.claimed!=='object')S.southQuests.claimed={};
+  if(!S.puzzles||typeof S.puzzles!=='object')S.puzzles={};
+  return S.southQuests;
+}
+
+function southOnMine(z){
+  if(z===19||z===20||z===21){
+    const sq=southState();
+    sq.mined=(sq.mined||0)+1;
+  }
+}
+
+// Helper: check if world (x,z) is near ANY minecart rail tile or station so nothing ever blocks tracks
+function southNearRail(x,z,pad){
+  pad=pad==null?2.8:pad;
+  if(typeof STATIONS!=='undefined'){
+    for(const st of STATIONS){
+      const sx=st.x,sz=st.z_!=null?st.z_:st.z;
+      if(Math.hypot(x-sx,z-sz)<pad+2.4)return true;
+    }
+  }
+  if(typeof XW!=='undefined'&&XW.railTiles&&XW.railTiles.size){
+    const ci=ti(x),cj=tj(z),r=Math.ceil(pad/TS)+1;
+    for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){
+      const ii=ci+di,jj=cj+dj;
+      if(XW.railTiles.has(jj*MW+ii)){
+        if(Math.hypot(x-wx(ii),z-wz(jj))<pad)return true;
+      }
+    }
+  }
+  return false;
+}
+
+function southNearSpecial(x,z,d){
+  const near=(a,b,r)=>Math.hypot(x-a,z-b)<d+r;
+  if(near(wx(SPOT.scamp[0]),wz(SPOT.scamp[1]),5.5))return true;
+  if(near(wx(22),wz(95),5.5))return true;// chimes puzzle
+  if(near(wx(46),wz(131),5.5))return true;// prisms puzzle
+  if(near(wx(98),wz(125),6.5))return true;// constellation puzzle
+  if(near(wx(33),wz(78),4.5))return true;// south archway
+  if(near(wx(28),wz(110),4.0))return true;// mine 9 entrance
+  if(near(wx(65),wz(94),4.0))return true;// mine 10 entrance
+  if(southNearRail(x,z,Math.max(2.6,d*.7)))return true;
+  return false;
+}
+
+// ---------- 1. Carving the 3 new zones directly South of the Trading Center ----------
+function southCarve(){
+  // Wide glowing gravel boulevard straight South from Spawn [33,69.5] through the southern wall into Starlight Blossom Forest
+  carveC([[33,70],[33,78],[33,85]],2.4,19,TL.GRASS,true);
+  carveC([[33,70],[33,85]],1.15,0,TL.GRAVEL,true);
+  // Keep tiles j<76 in zone 0 and j>=76 in zone 19 so zone banner triggers cleanly at the archway
+  for(let j=70;j<=75;j++)for(let i=29;i<=37;i++){const k=j*MW+i;if(TM[k]!==0)ZM[k]=0}
+  for(let j=76;j<=85;j++)for(let i=29;i<=37;i++){const k=j*MW+i;if(TM[k]!==0)ZM[k]=19}
+
+  // Zone 19: Starlight Blossom Forest (i=10..60, j=80..107)
+  for(let j=79;j<=108;j++)for(let i=9;i<=61;i++){
+    const e=Math.min(i-10,60-i,107-j,j-80)+(vn2(i*.22,j*.22,191)-.5)*3.6;
+    if(e>0)setT(i,j,TL.GRASS,19);
+  }
+  // 4 small rocky crystal outcrops inside Starlight Blossom Forest for scenic variety & veins
+  for(const [ci,cj,rx,ry] of SOUTH.outcrops){
+    for(let j=Math.floor(cj-ry-1);j<=cj+ry+1;j++)for(let i=Math.floor(ci-rx-1);i<=ci+rx+1;i++){
+      if(((i-ci)/rx)**2+((j-cj)/ry)**2<1){const k=j*MW+i;if(ZM[k]===19){TM[k]=0;UNDER[k]=0}}
+    }
+  }
+  // Scenic gravel paths through Starlight Blossom Forest
+  carveC([[33,80],[33,91],[28,106]],.9,19,TL.GRAVEL,true);
+  carveC([[33,91],[42,88],[58,94]],.9,19,TL.GRAVEL,true);
+  carveC([[33,91],[22,95]],.8,19,TL.GRAVEL,true);
+
+  // Hidden Blossom Chamber behind a discoverable Cracked Wall (no sign!)
+  carveC([[18,103],[13,103]],1.1,19,TL.GRASS);
+  carveE(11.5,103,3.8,3.2,19,TL.GRASS);
+  mkGate('cw_blossom',1,16.5,103,'j',{secret:1,name:'Hidden Blossom Chamber'});
+
+  // Zone 20: Mine 9 · Rose Opal Caverns (South-West of Starlight Forest, i=8..60, j=113..139)
+  carveC([[28,106],[28,116]],1.8,20,TL.FLOOR,true);
+  for(let j=105;j<=108;j++)for(let i=25;i<=31;i++){const k=j*MW+i;if(TM[k]!==0)ZM[k]=19}
+  carveE(28,123,11.5,7.5,20);// Main Rose Crystal Hall
+  carveC([[20,126],[14,130]],1.8,20);
+  carveE(14,130,6.8,5.8,20);// West Sunbeam Gallery
+  carveC([[36,124],[45,125]],1.9,20);
+  carveE(47,125,8.5,7.2,20);// East Peach Opal Chamber
+  carveC([[28,129],[36,134],[45,131]],1.6,20);// Southern Rose Loop
+  // Hidden Rose Prism Vault behind a discoverable Cracked Wall (no sign!)
+  carveC([[49,131],[54,134]],1.1,20);
+  carveE(56,135,4.4,3.4,20);
+  mkGate('cw_rose',2,51.6,132.6,'j',{secret:1,name:'Hidden Rose Prism Vault'});
+
+  // Zone 21: Mine 10 · Aurora Moonstone Depths (East/South-East of Starlight Forest, i=66..126, j=82..139)
+  carveC([[58,94],[76,94]],1.8,21,TL.FLOOR,true);
+  for(let j=91;j<=97;j++)for(let i=57;i<=61;i++){const k=j*MW+i;if(TM[k]!==0)ZM[k]=19}
+  carveE(86,95,11.5,8.2,21);// North Aurora Hall
+  carveC([[95,97],[106,101]],1.9,21);
+  carveE(112,102,10.5,9.2,21);// East Moonstone Cathedral
+  carveC([[88,102],[90,114]],1.9,21);
+  carveC([[108,110],[102,118]],1.7,21);
+  carveE(94,122,13.5,8.8,21);// South Celestial Prism Cavern
+  // Hidden Aurora Treasure Chamber behind a discoverable Cracked Wall (no sign!)
+  carveC([[105,126],[114,129]],1.15,21);
+  carveE(118.5,130,5.0,4.2,21);
+  mkGate('cw_aurora',3,110,127.8,'j',{secret:1,name:'Hidden Aurora Treasure Chamber'});
+}
+
+// ---------- 2. 125+ New Reachable Mineable Gem Veins ----------
+function southVeins(){
+  const r=rng(202612);
+  const per={19:36,20:42,21:42};// 120 regular + 14 rich cache veins = 134 target (guaranteed 115-134 placed!)
+  const n0=VEINS.length;
+  SOUTH.veinByZone={19:0,20:0,21:0};
+
+  for(const z of [19,20,21]){
+    const candWall=[],candOpen=[];
+    for(let j=78;j<MH-2;j++)for(let i=2;i<MW-2;i++){
+      const k=j*MW+i;if(ZM[k]!==z||ROOMT[k])continue;
+      const t=TM[k];if(!(t===TL.FLOOR||(z===19&&t===TL.GRASS)))continue;
+      // Exclude secret vault pockets from regular veins (they get rich veins below)
+      if(z===19&&i<16&&j>99)continue;
+      if(z===20&&i>51&&j>131)continue;
+      if(z===21&&i>110&&j>125)continue;
+      if(!freeAround(i,j,5))continue;
+      const rd=rockDir(i,j);
+      if(rd)candWall.push([i,j,rd]);
+      else if(freeAround(i,j,8))candOpen.push([i,j,null]);
+    }
+    const shuf=arr=>{for(let k=arr.length-1;k>0;k--){const q=(r()*(k+1))|0;[arr[k],arr[q]]=[arr[q],arr[k]]}};
+    shuf(candWall);shuf(candOpen);
+    const all=[...candWall,...candOpen];
+    const got=[];
+    const baseTier=z===19?1:z===20?2:3;
+    for(const [i,j,rd] of all){
+      if(got.length>=per[z])break;
+      const x=wx(i)+(rd?rd[0]*.48:0),zz=wz(j)+(rd?rd[1]*.48:0);
+      if(nearSpecial(x,zz,3.4)||southNearSpecial(x,zz,2.6))continue;
+      if(southNearRail(x,zz,3.0))continue;
+      if(got.some(g=>Math.hypot(g.x-x,g.z-zz)<4.2))continue;
+      // Ensure at least 1 walkable standing spot around the vein within reach (1.7u)
+      let reach=false;
+      for(let a=0;a<8;a++){
+        const ang=a/8*Math.PI*2;
+        if(walkable(x+Math.cos(ang)*1.3,zz+Math.sin(ang)*1.3,.35)){reach=true;break}
+      }
+      if(!reach)continue;
+      const tier=Math.min(7,baseTier+(r()<.45?1:0));
+      got.push({x,z:zz,zone:z,tier,rich:0});
+    }
+    VEINS.push(...got);
+    SOUTH.veinByZone[z]+=got.length;
+  }
+
+  // Rich veins inside the 3 secret puzzle treasure chambers (14 total)
+  const addRich=(i,j,z,tier)=>{
+    const x=wx(i),zz=wz(j);
+    if(southNearRail(x,zz,2.6))return;
+    VEINS.push({x,z:zz,zone:z,tier,rich:1});
+    SOUTH.veinByZone[z]=(SOUTH.veinByZone[z]||0)+1;
+  };
+  // Secret Blossom Cache (4 rich veins)
+  addRich(9.5,101.5,19,2);addRich(13.2,101.2,19,2);addRich(9.8,104.8,19,3);addRich(13.2,104.8,19,3);
+  // Secret Rose Prism Vault (5 rich veins)
+  addRich(54.2,133.2,20,3);addRich(57.8,133.5,20,3);addRich(54.5,136.8,20,4);addRich(58.0,136.6,20,4);addRich(56.0,137.4,20,4);
+  // Secret Aurora Treasure Chamber (5 rich veins)
+  addRich(116.0,127.6,21,4);addRich(120.8,127.8,21,4);addRich(116.2,132.4,21,5);addRich(121.0,132.2,21,5);addRich(118.5,133.2,21,5);
+
+  for(let k=n0;k<VEINS.length;k++){
+    const v=VEINS[k];
+    v.id='v'+k;
+    v.col=ZONES[v.zone].glow;
+    v.hits=0;v.dep=0;v.back=0;
+  }
+  SOUTH.veinCount=VEINS.length-n0;
+}
+
+// ---------- 3. Build 3D World Props, Trees, Crystals, Signposts, Campfire, Quest Board & 3 Puzzles ----------
+function southBuild(){
+  if(SOUTH.built)return;
+  SOUTH.built=true;
+  const g=new T.Group();W3.world.add(g);SOUTH.root=g;
+  const r=rng(202699);
+
+  // --- Signposts from Trading Center South & inside Starlight Forest ---
+  // 1. Right on the south side of the Trading Center plaza (clear of spawn & rails)
+  const mkSignPost=(x,z,txt,bg,fg,w,h,ry)=>{
+    if(southNearRail(x,z,2.8))return;
+    mk('cyl','#6a4a30',.11,2.6,.11,x,1.3,z,g);
+    mk('sph',glowMat(fg,.9),.18,.18,.18,x,2.7,z,g,true);
+    signMesh(txt,bg,fg,w||4.8,h||.95,g,x,2.95,z,ry||0);
+    LIGHTS.push({x,y:2.8,z,c:fg,i:1.8,d:9});
+  };
+  mkSignPost(wx(37.5),wz(66.5),'🌸 Starlight Forest & Mines 9–10 ↓','#2a1440','#ffb8e8',5.2,1.0,0);
+  mkSignPost(wx(28.5),wz(82.5),'↑ 🏪 Trading Center','#1c2640','#ffe08a',3.8,.85,0);
+  mkSignPost(wx(24.5),wz(105.5),'🌷 Mine 9 · Rose Opal Caverns ↓','#4a1428','#ffb8cc',4.8,.95,0);
+  mkSignPost(wx(56.5),wz(90.8),'🌠 Mine 10 · Aurora Depths ➜','#0c2440','#88f4ff',4.8,.95,Math.PI/2);
+
+  // Grand illuminated Starlight Archway at the South Trailhead [33, 77.5] (wide 7.6u clearance!)
+  const ax=wx(33),az=wz(77.5);
+  for(const sd of [-1,1]){
+    const px=ax+sd*3.8;
+    if(!southNearRail(px,az,2.2)){
+      mk('cyl','#5a3a58',.32,4.4,.32,px,2.2,az,g);
+      mk('oct',glowMat('#ff9ad8',1.2),.5,.8,.5,px,4.6,az,g,true);
+      SOLIDS.push({x:px,z:az,r:.42});
+      LIGHTS.push({x:px,y:4.6,z:az,c:'#ff9ad8',i:2.8,d:13});
+    }
+  }
+  const arch=mk('half',glowMat('#d898ff',.7),3.8,3.8,1.2,ax,4.1,az,g,true);
+  arch.scale.set(3.8,1.3,1);
+  signMesh('🌸 STARLIGHT BLOSSOM FOREST · MINES 9 & 10 🌸','#26123c','#ffd8f8',6.8,1.05,g,ax,5.3,az,0);
+
+  // --- Cozy Starlight Campfire & Side Quest Board at SPOT.scamp [33, 91] ---
+  const cx=wx(SPOT.scamp[0]),cz=wz(SPOT.scamp[1]);
+  // Campfire ring
+  for(let k=0;k<8;k++){
+    const a=k/8*Math.PI*2;
+    mk('dod','#7a6a8a',.28,.2,.28,cx+Math.cos(a)*.85,.12,cz+Math.sin(a)*.85,g);
+  }
+  mk('cyl','#6a4028',.12,.9,.12,cx,.14,cz,g).rotation.z=Math.PI/2;
+  mk('cyl','#6a4028',.12,.9,.12,cx,.14,cz,g).rotation.x=Math.PI/2;
+  const flame=mk('cone',glowMat('#ff9ad8',1.6),.36,.9,.36,cx,.55,cz,g,true);
+  SOUTH.flame=flame;
+  SOLIDS.push({x:cx,z:cz,r:1.05});
+  LIGHTS.push({x:cx,y:1.5,z:cz,c:'#ffb0e0',i:3.2,d:14});
+
+  // Side Quest Board just north-west of campfire (checked clear of rails)
+  let bx=wx(30.2),bz=wz(89.2);
+  if(southNearRail(bx,bz,2.8)){bx=wx(35.8);bz=wz(89.2)}
+  SOUTH.board={x:bx,z:bz};
+  const bg=new T.Group();bg.position.set(bx,0,bz);g.add(bg);
+  mk('cyl','#5a3828',.12,2.4,.12,-.95,1.2,0,bg);
+  mk('cyl','#5a3828',.12,2.4,.12,.95,1.2,0,bg);
+  mk('box','#3a2448',2.2,1.4,.16,0,1.8,0,bg);
+  mk('box',glowMat('#ffb8e8',.45),2.05,1.25,.18,0,1.8,0,bg,true);
+  signMesh('📜 STARLIGHT QUEST BOARD','#2a1444','#ffe898',3.4,.85,bg,0,2.95,0,0);
+  SOLIDS.push({x:bx,z:bz,r:.8});
+  LIGHTS.push({x:bx,y:2.4,z:bz,c:'#ffe08a',i:2.0,d:9});
+
+  // --- Starlight Blossom Forest Trees & Glowing Flowers (Zone 19) ---
+  const bCols=['#ff9ad8','#ffc0a8','#d4a8ff','#9af0ff','#ffb0e8'];
+  const trees=[];
+  for(let j=80;j<=107;j+=2)for(let i=10;i<=60;i+=2){
+    const k=j*MW+i;if(ZM[k]!==19||TM[k]!==TL.GRASS)continue;
+    if(r()>.46)continue;
+    const x=wx(i)+(r()-.5)*.9,z=wz(j)+(r()-.5)*.9;
+    if(nearSpecial(x,z,3.6)||southNearSpecial(x,z,3.4)||southNearRail(x,z,3.2))continue;
+    if(VEINS.some(v=>Math.hypot(v.x-x,v.z-z)<2.8))continue;
+    if(trees.some(t=>Math.hypot(t[0]-x,t[1]-z)<4.2))continue;
+    trees.push([x,z,.85+r()*.55,bCols[(r()*bCols.length)|0]]);
+    if(trees.length>=46)break;
+  }
+  for(const [x,z,sc,col] of trees){
+    mk('cyl','#6a4a5e',.2*sc,1.8*sc,.2*sc,x,.9*sc,z,g);
+    mk('sph',new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.28,roughness:.7}),1.15*sc,.95*sc,1.15*sc,x,2.3*sc,z,g);
+    mk('sph',new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.35,roughness:.7}),.8*sc,.7*sc,.8*sc,x+.35*sc,2.9*sc,z-.25*sc,g);
+    SOLIDS.push({x,z,r:.32*sc});
+    if(r()<.24)LIGHTS.push({x,y:2.6*sc,z,c:col,i:1.5,d:9});
+  }
+  // Glowing blossom flower patches (non-blocking visual charm)
+  for(let k=0;k<65;k++){
+    const i=11+((r()*48)|0),j=81+((r()*26)|0);
+    if(ZM[j*MW+i]!==19||TM[j*MW+i]!==TL.GRASS)continue;
+    const x=wx(i)+(r()-.5)*1.4,z=wz(j)+(r()-.5)*1.4;
+    if(southNearRail(x,z,2.0))continue;
+    const col=bCols[(r()*bCols.length)|0];
+    mk('sph',glowMat(col,1.1),.15,.12,.15,x,.14,z,g,true);
+  }
+
+  // --- Mine 9 · Rose Opal Caverns Decor (Zone 20) ---
+  const roseCols=['#ff78b0','#ffa888','#ffd078','#ff9ad8'];
+  let rc=0;
+  for(let j=113;j<=138;j+=2)for(let i=8;i<=59;i+=2){
+    const k=j*MW+i;if(ZM[k]!==20||TM[k]!==TL.FLOOR)continue;
+    const rd=rockDir(i,j);if(!rd||r()>.42)continue;
+    const x=wx(i)+rd[0]*.65,z=wz(j)+rd[1]*.65;
+    if(nearSpecial(x,z,3.0)||southNearSpecial(x,z,2.8)||southNearRail(x,z,3.0))continue;
+    if(VEINS.some(v=>Math.hypot(v.x-x,v.z-z)<2.4))continue;
+    const col=roseCols[(r()*roseCols.length)|0],h=1.2+r()*1.6;
+    const c=mk('cone4',glowMat(col,.85),.32,h,.32,x,h*.45,z,g,true);
+    c.rotation.set((r()-.5)*.35,r()*3,(r()-.5)*.35);
+    if(rc++%4===0)LIGHTS.push({x,y:h*.7,z,c:col,i:2.2,d:11});
+    if(rc>=44)break;
+  }
+
+  // --- Mine 10 · Aurora Moonstone Depths Decor (Zone 21) ---
+  const aurCols=['#58f0e8','#78a8ff','#b878ff','#70ffb8'];
+  let ac=0;
+  for(let j=83;j<=138;j+=2)for(let i=68;i<=125;i+=2){
+    const k=j*MW+i;if(ZM[k]!==21||TM[k]!==TL.FLOOR)continue;
+    const rd=rockDir(i,j);if(!rd||r()>.4)continue;
+    const x=wx(i)+rd[0]*.65,z=wz(j)+rd[1]*.65;
+    if(nearSpecial(x,z,3.0)||southNearSpecial(x,z,2.8)||southNearRail(x,z,3.0))continue;
+    if(VEINS.some(v=>Math.hypot(v.x-x,v.z-z)<2.4))continue;
+    const col=aurCols[(r()*aurCols.length)|0],h=1.6+r()*2.2;
+    const c=mk('cone4',glowMat(col,1.0),.34,h,.34,x,h*.48,z,g,true);
+    c.rotation.set((r()-.5)*.28,r()*3,(r()-.5)*.28);
+    if(ac++%4===0)LIGHTS.push({x,y:h*.8,z,c:col,i:2.4,d:12});
+    if(ac>=48)break;
+  }
+  // Floating moonstone aurora orbs high overhead in Zone 21 (pure visual magic, y=3.6)
+  for(const [oi,oj,col] of [[86,95,'#58f0e8'],[112,102,'#b878ff'],[94,122,'#70ffb8'],[98,108,'#78a8ff']]){
+    const m=mk('sph',glowMat(col,1.5),.42,.42,.42,wx(oi),3.5,wz(oj),g,true);
+    m.userData.baseY=3.5;m.userData.ph=oi*.3;
+    SOUTH.orbMeshes.push(m);
+    LIGHTS.push({x:wx(oi),y:3.5,z:wz(oj),c:col,i:2.8,d:15});
+  }
+
+  // ========== PUZZLE 1 (Zone 19): 🌸 Starlight Chime Lanterns ==========
+  const chx=wx(22),chz=wz(95);
+  SOUTH.chimes.ctr=[chx,chz];
+  SOUTH.chimes.clue=[chx,chz];
+  // Clue stone in center (4 glowing colored gems embedded in sequence — no spoiler sign!)
+  mk('box','#4a3a5c',1.6,1.1,.5,chx,.55,chz,g);
+  for(let q=0;q<4;q++)mk('sph',glowMat(SOUTH.chimes.cols[q],1.4),.16,.16,.16,chx+(q-1.5)*.38,1.22,chz,g,true);
+  SOLIDS.push({x:chx,z:chz,r:.65});
+  SOUTH.chimes.nodes=[];
+  const chOff=[[-3.4,-2.2],[3.4,-2.2],[3.4,2.2],[-3.4,2.2]];
+  for(let k=0;k<4;k++){
+    const lx=chx+chOff[k][0],lz=chz+chOff[k][1],col=SOUTH.chimes.cols[k];
+    const post=mk('cyl','#5a4068',.14,2.0,.14,lx,1.0,lz,g);
+    const mat=new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.75,roughness:.3});
+    const orb=mk('sph',mat,.42,.48,.42,lx,2.25,lz,g,true);
+    SOLIDS.push({x:lx,z:lz,r:.42});
+    LIGHTS.push({x:lx,y:2.3,z:lz,c:col,i:1.8,d:8});
+    SOUTH.chimes.nodes.push({k,x:lx,z:lz,orb,mat,flash:0});
+  }
+
+  // ========== PUZZLE 2 (Zone 20): 🌷 Rose Prism Color-Match Vault ==========
+  const prx=wx(46),prz=wz(131);
+  SOUTH.prisms.ctr=[prx,prz];
+  SOUTH.prisms.nodes=[];
+
+  for(let k=0;k<3;k++){
+    const px=prx+(k-1)*3.0,pz=prz;
+    mk('cyl','#6a4052',.48,.9,.48,px,.45,pz,g);
+    const pMat=new T.MeshStandardMaterial({color:SOUTH.prisms.cols[SOUTH.prisms.state[k]],emissive:SOUTH.prisms.cols[SOUTH.prisms.state[k]],emissiveIntensity:1.1,roughness:.25});
+    const crys=mk('oct',pMat,.42,.68,.42,px,1.35,pz,g,true);
+    // Floating target ring directly above showing the exact target color!
+    const tCol=SOUTH.prisms.cols[SOUTH.prisms.target[k]];
+    const ring=mk('thin',glowMat(tCol,1.4),.55,.55,.55,px,2.45,pz,g,true);
+    ring.rotation.x=Math.PI/2;
+    SOLIDS.push({x:px,z:pz,r:.55});
+    LIGHTS.push({x:px,y:2.0,z:pz,c:tCol,i:1.8,d:8});
+    SOUTH.prisms.nodes.push({k,x:px,z:pz,crys,mat:pMat,ring});
+  }
+
+  // ========== PUZZLE 3 (Zone 21): 🌠 Aurora Constellation Stepping Stones ==========
+  const stx=wx(98),stz=wz(125);
+  SOUTH.stars.ctr=[stx,stz];
+  SOUTH.stars.ped=[stx-4.8,stz];
+  // Star Pedestal
+  mk('cyl','#304868',.42,1.2,.42,SOUTH.stars.ped[0],.6,SOUTH.stars.ped[1],g);
+  const pedOrb=mk('sph',glowMat('#58f0e8',1.3),.35,.35,.35,SOUTH.stars.ped[0],1.55,SOUTH.stars.ped[1],g,true);
+  SOUTH.stars.pedOrb=pedOrb;
+
+  SOLIDS.push({x:SOUTH.stars.ped[0],z:SOUTH.stars.ped[1],r:.5});
+  LIGHTS.push({x:SOUTH.stars.ped[0],y:1.8,z:SOUTH.stars.ped[1],c:'#58f0e8',i:2.2,d:10});
+  // 5 flat glowing stepping-stone star pads (non-solid so you walk right onto them!)
+  SOUTH.stars.pads=[];
+  const padOff=[[-2.0,-2.2],[0.8,-2.6],[2.8,-0.2],[0.4,2.4],[-2.4,1.8]];
+  for(let k=0;k<5;k++){
+    const sx=stx+padOff[k][0],sz=stz+padOff[k][1];
+    const mat=new T.MeshStandardMaterial({color:'#385878',emissive:'#58f0e8',emissiveIntensity:.18,roughness:.4});
+    const disc=mk('cyl',mat,.82,.14,.82,sx,.07,sz,g,true);
+    SOUTH.stars.pads.push({k,x:sx,z:sz,disc,mat,flash:0});
+  }
+
+  // Sync saved puzzle visuals if already solved
+  southSyncSolved();
+}
+
+function southSyncSolved(){
+  if(!S)return;
+  const pz=S.puzzles||{};
+  if(pz.chimes){
+    for(const n of SOUTH.chimes.nodes){n.mat.emissiveIntensity=1.8}
+  }
+  if(pz.prisms){
+    SOUTH.prisms.state=SOUTH.prisms.target.slice();
+    for(const n of SOUTH.prisms.nodes){
+      const c=SOUTH.prisms.cols[SOUTH.prisms.target[n.k]];
+      n.mat.color.set(c);n.mat.emissive.set(c);n.mat.emissiveIntensity=1.8;
+    }
+  }
+  if(pz.constellation){
+    for(const p of SOUTH.stars.pads){p.mat.emissive.set('#70ffb8');p.mat.emissiveIntensity=1.3}
+  }
+}
+
+function southTone(freq){
+  try{const a=ac();if(!a)return;osc(SFXG,'sine',freq,a.currentTime,.42,.055,{sus:.25})}catch(e){}
+}
+
+function southSolvePuzzle(id,name,gateId,zone,coins,geodes){
+  if(!S.puzzles)S.puzzles={};
+  if(S.puzzles[id])return;
+  S.puzzles[id]=1;
+  S.coins+=coins;
+  S.geodes=(S.geodes||0)+geodes;
+  S.stats.puzzles=(S.stats.puzzles||0)+1;
+  const miss=GEMS.filter(g=>g.z===zone&&!S.found[g.id]);
+  const g=miss.length?pick(miss):pick(GEMS.filter(q=>q.z===zone));
+  if(g)addGem(g.id,1,true);
+  if(gateId)openVine(gateId);
+  sfx('fanfare');
+  if(R.p)confetti(R.p.x,R.p.z,45);
+  banner('🧩 '+name+' Solved!','+'+coins+' 🪙 · '+geodes+' Geode'+(geodes>1?'s':'')+(g?' · '+g.n:''));
+  save();checkAllGems();
+}
+
+// --- Puzzle 1 interaction ---
+function southRingChime(k){
+  const ch=SOUTH.chimes;
+  if(S.puzzles&&S.puzzles.chimes){southTone([523,659,784,1046][k]);toast('🌸 Chimes already solved! Secret Blossom Cache is open.');return}
+  const n=ch.nodes[k];
+  n.flash=.7;n.mat.emissiveIntensity=2.5;
+  southTone([523.25,659.25,783.99,1046.5][k]);
+  sparkle(n.x,2.3,n.z,ch.cols[k],16);
+  if(k===ch.order[ch.step]){
+    ch.step++;
+    if(ch.step>=ch.order.length){
+      southSolvePuzzle('chimes','Starlight Chime Lanterns',null,19,80,1);
+      southSyncSolved();
+    }else{
+      toast('🎐 '+ch.ics[k]+' '+ch.names[k]+' chime! ('+ch.step+'/4 — next: '+ch.ics[ch.order[ch.step]]+' '+ch.names[ch.order[ch.step]]+')');
+    }
+  }else{
+    ch.step=0;sfx('no');
+    toast('🎐 Gentle reset! Ring in clue order: 🌸 Pink → 💛 Gold → 🩵 Cyan → 💜 Violet');
+  }
+}
+
+// --- Puzzle 2 interaction ---
+function southTurnPrism(k){
+  const pr=SOUTH.prisms;
+  if(S.puzzles&&S.puzzles.prisms){toast('🔮 Rose Prism Vault is already open!');return}
+  pr.state[k]=(pr.state[k]+1)%3;
+  const col=pr.cols[pr.state[k]];
+  const n=pr.nodes[k];
+  n.mat.color.set(col);n.mat.emissive.set(col);n.mat.emissiveIntensity=1.6;
+  southTone([587.33,739.99,880][pr.state[k]]);
+  sparkle(n.x,1.5,n.z,col,14);
+  const matched=pr.state.every((v,i)=>v===pr.target[i]);
+  if(matched){
+    southSolvePuzzle('prisms','Rose Prism Color-Match Vault',null,20,100,1);
+    southSyncSolved();
+  }else{
+    const okN=pr.state.filter((v,i)=>v===pr.target[i]).length;
+    toast('🔮 Prism '+(k+1)+' → '+pr.ics[pr.state[k]]+' '+pr.names[pr.state[k]]+' ('+okN+'/3 matched)');
+  }
+}
+
+// --- Puzzle 3 interaction & stepping-stone loop ---
+function southStartStars(){
+  const st=SOUTH.stars;
+  if(S.puzzles&&S.puzzles.constellation){toast('🌠 Aurora Constellation already solved! Treasure Chamber is open.');return}
+  st.ph='show';st.t=-.3;st.i=0;st.on=-1;st.onT=0;st.done=false;
+  sfx('click');
+  toast('🌠 Watch the 4 Aurora Stars light up, then step on them in order!');
+}
+
+function southStepStar(k){
+  const st=SOUTH.stars;
+  if(S.puzzles&&S.puzzles.constellation)return;
+  const pad=st.pads[k];
+  if(k===st.seq[st.i]){
+    pad.flash=1.0;pad.mat.emissive.set('#70ffb8');pad.mat.emissiveIntensity=2.4;
+    southTone([659.25,783.99,987.77,1318.51][st.i%4]);
+    sparkle(pad.x,.4,pad.z,'#70ffb8',16);
+    st.i++;
+    if(st.i>=st.seq.length){
+      st.ph='idle';
+      southSolvePuzzle('constellation','Aurora Constellation Stones',null,21,120,2);
+      southSyncSolved();
+    }else{
+      toast('🌠 Star '+st.i+'/4 lit!');
+    }
+  }else if(st.i>0||k!==st.seq[0]){
+    for(const p of st.pads){p.flash=.5;p.mat.emissive.set('#ff7090');p.mat.emissiveIntensity=1.6}
+    st.ph='idle';st.i=0;sfx('no');
+    toast('🌠 Oops! Press E at the Star Pedestal to replay the glow sequence.');
+  }
+}
+
+// ---------- 4. Cozy Trackable Side Quest Board UI ----------
+const SOUTH_QUESTS=[
+  {id:'q_rescue',ic:'🆘',name:'Starlight Rescuer',desc:'Rescue all 4 lost explorers in the South Expansion (Clover, Bram, Sora, Nova)',
+   prog:()=>['clover','bram','sora','nova'].filter(id=>['saved','done'].includes(S.people[id])).length,goal:4,
+   rewardTxt:'💰 300 Coins + 🪨 2 Mystery Geodes',
+   grant:()=>{S.coins+=300;S.geodes=(S.geodes||0)+2}},
+  {id:'q_mine',ic:'⛏️',name:'Gem Hunter of the South',desc:'Mine 15 gem veins across Starlight Forest, Rose Opal Caverns, or Aurora Depths',
+   prog:()=>Math.min(15,southState().mined||0),goal:15,
+   rewardTxt:'💰 350 Coins + 💎 Rare South Gem',
+   grant:()=>{S.coins+=350;const pool=GEMS.filter(g=>g.z>=19&&g.z<=21&&!S.found[g.id]);const g=pool.length?pick(pool):pick(GEMS.filter(q=>q.z>=19&&q.z<=21));if(g)addGem(g.id,1,true)}},
+  {id:'q_puzzles',ic:'🧩',name:'Master of Three Puzzles',desc:'Solve all 3 new puzzles (Chime Lanterns, Rose Prisms, Aurora Constellation)',
+   prog:()=>['chimes','prisms','constellation'].filter(k=>S.puzzles&&S.puzzles[k]).length,goal:3,
+   rewardTxt:'💰 500 Coins + 🌈 1 Rainbow Crystal',
+   grant:()=>{S.coins+=500;S.rainbow=(S.rainbow||0)+1}},
+  {id:'q_collect',ic:'📚',name:'Southern Gem Collector',desc:'Discover 10 unique gem types from the 3 new zones',
+   prog:()=>Math.min(10,GEMS.filter(g=>g.z>=19&&g.z<=21&&S.found[g.id]).length),goal:10,
+   rewardTxt:'💰 400 Coins + 👑 Starlight Explorer Badge',
+   grant:()=>{S.coins+=400;southState().badge=1}}
+];
+
+function southClaimQuest(qid){
+  const q=SOUTH_QUESTS.find(x=>x.id===qid);if(!q)return false;
+  const sq=southState();
+  if(sq.claimed[qid])return false;
+  if(q.prog()<q.goal){sfx('no');toast('Keep exploring — not ready to claim yet!');return false}
+  sq.claimed[qid]=1;
+  q.grant();
+  sfx('fanfare');
+  if(R.p)confetti(R.p.x,R.p.z,45);
+  banner('🌟 Side Quest Complete!',q.name+' · '+q.rewardTxt);
+  save();
+  southOpenBoard();
+  return true;
+}
+
+function southOpenBoard(){
+  let el=$('southq');
+  if(!el){
+    el=document.createElement('div');
+    el.id='southq';el.className='panel hide';el.style.width='min(700px,96vw)';
+    const ref=$('trreq')||$('endbox');
+    if(ref&&ref.parentNode)ref.parentNode.insertBefore(el,ref);else document.body.appendChild(el);
+    if(typeof PANELS!=='undefined'&&PANELS.indexOf('southq')<0)PANELS.push('southq');
+  }
+  const sq=southState();
+  const doneN=SOUTH_QUESTS.filter(q=>sq.claimed[q.id]).length;
+  const cards=SOUTH_QUESTS.map(q=>{
+    const p=q.prog(),ok=p>=q.goal,cl=!!sq.claimed[q.id];
+    const pct=Math.min(100,Math.round(p/q.goal*100));
+    return `<div style="background:rgba(255,255,255,.06);border:1px solid ${cl?'#5aff9a':ok?'#ffd866':'rgba(255,255,255,.15)'};border-radius:12px;padding:10px 12px;margin:8px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div><b>${q.ic} ${esc(q.name)}</b> <small style="opacity:.8">(${p}/${q.goal})</small></div>
+        ${cl?'<span style="color:#5aff9a;font-weight:700">✅ Claimed</span>':ok?`<button class="btn green" data-sqclaim="${q.id}">🎁 Claim!</button>`:'<span style="opacity:.65;font-size:12px">In progress</span>'}
+      </div>
+      <div style="font-size:13px;opacity:.9;margin:4px 0">${esc(q.desc)}</div>
+      <div style="height:6px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin:5px 0"><div style="height:100%;width:${pct}%;background:${cl?'#5aff9a':'linear-gradient(90deg,#ff9ad8,#58f0e8)'}"></div></div>
+      <div style="font-size:12px;color:#ffe08a">Reward: ${q.rewardTxt}</div>
+    </div>`;
+  }).join('');
+  el.innerHTML=`<h2>🌸 Starlight Side Quest Board · ${doneN}/${SOUTH_QUESTS.length}${sq.badge?' · 👑 Starlight Explorer':''}</h2>
+    <div class="tdesc">Cozy side quests across Starlight Blossom Forest, Rose Opal Caverns, and Aurora Moonstone Depths!</div>
+    <div style="max-height:54vh;overflow:auto;text-align:left">${cards}</div>
+    <div class="row" style="margin-top:10px"><button class="btn grey" id="sqClose">✖ Close (Esc)</button></div>`;
+  showOnly('southq');
+  el.querySelectorAll('[data-sqclaim]').forEach(b=>b.onclick=()=>southClaimQuest(b.dataset.sqclaim));
+  const cl=$('sqClose');if(cl)cl.onclick=()=>{sfx('click');UI.close()};
+}
+
+function southMenuKeys(){
+  if(UI.open==='southq'&&tap('Escape')){used('Escape');sfx('click');UI.close();return true}
+  return false;
+}
+
+// ---------- 5. Interactables & Update Loop ----------
+function southInteractables(out,p){
+  if(!SOUTH.built||!p||p.z<wz(74))return;
+  const near=(x,z)=>Math.abs(x-p.x)<18&&Math.abs(z-p.z)<18;
+  // Side Quest Board
+  if(near(SOUTH.board.x,SOUTH.board.z)){
+    out.push({id:'south_board',x:SOUTH.board.x,z:SOUTH.board.z,r:2.6,icon:'📜',text:'Open Starlight Side Quest Board',fn:()=>{sfx('click');southOpenBoard()},pr:1.4});
+  }
+  // Puzzle 1: Chime Lanterns
+  if(near(SOUTH.chimes.ctr[0],SOUTH.chimes.ctr[1])){
+    for(const n of SOUTH.chimes.nodes){
+      const nm=SOUTH.chimes.ics[n.k]+' '+SOUTH.chimes.names[n.k]+' Chime';
+      out.push({id:'chime_'+n.k,x:n.x,z:n.z,r:2.2,icon:SOUTH.chimes.ics[n.k],text:'Ring '+nm,fn:()=>southRingChime(n.k),pr:1.25});
+    }
+  }
+  // Puzzle 2: Rose Prisms
+  if(near(SOUTH.prisms.ctr[0],SOUTH.prisms.ctr[1])){
+    for(const n of SOUTH.prisms.nodes){
+      const cur=SOUTH.prisms.names[SOUTH.prisms.state[n.k]];
+      const tgt=SOUTH.prisms.names[SOUTH.prisms.target[n.k]];
+      out.push({id:'prism_'+n.k,x:n.x,z:n.z,r:2.2,icon:'🔮',text:'Turn Prism '+(n.k+1)+' ('+cur+' → target '+tgt+')',fn:()=>southTurnPrism(n.k),pr:1.3});
+    }
+  }
+  // Puzzle 3: Aurora Constellation Pedestal
+  if(near(SOUTH.stars.ped[0],SOUTH.stars.ped[1])){
+    out.push({id:'stars_ped',x:SOUTH.stars.ped[0],z:SOUTH.stars.ped[1],r:2.4,icon:'🌠',text:S.puzzles&&S.puzzles.constellation?'Aurora Constellation (Solved!)':'Start Aurora Constellation Lights',fn:southStartStars,pr:1.35});
+  }
+}
+
+function updSouth(dt){
+  if(!SOUTH.built)return;
+  // Campfire gentle flicker
+  if(SOUTH.flame){
+    SOUTH.flame.scale.set(.35+Math.sin(R.t*12)*.04,.9+Math.sin(R.t*8)*.15,.35);
+  }
+  // Floating aurora orbs bob gently
+  for(const m of SOUTH.orbMeshes){
+    m.position.y=m.userData.baseY+Math.sin(R.t*1.8+m.userData.ph)*.32;
+  }
+  // Chime lantern glow decay
+  const pz=(S&&S.puzzles)||{};
+  for(const n of SOUTH.chimes.nodes){
+    if(n.flash>0){n.flash-=dt;if(n.flash<=0)n.mat.emissiveIntensity=pz.chimes?1.8:.75}
+    n.orb.position.y=2.25+Math.sin(R.t*2.4+n.k)*.08;
+  }
+  // Rose prism spin
+  for(const n of SOUTH.prisms.nodes){
+    n.crys.rotation.y+=dt*1.1;
+    n.ring.rotation.z+=dt*.7;
+  }
+  // Aurora constellation puzzle update
+  const st=SOUTH.stars;
+  if(st.pedOrb)st.pedOrb.material.emissiveIntensity=1.1+Math.sin(R.t*3.5)*.35;
+  for(const pad of st.pads){
+    if(pad.flash>0){
+      pad.flash-=dt;
+      if(pad.flash<=0){
+        pad.mat.emissive.set(pz.constellation?'#70ffb8':'#58f0e8');
+        pad.mat.emissiveIntensity=pz.constellation?1.3:.18;
+      }
+    }
+  }
+  if(st.ph==='show'){
+    const step=.85,prev=Math.floor(st.t/step);
+    st.t+=dt;
+    const cur=Math.floor(st.t/step);
+    if(st.t>=0&&cur!==prev&&cur<st.seq.length){
+      const pad=st.pads[st.seq[cur]];
+      pad.flash=.68;pad.mat.emissive.set('#ffe86a');pad.mat.emissiveIntensity=2.5;
+      southTone([659.25,783.99,987.77,1318.51][cur%4]);
+    }
+    if(st.t>st.seq.length*step+.2){
+      st.ph='input';st.i=0;st.on=-1;st.onT=0;st.done=false;
+      toast('🌠 Your turn! Step onto the 4 Aurora Stars in order.');
+    }
+  }else if(st.ph==='input'&&R.p&&!pz.constellation){
+    let on=-1;
+    for(const pad of st.pads){if(Math.hypot(R.p.x-pad.x,R.p.z-pad.z)<1.0)on=pad.k}
+    if(on!==st.on){st.on=on;st.onT=0;st.done=false}else st.onT+=dt;
+    if(on>=0&&!st.done&&st.onT>.1){st.done=true;southStepStar(on)}
+  }
+}
+
+// Debug & automated test hooks
+Object.assign(window.CC,{
+  south:{
+    info:()=>({
+      built:SOUTH.built,
+      veinCount:SOUTH.veinCount,
+      veinByZone:Object.assign({},SOUTH.veinByZone),
+      puzzles:{chimes:!!(S.puzzles&&S.puzzles.chimes),prisms:!!(S.puzzles&&S.puzzles.prisms),constellation:!!(S.puzzles&&S.puzzles.constellation)},
+      quests:SOUTH_QUESTS.map(q=>({id:q.id,name:q.name,prog:q.prog(),goal:q.goal,claimed:!!southState().claimed[q.id]})),
+      board:SOUTH.board,
+      chimes:SOUTH.chimes.nodes.map(n=>({k:n.k,x:n.x,z:n.z})),
+      prisms:SOUTH.prisms.nodes.map(n=>({k:n.k,x:n.x,z:n.z,st:SOUTH.prisms.state[n.k],tgt:SOUTH.prisms.target[n.k]})),
+      stars:{ped:SOUTH.stars.ped,pads:SOUTH.stars.pads.map(p=>({k:p.k,x:p.x,z:p.z})),seq:SOUTH.stars.seq.slice(),ph:SOUTH.stars.ph}
+    }),
+    ringChime:southRingChime,
+    turnPrism:southTurnPrism,
+    startStars:southStartStars,
+    stepStar:southStepStar,
+    openBoard:southOpenBoard,
+    claimQuest:southClaimQuest,
+    nearRail:southNearRail
+  }
+});
+// ===== Crystal Clear Caves — Smooth Camera Rotation ("turn the screen") =====
+// Desktop: mouse drag on canvas (left or right drag), Q/R (or ,/. or [/]) keys, V to recenter, or on-screen ⟲ ⊙ ⟳ buttons.
+// Touch: drag open canvas space or tap on-screen ⟲ ⊙ ⟳ buttons.
+// Movement (WASD, Arrows, mobile joystick, treetop decks) automatically follows camera yaw!
+const CAMROT={
+  yaw:0,target:0,built:false,
+  drag:null,holdDir:0,ui:null
+};
+
+function camrotAllowed(){
+  if(R.scene!=='play'||UI.open||R.dlg||R.ride)return false;
+  if(typeof PM!=='undefined'&&PM.on)return false;
+  if(typeof TH!=='undefined'&&TH.tele)return false;
+  const ae=document.activeElement;
+  if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'))return false;
+  return true;
+}
+
+// Rotate horizontal input (ax, az) by current camera yaw so W/Up always walks into the screen
+function camMoveDir(ax,az){
+  const a=CAMROT.yaw||0;
+  if(Math.abs(a)<1e-4)return [ax,az];
+  const c=Math.cos(a),s=Math.sin(a);
+  return [ax*c+az*s,-ax*s+az*c];
+}
+
+function camrotReset(){
+  CAMROT.target=0;
+  try{sfx('tick')}catch(e){}
+}
+
+function camrotNudge(rad){
+  if(!camrotAllowed())return;
+  CAMROT.target+=rad;
+}
+
+function camrotBuild(){
+  if(CAMROT.built)return;
+  CAMROT.built=true;
+  const st=document.createElement('style');
+  st.textContent=`
+#camrotBar{position:fixed;right:12px;top:56px;z-index:26;display:flex;gap:4px;align-items:center;background:rgba(16,12,30,.72);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 6px;backdrop-filter:blur(4px);user-select:none}
+#camrotBar.hide{display:none}
+#camrotBar button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;width:30px;height:28px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;touch-action:none}
+#camrotBar button:hover{background:rgba(255,255,255,.25)}
+#camrotBar button:active{transform:scale(.93)}
+`;
+  document.head.appendChild(st);
+  const bar=document.createElement('div');
+  bar.id='camrotBar';bar.className='hide';
+  bar.innerHTML='<button id="crL" title="Turn view left (Q / ,)">⟲</button><button id="cr0" title="Reset view (V)">⊙</button><button id="crR" title="Turn view right (R / .)">⟳</button>';
+  document.body.appendChild(bar);
+  CAMROT.ui=bar;
+
+  const bindHold=(btn,dir)=>{
+    const start=e=>{e.preventDefault();e.stopPropagation();CAMROT.holdDir=dir};
+    const stop=()=>{if(CAMROT.holdDir===dir)CAMROT.holdDir=0};
+    btn.addEventListener('pointerdown',start);
+    btn.addEventListener('pointerup',stop);
+    btn.addEventListener('pointerleave',stop);
+    btn.addEventListener('pointercancel',stop);
+  };
+  bindHold($('crL'),-1);
+  bindHold($('crR'),1);
+  $('cr0').addEventListener('click',e=>{e.stopPropagation();camrotReset()});
+
+  // Pointer drag on canvas to turn screen (left-drag >6px or right-drag; normal left-click <=6px still does clickWalk!)
+  window.addEventListener('pointermove',e=>{
+    const d=CAMROT.drag;if(!d||e.pointerId!==d.id)return;
+    const dx=e.clientX-d.lx,dy=e.clientY-d.ly;
+    const tot=Math.hypot(e.clientX-d.sx,e.clientY-d.sy);
+    if(!d.moved&&tot>6)d.moved=true;
+    if(d.moved){
+      CAMROT.target-=dx*.0075;
+      CAMROT.yaw=CAMROT.target;
+    }
+    d.lx=e.clientX;d.ly=e.clientY;
+  });
+  const endDrag=e=>{
+    const d=CAMROT.drag;if(!d||e.pointerId!==d.id)return;
+    CAMROT.drag=null;
+    if(!d.moved&&d.btn===0&&e.type==='pointerup'){
+      try{clickWalk(e.clientX,e.clientY)}catch(err){if(ERR.length<50)ERR.push('click '+err.message)}
+    }
+  };
+  window.addEventListener('pointerup',endDrag);
+  window.addEventListener('pointercancel',endDrag);
+  canvas.addEventListener('contextmenu',e=>{if(R.scene==='play')e.preventDefault()});
+}
+
+function camrotPointerDown(e){
+  if(e.target!==canvas)return false;
+  if(e.button!==0&&e.button!==2)return false;
+  if(!camrotAllowed())return false;
+  CAMROT.drag={id:e.pointerId,btn:e.button,sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false};
+  return true;
+}
+
+function updCamRot(dt){
+  if(!CAMROT.built)return;
+  const show=camrotAllowed();
+  if(CAMROT.ui)CAMROT.ui.classList.toggle('hide',!show);
+  if(!show){CAMROT.holdDir=0;return}
+  const speed=2.1;
+  let dir=CAMROT.holdDir;
+  if(held.KeyQ||held.BracketLeft||held.Comma)dir-=1;
+  if(held.KeyR||held.BracketRight||held.Period)dir+=1;
+  if(dir)CAMROT.target+=clamp(dir,-1,1)*speed*dt;
+  if(tap('KeyV')){used('KeyV');camrotReset()}
+  // Smoothly interpolate yaw toward target
+  const diff=CAMROT.target-CAMROT.yaw;
+  CAMROT.yaw+=diff*Math.min(1,dt*14);
+  if(Math.abs(CAMROT.target)<1e-4&&Math.abs(CAMROT.yaw)<1e-4){CAMROT.yaw=0;CAMROT.target=0}
+}
+
+Object.assign(window.CC,{
+  camrot:{
+    yaw:()=>CAMROT.yaw,
+    target:()=>CAMROT.target,
+    set:a=>{CAMROT.yaw=a;CAMROT.target=a},
+    reset:camrotReset,
+    nudge:camrotNudge,
+    moveDir:camMoveDir
+  }
+});
 // ===== Crystal Clear Caves — phone / touch controls: a big thumb joystick, one big action button, quick Gem Book / Map buttons and a roomy menu sheet.
 // Everything feeds the same key state the keyboard uses, so walking, mining, rescuing, rowing the boat and the cutscene all work with a thumb. Desktop play is unchanged. =====
 const TCH={on:false,forced:/[?&]touch\b/.test(location.search),joy:null,sheet:false,key:'',act:false};
