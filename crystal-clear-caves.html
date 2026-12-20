@@ -1255,8 +1255,8 @@ UI.endWin=()=>{showOnly('endbox');sfx('fanfare');$('endbox').innerHTML=`<div cla
  <div class="row">💎 ${foundN()}/${NGEM} gems · 🤝 ${PEOPLE.filter(p=>S.people[p.id]==='done').length}/${PEOPLE.length} side quests · 💧 ${S.rooms.length}/${ROOMS.length} waterfalls · ${TIERS[S.tier].ic} ${TIERS[S.tier].n} · 🪙 ${S.coins}</div>
  <div class="row"><button class="btn big green" id="eKeep">⛏️ Keep mining</button> <button class="btn blue" id="eTitle">🏠 Title</button> ${allBtn('eAll')}</div>`;
  $('eKeep').onclick=()=>{sfx('click');UI.close();R.scene='play';R.fin=null;showHud();placePeople();playTune('mine')};$('eTitle').onclick=()=>{sfx('click');openTitle()}};
-function toggleSnd(){MUTED=!MUTED;if(MUTED){if(AC)try{AC.suspend()}catch(e){}}else{ac();if(AC)try{AC.resume()}catch(e){}}$('bSnd').textContent=MUTED?'🔇':'🔊';if(!MUTED)sfx('click')}
-UI.hud=()=>{if(R.scene!=='play')return;const Z=ZONES[R.zone];const resc=PEOPLE.filter(p=>['saved','done'].includes(S.people[p.id])).length;const h=`<span class="pill money">🪙 ${S.coins}</span><span class="pill" style="color:${TIER_COL[S.tier]}">${TIERS[S.tier].ic} ${TIERS[S.tier].n}</span><span class="pill">💎 ${foundN()}/${NGEM}</span><span class="pill">🆘 ${resc}/${PEOPLE.length}</span><span class="pill wh">${Z.ic} ${Z.short}</span>${typeof dailyHudPill==='function'?dailyHudPill():''}<span class="pill opt" style="color:#8a5ad0">🪨 ${S.geodes} geode${S.geodes===1?'':'s'}</span>${S.rainbow?`<span class="pill opt">🌈 ${S.rainbow}</span>`:''}${HOUSES.some(H=>S.flags[H.flag])?`<span class="pill opt">🏡 ${HOUSES.filter(H=>S.flags[H.flag]).length}/${HOUSES.length}</span>`:''}${goalsPill()}`;
+function toggleSnd(){MUTED=!MUTED;if(MUTED){if(AC)try{AC.suspend()}catch(e){}}else{ac();if(AC)try{AC.resume()}catch(e){}}$('bSnd').innerHTML=(MUTED?'🔇':'🔊')+' <span class="bl">Sound</span>';if(!MUTED)sfx('click')}
+UI.hud=()=>{if(R.scene!=='play')return;const Z=ZONES[R.zone];const resc=PEOPLE.filter(p=>['saved','done'].includes(S.people[p.id])).length;const h=`<span class="pill money" title="Your coins">🪙 <small class="pl">Coins</small> ${S.coins}</span><span class="pill" style="color:${TIER_COL[S.tier]}">${TIERS[S.tier].ic} ${TIERS[S.tier].n}</span><span class="pill" title="Gems found">💎 <small class="pl">Gems</small> ${foundN()}/${NGEM}</span><span class="pill" title="Lost explorers rescued">🆘 <small class="pl">Rescued</small> ${resc}/${PEOPLE.length}</span><span class="pill wh" title="Where you are now">📍 <small class="pl">Zone:</small> ${Z.ic} ${Z.short}</span>${typeof dailyHudPill==='function'?dailyHudPill():''}<span class="pill opt" style="color:#8a5ad0">🪨 ${S.geodes} geode${S.geodes===1?'':'s'}</span>${S.rainbow?`<span class="pill opt">🌈 ${S.rainbow}</span>`:''}${HOUSES.some(H=>S.flags[H.flag])?`<span class="pill opt">🏡 ${HOUSES.filter(H=>S.flags[H.flag]).length}/${HOUSES.length}</span>`:''}${goalsPill()}`;
  const tb=$('topbar');if(tb._h!==h){tb._h=h;tb.innerHTML=h}}
 const LBL={};
 function lbl(key,html,cls,x,y,z,maxD){let e=LBL[key];if(!e){e=document.createElement('div');e.className='lbl';$('labels').appendChild(e);LBL[key]=e}const p=project(x,y,z);
@@ -1738,7 +1738,7 @@ function drawMapX2(cv){const c=cv.getContext('2d'),s=8;c.textAlign='center';cons
 function finaleCounts(){return {g:foundN(),G:NGEM,q:PEOPLE.filter(p=>S.people[p.id]==='done').length,Q:PEOPLE.length,w:(S.rooms||[]).length,W:ROOMS.length}}
 function finaleReady(){const c=finaleCounts();return c.g>=c.G&&c.q>=c.Q&&c.w>=c.W}
 function checkAllGems(){if(finaleReady()&&!S.flags.fin2&&R.scene==='play'&&!R.fin&&R.finPend==null)R.finPend=1.8}
-function goalsPill(){const c=finaleCounts();const n=(c.g>=c.G)+(c.q>=c.Q)+(c.w>=c.W);return `<span class="pill" style="color:#c0307a">🏁 ${n}/3</span>`}
+function goalsPill(){const c=finaleCounts();const n=(c.g>=c.G)+(c.q>=c.Q)+(c.w>=c.W);return `<span class="pill" style="color:#c0307a" title="Big goals finished">🏁 <small class="pl">Goals</small> ${n}/3</span>`}
 function goalsShort(){const c=finaleCounts();return `· 💎${c.g}/${c.G} 🤝${c.q}/${c.Q} 💧${c.w}/${c.W}`}
 function goalsHTML(small){const c=finaleCounts();const g=(ok,t)=>`<span class="goal ${ok?'ok':''}">${ok?'✅':'⬜'} ${t}</span>`;
  return `<div class="goalrow">${small?'<span class="goal">🏁 Celebration goals:</span>':''}${g(c.g>=c.G,`💎 Gems ${c.g}/${c.G}`)}${g(c.q>=c.Q,`🤝 Side quests ${c.q}/${c.Q}`)}${g(c.w>=c.W,`💧 Waterfall rooms ${c.w}/${c.W}`)}</div>`}
@@ -9450,11 +9450,37 @@ function hsStartCoop(role,cd,area){hsBuild();const fr=hsFriends();if(!fr.length)
 function hsStartSolo(cd){hsBuild();if(hsActive())return;hsReset();HS.mode='solo';HS.role='seek';HS.cd=[15,20,30].includes(cd)?cd:20;HS.area='zone';HS.rid=hsNewRid();
  const spot=hsNpcSpot();if(!spot){toast('🙈 No hiding spot found here — walk a little and try again!');hsReset();return}
  HS.npcSpot=spot;hsNpcShow(false);UI.close();hsBeginHide();toast('🤖 A Crystal Explorer is hiding nearby! Close your eyes…')}
-function hsNpcSpot(){const m=hsMe();const meA=netArea();const cands=[];
- for(let a=0;a<Math.PI*2;a+=Math.PI/16)for(let r=6;r<=26;r+=1.5){const x=m.x+Math.cos(a)*r,z=m.z+Math.sin(a)*r;
-  try{if(!walkable(x,z,.35))continue;if(meA!=='tc'&&meA!=='mm'&&String(zoneAtXZ(x,z)|0)!==meA)continue;cands.push({x,z,d:r,a:meA})}catch(e){}}
- if(!cands.length)return null;const far=cands.filter(c=>c.d>=11);const pool=far.length?far:cands;return pool[(Math.random()*pool.length)|0]}
-function hsNpcShow(on){if(!HS.npc){try{HS.npc=miner3D({shirt:'#58f0e8',suit:'#2a8a9a'})}catch(e){return}W3.world.add(HS.npc)}
+function hsNpcSpot(){const m=hsMe();const meA=netArea();const cands=[];const seen=new Set();
+ const inArea=(x,z)=>meA==='tc'||meA==='mm'||String(zoneAtXZ(x,z)|0)===meA;
+ // scan a wide area around the seeker (whole current zone) for walkable hiding tiles
+ for(let dx=-72;dx<=72;dx+=1.5)for(let dz=-72;dz<=72;dz+=1.5){const x=m.x+dx,z=m.z+dz;const d=Math.hypot(dx,dz);if(d<8||d>100)continue;
+  try{if(!walkable(x,z,.35)||!inArea(x,z))continue;cands.push({x,z,d,a:meA})}catch(e){}}
+ if(!cands.length){for(let a=0;a<Math.PI*2;a+=Math.PI/16)for(let r=6;r<=26;r+=1.5){const x=m.x+Math.cos(a)*r,z=m.z+Math.sin(a)*r;
+  try{if(!walkable(x,z,.35)||!inArea(x,z))continue;cands.push({x,z,d:r,a:meA})}catch(e){}}}
+ if(!cands.length)return null;
+ // tucked-away score: how many blocked (wall / rock / tree) neighbours within ~1.1–2.2 units
+ const blockedNear=(x,z)=>{let n=0;for(let k=0;k<8;k++){const a=k*Math.PI/4;for(const r of [1.1,1.7,2.3]){let ok=true;try{ok=walkable(x+Math.cos(a)*r,z+Math.sin(a)*r,.3)}catch(e){}if(!ok){n++;break}}}return n};
+ const reach=c=>{try{const p=findPath(m.x,m.z,c.x,c.z);if(!p||!p.length)return false;const e=p[p.length-1];return Math.hypot(e[0]-c.x,e[1]-c.z)<1.8}catch(e){return true}};
+ // prefer far spots (35+ units) — relax step by step for small zones
+ let pool=[];for(const minD of [35,28,22,16,11,0]){pool=cands.filter(c=>c.d>=minD);if(pool.length>=6)break}
+ for(const c of pool){c.tuck=blockedNear(c.x,c.z)}
+ const tucked=pool.filter(c=>c.tuck>=2&&c.tuck<=5);const use=tucked.length?tucked:pool;
+ for(const c of use)c.score=c.tuck*3+Math.min(c.d,60)*.08+Math.random()*2;
+ use.sort((a,b)=>b.score-a.score);
+ for(const c of use.slice(0,40)){if(reach(c)){c.reach=true;return c}}
+ // fallback: any reachable candidate, farthest first
+ const rest=cands.slice().sort((a,b)=>b.d-a.d);for(const c of rest){if(reach(c))return c}
+ return rest[0]||null}
+// sneaky look: earthy clothes, no glowing halo / headlamp from far away, slightly crouched; revealed only up close
+function hsNpcSneaky(){const n=HS.npc;if(!n)return;try{n.traverse(o=>{if(o.isSprite){o.userData.hsHalo=true;o.visible=false}
+  const m=o.material;if(m&&m.emissive&&m.emissiveIntensity>1){m.emissiveIntensity=.15}
+  if(m&&m.color&&o.isMesh){const c=m.color.getHexString();if((c==='e8ff5a'||c==='ffc81a'||c==='f0b010')&&!o.userData.hsOwn){m=o.material=m.clone();o.userData.hsOwn=true}if(c==='e8ff5a')m.color.set('#8a7a4a');if(c==='ffc81a'||c==='f0b010')m.color.set('#7a6440')}});
+ const U=n.userData;if(U&&U.body){U.body.rotation.x=.28;U.body.position.y=-.12}n.scale.setScalar(.92)}catch(e){}}
+function hsNpcReveal(){const n=HS.npc;if(!n||!n.visible)return;let close=false;try{const q=hsDist();close=HS.phase!=='seek'||(!!q&&q.same&&q.d<=6)}catch(e){}
+ if(n.userData.hsClose===close)return;n.userData.hsClose=close;
+ try{n.traverse(o=>{if(o.userData&&o.userData.hsHalo)o.visible=close;const m=o.material;if(m&&m.emissive&&o.isMesh&&m.userData!==undefined){}});
+  const U=n.userData;if(U&&U.body){U.body.rotation.x=close?0:.28;U.body.position.y=close?0:-.12}n.scale.setScalar(close?1:.92)}catch(e){}}
+function hsNpcShow(on){if(!HS.npc){try{HS.npc=miner3D({shirt:'#6b5a3e',suit:'#5b4a34'});hsNpcSneaky()}catch(e){return}W3.world.add(HS.npc)}
  if(HS.npcSpot)HS.npc.position.set(HS.npcSpot.x,HS.npcSpot.y||0,HS.npcSpot.z);HS.npc.visible=!!on}
 function hsBeginHide(){HS.phase='hide';HS.cdLeft=HS.cd;const st=hsSave();st.rounds++;save();
  if(HS.role==='seek'&&R.p)HS.lock={x:R.p.x,z:R.p.z};
@@ -9536,6 +9562,7 @@ function updHideSeek(dt){if(!HS.built)return;const _n=performance.now();dt=Math.
    HS.chimeT-=dt;if(HS.chimeT<=0){const [iv,f]=HS_CHIME[t];HS.chimeT=iv;hsChime(f)}
    const q=hsDist();if(q&&q.same&&q.d<=2.0&&!UI.open)hsFinish(HS.seekT,true)}}
  if(HS.npc&&HS.npc.visible){try{animWalker(HS.npc,false,R.t)}catch(e){}}
+ if(HS.npc&&HS.npc.visible)hsNpcReveal();
  hsHud()}catch(e){if(ERR.length<50)ERR.push('hs upd '+e.message)}}
 function hsChime(f){const a=ac();if(!a)return;try{const t=a.currentTime;osc(SFXG,'sine',f,t,.55,.05);osc(SFXG,'sine',f*2,t+.02,.35,.018);osc(SFXG,'triangle',f*1.5,t+.16,.4,.025)}catch(e){}}
 function hsHud(){if(!HS.built)return;const U=HS.ui,play=R.scene==='play';
@@ -9881,6 +9908,93 @@ Object.assign(window.CC,{beach:{info:()=>{let n=0,w=0;for(let k=0;k<MW*MH;k++)if
   people:BEACH.people.map(id=>{const o=R.people.find(q=>q.d.id===id);return {id,state:pState(id),x:o&&o.x,z:o&&o.z,home:o&&o.home}}),
   gems:GEMS.filter(q=>q.z===22).map(q=>q.id),gate:g?{x:g.x,z:g.z,broken:S.broken.includes(g.id)}:null}},
  rescue:id=>{const o=R.people.find(q=>q.d.id===id);if(o)rescue(o);return pState(id)}}});
+// ===== Crystal Clear Caves — Tidy top HUD layout (stats row + button row, no overlaps) =====
+// Puts #topbar (stats), #sbtns (buttons) and #netui into one flowing #hudTop box, adds clear text labels,
+// and keeps floating widgets (camera turn buttons, gear buttons, hints, Hide & Seek banner/compass) just below it.
+(function(){
+const HUDL={built:false,top:null,sub:null,tools:null,lastB:-1};
+const LBL={bJar:'Jar',bPass:'Passport',bPhoto:'Photo',bAlbum:'Album',bHelp:'Help'};
+function hudlBuild(){
+ if(HUDL.built)return;HUDL.built=true;
+ const st=document.createElement('style');
+ st.textContent=`
+#hudTop{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;z-index:6;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#hudTop .hudRow{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+#hudTop .hudRow>*{pointer-events:auto}
+#hudTop .hudRow:first-child{flex-wrap:wrap}
+#hudTop #topbar{flex:1 1 100%}
+#hudTop #sbtns{flex:1 1 100%!important;max-width:100%!important}
+#hudTop #topbar{position:static!important;top:auto!important;left:auto!important;right:auto!important;max-width:none!important;flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+#hudTop #sbtns{position:static!important;top:auto!important;left:auto!important;right:auto!important;flex:0 0 auto;max-width:none;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+#hudTop #hudSub{justify-content:flex-start;align-items:center}
+#hudTop #netui{position:static!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;max-width:70vw}
+#hudTools{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center;pointer-events:none}
+#hudTools>*{pointer-events:auto}
+#hudTools>button{position:static!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important}
+#hudTop #camrotBar{position:static!important;top:auto!important;right:auto!important;left:auto!important;flex:none}
+#camrotBar .crl{color:#fff;font-weight:bold;font-size:13px;padding:0 4px 0 6px;white-space:nowrap}
+.pill .pl{font-weight:normal;opacity:.72;font-size:.82em;margin:0 1px}
+#sbtns .bl{font-size:13px}
+#sbtns .btn{display:inline-flex;align-items:center;gap:3px}
+@media (max-width:720px),(max-height:520px){
+ #hudTop{top:calc(6px + env(safe-area-inset-top,0px));left:6px;right:6px;gap:5px}
+ #hudTop #sbtns{max-width:100%;flex:1 1 100%;order:-1}
+ #hudTop .hudRow:first-child{flex-wrap:wrap}
+ #hudTop #topbar{flex:1 1 100%}
+ #sbtns .bl{display:none}
+}
+@media (max-width:720px),(max-height:520px){#hudTop #netui{flex-direction:row!important;align-items:center!important;flex-wrap:wrap}#hudTop #netui #emos{flex-direction:row!important}}
+@media (max-width:800px),(max-height:640px){#hsBanner{font-size:15px!important;padding:5px 10px!important;max-width:96vw!important}#hsPill{font-size:14px!important;padding:4px 10px!important}}
+@media (max-width:420px){.pill .pl{font-size:.8em}}
+`;
+ document.head.appendChild(st);
+ const top=document.createElement('div');top.id='hudTop';
+ const r1=document.createElement('div');r1.className='hudRow';
+ const sub=document.createElement('div');sub.className='hudRow';sub.id='hudSub';
+ const tools=document.createElement('div');tools.id='hudTools';
+ const tb=$('topbar'),sb=$('sbtns'),nu=$('netui');
+ tb.parentNode.insertBefore(top,tb);
+ r1.appendChild(tb);r1.appendChild(sb);top.appendChild(r1);
+ if(nu)sub.appendChild(nu);sub.appendChild(tools);top.appendChild(sub);
+ HUDL.top=top;HUDL.sub=sub;HUDL.tools=tools;
+ for(const id in LBL){const b=$(id);if(b&&!b.querySelector('.bl')){const s=document.createElement('span');s.className='bl';s.textContent=' '+LBL[id];b.appendChild(s)}}
+ const snd=$('bSnd');if(snd&&!snd.querySelector('.bl')){const s=document.createElement('span');s.className='bl';s.textContent=' Sound';snd.appendChild(s)}
+ const cam=$('camrotBar');if(cam&&!cam.querySelector('.crl')){const s=document.createElement('span');s.className='crl';s.textContent='🎥 Turn view';cam.insertBefore(s,cam.firstChild)}
+}
+function vis(e){if(!e)return false;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0}
+function hudlTick(){
+ try{
+  hudlBuild();
+  const touch=typeof TCH!=='undefined'&&TCH.on;
+  const cam=$('camrotBar');if(cam&&cam.parentNode!==HUDL.tools)HUDL.tools.appendChild(cam);
+  for(const id of ['bZoom','bHammer','bFish']){const b=$(id);if(!b)continue;
+   if(!touch){if(b.parentNode!==HUDL.tools)HUDL.tools.insertBefore(b,cam&&cam.parentNode===HUDL.tools?cam:null)}
+   else if(b.parentNode===HUDL.tools)document.body.appendChild(b)}
+  for(const id in LBL){const b=$(id);if(b&&!b.querySelector('.bl')){const s=document.createElement('span');s.className='bl';s.textContent=' '+LBL[id];b.appendChild(s)}}
+  // bottom of the top HUD box (only rows that show something)
+  let B=0;const tr=HUDL.top.getBoundingClientRect();
+  for(const row of HUDL.top.children){for(const k of row.querySelectorAll('*')){if(k.closest('.hide'))continue;if(!vis(k))continue;if(k.children.length&&!k.matches('button,a,.pill'))continue;const r=k.getBoundingClientRect();if(r.bottom>B)B=r.bottom}}
+  if(!B)B=tr.top;
+  const anyTop=B>tr.top+1;
+  HUDL.sub.style.display=[...HUDL.sub.querySelectorAll('button,a,.btn')].some(k=>!k.closest('.hide')&&getComputedStyle(k).display!=='none')?'':'none';
+  document.documentElement.style.setProperty('--hudB',Math.round(B)+'px');
+  // stack centered floating messages below the HUD
+  let y=Math.round(B)+(anyTop?8:6);
+  const small=innerWidth<=800||innerHeight<=640;
+  const stack=small?['hint','ridebar','rdhud','trreq']:['hint','ridebar','rdhud','hsBanner','hsPill','hsCard','trreq'];
+  if(small){let by=innerWidth<=720?Math.max(150,Math.round(innerHeight*0.2)):118;for(const id of ['hsCard','hsPill','hsBanner']){const e=$(id);if(!e||!vis(e))continue;const h=e.getBoundingClientRect().height;e.style.setProperty('top','auto','important');e.style.setProperty('bottom',by+'px','important');by+=h+6}}
+  else for(const id of ['hsCard','hsPill','hsBanner']){const e=$(id);if(e)e.style.removeProperty('bottom')}
+  for(const id of stack){const e=$(id);if(!e||!vis(e))continue;e.style.setProperty('top',y+'px','important');y+=e.getBoundingClientRect().height+6}
+  const hint=$('hint');if(hint&&vis(hint)){const hr=hint.getBoundingClientRect();const hs=['hsBanner','hsPill','hsCard'].map(i=>$(i)).filter(x=>x&&vis(x));if(hs.some(e=>{const q=e.getBoundingClientRect();return hr.left<q.right&&hr.right>q.left&&hr.top<q.bottom&&hr.bottom>q.top})){const mb=Math.max(...hs.map(e=>e.getBoundingClientRect().bottom));hint.style.setProperty('top',Math.round(mb+6)+'px','important')}}
+  for(const id of ['tourhud','meter','mmMapBox']){const e=$(id);if(!e||!vis(e))continue;e.style.setProperty('top',(Math.round(B)+(anyTop?8:6))+'px','important')}
+  const fp=$('fishPrompt');if(fp&&vis(fp)&&fp.style.bottom==='auto'){fp.style.setProperty('top',(Math.round(B)+8)+'px','important')}
+ }catch(e){if(typeof ERR!=='undefined'&&ERR.length<50)ERR.push('hudl '+e.message)}
+}
+try{hudlBuild()}catch(e){}
+setInterval(hudlTick,120);
+addEventListener('resize',()=>setTimeout(hudlTick,30));
+window.CC=window.CC||{};CC.hudLayout={tick:hudlTick,bottom:()=>HUDL.lastB};
+})();
 // ===== Crystal Clear Caves — phone / touch controls: a big thumb joystick, one big action button, quick Gem Book / Map buttons and a roomy menu sheet.
 // Everything feeds the same key state the keyboard uses, so walking, mining, rescuing, rowing the boat and the cutscene all work with a thumb. Desktop play is unchanged. =====
 const TCH={on:false,forced:/[?&]touch\b/.test(location.search),joy:null,sheet:false,key:'',act:false};
