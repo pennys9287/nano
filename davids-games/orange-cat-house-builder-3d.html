@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Orange Cat House Builder 3D v2</title>
+<title>Orange Cat House Builder 3D v3</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#7fd4ff;font-family:'Fredoka','Comic Sans MS','Trebuchet MS',system-ui,sans-serif;color:#1e293b}
@@ -90,6 +90,36 @@ html,body{width:100%;height:100%;overflow:hidden;background:#7fd4ff;font-family:
 .startSteps{text-align:left;background:#fff7ed;border:3px solid #fed7aa;border-radius:16px;padding:12px 15px;margin-bottom:16px;font-size:14px;font-weight:800;color:#7c2d12;display:flex;flex-direction:column;gap:6px}
 #playBtn{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;border:4px solid #15803d;border-radius:20px;padding:12px 34px;font-size:21px;font-weight:900;cursor:pointer;font-family:inherit}
 #errBox{position:fixed;inset:0;background:#1e293b;color:#fff;display:none;align-items:center;justify-content:center;z-index:99;padding:24px;text-align:center;font-size:18px}
+#zoneBar{position:fixed;top:92px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.93);border:3px solid #22c55e;border-radius:999px;padding:4px 8px;z-index:21;box-shadow:0 5px 14px rgba(0,0,0,0.18);max-width:96vw;flex-wrap:wrap;justify-content:center}
+#zoneBar .lbTitle{font-weight:900;font-size:13px;color:#15803d;padding:0 4px;white-space:nowrap}
+.zonePill{border:2px solid #bbf7d0;background:#f0fdf4;color:#14532d;border-radius:999px;padding:4px 10px;font-weight:900;font-size:12.5px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.zonePill:hover{background:#dcfce7}
+.zonePill.active{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;border-color:#14532d}
+#actionBtn{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);display:none;background:linear-gradient(180deg,#fde047,#f59e0b);color:#713f12;border:4px solid #b45309;border-radius:22px;padding:12px 26px;font-size:20px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 8px 20px rgba(0,0,0,0.28);z-index:24;white-space:nowrap}
+#actionBtn.show{display:block;animation:actPulse 1.2s ease-in-out infinite}
+@keyframes actPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.05)}}
+#actionBtn .ekey{display:inline-block;background:#fff;border:2px solid #b45309;border-radius:8px;padding:0 7px;margin-right:8px;font-size:16px}
+#dialogModal,#storeModal{position:fixed;inset:0;background:rgba(15,23,42,0.42);display:none;align-items:center;justify-content:center;z-index:45;padding:16px}
+#dialogModal.show,#storeModal.show{display:flex}
+.dlgCard{background:linear-gradient(180deg,#eff6ff,#ffffff);border:5px solid #38bdf8;border-radius:28px;padding:22px 26px;max-width:520px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35)}
+.dlgCard h2{font-size:26px;color:#0369a1;margin-bottom:8px}
+.dlgText{font-size:17px;font-weight:800;color:#1e293b;line-height:1.45;background:#fff;border:3px solid #bae6fd;border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.dlgBtn{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;border:4px solid #15803d;border-radius:18px;padding:11px 26px;font-size:18px;font-weight:900;cursor:pointer;font-family:inherit}
+.storeCard{background:linear-gradient(180deg,#fffbeb,#ffffff);border:5px solid #b45309;border-radius:28px;padding:18px 22px;max-width:760px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.35);max-height:92vh;overflow:auto}
+.storeCard h2{font-size:26px;color:#92400e;text-align:center;margin-bottom:4px}
+.storeCoins{text-align:center;font-weight:900;color:#92400e;margin-bottom:10px}
+.storeCols{display:flex;gap:14px;flex-wrap:wrap}
+.storeCol{flex:1 1 300px;background:#fff7ed;border:3px solid #fed7aa;border-radius:18px;padding:10px}
+.storeCol h3{font-size:18px;color:#7c2d12;text-align:center;margin-bottom:8px}
+.upRow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:3px solid #e2e8f0;border-radius:14px;padding:8px 10px;margin-bottom:7px}
+.upRow.owned{border-color:#22c55e;background:#f0fdf4}
+.upRow.next{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,0.25)}
+.upInfo{font-weight:800;font-size:13.5px;color:#1e293b;line-height:1.3}
+.upInfo b{font-size:15px}
+.upBtn{border:3px solid #15803d;background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;border-radius:12px;padding:7px 12px;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.upBtn:disabled{background:#e2e8f0;color:#475569;border-color:#94a3b8;cursor:default}
+.storeClose{display:block;margin:12px auto 0;background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;border:4px solid #c2410c;border-radius:16px;padding:9px 26px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit}
+#fadeOverlay{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:38;transition:opacity .35s}
 </style>
 </head>
 <body>
@@ -111,13 +141,36 @@ html,body{width:100%;height:100%;overflow:hidden;background:#7fd4ff;font-family:
 
 <div id="lotBar"><span class="lbTitle">🗺️ Quick Walk:</span></div>
 
+
+<div id="zoneBar"><span class="lbTitle">🗺️ Go to:</span>
+  <button class="zonePill" data-zone="town">🏘️ Town</button>
+  <button class="zonePill" data-zone="forest">🌲 Forest</button>
+  <button class="zonePill" data-zone="store">🛒 Minecart Store</button>
+  <button class="zonePill" data-zone="caves">⛏️ Big Caves</button>
+</div>
+
+<button id="actionBtn"><span class="ekey">E</span><span id="actionLabel">Interact</span></button>
+
+<div id="dialogModal"><div class="dlgCard"><div style="font-size:52px;line-height:1" id="dlgEmoji">🤖</div><h2 id="dlgTitle">Kitty Robot</h2><div class="dlgText" id="dlgText"></div><button class="dlgBtn" id="dlgBtn">💖 Thanks, Kitty Robot!</button></div></div>
+
+<div id="storeModal"><div class="storeCard">
+  <h2>🛒 Minecart Store</h2>
+  <div class="storeCoins">You have <span id="storeCoins">250</span> 🐱🪙 Kitty Coins</div>
+  <div class="storeCols">
+    <div class="storeCol"><h3>🐾 Mining Claws</h3><div id="clawList"></div></div>
+    <div class="storeCol"><h3>🛒 Minecart Upgrades</h3><div id="cartList"></div></div>
+  </div>
+  <button class="storeClose" id="storeClose">✅ Done Shopping</button>
+</div></div>
+<div id="fadeOverlay"></div>
+
 <div id="rightActions">
   <button id="shootTpBtn">🧻 Shoot TP! <span style="font-size:12px;opacity:.75">(F)</span></button>
   <div id="floorToggleBox">
     <button class="floorBtn active" id="floor1Btn">⬇️ Floor 1</button>
     <button class="floorBtn" id="floor2Btn">⬆️ Floor 2 (Optional!)</button>
   </div>
-  <div class="miniHint">WASD Walk • Shift Sprint<br>Space Jump • Q/E or Drag Look<br>B Place • R Rotate</div>
+  <div class="miniHint">WASD Walk • Shift Sprint<br>Space Jump • E Interact<br>Q or Drag Look • B Place</div>
 </div>
 
 <div id="buildDock">
@@ -159,14 +212,16 @@ html,body{width:100%;height:100%;overflow:hidden;background:#7fd4ff;font-family:
 <div id="startOverlay">
   <div class="startCard">
     <div style="font-size:54px;line-height:1">🐱🧻🏘️</div>
-    <h1>Orange Cat House Builder 3D v2</h1>
-    <p>Walk all around the big sunny neighborhood, shoot Toilet Paper Rolls, build 4 different houses, and resell them for Kitty Coins!</p>
+    <h1>Orange Cat House Builder 3D v3</h1>
+    <p>Build and resell houses, explore the Whispering Forest, meet Kitty Robot, and ride a minecart into the Giant Caves!</p>
     <div class="startSteps">
       <div>🌍 <b>Big Neighborhood:</b> Walk the roads, sidewalks &amp; Sunny Town Park, and visit 4 house lots!</div>
       <div>1️⃣ <b>Place Rooms FREE:</b> Bedroom, Bathroom, Kitchen &amp; Living Room (+ optional 2nd Floor!)</div>
       <div>2️⃣ <b>Decorate with Furniture:</b> Spend your 250 starting 🐱🪙 Kitty Coins!</div>
       <div>3️⃣ <b>Sell &amp; Resell:</b> Buyers walk in and pay — and your house <b>stays standing</b> so you can 🔁 resell it!</div>
-      <div>🧻 <b>Bonus Fun:</b> Press <b>F</b> or click <b>Shoot TP!</b> to bonk silly Yard Rabbids for +15 🐱🪙!</div>
+      <div>🌲 <b>NEW Forest:</b> Find 🧻 Toilet Paper &amp; treasures, use the 🚽 Potty, and talk to 🤖 Kitty Robot for the ✨ Golden Toilet!</div>
+      <div>🛒 <b>NEW Minecart Store:</b> Upgrade 🐾 Mining Claws, ride the 🛒 Minecart into the ⛏️ Giant Caves &amp; mine crystal toilets!</div>
+      <div>✨ <b>Interact:</b> Walk up to things and press <b>E</b> or tap the big action button!</div>
     </div>
     <button id="playBtn">▶ Let's Build!</button>
   </div>
@@ -325,12 +380,13 @@ function estimateLotPayout(lot) {
   const uniqueTypes = new Set([...lot.rooms.values()].map(r => r.type.id));
   const allFourBonus = uniqueTypes.size === 4 ? 150 : 0;
   const floor2Bonus = hasFloor2 ? 250 : 0;
-  const total = roomCount * 180 + furnValue * 2 + floor2Bonus + allFourBonus;
+  const goldenBonus = lot.furniture.some(f => f.id === 'goldentoilet') ? 400 : 0;
+  const total = roomCount * 180 + furnValue * 2 + floor2Bonus + allFourBonus + goldenBonus;
   let stars = 2;
   if (roomCount >= 2 && lot.furniture.length >= 2) stars = 3;
   if (roomCount >= 3 && lot.furniture.length >= 4) stars = 4;
   if ((roomCount >= 4 && lot.furniture.length >= 4) || hasFloor2 || allFourBonus > 0) stars = 5;
-  return { roomCount, furnValue, hasFloor2, floor2Bonus, allFourBonus, total, stars };
+  return { roomCount, furnValue, hasFloor2, floor2Bonus, allFourBonus, goldenBonus, total, stars };
 }
 
 function updateHud() {
@@ -415,7 +471,7 @@ function renderCatalog() {
   } else if (state.mode === 'furniture') {
     $('placeHereBtn').textContent = '➕ Place Furniture (B)';
     $('refundBtn').textContent = '↩️ Refund Last';
-    FURNITURE_CATALOG.forEach(item => {
+    (V3.goldenToilet ? FURNITURE_CATALOG.concat([GOLDEN_TOILET_ITEM]) : FURNITURE_CATALOG).forEach(item => {
       const btn = document.createElement('button');
       btn.className = 'catItem' + (state.selectedFurnId === item.id ? ' selected' : '') + (item.cost > state.coins ? ' locked' : '');
       btn.dataset.furnId = item.id; btn.dataset.cost = String(item.cost);
@@ -872,7 +928,7 @@ function buildEnvironment() {
     buildTree(i, -66, i % 22 === 0 ? 'pine' : 'round', rnd(1, 1.3));
     buildTree(i, 66, 'round', rnd(1, 1.3));
     buildTree(-66, i, 'round', rnd(1, 1.3));
-    buildTree(66, i, 'pine', rnd(1, 1.2));
+    if (Math.abs(i) > 7) buildTree(66, i, 'pine', rnd(1, 1.2));
   }
 
   // Fluffy drifting clouds
@@ -1447,6 +1503,16 @@ function buildFurnitureMesh(itemId) {
       rug.position.y = 0.03; rug.receiveShadow = true; g.add(rug);
       break;
     }
+    case 'goldentoilet': {
+      const gold = mat({ map: TEX.gold, color: 0xffe066, metalness: 0.85, roughness: 0.2, emissive: 0x6b4e00, emissiveIntensity: 0.35 });
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.28, 0.55, 16), gold); base.position.set(0, 0.28, 0.12); g.add(base);
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.34, 0.32, 18), gold); bowl.position.set(0, 0.66, 0.14); g.add(bowl);
+      const seat = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.07, 8, 20), gold); seat.rotation.x = Math.PI / 2; seat.position.set(0, 0.84, 0.14); g.add(seat);
+      box(0.76, 0.8, 0.36, gold, 0, 1.2, -0.3, g);
+      box(0.82, 0.08, 0.42, gold, 0, 1.63, -0.3, g, false);
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), mat({ color: 0x67e8f9, emissive: 0x22d3ee, emissiveIntensity: 0.8 })); gem.position.set(0, 1.78, -0.3); g.add(gem);
+      break;
+    }
     case 'cattree': {
       const carpet = mat({ color: 0xfdba74, roughness: 0.95 });
       const rope = mat({ color: 0xd6b88d, roughness: 1 });
@@ -1739,6 +1805,7 @@ function startSellHouse(lotId) {
     let bd = d.emoji + ' ' + d.name + '<br>🏠 ' + est.roomCount + ' Rooms (+' + (est.roomCount * 180) + ') + 🛋️ Furniture Bonus (+' + (est.furnValue * 2) + ')';
     if (est.floor2Bonus > 0) bd += '<br>⬆️ 2nd Floor Bonus (+' + est.floor2Bonus + ')';
     if (est.allFourBonus > 0) bd += '<br>🌟 All 4 Room Types Bonus (+' + est.allFourBonus + ')';
+    if (est.goldenBonus > 0) bd += '<br>✨ Golden Toilet Bonus (+' + est.goldenBonus + ')';
     $('soldBreakdown').innerHTML = bd;
     $('soldModal').classList.add('show');
   }, 1900));
@@ -1782,6 +1849,7 @@ function walkToLot(i) {
 }
 
 function unstuckCat() {
+  if (typeof unstuckV3 === 'function' && unstuckV3()) return;
   const lot = activeLot();
   if (lot) {
     const d = lot.def;
@@ -1905,13 +1973,14 @@ function animate(now) {
   }
 
   if (keys['KeyQ']) camState.yaw += 1.9 * dt;
-  if (keys['KeyE']) camState.yaw -= 1.9 * dt;
+  if (keys['KeyE'] && !V3.current) camState.yaw -= 1.9 * dt;
 
   let moveX = 0, moveZ = 0;
   if (keys['KeyW'] || keys['ArrowUp']) moveZ -= 1;
   if (keys['KeyS'] || keys['ArrowDown']) moveZ += 1;
   if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
   if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
+  if (V3.riding || V3.pottyTimer > 0 || V3.dialogOpen || $('storeModal').classList.contains('show')) { moveX = 0; moveZ = 0; }
   const moving = moveX !== 0 || moveZ !== 0;
   const sprint = !!(keys['ShiftLeft'] || keys['ShiftRight']);
   cat.moving = moving; cat.sprint = sprint;
@@ -1923,8 +1992,16 @@ function animate(now) {
     const wx = moveX * cosY + moveZ * sinY;
     const wz = -moveX * sinY + moveZ * cosY;
     const speed = sprint ? 15.5 : 9.5;
-    cat.x = clamp(cat.x + wx * speed * dt, -WORLD + 2, WORLD - 2);
-    cat.z = clamp(cat.z + wz * speed * dt, -WORLD + 2, WORLD - 2);
+    let nx = cat.x + wx * speed * dt, nz = cat.z + wz * speed * dt;
+    if (V3.realm === 'caves') {
+      nx = clamp(nx, CAVE_OX - 57, CAVE_OX + 57); nz = clamp(nz, -57, 57);
+    } else {
+      nx = clamp(nx, -WORLD + 2, FOREST_X1 - 1);
+      nz = clamp(nz, -WORLD + 2, WORLD - 2);
+      if (nx > 60) nz = clamp(nz, -FOREST_Z + 1, FOREST_Z - 1);
+    }
+    const res = resolveCollisions(nx, nz);
+    cat.x = res.x; cat.z = res.z;
     const targetYaw = Math.atan2(wx, wz);
     let dy = targetYaw - cat.yaw;
     while (dy > Math.PI) dy -= Math.PI * 2;
@@ -1941,7 +2018,7 @@ function animate(now) {
 
   // Which lot is the cat on?
   if (state.started && state.sellingLot < 0) {
-    const li = lotAtPosition(cat.x, cat.z);
+    const li = (V3.realm === 'surface' && cat.x < 62) ? lotAtPosition(cat.x, cat.z) : -1;
     if (li !== state.activeLot) setActiveLot(li);
   }
 
@@ -2056,7 +2133,1135 @@ function animate(now) {
     camera.position.lerp(new THREE.Vector3(cx, Math.max(1.6, cy), cz), 0.14);
   }
   camera.lookAt(lx, ly, lz);
+  updateV3(dt, now);
   renderer.render(scene, camera);
+}
+
+
+/* =====================================================================
+   =====================  v3: FOREST, KITTY ROBOT, MINECARTS, CAVES  ====
+   ===================================================================== */
+let caveFill = null;
+const V3 = {
+  realm: 'surface',          // 'surface' | 'caves'
+  goldenToilet: false,
+  clawTier: 0,
+  cartTier: 0,
+  tpCollected: 0,
+  treasuresCollected: 0,
+  pottyUses: 0,
+  mined: 0,
+  toiletsMined: 0,
+  rides: 0,
+  riding: null,
+  obstacles: [],             // { x, z, r, realm }
+  interactables: [],
+  current: null,
+  pickups: [],
+  nodes: [],
+  rideCooldown: 0,
+  pottyTimer: 0,
+  cart: null,
+  caveCart: null,
+  kittyRobot: null,
+  shopkeeper: null,
+  surfaceRoot: null,
+  forestRoot: null,
+  caveRoot: null,
+  caveLights: [],
+  dialogOpen: false
+};
+
+const CLAW_TIERS = [
+  { name: 'Wooden Claws', emoji: '🪵', cost: 0, speed: 1, bonus: 1.0, desc: 'Free starter — 1× mine power' },
+  { name: 'Iron Claws', emoji: '⛏️', cost: 150, speed: 2, bonus: 1.5, desc: '2× faster mining & +50% coins' },
+  { name: 'Crystal Claws', emoji: '💎', cost: 400, speed: 3, bonus: 2.2, desc: '3× power & +120% coins' },
+  { name: 'Diamond Turbo Claws', emoji: '⚡', cost: 800, speed: 5, bonus: 3.5, desc: '5× power & +250% coins + sparkle shockwave!' }
+];
+const CART_TIERS = [
+  { name: 'Rusty Minecart', emoji: '🛒', cost: 0, speed: 1, desc: 'Free starter — rides the rails to the Big Caves!' },
+  { name: 'Turbo Minecart', emoji: '🚀', cost: 250, speed: 1.6, desc: 'Super fast rail ride + glowing headlight!' },
+  { name: 'Golden Express Minecart', emoji: '👑', cost: 600, speed: 2.3, desc: 'Blazing fast + golden rail sparkles + +100 cave bonus!' }
+];
+const GOLDEN_TOILET_ITEM = { id: 'goldentoilet', name: 'Golden Toilet', emoji: '✨', cost: 0, room: 'Bathroom' };
+
+const FOREST_X0 = 64, FOREST_X1 = 170, FOREST_Z = 55;
+const CAVE_OX = 420;
+const KR_POS = { x: 118, z: -4 };
+const POTTY_POS = { x: 100, z: 32 };
+const STORE_POS = { x: 138, z: 27 };
+const CART_POS = { x: 143, z: 20 };
+const CAVE_MOUTH = { x: 166, z: 8 };
+const CAVE_ARRIVE = { x: CAVE_OX - 46, z: 0 };
+const CAVE_RETURN_CART = { x: CAVE_OX - 49, z: 5 };
+
+/* ---------- v3 sounds ---------- */
+AudioFX.flush = function() {
+  this.tone(180, 0.5, 'sawtooth', 0.06, 90);
+  setTimeout(() => this.tone(520, 0.35, 'sine', 0.08, 180), 250);
+  setTimeout(() => this.tone(900, 0.12, 'triangle', 0.08), 650);
+};
+AudioFX.pickup = function() { this.tone(700, 0.08, 'triangle', 0.13); setTimeout(() => this.tone(1050, 0.1, 'triangle', 0.13), 70); setTimeout(() => this.tone(1400, 0.16, 'sine', 0.12), 140); };
+AudioFX.beepboop = function() { [660, 880, 740, 990].forEach((n, i) => setTimeout(() => this.tone(n, 0.09, 'square', 0.06), i * 90)); };
+AudioFX.clack = function() { this.tone(140, 0.06, 'square', 0.07); setTimeout(() => this.tone(110, 0.05, 'square', 0.05), 90); };
+AudioFX.mineHit = function() { this.tone(320, 0.07, 'square', 0.09, 160); };
+AudioFX.shatter = function() { [1200, 1500, 1800, 2100].forEach((n, i) => setTimeout(() => this.tone(n, 0.12, 'triangle', 0.1), i * 50)); };
+
+/* ---------- v3 textures ---------- */
+function buildV3Textures() {
+  TEX.bark = canvasTex(128, 256, (g, w, h) => {
+    g.fillStyle = '#6b4423'; g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 7) {
+      g.fillStyle = (x / 7) % 2 ? '#5a371b' : '#7a4f2a';
+      g.fillRect(x, 0, 4 + Math.random() * 3, h);
+    }
+    g.strokeStyle = 'rgba(30,15,5,0.45)'; g.lineWidth = 2;
+    for (let k = 0; k < 14; k++) { let x = Math.random() * w; g.beginPath(); g.moveTo(x, 0); for (let y = 0; y < h; y += 16) { x += (Math.random() - 0.5) * 6; g.lineTo(x, y); } g.stroke(); }
+  }, 2, 2);
+  TEX.moss = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#3f7d3a'; g.fillRect(0, 0, w, h);
+    speckle(g, w, h, 2600, ['#4f9444', '#356b30', '#6aa84f', '#2f5d2a', '#86b85a'], 3);
+    for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(120,80,40,0.35)'; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 6 + Math.random() * 10, 3 + Math.random() * 5, Math.random() * 3, 0, Math.PI * 2); g.fill(); }
+  }, 30, 16);
+  TEX.dirt = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#a9784a'; g.fillRect(0, 0, w, h);
+    speckle(g, w, h, 1800, ['#94653b', '#bd8a58', '#8a5c34', '#c99a68'], 3);
+    for (let i = 0; i < 60; i++) { g.fillStyle = '#8d8478'; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 3, 0, Math.PI * 2); g.fill(); }
+  }, 2, 30);
+  TEX.leaves = canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#2f8a3a'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 160; i++) { g.fillStyle = ['#3aa34a', '#267a33', '#4cbb55', '#1f6a2c'][i % 4]; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 5, 2.5, Math.random() * 3, 0, Math.PI * 2); g.fill(); }
+  }, 2, 2);
+  TEX.rock = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#6b6f78'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) {
+      const x = Math.random() * w, y = Math.random() * h, r = 12 + Math.random() * 30;
+      g.fillStyle = ['#5b5f68', '#7a7e88', '#62666f', '#868a94'][i % 4];
+      g.beginPath();
+      for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; const rr = r * (0.7 + Math.random() * 0.4); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      g.closePath(); g.fill();
+    }
+    g.strokeStyle = 'rgba(20,22,28,0.35)'; g.lineWidth = 2;
+    for (let k = 0; k < 18; k++) { let x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 5; j++) { x += (Math.random() - 0.5) * 40; y += Math.random() * 25; g.lineTo(x, y); } g.stroke(); }
+  }, 6, 3);
+  TEX.caveFloor = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#8a8074'; g.fillRect(0, 0, w, h);
+    speckle(g, w, h, 2200, ['#9a9084', '#776e64', '#a89e90', '#6b635a'], 3);
+  }, 18, 18);
+  TEX.crystal = (c1, c2) => canvasTex(128, 128, (g, w, h) => {
+    const grd = g.createLinearGradient(0, 0, w, h); grd.addColorStop(0, c1); grd.addColorStop(1, c2);
+    g.fillStyle = grd; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 2;
+    for (let x = -h; x < w; x += 18) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + h, h); g.stroke(); }
+  }, 1, 1);
+  TEX.gold = canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#b8860b'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 70; i++) { g.fillStyle = ['#ffd700', '#facc15', '#fff1a8', '#d4a017'][i % 4]; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 5, 0, Math.PI * 2); g.fill(); }
+  }, 1, 1);
+  TEX.storeSign = TEX.sign('MINECART', 'STORE', '#7c4a1e', '#fde68a');
+  TEX.caveSign = TEX.sign('BIG CAVES', 'minecart →', '#3f3f46', '#fde68a');
+}
+
+/* ---------- helpers ---------- */
+function addObstacle(x, z, r, realm = 'surface') { V3.obstacles.push({ x, z, r, realm }); }
+
+function resolveCollisions(px, pz) {
+  let x = px, z = pz;
+  const realm = V3.realm;
+  for (let iter = 0; iter < 2; iter++) {
+    for (const o of V3.obstacles) {
+      if (o.realm !== realm) continue;
+      const dx = x - o.x, dz = z - o.z;
+      const d = Math.hypot(dx, dz);
+      const min = o.r + 0.45;
+      if (d < min) {
+        if (d < 0.001) { x = o.x + min; }
+        else { x = o.x + dx / d * min; z = o.z + dz / d * min; }
+      }
+    }
+  }
+  return { x, z };
+}
+
+function noShadow(g) { g.traverse(o => { if (o.isMesh) o.castShadow = false; }); return g; }
+function forestTree(x, z, kind, scale = 1) {
+  const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(scale);
+  const bark = mat({ map: TEX.bark, roughness: 0.95 });
+  if (kind === 'pine') {
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.5, 3.2, 9), bark); trunk.position.y = 1.6; trunk.castShadow = true; t.add(trunk);
+    const cols = [0x1f5f34, 0x256b3a, 0x2c7a42];
+    [[2.6, 3.0, 3.0], [2.1, 2.8, 4.6], [1.5, 2.6, 6.1], [0.9, 2.2, 7.4]].forEach(([r, h, y], i) => {
+      const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 11), mat({ color: cols[i % 3], roughness: 0.85 }));
+      c.position.y = y; c.castShadow = true; t.add(c);
+    });
+  } else {
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.65, 3.6, 9), bark); trunk.position.y = 1.8; trunk.castShadow = true; t.add(trunk);
+    [[-0.9, 3.6, 0.5], [0.9, 3.8, -0.4]].forEach(([a, b, c]) => { const br = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.8, 6), bark); br.position.set(a, b, c); br.rotation.z = a < 0 ? 0.8 : -0.8; t.add(br); });
+    const lm = mat({ map: TEX.leaves, color: kind === 'light' ? 0xb8f0a0 : 0xffffff, roughness: 0.9 });
+    [[0, 5.0, 0, 2.5], [1.6, 4.4, 0.4, 1.7], [-1.6, 4.5, -0.3, 1.8], [0.3, 6.3, 0.2, 1.8], [-0.6, 5.4, 1.3, 1.5]].forEach(([a, b, c, r]) => {
+      const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), lm); crown.position.set(a, b, c); crown.castShadow = true; t.add(crown);
+    });
+  }
+  noShadow(t);
+  V3.forestRoot.add(t);
+  addObstacle(x, z, 0.7 * scale);
+  return t;
+}
+
+function mossyBoulder(x, z, s = 1) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.2 * s, 1), mat({ map: TEX.rock, roughness: 0.95 }));
+  rock.scale.set(1.2, 0.8, 1); rock.position.y = 0.7 * s; rock.rotation.set(Math.random(), Math.random(), 0); rock.castShadow = true; rock.receiveShadow = true; g.add(rock);
+  const moss = new THREE.Mesh(new THREE.SphereGeometry(0.95 * s, 10, 8), mat({ map: TEX.moss, roughness: 1 }));
+  moss.scale.set(1.2, 0.35, 1); moss.position.y = 1.25 * s; g.add(moss);
+  V3.forestRoot.add(g);
+  addObstacle(x, z, 1.3 * s);
+}
+
+function fallenLog(x, z, rot = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot;
+  const log = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 4.2, 10), mat({ map: TEX.bark, roughness: 0.95 }));
+  log.rotation.z = Math.PI / 2; log.position.y = 0.45; log.castShadow = true; g.add(log);
+  const moss = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 2.2, 10, 1, false, 0, Math.PI), mat({ map: TEX.moss }));
+  moss.rotation.z = Math.PI / 2; moss.rotation.y = Math.PI; moss.position.set(0.3, 0.47, 0); g.add(moss);
+  V3.forestRoot.add(g);
+  addObstacle(x, z, 1.3);
+}
+
+function mushroom(x, z, s = 1, color = 0xdc2626) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * s, 0.16 * s, 0.5 * s, 8), mat({ color: 0xfdf6e3, roughness: 0.8 })); stem.position.y = 0.25 * s; g.add(stem);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.38 * s, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat({ color, roughness: 0.5, emissive: color, emissiveIntensity: 0.18 })); cap.position.y = 0.48 * s; g.add(cap);
+  for (let i = 0; i < 4; i++) { const dot = new THREE.Mesh(new THREE.SphereGeometry(0.06 * s, 6, 6), mat({ color: 0xffffff })); const a = i * 1.6; dot.position.set(Math.cos(a) * 0.22 * s, 0.68 * s, Math.sin(a) * 0.22 * s); g.add(dot); }
+  V3.forestRoot.add(g);
+}
+
+function wildflowers(x, z, n = 6) {
+  const cols = [0xf472b6, 0xfacc15, 0xffffff, 0xa78bfa, 0xfb923c];
+  for (let i = 0; i < n; i++) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 5), mat({ color: cols[i % cols.length], roughness: 0.6 }));
+    f.position.set(x + rnd(-1.2, 1.2), 0.25, z + rnd(-1.2, 1.2));
+    V3.forestRoot.add(f);
+  }
+}
+
+function signpost(x, z, text, sub, rot = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot;
+  const wood = mat({ map: TEX.bark, roughness: 0.9 });
+  const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.6, 0.22), wood); post.position.y = 1.3; post.castShadow = true; g.add(post);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.8, 0.12), mat({ color: 0x9a6232, roughness: 0.8 })); board.position.y = 2.2; g.add(board);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.72), new THREE.MeshStandardMaterial({ map: TEX.sign(text, sub, '#f5deb3', '#5b3a1a'), roughness: 0.7 }));
+  face.position.set(0, 2.2, 0.07); g.add(face);
+  V3.forestRoot.add(g);
+  return g;
+}
+
+function makeTPRollMesh(scale = 1) {
+  const g = new THREE.Group();
+  const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * scale, 0.32 * scale, 0.46 * scale, 16), mat({ color: 0xffffff, roughness: 0.6 }));
+  roll.rotation.z = Math.PI / 2; roll.castShadow = true; g.add(roll);
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.11 * scale, 0.11 * scale, 0.48 * scale, 12), mat({ color: 0xc8a06e, roughness: 0.85 }));
+  tube.rotation.z = Math.PI / 2; g.add(tube);
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.34 * scale, 0.7 * scale), mat({ color: 0xffffff, side: THREE.DoubleSide }));
+  sheet.position.set(0, -0.2 * scale, 0.34 * scale); sheet.rotation.x = -0.3; g.add(sheet);
+  return g;
+}
+
+function glowRing(color) {
+  const r = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.07, 8, 28), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.75 }));
+  r.rotation.x = Math.PI / 2; r.position.y = 0.06;
+  return r;
+}
+
+function spawnPickup(kind, x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  let value = 20, ringColor = 0xffffff;
+  if (kind === 'tp') { const m = makeTPRollMesh(1.1); m.position.y = 0.8; g.add(m); value = 20; ringColor = 0xffffff; }
+  else if (kind === 'pinecone') {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.9, 9), mat({ map: TEX.gold, color: 0xffd700, metalness: 0.7, roughness: 0.3, emissive: 0x7a5a00, emissiveIntensity: 0.3 }));
+    c.position.y = 0.9; g.add(c); value = 30; ringColor = 0xfacc15;
+  } else if (kind === 'acorn') {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), mat({ color: 0xf6c453, metalness: 0.8, roughness: 0.25 })); b.scale.y = 1.2; b.position.y = 0.85; g.add(b);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat({ color: 0xb8860b, metalness: 0.6, roughness: 0.35 })); cap.position.y = 1.05; g.add(cap);
+    value = 35; ringColor = 0xfacc15;
+  } else if (kind === 'chest') {
+    const wood = mat({ map: TEX.bark, color: 0xc08a50, roughness: 0.8 });
+    box(1.3, 0.7, 0.9, wood, 0, 0.35, 0, g);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.3, 12, 1, false, 0, Math.PI), wood); lid.rotation.z = Math.PI / 2; lid.position.y = 0.7; g.add(lid);
+    box(1.34, 0.12, 0.94, mat({ map: TEX.gold, metalness: 0.7, roughness: 0.3 }), 0, 0.66, 0, g, false);
+    box(0.2, 0.26, 0.08, mat({ color: 0xfde047, metalness: 0.8, roughness: 0.2 }), 0, 0.55, 0.47, g, false);
+    value = 60; ringColor = 0xf59e0b;
+  }
+  const ring = glowRing(ringColor); g.add(ring);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.6, 3.2, 12, 1, true), new THREE.MeshBasicMaterial({ color: ringColor, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false }));
+  beam.position.y = 1.6; g.add(beam);
+  V3.forestRoot.add(g);
+  V3.pickups.push({ kind, x, z, value, group: g, active: true, respawn: 0, phase: Math.random() * 6 });
+}
+
+function buildForestPotty() {
+  const g = new THREE.Group(); g.position.set(POTTY_POS.x, 0, POTTY_POS.z);
+  const wood = mat({ map: TEX.bark, color: 0xc09060, roughness: 0.85 });
+  // wooden nook: floor deck + 3 walls + little roof
+  box(5.2, 0.18, 4.6, mat({ map: TEX.woodPlank, roughness: 0.8 }), 0, 0.09, 0, g, false);
+  box(5.2, 2.8, 0.2, wood, 0, 1.4, -2.2, g);
+  box(0.2, 2.8, 4.6, wood, -2.5, 1.4, 0, g);
+  box(0.2, 2.8, 4.6, wood, 2.5, 1.4, 0, g);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.0, 1.6, 4), mat({ color: 0x7c4a1e, roughness: 0.8 }));
+  roof.rotation.y = Math.PI / 4; roof.position.y = 3.6; roof.castShadow = true; g.add(roof);
+  // porcelain toilet
+  const porcelain = mat({ color: 0xfbfdff, roughness: 0.12 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.4, 0.8, 16), porcelain); base.position.set(0, 0.58, -0.2); base.castShadow = true; g.add(base);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.48, 0.42, 18), porcelain); bowl.position.set(0, 1.05, -0.1); g.add(bowl);
+  const seat = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.09, 8, 22), porcelain); seat.rotation.x = Math.PI / 2; seat.position.set(0, 1.28, -0.1); g.add(seat);
+  const water = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 16), mat({ color: 0x7dd3fc, roughness: 0.05 })); water.position.set(0, 1.22, -0.1); g.add(water);
+  box(1.05, 1.1, 0.5, porcelain, 0, 1.6, -0.85, g);
+  box(1.12, 0.1, 0.56, porcelain, 0, 2.18, -0.85, g, false);
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.08), mat({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.2 })); handle.position.set(0.42, 1.95, -0.58); g.add(handle);
+  // TP holder with roll on the side wall
+  const tp = makeTPRollMesh(0.8); tp.position.set(-2.2, 1.3, -0.6); g.add(tp);
+  // little rug & plant
+  const rug = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.04, 1.0), mat({ map: TEX.rug })); rug.position.set(0, 0.2, 1.2); g.add(rug);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.7), new THREE.MeshStandardMaterial({ map: TEX.sign('POTTY', 'spot!', '#ffffff', '#0ea5e9') }));
+  sign.position.set(0, 2.45, -2.08); g.add(sign);
+  V3.forestRoot.add(g);
+  addObstacle(POTTY_POS.x, POTTY_POS.z - 2.2, 0.6);
+  addObstacle(POTTY_POS.x - 2.5, POTTY_POS.z, 0.5);
+  addObstacle(POTTY_POS.x + 2.5, POTTY_POS.z, 0.5);
+  V3.interactables.push({ id: 'potty', label: '🚽 Go Potty!', x: POTTY_POS.x, z: POTTY_POS.z + 0.6, r: 3.2, realm: 'surface', action: useForestPotty });
+}
+
+function buildKittyRobot() {
+  const g = new THREE.Group(); g.position.set(KR_POS.x, 0, KR_POS.z);
+  const boxMat = mat({ color: 0x9ca3af, metalness: 0.55, roughness: 0.35 });
+  const darkMetal = mat({ color: 0x4b5563, metalness: 0.6, roughness: 0.4 });
+  const orange = mat({ color: 0xfb923c, roughness: 0.5 });
+  // body box
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.3, 1.0), boxMat); body.position.y = 1.35; body.castShadow = true; g.add(body);
+  box(0.9, 0.6, 0.06, orange, 0, 1.3, 0.52, g, false);
+  // head box
+  const head = new THREE.Group(); head.position.y = 2.7;
+  const hb = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.15, 1.1), boxMat); hb.castShadow = true; head.add(hb);
+  const screen = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 0.06), mat({ color: 0x0b1220, roughness: 0.2, emissive: 0x06283d, emissiveIntensity: 0.6 })); screen.position.z = 0.56; head.add(screen);
+  const eyeMat = mat({ color: 0x67e8f9, emissive: 0x22d3ee, emissiveIntensity: 1.4 });
+  [-0.3, 0.3].forEach(ex => { const e = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.04), eyeMat); e.position.set(ex, 0.1, 0.6); head.add(e); });
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.035, 6, 14, Math.PI), eyeMat); smile.rotation.z = Math.PI; smile.position.set(0, -0.16, 0.6); head.add(smile);
+  // cat ears
+  [-0.5, 0.5].forEach(ex => {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.55, 4), boxMat); ear.position.set(ex, 0.84, 0); ear.rotation.y = Math.PI / 4; head.add(ear);
+    const inner = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 4), mat({ color: 0xf9a8d4 })); inner.position.set(ex, 0.82, 0.07); inner.rotation.y = Math.PI / 4; head.add(inner);
+  });
+  // antenna
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 6), darkMetal); ant.position.set(0, 0.88, 0); head.add(ant);
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), mat({ color: 0xf87171, emissive: 0xef4444, emissiveIntensity: 1.2 })); tip.position.set(0, 1.22, 0); head.add(tip);
+  g.add(head);
+  // arms
+  const arms = [];
+  [-1, 1].forEach(s => {
+    const arm = new THREE.Group(); arm.position.set(s * 0.85, 1.85, 0);
+    const a = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.95, 0.32), darkMetal); a.position.y = -0.45; arm.add(a);
+    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), orange); paw.position.y = -1.0; arm.add(paw);
+    g.add(arm); arms.push(arm);
+  });
+  // legs + feet
+  [-0.38, 0.38].forEach(lx => {
+    box(0.36, 0.6, 0.36, darkMetal, lx, 0.4, 0, g);
+    box(0.5, 0.2, 0.7, orange, lx, 0.1, 0.12, g);
+  });
+  // golden toilet gift beside robot (until given)
+  const gift = new THREE.Group(); gift.position.set(1.7, 0, 0.6);
+  const gold = mat({ map: TEX.gold, color: 0xffe066, metalness: 0.85, roughness: 0.2, emissive: 0x6b4e00, emissiveIntensity: 0.35 });
+  const gb = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.7, 16), gold); gb.position.y = 0.35; gift.add(gb);
+  const gt = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.08, 8, 20), gold); gt.rotation.x = Math.PI / 2; gt.position.y = 0.72; gift.add(gt);
+  box(0.8, 0.9, 0.4, gold, 0, 1.1, -0.4, gift);
+  gift.add(glowRing(0xfde047));
+  g.add(gift);
+  V3.forestRoot.add(g);
+  addObstacle(KR_POS.x, KR_POS.z, 1.1);
+  V3.kittyRobot = { group: g, head, arms, gift, wave: 0 };
+  V3.interactables.push({ id: 'kittyrobot', label: '🤖 Talk to Kitty Robot!', x: KR_POS.x, z: KR_POS.z + 1.6, r: 4.2, realm: 'surface', action: talkToKittyRobot });
+}
+
+function buildMinecartMesh(tier) {
+  const g = new THREE.Group();
+  const bodyColor = tier === 2 ? 0xf5c542 : tier === 1 ? 0x3b82f6 : 0x8b5a3c;
+  const metalness = tier === 2 ? 0.85 : tier === 1 ? 0.6 : 0.45;
+  const bodyMat = mat({ color: bodyColor, metalness, roughness: tier === 0 ? 0.75 : 0.3 });
+  const iron = mat({ color: 0x374151, metalness: 0.7, roughness: 0.4 });
+  box(1.7, 0.18, 2.4, iron, 0, 0.55, 0, g);
+  box(1.7, 0.95, 0.14, bodyMat, 0, 1.05, 1.15, g);
+  box(1.7, 0.95, 0.14, bodyMat, 0, 1.05, -1.15, g);
+  box(0.14, 0.95, 2.4, bodyMat, 0.8, 1.05, 0, g);
+  box(0.14, 0.95, 2.4, bodyMat, -0.8, 1.05, 0, g);
+  const band = mat({ color: tier === 2 ? 0xfff1a8 : 0x6b7280, metalness: 0.8, roughness: 0.3 });
+  box(1.76, 0.1, 2.46, band, 0, 1.5, 0, g, false);
+  [-0.6, 0.6].forEach(wx => [-0.75, 0.75].forEach(wz => {
+    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.16, 14), iron);
+    wheel.rotation.z = Math.PI / 2; wheel.position.set(wx, 0.32, wz); g.add(wheel);
+  }));
+  if (tier >= 1) {
+    const light = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), mat({ color: 0xfff7cc, emissive: 0xfff1a8, emissiveIntensity: 1.6 }));
+    light.position.set(0, 1.2, 1.26); g.add(light);
+    const spot = new THREE.SpotLight(0xfff4cc, 3, 24, 0.5, 0.4);
+    spot.position.set(0, 1.2, 1.3); spot.target.position.set(0, 0.5, 10); g.add(spot); g.add(spot.target);
+  }
+  return g;
+}
+
+function refreshCartMeshes() {
+  if (V3.cart) { const p = V3.cart.position.clone(), r = V3.cart.rotation.y; V3.forestRoot.remove(V3.cart); V3.cart = buildMinecartMesh(V3.cartTier); V3.cart.position.copy(p); V3.cart.rotation.y = r; V3.forestRoot.add(V3.cart); }
+  if (V3.caveCart) { const p = V3.caveCart.position.clone(), r = V3.caveCart.rotation.y; V3.caveRoot.remove(V3.caveCart); V3.caveCart = buildMinecartMesh(V3.cartTier); V3.caveCart.position.copy(p); V3.caveCart.rotation.y = r; V3.caveRoot.add(V3.caveCart); }
+}
+
+function buildTracks(parent, pts, realm) {
+  const tie = mat({ map: TEX.bark, color: 0x8a5a33, roughness: 0.9 });
+  const rail = mat({ color: 0x9ca3af, metalness: 0.85, roughness: 0.3 });
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const dx = b.x - a.x, dz = b.z - a.z;
+    const len = Math.hypot(dx, dz);
+    const ang = Math.atan2(dx, dz);
+    const nx = Math.cos(ang), nz = -Math.sin(ang);
+    const n = Math.max(1, Math.round(len / 1.1));
+    for (let k = 0; k < n; k++) {
+      const t = (k + 0.5) / n;
+      const tieM = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.14, 0.42), tie);
+      tieM.position.set(a.x + dx * t, 0.07, a.z + dz * t); tieM.rotation.y = ang; tieM.receiveShadow = true; parent.add(tieM);
+    }
+    [-0.75, 0.75].forEach(off => {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, len + 0.1), rail);
+      r.position.set((a.x + b.x) / 2 + nx * off, 0.2, (a.z + b.z) / 2 + nz * off); r.rotation.y = ang; parent.add(r);
+    });
+  }
+}
+
+function buildMinecartStore() {
+  const g = new THREE.Group(); g.position.set(STORE_POS.x, 0, STORE_POS.z);
+  const wood = mat({ map: TEX.bark, color: 0xb07a45, roughness: 0.85 });
+  box(8.5, 0.25, 6.5, mat({ map: TEX.woodPlank, roughness: 0.8 }), 0, 0.12, 0, g, false);
+  box(8.5, 3.6, 0.3, wood, 0, 1.8, -3.1, g);
+  box(0.3, 3.6, 6.5, wood, -4.1, 1.8, 0, g);
+  box(0.3, 3.6, 6.5, wood, 4.1, 1.8, 0, g);
+  // counter facing +z (toward the forest path)
+  box(6.4, 1.3, 1.0, mat({ map: TEX.woodPlank, color: 0xd9a066, roughness: 0.7 }), 0, 0.65, 2.2, g);
+  // roof
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.3, 7.6), mat({ map: TEX.roof('#3f5d3a'), roughness: 0.8 }));
+  roof.position.y = 3.8; roof.rotation.x = 0.08; roof.castShadow = true; g.add(roof);
+  // glowing sign
+  const signBoard = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.6, 0.2), mat({ color: 0x7c4a1e })); signBoard.position.set(0, 4.9, 2.6); g.add(signBoard);
+  const signFace = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.45), new THREE.MeshStandardMaterial({ map: TEX.storeSign, emissive: 0xffffff, emissiveMap: TEX.storeSign, emissiveIntensity: 0.45 }));
+  signFace.position.set(0, 4.9, 2.72); g.add(signFace);
+  [-1.6, 1.6].forEach(px => box(0.2, 1.2, 0.2, wood, px, 4.2, 2.6, g, false));
+  // display claws on counter
+  [[-2.2, 0x9ca3af], [0, 0xa855f7], [2.2, 0x67e8f9]].forEach(([cx, col]) => {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.7, 6), mat({ color: col, metalness: 0.7, roughness: 0.25 }));
+    c.position.set(cx, 1.65, 2.2); c.rotation.x = Math.PI; g.add(c);
+  });
+  V3.forestRoot.add(g);
+  addObstacle(STORE_POS.x, STORE_POS.z + 2.2, 1.2);
+  addObstacle(STORE_POS.x, STORE_POS.z - 3.1, 1.5);
+  addObstacle(STORE_POS.x - 4.1, STORE_POS.z, 0.8);
+  addObstacle(STORE_POS.x + 4.1, STORE_POS.z, 0.8);
+
+  // friendly shopkeeper bear behind the counter
+  const sk = buildBuyerMesh('bear');
+  sk.position.set(STORE_POS.x - 1.5, 0.25, STORE_POS.z + 0.6);
+  sk.rotation.y = 0.2;
+  V3.forestRoot.add(sk);
+  V3.shopkeeper = sk;
+
+  V3.interactables.push({ id: 'store', label: '🛒 Open Minecart Store!', x: STORE_POS.x, z: STORE_POS.z + 4.2, r: 4.0, realm: 'surface', action: openMinecartStore });
+}
+
+function buildForest() {
+  V3.forestRoot = new THREE.Group();
+  scene.add(V3.forestRoot);
+
+  // forest floor (mossy)
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(FOREST_X1 - 58 + 30, FOREST_Z * 2 + 30), mat({ map: TEX.moss, roughness: 0.98 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set((58 + FOREST_X1 + 30) / 2 - 0, 0.005, 0); floor.receiveShadow = true;
+  V3.forestRoot.add(floor);
+
+  // dirt trail from the east road (x≈60) into the forest, branching to potty, clearing, store
+  const dirt = mat({ map: TEX.dirt, roughness: 0.95 });
+  const trail = (x0, z0, x1, z1, w = 4.2) => {
+    const len = Math.hypot(x1 - x0, z1 - z0);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(len, w), dirt);
+    m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(z1 - z0, x1 - x0);
+    m.position.set((x0 + x1) / 2, 0.02, (z0 + z1) / 2); m.receiveShadow = true;
+    V3.forestRoot.add(m);
+  };
+  trail(58, 0, 160, 0, 4.6);
+  trail(96, 0, 100, 30, 3.4);
+  trail(118, 0, 118, -2, 3.4);
+  trail(134, 0, 138, 24, 3.6);
+  trail(143, 20, 166, 8, 3.6);
+  // stepping stones along trail
+  const stoneMat = mat({ color: 0x9ca3af, roughness: 0.9 });
+  for (let x = 66; x < 158; x += 7) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.08, 8), stoneMat); s.position.set(x, 0.05, (x % 14 === 0 ? 1.2 : -1.2)); V3.forestRoot.add(s); }
+
+  // forest entrance arch
+  const wood = mat({ map: TEX.bark, roughness: 0.9 });
+  [ -4.2, 4.2 ].forEach(dz => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.42, 5.2, 8), wood); p.position.set(64, 2.6, dz); p.castShadow = true; V3.forestRoot.add(p); });
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 9.4), wood); beam.position.set(64, 5.2, 0); V3.forestRoot.add(beam);
+  const archSign = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.2), new THREE.MeshStandardMaterial({ map: TEX.sign('WHISPERING', 'FOREST', '#f5deb3', '#3f2a14') }));
+  archSign.position.set(63.7, 4.3, 0); archSign.rotation.y = -Math.PI / 2; V3.forestRoot.add(archSign);
+
+  // trees: dense, leaving trails and clearings open
+  const clearings = [
+    { x: KR_POS.x, z: KR_POS.z, r: 11 },
+    { x: POTTY_POS.x, z: POTTY_POS.z, r: 6.5 },
+    { x: STORE_POS.x, z: STORE_POS.z, r: 9 },
+    { x: CART_POS.x, z: CART_POS.z, r: 5 },
+    { x: CAVE_MOUTH.x, z: CAVE_MOUTH.z, r: 8 }
+  ];
+  const nearTrail = (x, z) => (Math.abs(z) < 4.2 && x > 56) || (x > 93 && x < 103 && z > -2 && z < 33) || (Math.abs(x - 118) < 3.5 && z < 2 && z > -8) || (x > 131 && x < 141 && z > -2 && z < 26) || (x > 140 && x < 170 && z > 4 && z < 23 && Math.abs(z - (20 - (x - 143) * 0.52)) < 3.2);
+  let seed = 7;
+  const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  for (let i = 0; i < 150; i++) {
+    const x = 66 + rand() * (FOREST_X1 - 64);
+    const z = -FOREST_Z + 3 + rand() * (FOREST_Z * 2 - 6);
+    if (nearTrail(x, z)) continue;
+    if (clearings.some(c => Math.hypot(x - c.x, z - c.z) < c.r)) continue;
+    const k = rand();
+    forestTree(x, z, k < 0.55 ? 'pine' : (k < 0.85 ? 'oak' : 'light'), 0.85 + rand() * 0.5);
+  }
+  // border trees
+  for (let z = -FOREST_Z - 4; z <= FOREST_Z + 4; z += 6) forestTree(FOREST_X1 + 5, z, 'pine', 1.2);
+  for (let x = 62; x <= FOREST_X1 + 4; x += 6.5) { forestTree(x, -FOREST_Z - 4, 'pine', 1.15); forestTree(x, FOREST_Z + 4, 'oak', 1.1); }
+
+  // boulders, logs, mushrooms, flowers
+  [[80, -14, 1.2], [90, 16, 1], [108, -24, 1.4], [126, 18, 1.1], [150, -20, 1.6], [112, 40, 1.2], [86, 40, 1], [152, 34, 1.3], [74, -36, 1.1], [130, -40, 1.2]].forEach(([x, z, s]) => mossyBoulder(x, z, s));
+  [[84, 10, 0.3], [104, -12, 1.2], [124, 30, 0.2], [146, -8, 1.4], [92, -40, 0.8]].forEach(([x, z, r]) => fallenLog(x, z, r));
+  [[78, 6], [88, -6], [98, 8], [110, 6], [128, -7], [150, 6], [102, 24], [136, 14], [114, -16], [70, -8]].forEach(([x, z], i) => { mushroom(x, z, 0.9 + (i % 3) * 0.25, i % 4 === 0 ? 0xb45309 : 0xdc2626); mushroom(x + 0.8, z + 0.5, 0.6); });
+  [[82, -8], [94, 12], [110, -8], [124, 8], [142, -12], [150, 26], [106, 42], [76, 22]].forEach(([x, z]) => wildflowers(x, z, 7));
+
+  // signposts
+  signpost(68, -4.5, 'FOREST', 'this way →', 0);
+  signpost(112, -8, 'KITTY', 'ROBOT →', 0.3);
+  signpost(132, 5, 'MINECART', 'STORE →', -0.4);
+  signpost(97, 4, 'POTTY', '→', 0.2);
+
+  // pickups
+  [[74, 3], [86, -3], [95, 2.5], [107, -2.5], [124, 3], [131, -3], [150, -3], [100, 18], [112, 12], [122, -20], [90, 24], [146, 30]].forEach(([x, z]) => spawnPickup('tp', x, z));
+  [[80, 12], [110, -30], [134, -16], [156, -30]].forEach(([x, z]) => spawnPickup('pinecone', x, z));
+  [[92, -20], [126, 40], [160, 24]].forEach(([x, z]) => spawnPickup('acorn', x, z));
+  [[108, 44], [158, -40], [72, -24]].forEach(([x, z]) => spawnPickup('chest', x, z));
+
+  buildForestPotty();
+  buildKittyRobot();
+  buildMinecartStore();
+
+  // rocky cliff + cave entrance at the east end
+  const cliffMat = mat({ map: TEX.rock, roughness: 0.95 });
+  for (let i = 0; i < 9; i++) {
+    const z = -22 + i * 7;
+    if (Math.abs(z - CAVE_MOUTH.z) < 6) continue;
+    const r = new THREE.Mesh(new THREE.DodecahedronGeometry(6 + (i % 3), 1), cliffMat);
+    r.position.set(FOREST_X1 + 2, 3.5, z); r.scale.set(1, 1.3, 1.1); r.castShadow = true; V3.forestRoot.add(r);
+    addObstacle(FOREST_X1 + 2, z, 5);
+  }
+  [-1, 1].forEach(s => {
+    const side = new THREE.Mesh(new THREE.DodecahedronGeometry(5.5, 1), cliffMat);
+    side.position.set(CAVE_MOUTH.x + 2, 4, CAVE_MOUTH.z + s * 8); side.castShadow = true; V3.forestRoot.add(side);
+    addObstacle(CAVE_MOUTH.x + 2, CAVE_MOUTH.z + s * 8, 4.5);
+  });
+  const top = new THREE.Mesh(new THREE.DodecahedronGeometry(6, 1), cliffMat); top.position.set(CAVE_MOUTH.x + 3, 9.5, CAVE_MOUTH.z); top.scale.set(1, 0.8, 1.6); V3.forestRoot.add(top);
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(4.2, 20), new THREE.MeshBasicMaterial({ color: 0x0b0b10 }));
+  hole.position.set(CAVE_MOUTH.x + 0.5, 3.6, CAVE_MOUTH.z); hole.rotation.y = -Math.PI / 2; hole.scale.y = 0.85; V3.forestRoot.add(hole);
+  addObstacle(CAVE_MOUTH.x + 3, CAVE_MOUTH.z, 3.5);
+  const caveSign = signpost(CAVE_MOUTH.x - 7, CAVE_MOUTH.z - 6, 'BIG CAVES', 'minecart →', 0.2);
+
+  // tracks from minecart to cave mouth
+  const trackPts = [ { x: CART_POS.x, z: CART_POS.z }, { x: 154, z: 14.5 }, { x: CAVE_MOUTH.x - 1, z: CAVE_MOUTH.z } ];
+  buildTracks(V3.forestRoot, trackPts, 'surface');
+  V3.surfaceTrack = trackPts;
+
+  V3.cart = buildMinecartMesh(V3.cartTier);
+  V3.cart.position.set(CART_POS.x, 0.1, CART_POS.z);
+  V3.cart.rotation.y = Math.atan2(154 - CART_POS.x, 14.5 - CART_POS.z);
+  V3.forestRoot.add(V3.cart);
+  V3.interactables.push({ id: 'cart', label: '🛒 Ride Minecart to Big Caves!', x: CART_POS.x - 1.6, z: CART_POS.z + 1.6, r: 3.6, realm: 'surface', action: () => rideMinecart('toCaves') });
+}
+
+/* ---------- CAVES ---------- */
+function stalactite(x, z, ceilY, len, r) {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(r, len, 8), mat({ map: TEX.rock, roughness: 0.95 }));
+  m.rotation.x = Math.PI; m.position.set(x, ceilY - len / 2, z);
+  V3.caveRoot.add(m);
+}
+function stalagmite(x, z, h, r) {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), mat({ map: TEX.rock, roughness: 0.95 }));
+  m.position.set(x, h / 2, z); m.castShadow = true; V3.caveRoot.add(m);
+  addObstacle(x, z, r + 0.2, 'caves');
+}
+function caveLantern(x, y, z) {
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3, 4), mat({ color: 0x222222 })); rope.position.set(x, y + 1.5, z); V3.caveRoot.add(rope);
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.6), mat({ color: 0xffd27a, emissive: 0xffb347, emissiveIntensity: 1.3, transparent: true, opacity: 0.92 }));
+  lamp.position.set(x, y, z); V3.caveRoot.add(lamp);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.3, 6), mat({ color: 0x1f2937 })); cap.position.set(x, y + 0.55, z); V3.caveRoot.add(cap);
+  const pl = new THREE.PointLight(0xffc27a, 4.0, 40, 1.2); pl.position.set(x, y - 0.3, z); V3.caveRoot.add(pl);
+}
+
+function crystalCluster(x, z, color, s = 1) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const cm = mat({ color, emissive: color, emissiveIntensity: 0.55, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.9 });
+  [[0, 0, 1.6, 0], [0.45, 0.2, 1.1, 0.3], [-0.4, -0.2, 1.2, -0.25], [0.1, -0.45, 0.8, 0.15]].forEach(([a, b, h, tilt]) => {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(0.26 * s, h * s, 6), cm);
+    c.position.set(a * s, h * s / 2, b * s); c.rotation.z = tilt; g.add(c);
+  });
+  V3.caveRoot.add(g);
+  return g;
+}
+
+function buildGiantToiletNode(x, z, kind) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const m = kind === 'crystal'
+    ? mat({ map: TEX.crystal('#a78bfa', '#67e8f9'), color: 0xffffff, emissive: 0x7c3aed, emissiveIntensity: 0.45, roughness: 0.15, transparent: true, opacity: 0.92 })
+    : mat({ map: TEX.rock, color: 0xd6d3d1, roughness: 0.9 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 0.8, 1.6, 14), m); base.position.set(0, 0.8, 0.3); base.castShadow = true; g.add(base);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.0, 0.9, 16), m); bowl.position.set(0, 1.9, 0.45); bowl.castShadow = true; g.add(bowl);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.2, 8, 22), m); rim.rotation.x = Math.PI / 2; rim.position.set(0, 2.38, 0.45); g.add(rim);
+  const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.05, 16), mat({ color: 0x38bdf8, roughness: 0.1, emissive: 0x0c4a6e, emissiveIntensity: 0.3 })); hole.position.set(0, 2.36, 0.45); g.add(hole);
+  const tank = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 1.0), m); tank.position.set(0, 3.0, -1.1); tank.castShadow = true; g.add(tank);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.25, 1.2), m); lid.position.set(0, 4.2, -1.1); g.add(lid);
+  if (kind === 'crystal') {
+    [[-1.6, 0.6], [1.6, 0.4], [0.8, 1.8]].forEach(([a, b]) => { const c = new THREE.Mesh(new THREE.ConeGeometry(0.3, 1.4, 6), m); c.position.set(a, 0.7, b); c.rotation.z = a * 0.15; g.add(c); });
+  }
+  g.add(glowRing(kind === 'crystal' ? 0xa78bfa : 0xfde68a));
+  V3.caveRoot.add(g);
+  addObstacle(x, z, 1.7, 'caves');
+  V3.nodes.push({ kind: kind === 'crystal' ? 'crystaltoilet' : 'stonetoilet', label: kind === 'crystal' ? '🐾 Mine Crystal Toilet!' : '🐾 Mine Stone Toilet!', x, z, group: g, base: kind === 'crystal' ? 220 : 160, respawnTime: 40, respawn: 0, active: true, obstacleIdx: V3.obstacles.length - 1 });
+}
+
+function buildVeinNode(x, z, kind) {
+  let g;
+  if (kind === 'gold') {
+    g = new THREE.Group(); g.position.set(x, 0, z);
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.3, 0), mat({ map: TEX.rock, roughness: 0.9 })); rock.position.y = 1.0; rock.castShadow = true; g.add(rock);
+    for (let i = 0; i < 6; i++) { const n = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), mat({ map: TEX.gold, color: 0xffd700, metalness: 0.9, roughness: 0.2, emissive: 0x7a5a00, emissiveIntensity: 0.4 })); const a = i * 1.1; n.position.set(Math.cos(a) * 1.05, 0.7 + (i % 3) * 0.4, Math.sin(a) * 1.05); g.add(n); }
+    g.add(glowRing(0xfacc15));
+    V3.caveRoot.add(g);
+  } else {
+    g = crystalCluster(x, z, kind === 'amethyst' ? 0xa855f7 : 0x10b981, 1.5);
+    g.add(glowRing(kind === 'amethyst' ? 0xc084fc : 0x34d399));
+  }
+  addObstacle(x, z, 1.3, 'caves');
+  V3.nodes.push({ kind, label: kind === 'gold' ? '🐾 Mine Gold Vein!' : (kind === 'amethyst' ? '🐾 Mine Amethyst Crystal!' : '🐾 Mine Emerald Crystal!'), x, z, group: g, base: kind === 'gold' ? 40 : 60, baseMax: kind === 'gold' ? 150 : 220, respawnTime: 30, respawn: 0, active: true, obstacleIdx: V3.obstacles.length - 1 });
+}
+
+function buildCaves() {
+  V3.caveRoot = new THREE.Group();
+  scene.add(V3.caveRoot);
+  const ox = CAVE_OX;
+  const rockMat = mat({ map: TEX.rock, roughness: 0.95, side: THREE.DoubleSide });
+
+  // floor
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(130, 130), mat({ map: TEX.caveFloor, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(ox, 0, 0); floor.receiveShadow = true; V3.caveRoot.add(floor);
+  // ceiling
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(130, 130), mat({ map: TEX.rock, color: 0x8b8f99, roughness: 1, side: THREE.DoubleSide }));
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(ox, 17, 0); V3.caveRoot.add(ceil);
+  // outer walls
+  const wallH = 17;
+  [[0, -60, 124, 3], [0, 60, 124, 3], [-60, 0, 3, 124], [60, 0, 3, 124]].forEach(([a, b, w, d]) => {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(w, wallH, d), rockMat); wall.position.set(ox + a, wallH / 2, b); wall.receiveShadow = true; V3.caveRoot.add(wall);
+  });
+  // rocky bumps along walls
+  for (let i = 0; i < 40; i++) {
+    const side = i % 4;
+    const t = -55 + (i * 11) % 110;
+    const p = side === 0 ? [t, -57] : side === 1 ? [t, 57] : side === 2 ? [-57, t] : [57, t];
+    const b = new THREE.Mesh(new THREE.DodecahedronGeometry(2.5 + (i % 3), 0), rockMat);
+    b.position.set(ox + p[0], 1.5 + (i % 4) * 2.6, p[1]); b.rotation.set(i, i * 0.7, 0); V3.caveRoot.add(b);
+  }
+
+  // chamber divider walls with wide openings: chamber 1 x[-58,-18], chamber 2 x[-18,22], chamber 3 x[22,58]
+  const divider = (x, gaps) => {
+    // wall along z at local x, gaps = array of [z0,z1] openings
+    let z = -58;
+    const segs = [];
+    gaps.forEach(([g0, g1]) => { if (g0 > z) segs.push([z, g0]); z = g1; });
+    if (z < 58) segs.push([z, 58]);
+    segs.forEach(([a, b]) => {
+      const w = new THREE.Mesh(new THREE.BoxGeometry(3, wallH, b - a), rockMat);
+      w.position.set(ox + x, wallH / 2, (a + b) / 2); V3.caveRoot.add(w);
+      for (let zz = a + 2; zz < b; zz += 5) addObstacle(ox + x, zz, 2.0, 'caves');
+      // arch pillars
+      [a, b].forEach(zz => { if (Math.abs(zz) < 57) { const p = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.2, wallH, 8), rockMat); p.position.set(ox + x, wallH / 2, zz); V3.caveRoot.add(p); } });
+    });
+  };
+  divider(-18, [[-8, 8], [30, 40]]);
+  divider(22, [[-38, -28], [-7, 7]]);
+
+  // stalactites & stalagmites
+  let seed = 3;
+  const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  for (let i = 0; i < 70; i++) stalactite(ox - 54 + rand() * 108, -54 + rand() * 108, 17, 2 + rand() * 5, 0.5 + rand() * 0.9);
+  [[-50, -40], [-30, 45], [-42, 20], [-8, -45], [10, 44], [0, -20], [30, 40], [48, -42], [40, 20], [-52, 5], [52, 8]].forEach(([x, z], i) => stalagmite(ox + x, z, 2.5 + (i % 3) * 1.2, 0.9 + (i % 2) * 0.4));
+
+  // lanterns
+  [[-40, 0], [-30, 30], [-5, 0], [5, -30], [35, 0], [45, -20], [-45, -20]].forEach(([x, z]) => caveLantern(ox + x, 9.5, z));
+
+  // underground crystal pools in Crystal Lake Hall
+  [[0, 28, 7], [-6, -32, 5.5]].forEach(([x, z, r]) => {
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(r, 28), mat({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.5, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.85 }));
+    pool.rotation.x = -Math.PI / 2; pool.position.set(ox + x, 0.05, z); V3.caveRoot.add(pool);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(r + 0.3, 0.5, 8, 30), rockMat); rim.rotation.x = Math.PI / 2; rim.position.set(ox + x, 0.2, z); V3.caveRoot.add(rim);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; crystalCluster(ox + x + Math.cos(a) * (r + 1.4), z + Math.sin(a) * (r + 1.4), k % 2 ? 0x22d3ee : 0xa855f7, 0.8); }
+    addObstacle(ox + x, z, r + 0.4, 'caves');
+  });
+  // decorative crystal clusters
+  [[-50, -10, 0xa855f7], [-26, -50, 0x10b981], [14, 12, 0x22d3ee], [30, -50, 0xa855f7], [54, 44, 0x10b981], [-54, 44, 0x22d3ee]].forEach(([x, z, c]) => crystalCluster(ox + x, z, c, 1.2));
+
+  // minecart tracks inside entrance cavern + return cart
+  buildTracks(V3.caveRoot, [{ x: ox - 58, z: 0 }, { x: CAVE_RETURN_CART.x, z: 0 }, { x: CAVE_RETURN_CART.x, z: CAVE_RETURN_CART.z }], 'caves');
+  V3.caveCart = buildMinecartMesh(V3.cartTier);
+  V3.caveCart.position.set(CAVE_RETURN_CART.x, 0.1, CAVE_RETURN_CART.z);
+  V3.caveCart.rotation.y = Math.PI;
+  V3.caveRoot.add(V3.caveCart);
+  V3.interactables.push({ id: 'returncart', label: '🛒 Ride Minecart Back to Forest!', x: CAVE_RETURN_CART.x + 1.8, z: CAVE_RETURN_CART.z + 1.2, r: 3.6, realm: 'caves', action: () => rideMinecart('toForest') });
+
+  // chamber labels as wooden signs
+  const caveSign = (x, z, text, sub) => {
+    const g = new THREE.Group(); g.position.set(ox + x, 0, z);
+    box(0.2, 2.4, 0.2, mat({ map: TEX.bark }), 0, 1.2, 0, g);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.0), new THREE.MeshStandardMaterial({ map: TEX.sign(text, sub, '#f5deb3', '#3f2a14') }));
+    f.position.set(0, 2.1, 0.12); g.add(f);
+    V3.caveRoot.add(g);
+  };
+  caveSign(-40, -8, 'ENTRANCE', 'CAVERN');
+  caveSign(-12, 12, 'CRYSTAL', 'LAKE HALL');
+  caveSign(28, 12, 'GOLDEN', 'TOILET VAULT');
+
+  // mineable nodes
+  buildVeinNode(ox - 36, 14, 'gold');
+  buildVeinNode(ox - 30, -26, 'gold');
+  buildVeinNode(ox - 48, 30, 'amethyst');
+  buildVeinNode(ox - 8, 8, 'amethyst');
+  buildVeinNode(ox + 6, -12, 'emerald');
+  buildVeinNode(ox + 14, 36, 'emerald');
+  buildVeinNode(ox + 34, -34, 'gold');
+  buildVeinNode(ox + 50, 30, 'amethyst');
+  buildVeinNode(ox + 30, 44, 'gold');
+  buildGiantToiletNode(ox - 44, -6, 'stone');
+  buildGiantToiletNode(ox + 2, -6, 'crystal');
+  buildGiantToiletNode(ox + 40, 0, 'crystal');
+  buildGiantToiletNode(ox + 46, -26, 'stone');
+
+  V3.caveRoot.visible = false;
+}
+
+/* ---------- realm switching ---------- */
+function setRealm(realm) {
+  V3.realm = realm;
+  const caves = realm === 'caves';
+  V3.caveRoot.visible = caves;
+  envRoot.visible = !caves;
+  lotRoot.visible = !caves;
+  V3.forestRoot.visible = !caves;
+  padRoot.visible = !caves;
+  if (caves) {
+    scene.background = new THREE.Color(0x2b3448);
+    scene.fog = new THREE.Fog(0x2b3448, 70, 190);
+    hemiLight.color.set(0xffe7c4); hemiLight.groundColor.set(0x6b5a48); hemiLight.intensity = 1.5;
+    caveFill.position.set(cat.x, 12, cat.z); caveFill.intensity = 3.0;
+    if (state.activeLot !== -1) setActiveLot(-1, false);
+  } else {
+    scene.background = new THREE.Color(0x8fdcff);
+    scene.fog = new THREE.Fog(0xbfe9ff, 70, 190);
+    hemiLight.color.set(0xdff2ff); hemiLight.groundColor.set(0x6aae55); hemiLight.intensity = 0.85;
+    caveFill.intensity = 0;
+  }
+  V3.current = null;
+  updateZoneBar();
+}
+
+function currentZone() {
+  if (V3.realm === 'caves') return 'caves';
+  if (Math.hypot(cat.x - STORE_POS.x, cat.z - STORE_POS.z) < 14 || Math.hypot(cat.x - CART_POS.x, cat.z - CART_POS.z) < 8) return 'store';
+  if (cat.x > 61) return 'forest';
+  return 'town';
+}
+function updateZoneBar() {
+  const z = currentZone();
+  document.querySelectorAll('.zonePill').forEach(p => p.classList.toggle('active', p.dataset.zone === z));
+}
+
+function goToZone(zone) {
+  if (V3.riding) return;
+  closeStore(); closeDialog();
+  camState.override = null;
+  if (zone === 'caves') {
+    setRealm('caves');
+    cat.x = CAVE_ARRIVE.x; cat.z = CAVE_ARRIVE.z + 3; cat.y = 0; cat.vy = 0; cat.yaw = Math.PI / 2;
+    camState.yaw = -Math.PI / 2;
+    showToast('⛏️ Welcome to the GIANT Big Caves! Press E near crystals & giant toilets to mine!');
+  } else {
+    if (V3.realm === 'caves') setRealm('surface');
+    if (zone === 'town') { cat.x = 0; cat.z = 12; cat.yaw = 0; camState.yaw = 0; showToast('🏘️ Back in Sunny Town!'); }
+    if (zone === 'forest') { cat.x = 72; cat.z = 0; cat.yaw = Math.PI / 2; camState.yaw = -Math.PI / 2; showToast('🌲 Welcome to the Whispering Forest! Find 🧻 Toilet Paper & 🤖 Kitty Robot!'); }
+    if (zone === 'store') { cat.x = STORE_POS.x; cat.z = STORE_POS.z + 6; cat.yaw = Math.PI; camState.yaw = 0; showToast('🛒 Welcome to the Minecart Store!'); }
+    cat.y = 0; cat.vy = 0;
+  }
+  updateZoneBar();
+}
+
+/* ---------- interactions ---------- */
+function findCurrentInteractable() {
+  if (V3.riding || V3.dialogOpen || $('storeModal').classList.contains('show') || $('soldModal').classList.contains('show')) return null;
+  let best = null, bestD = Infinity;
+  V3.interactables.forEach(it => {
+    if (it.realm !== V3.realm) return;
+    if (it.node && !it.node.active) return;
+    const d = Math.hypot(cat.x - it.x, cat.z - it.z);
+    if (d < it.r && d < bestD) { bestD = d; best = it; }
+  });
+  return best;
+}
+
+function updateActionButton() {
+  const it = findCurrentInteractable();
+  V3.current = it;
+  const btn = $('actionBtn');
+  if (it) {
+    let label = it.label;
+    if (it.id === 'kittyrobot' && V3.goldenToilet) label = '🤖 Talk to Kitty Robot!';
+    if (it.id === 'cart') label = '🛒 Ride Minecart to Big Caves!';
+    $('actionLabel').textContent = label;
+    btn.classList.add('show');
+  } else btn.classList.remove('show');
+}
+
+function doInteract() {
+  const it = findCurrentInteractable();
+  if (!it) return false;
+  it.action(it);
+  return true;
+}
+
+function useForestPotty() {
+  V3.pottyUses++;
+  state.coins += 25;
+  V3.pottyTimer = 2.2; V3.lastPottyWall = performance.now();
+  // sit the cat on the toilet
+  cat.x = POTTY_POS.x; cat.z = POTTY_POS.z - 0.1; cat.y = 1.0; cat.vy = 0;
+  cat.yaw = 0;
+  AudioFX.flush();
+  for (let i = 0; i < 3; i++) spawnBurst(POTTY_POS.x, 1.8, POTTY_POS.z, [0x7dd3fc, 0xffffff, 0xfde047][i], 14);
+  spawnFloatText(new THREE.Vector3(POTTY_POS.x, 3.2, POTTY_POS.z), '+25 🐱🪙');
+  showToast('🚽 Ahhh! So comfy! *FLUSH!* +25 🐱🪙');
+  updateHud();
+}
+
+function showDialog(emoji, title, text, btnText = '💖 Thanks, Kitty Robot!') {
+  $('dlgEmoji').textContent = emoji; $('dlgTitle').textContent = title; $('dlgText').textContent = text; $('dlgBtn').textContent = btnText;
+  $('dialogModal').classList.add('show');
+  V3.dialogOpen = true;
+}
+function closeDialog() { $('dialogModal').classList.remove('show'); V3.dialogOpen = false; }
+
+function talkToKittyRobot() {
+  AudioFX.beepboop();
+  if (V3.kittyRobot) V3.kittyRobot.wave = 2.5;
+  cat.yaw = Math.atan2(KR_POS.x - cat.x, KR_POS.z - cat.z);
+  if (!V3.goldenToilet) {
+    V3.goldenToilet = true;
+    state.coins += 100;
+    if (V3.kittyRobot) V3.kittyRobot.gift.visible = false;
+    for (let k = 0; k < 4; k++) spawnBurst(KR_POS.x + rnd(-2, 2), rnd(2, 4), KR_POS.z + rnd(-2, 2), [0xfde047, 0xf472b6, 0x4ade80, 0x38bdf8][k], 16);
+    AudioFX.fanfare();
+    renderCatalog();
+    showDialog('🤖🚽✨', 'Kitty Robot', 'BEEP BOOP! Hi Orange Cat! Here\'s my special ✨ GOLDEN TOILET! Take it for your houses AND head to the Minecart Store to mine the Big Caves! (+100 🐱🪙) The Golden Toilet is now FREE in your Bathroom furniture, and every house with it sells for +400 🐱🪙 more!');
+  } else {
+    showDialog('🤖', 'Kitty Robot', 'BEEP BOOP! Hi again, Orange Cat! Put your ✨ Golden Toilet in a Bathroom for a huge +400 🐱🪙 bonus when you sell! And ride the 🛒 Minecart to the Big Caves to mine giant toilets!');
+  }
+  updateHud();
+}
+
+function renderStore() {
+  $('storeCoins').textContent = state.coins;
+  const fill = (elId, tiers, owned, kind) => {
+    const el = $(elId); el.innerHTML = '';
+    tiers.forEach((t, i) => {
+      const row = document.createElement('div');
+      row.className = 'upRow' + (i <= owned ? ' owned' : '') + (i === owned + 1 ? ' next' : '');
+      const info = document.createElement('div');
+      info.className = 'upInfo';
+      info.innerHTML = '<b>' + t.emoji + ' ' + t.name + '</b><br>' + t.desc;
+      const b = document.createElement('button');
+      b.className = 'upBtn';
+      b.dataset.kind = kind; b.dataset.tier = String(i);
+      if (i <= owned) { b.textContent = i === owned ? '✅ Equipped' : '✅ Owned'; b.disabled = true; }
+      else if (i === owned + 1) { b.textContent = 'Buy ' + t.cost + ' 🐱🪙'; b.disabled = state.coins < t.cost; }
+      else { b.textContent = '🔒 ' + t.cost + ' 🐱🪙'; b.disabled = true; }
+      b.onclick = () => buyUpgrade(kind, i);
+      row.appendChild(info); row.appendChild(b);
+      el.appendChild(row);
+    });
+  };
+  fill('clawList', CLAW_TIERS, V3.clawTier, 'claw');
+  fill('cartList', CART_TIERS, V3.cartTier, 'cart');
+}
+function openMinecartStore() { renderStore(); $('storeModal').classList.add('show'); AudioFX.tone(520, 0.1, 'triangle', 0.1); }
+function closeStore() { $('storeModal').classList.remove('show'); }
+
+function buyUpgrade(kind, tier) {
+  const tiers = kind === 'claw' ? CLAW_TIERS : CART_TIERS;
+  const owned = kind === 'claw' ? V3.clawTier : V3.cartTier;
+  if (tier !== owned + 1) { showToast('Buy the next upgrade first!'); return false; }
+  const t = tiers[tier];
+  if (state.coins < t.cost) { showToast('Need ' + t.cost + ' 🐱🪙! Sell houses, find forest treasures, or mine in the caves!'); return false; }
+  state.coins -= t.cost;
+  if (kind === 'claw') V3.clawTier = tier; else { V3.cartTier = tier; refreshCartMeshes(); }
+  AudioFX.kaching();
+  renderStore();
+  updateHud();
+  showToast(t.emoji + ' Upgraded to ' + t.name + '!');
+  return true;
+}
+
+/* ---------- minecart ride ---------- */
+function rideMinecart(dir) {
+  if (V3.riding || V3.rideCooldown > 0) return false;
+  const speedMul = CART_TIERS[V3.cartTier].speed;
+  V3.rides++;
+  V3.riding = { dir, t: 0, dur: 3.2 / speedMul, phase: 'go', clack: 0 };
+  catGroup.visible = true;
+  AudioFX.clack();
+  showToast(dir === 'toCaves' ? '🛒 All aboard! Zooming to the Big Caves!' : '🛒 All aboard! Heading back to the Forest!');
+  return true;
+}
+
+function updateRide(dt) {
+  const r = V3.riding;
+  if (!r) return;
+  const wallNow = performance.now();
+  const wallDt = Math.min(0.5, (wallNow - (r.lastWall || wallNow)) / 1000);
+  r.lastWall = wallNow;
+  r.t += Math.max(dt, wallDt);
+  r.clack += dt;
+  if (r.clack > 0.28 / CART_TIERS[V3.cartTier].speed) { r.clack = 0; AudioFX.clack(); }
+  const k = clamp(r.t / r.dur, 0, 1);
+  if (r.dir === 'toCaves') {
+    if (V3.realm === 'surface') {
+      // follow surface track
+      const pts = V3.surfaceTrack;
+      const total = 1;
+      const seg = k * (pts.length - 1);
+      const i = Math.min(pts.length - 2, Math.floor(seg));
+      const f = seg - i;
+      const x = pts[i].x + (pts[i + 1].x - pts[i].x) * f;
+      const z = pts[i].z + (pts[i + 1].z - pts[i].z) * f;
+      V3.cart.position.set(x, 0.1, z);
+      V3.cart.rotation.y = Math.atan2(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z);
+      cat.x = x; cat.z = z; cat.y = 0.75; cat.yaw = V3.cart.rotation.y;
+      if (V3.cartTier === 2 && Math.random() < 0.5) spawnBurst(x, 0.6, z, 0xfde047, 1);
+      if (k >= 1) {
+        $('fadeOverlay').style.opacity = '1';
+        setTimeout(() => {
+          setRealm('caves');
+          V3.caveCart.position.set(CAVE_OX - 56, 0.1, 0);
+          r.t = 0; r.dur = 1.6 / CART_TIERS[V3.cartTier].speed; r.phase = 'arrive';
+          setTimeout(() => { $('fadeOverlay').style.opacity = '0'; }, 150);
+        }, 380);
+        r.t = -10; // pause while fading
+      }
+    } else if (r.phase === 'arrive' && r.t >= 0) {
+      const x = (CAVE_OX - 56) + (CAVE_RETURN_CART.x - (CAVE_OX - 56)) * k;
+      V3.caveCart.position.set(x, 0.1, 0);
+      V3.caveCart.rotation.y = Math.PI / 2;
+      cat.x = x; cat.z = 0; cat.y = 0.75; cat.yaw = Math.PI / 2;
+      if (k >= 1) {
+        V3.riding = null; V3.rideCooldown = 1;
+        V3.caveCart.position.set(CAVE_RETURN_CART.x, 0.1, CAVE_RETURN_CART.z); V3.caveCart.rotation.y = Math.PI;
+        cat.x = CAVE_ARRIVE.x; cat.z = CAVE_ARRIVE.z + 3.5; cat.y = 0; cat.vy = 0;
+        camState.yaw = -Math.PI / 2;
+        if (V3.cartTier === 2) { state.coins += 100; showToast('👑 Golden Express bonus! +100 🐱🪙 — Welcome to the GIANT Big Caves!'); }
+        else showToast('⛏️ Welcome to the GIANT Big Caves! Walk up to crystals & giant toilets and press E to mine!');
+        updateHud();
+      }
+    }
+  } else {
+    if (V3.realm === 'caves') {
+      const x = CAVE_RETURN_CART.x + ((CAVE_OX - 56) - CAVE_RETURN_CART.x) * k;
+      V3.caveCart.position.set(x, 0.1, CAVE_RETURN_CART.z * (1 - k));
+      cat.x = x; cat.z = CAVE_RETURN_CART.z * (1 - k); cat.y = 0.75; cat.yaw = -Math.PI / 2;
+      if (k >= 1) {
+        $('fadeOverlay').style.opacity = '1';
+        setTimeout(() => {
+          setRealm('surface');
+          r.t = 0; r.dur = 3.0 / CART_TIERS[V3.cartTier].speed; r.phase = 'arrive';
+          setTimeout(() => { $('fadeOverlay').style.opacity = '0'; }, 150);
+        }, 380);
+        r.t = -10;
+      }
+    } else if (r.phase === 'arrive' && r.t >= 0) {
+      const pts = V3.surfaceTrack;
+      const kk = 1 - k;
+      const seg = kk * (pts.length - 1);
+      const i = Math.min(pts.length - 2, Math.floor(seg));
+      const f = seg - i;
+      const x = pts[i].x + (pts[i + 1].x - pts[i].x) * f;
+      const z = pts[i].z + (pts[i + 1].z - pts[i].z) * f;
+      V3.cart.position.set(x, 0.1, z);
+      cat.x = x; cat.z = z; cat.y = 0.75;
+      if (k >= 1) {
+        V3.riding = null; V3.rideCooldown = 1;
+        V3.cart.position.set(CART_POS.x, 0.1, CART_POS.z);
+        cat.x = CART_POS.x - 2.2; cat.z = CART_POS.z + 2.2; cat.y = 0; cat.vy = 0;
+        camState.yaw = -Math.PI / 2;
+        showToast('🌲 Back in the Whispering Forest by the Minecart Store!');
+      }
+    }
+  }
+  camState.override = null;
+}
+
+/* ---------- mining ---------- */
+function mineNode(node) {
+  if (!node || !node.active) return false;
+  const claw = CLAW_TIERS[V3.clawTier];
+  AudioFX.mineHit();
+  spawnBurst(node.x, 1.6, node.z, 0xd6d3d1, 6);
+  node.hits = (node.hits || 0) + claw.speed;
+  node.shake = 0.3;
+  const need = node.kind.includes('toilet') ? 5 : 3;
+  if (node.hits < need) {
+    showToast('🐾 Clang! Keep mining… (' + Math.min(node.hits, need) + '/' + need + ')');
+    return true;
+  }
+  node.hits = 0;
+  node.active = false;
+  node.respawn = node.respawnTime;
+  node.group.visible = false;
+  V3.obstacles[node.obstacleIdx].r = 0;
+  let reward;
+  if (node.kind === 'crystaltoilet') reward = Math.round(rnd(220, 350) * claw.bonus / 1.0 * 0.8 + 40);
+  else if (node.kind === 'stonetoilet') reward = Math.round(rnd(100, 200) * claw.bonus);
+  else reward = Math.round(rnd(node.base, node.baseMax) * claw.bonus);
+  state.coins += reward;
+  V3.mined++;
+  const isToilet = node.kind.includes('toilet');
+  if (isToilet) V3.toiletsMined++;
+  AudioFX.shatter(); AudioFX.coin();
+  const cols = [0xfde047, 0xa78bfa, 0x34d399, 0xf472b6, 0x67e8f9];
+  for (let k = 0; k < (isToilet ? 6 : 3); k++) spawnBurst(node.x + rnd(-1, 1), rnd(1, 3), node.z + rnd(-1, 1), cols[k % cols.length], 12);
+  if (V3.clawTier === 3) for (let k = 0; k < 3; k++) spawnBurst(node.x, 1.2, node.z, 0xffffff, 10);
+  spawnFloatText(new THREE.Vector3(node.x, 3.5, node.z), '+' + reward + ' 🐱🪙');
+  showToast(isToilet ? '🚽💥 You mined the toilet!! Sparkles everywhere! +' + reward + ' 🐱🪙' : '💎 Mined! +' + reward + ' 🐱🪙');
+  updateHud();
+  return true;
+}
+
+/* ---------- pickups ---------- */
+function updatePickups(dt, now) {
+  if (V3.realm !== 'surface') return;
+  V3.pickups.forEach(p => {
+    if (!p.active) {
+      p.respawn -= dt;
+      if (p.respawn <= 0) { p.active = true; p.group.visible = true; }
+      return;
+    }
+    p.phase += dt * 2;
+    p.group.children[0].position.y = (p.kind === 'chest' ? 0.35 : 0.85) + Math.sin(p.phase) * 0.15;
+    p.group.rotation.y += dt * 1.2;
+    if (Math.hypot(cat.x - p.x, cat.z - p.z) < 1.5 && Math.abs(cat.y) < 2.5) {
+      p.active = false; p.group.visible = false; p.respawn = 45;
+      state.coins += p.value;
+      if (p.kind === 'tp') V3.tpCollected++; else V3.treasuresCollected++;
+      AudioFX.pickup();
+      spawnBurst(p.x, 1.2, p.z, p.kind === 'tp' ? 0xffffff : 0xfde047, 14);
+      spawnFloatText(new THREE.Vector3(p.x, 2.4, p.z), '+' + p.value + ' 🐱🪙');
+      const names = { tp: '🧻 Found a Toilet Paper Roll!', pinecone: '✨ Found a Golden Pinecone!', acorn: '✨ Found a Shiny Acorn!', chest: '🎁 Opened a Mystery Chest!' };
+      showToast(names[p.kind] + ' +' + p.value + ' 🐱🪙');
+      updateHud();
+    }
+  });
+}
+
+/* ---------- per-frame v3 update ---------- */
+let zoneBarTimer = 0;
+function updateV3(dt, now) {
+  if (V3.rideCooldown > 0) V3.rideCooldown -= dt;
+  if (V3.riding) updateRide(dt);
+
+  if (V3.pottyTimer > 0) {
+    const wallNow = performance.now();
+    V3.pottyTimer -= Math.max(dt, Math.min(0.5, (wallNow - (V3.lastPottyWall || wallNow)) / 1000));
+    V3.lastPottyWall = wallNow;
+    cat.x = POTTY_POS.x; cat.z = POTTY_POS.z - 0.1; cat.y = 1.0; cat.vy = 0;
+    if (Math.random() < 0.3) spawnBurst(POTTY_POS.x + rnd(-0.4, 0.4), 1.6, POTTY_POS.z + rnd(-0.4, 0.4), 0xbae6fd, 1);
+    if (V3.pottyTimer <= 0) { cat.x = POTTY_POS.x; cat.z = POTTY_POS.z + 1.8; cat.y = 0.2; }
+  }
+
+  updatePickups(dt, now);
+
+  // node respawn + shake
+  V3.nodes.forEach(n => {
+    if (!n.active) {
+      n.respawn -= dt;
+      if (n.respawn <= 0) { n.active = true; n.group.visible = true; V3.obstacles[n.obstacleIdx].r = n.kind.includes('toilet') ? 1.7 : 1.3; }
+    } else if (n.shake > 0) {
+      n.shake -= dt;
+      n.group.rotation.z = Math.sin(now * 0.05) * 0.08;
+      if (n.shake <= 0) n.group.rotation.z = 0;
+    }
+    if (n.active && n.kind !== 'gold') n.group.position.y = Math.sin(now * 0.002 + n.x) * 0.05;
+  });
+
+  // kitty robot animation
+  if (V3.kittyRobot) {
+    const kr = V3.kittyRobot;
+    kr.head.rotation.y = Math.sin(now * 0.0012) * 0.25;
+    if (kr.wave > 0) { kr.wave -= dt; kr.arms[1].rotation.z = -2.4 + Math.sin(now * 0.015) * 0.4; }
+    else kr.arms[1].rotation.z += (0 - kr.arms[1].rotation.z) * Math.min(1, dt * 6);
+    if (kr.gift.visible) kr.gift.rotation.y += dt * 0.8;
+  }
+
+  updateZoneBar();
+  updateActionButton();
+  if (V3.realm === 'caves') caveFill.position.set(cat.x, cat.y + 11, cat.z);
+}
+
+/* ---------- init ---------- */
+function initV3() {
+  buildV3Textures();
+  V3.surfaceRoot = envRoot;
+  buildForest();
+  buildCaves();
+
+  // node interactables
+  V3.nodes.forEach(n => {
+    V3.interactables.push({ id: 'node', label: n.label, x: n.x, z: n.z, r: 4.0, realm: 'caves', node: n, action: () => mineNode(n) });
+  });
+
+  document.querySelectorAll('.zonePill').forEach(p => { p.onclick = () => goToZone(p.dataset.zone); });
+  $('actionBtn').onclick = () => doInteract();
+  $('dlgBtn').onclick = () => closeDialog();
+  $('storeClose').onclick = () => closeStore();
+  updateZoneBar();
+}
+
+function unstuckV3() {
+  if (V3.riding) return true;
+  if (V3.realm === 'caves') {
+    cat.x = CAVE_ARRIVE.x; cat.z = CAVE_ARRIVE.z + 3.5; cat.y = 0.2; cat.vy = 0; cat.yaw = Math.PI / 2;
+    camState.override = null;
+    showToast('🐱 Unstuck! Back by the cave minecart!');
+    return true;
+  }
+  if (cat.x > 61) {
+    // nearest clear forest path point
+    const pts = [[72, 0], [96, 0], [118, 2], [134, 0], [100, 26], [STORE_POS.x, STORE_POS.z + 6], [150, 0]];
+    let best = pts[0], bd = Infinity;
+    pts.forEach(p => { const d = Math.hypot(p[0] - cat.x, p[1] - cat.z); if (d < bd) { bd = d; best = p; } });
+    cat.x = best[0]; cat.z = best[1]; cat.y = 0.2; cat.vy = 0;
+    camState.override = null;
+    showToast('🐱 Unstuck! Back on the forest trail!');
+    return true;
+  }
+  return false;
 }
 
 /* ============ BOOT ============ */
@@ -2079,7 +3284,7 @@ function boot(threeMod) {
   THREE = threeMod;
   const canvas = $('gameCanvas');
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -2094,15 +3299,18 @@ function boot(threeMod) {
   camera.position.set(-46, 10, 14);
   raycaster = new THREE.Raycaster();
 
-  scene.add(new THREE.HemisphereLight(0xdff2ff, 0x6aae55, 0.85));
+  const hemiLight = new THREE.HemisphereLight(0xdff2ff, 0x6aae55, 0.85);
+  scene.add(hemiLight);
   const sun = new THREE.DirectionalLight(0xfff1d6, 2.0);
   sun.position.set(30, 48, 24);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -75; sun.shadow.camera.right = 75; sun.shadow.camera.top = 75; sun.shadow.camera.bottom = -75;
   sun.shadow.camera.near = 1; sun.shadow.camera.far = 160;
   sun.shadow.bias = -0.0006;
   scene.add(sun);
+  caveFill = new THREE.PointLight(0xffe2b8, 0, 160, 0.6);
+  scene.add(caveFill);
   const fill = new THREE.DirectionalLight(0xcfe8ff, 0.35);
   fill.position.set(-30, 20, -30); scene.add(fill);
 
@@ -2118,6 +3326,7 @@ function boot(threeMod) {
   scene.add(catGroup);
   spawnYardTargets();
   buildLotBar();
+  initV3();
 
   $('playBtn').onclick = () => {
     state.started = true;
@@ -2146,6 +3355,7 @@ function boot(threeMod) {
     if (!state.started) return;
     if (e.code === 'Space') { e.preventDefault(); if (cat.onGround) { cat.vy = 11.2; cat.onGround = false; AudioFX.tone(360, 0.09, 'sine', 0.1, 560); } }
     if (e.code === 'KeyF') shootToiletPaper();
+    if (e.code === 'KeyE' && !e.repeat) doInteract();
     if (e.code === 'KeyB') quickPlaceHere();
     if (e.code === 'KeyR' && state.mode === 'furniture') { state.furnRotation = (state.furnRotation + 1) % 4; showToast('🔄 Rotated ' + (state.furnRotation * 90) + '°'); }
   });
@@ -2186,7 +3396,10 @@ function boot(threeMod) {
     setCamera: (yaw, pitch, dist) => { camState.override = null; camState.yaw = yaw; camState.pitch = pitch; camState.dist = dist; },
     setCameraLook: (px, py, pz, lx, ly, lz) => { camState.override = { px, py, pz, lx, ly, lz }; },
     setCatPos: (x, y, z, yaw) => { cat.x = x; cat.y = y; cat.z = z; if (typeof yaw === 'number') cat.yaw = yaw; },
-    hideToast: () => $('toast').classList.remove('show')
+    hideToast: () => $('toast').classList.remove('show'),
+    v3: () => ({ realm: V3.realm, zone: currentZone(), goldenToilet: V3.goldenToilet, clawTier: V3.clawTier, cartTier: V3.cartTier, tpCollected: V3.tpCollected, treasures: V3.treasuresCollected, pottyUses: V3.pottyUses, mined: V3.mined, toiletsMined: V3.toiletsMined, rides: V3.rides, riding: !!V3.riding, pottyTimer: V3.pottyTimer, current: V3.current ? V3.current.id : null, pickups: V3.pickups.map(p => ({ kind: p.kind, x: p.x, z: p.z, active: p.active })), nodes: V3.nodes.map(n => ({ kind: n.kind, x: n.x, z: n.z, active: n.active })), caveVisible: V3.caveRoot.visible, surfaceVisible: envRoot.visible, obstacles: V3.obstacles.length, catalogHasGolden: !!document.querySelector('.catItem[data-furn-id="goldentoilet"]'), actionShown: $('actionBtn').classList.contains('show'), actionLabel: $('actionLabel').textContent, storeOpen: $('storeModal').classList.contains('show'), dialogOpen: V3.dialogOpen }),
+    goToZone, doInteract, buyUpgrade, rideMinecart, mineNode, talkToKittyRobot, useForestPotty, openMinecartStore,
+    interactables: () => V3.interactables.map(i => ({ id: i.id, x: i.x, z: i.z }))
   };
   requestAnimationFrame(animate);
 }
@@ -2202,6 +3415,7 @@ function loadThree() {
 }
 loadThree();
 })();
+
 </script>
 <script src="../all-games-nav.js" data-corner="right" data-top="244"></script>
 </body>
