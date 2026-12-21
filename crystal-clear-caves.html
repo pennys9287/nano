@@ -1171,6 +1171,8 @@ const INSTR=`<div class="instr">
  <div>🔨 <b>Giant Crystal Hammer:</b> buy it at the <b>Pickaxe Forge</b> → <b>✨ Gear Upgrades</b> (120 🪙). It is held automatically when bought; press <b>H</b> (or tap the <b>🔨 Hammer</b> button) to switch between the hammer and your pickaxe. With the hammer out, swinging at any cracked secret wall (like the waterfall room walls) smashes it open in <b>ONE big sparkly BOOM</b>, and gem veins get a sparkly mini-boom. Your hammer is saved.</div>
  <div>🎣 <b>Gem Fishing Rod:</b> buy it at the <b>Pickaxe Forge</b> → <b>✨ Gear Upgrades</b> (115 🪙). Walk near the water at <b>Lantern Lake</b> (shore, dock, Gem Island or in the boat) or the <b>Underground Hot Spring</b> and press <b>F</b> (or tap the <b>🎣 Fish</b> button) to cast. When the bobber dips and you see <b>Bite!</b>, press <b>F</b> or <b>Space</b> (or tap <b>🎣 Reel!</b>) to reel in glowing treasures and bonus coins. Catch 5 to become a <b>Master Angler</b> (+50 🪙)!</div>
  <div>🌈 <b>Pocket Rainbow Sprinkler:</b> buy it at the <b>Pickaxe Forge</b> → <b>✨ Gear Upgrades</b> (110 🪙). Press <b>B</b> (or tap the <b>🌈 Sprinkler</b> button) to drop a glowing crystal fountain sprinkler in front of you. It sprays rainbow mist and water drops for about 15 seconds and blooms 5 to 7 magical cave flowers. Walk near a bloomed flower to collect +5 to +15 bonus coins, and collect them all for a <b>+30 Rainbow Bloom Bonus</b>!</div>
+ <div>🍬 <b>Crystal Gumball Machine:</b> buy it at the <b>Pickaxe Forge</b> → <b>✨ Gear Upgrades</b> (115 🪙). Press <b>U</b> (or tap the <b>🍬 Gumball</b> button) to place a glowing crystal gumball machine in front of you. It twists its handle and pops out 3 to 5 giant bouncing rainbow gumballs; press U again to twist again! Walk near a gumball to collect a prize: a <b>Coin Burst</b> (+8 to +18 🪙), a <b>Rainbow Speed Boost</b>, a <b>Super Glow Aura</b> (+10 🪙) or a rare <b>Golden Jackpot</b> (+30 🪙)! The machine stays for about 20 seconds.</div>
+ <div>🎱 <b>Crystal Magic 8-Ball:</b> buy it at the <b>Pickaxe Forge</b> → <b>✨ Gear Upgrades</b> (95 🪙). Press <b>N</b> (or tap the <b>🎱 8-Ball</b> button) to shake a glowing crystal Magic 8-Ball. It wobbles with purple star sparkles, then reveals a funny cave fortune and a <b>Surprise Lucky Coin Bonus</b> (+5 to +20 🪙, or a rare +35 Lucky Jackpot!). Lucky bonuses come every few seconds.</div>
  <div>🧤🚣 <b>Gear Upgrades:</b> at the <b>Pickaxe Forge</b> in the Trading Center you can also buy <b>Speedy Climbing Gloves</b> (80 🪙, climb every climbing wall twice as fast with glowing sparkly gloves) and <b>Turbo Boat Oars</b> (100 🪙, row the Lantern Lake boat twice as fast with glowing crystal oars and a rainbow sparkle wake). Your gear is saved.</div>
  <div>🧗 <b>Climbing walls:</b> look for rock walls with glowing colorful handholds, crystal rungs or vines and a little 🧗 sign. Stand at the bottom and press <b>E</b> (phone: <b>Climb</b>) to grab on, hold <b>W / ↑</b> (phone stick up) to climb and <b>S / ↓</b> to climb down. At the top you step onto a secret cliff ledge with a surprise and a new gem! Walk back to the front edge to climb down, or press <b>E</b> / <b>Hop down</b> to float safely to the ground. There are 5: in the Quartz Cavern, Glimmerwood Forest, Sapphire Tunnels, Amber Root Mine and beside the Hot Spring.</div>
  <div>🎢 The <b>Cave Slide</b> from the Hot Spring is now a long <b>roller-coaster ride</b> with hills, dips and banked swooping turns, zooming faster on the drops, down to the Deep Hollow.</div>
@@ -9977,7 +9979,7 @@ function hudlTick(){
   hudlBuild();
   const touch=typeof TCH!=='undefined'&&TCH.on;
   const cam=$('camrotBar');if(cam&&cam.parentNode!==HUDL.tools)HUDL.tools.appendChild(cam);
-  for(const id of ['bZoom','bHammer','bFish','bSprinkler']){const b=$(id);if(!b)continue;
+  for(const id of ['bZoom','bHammer','bFish','bSprinkler','bGumball','bEightball']){const b=$(id);if(!b)continue;
    if(!touch){if(b.parentNode!==HUDL.tools)HUDL.tools.insertBefore(b,cam&&cam.parentNode===HUDL.tools?cam:null)}
    else if(b.parentNode===HUDL.tools)document.body.appendChild(b)}
   for(const id in LBL){const b=$(id);if(b&&!b.querySelector('.bl')){const s=document.createElement('span');s.className='bl';s.textContent=' '+LBL[id];b.appendChild(s)}}
@@ -13238,6 +13240,229 @@ Object.assign(window.CC,{ziplines:{
  dismount:(early)=>zipDismount(!!early),
  tick:(dt)=>{if(R.am&&R.am.k==='zipline')updZiplineAM(dt,R.am)}
 }});
+// ===== Crystal Clear Caves — 🍬 Crystal Gumball Machine (9th gear upgrade, 115 coins) + 🎱 Crystal Magic 8-Ball (10th gear upgrade, 95 coins) =====
+// Pickaxe Forge -> ✨ Gear Upgrades. Owned in S.gear.gumball and S.gear.eightball (0|1); old saves start with both unowned.
+// Gumball Machine: press U (or tap 🍬 Gumball) to place a glowing crystal gumball machine in front of the miner. It twists its handle and pops out
+//   3-5 giant bouncing rainbow gumballs; pressing again twists again when the short cooldown is ready. Walking near a gumball pulls it in for a prize.
+//   The machine lasts ~20 s, then sparkles away.
+// Magic 8-Ball: press N (or tap 🎱 8-Ball) to pop up a glowing crystal 8-ball that shakes with purple star sparkles, then reveals a fortune banner
+//   and a Surprise Lucky Coin Bonus (+5..+20, rare +35 jackpot). ~4 s cooldown between lucky bonuses.
+if(!GEAR_DEF.some(d=>d.id==='gumball'))GEAR_DEF.push({id:'gumball',ic:'🍬',n:'Crystal Gumball Machine',cost:115,
+ desc:'Press U (or tap the 🍬 Gumball button) to place a glowing crystal gumball machine! Twist the handle to pop out giant bouncing rainbow gumballs. Collect them for coin bursts, a Rainbow Speed Boost, a Super Glow Aura or a rare Golden Jackpot!'});
+if(!GEAR_DEF.some(d=>d.id==='eightball'))GEAR_DEF.push({id:'eightball',ic:'🎱',n:'Crystal Magic 8-Ball',cost:95,
+ desc:'Press N (or tap the 🎱 8-Ball button) to shake a glowing crystal Magic 8-Ball! It reveals a funny cave fortune and a Surprise Lucky Coin Bonus (+5 to +20 coins, or a rare +35 Lucky Jackpot!).'});
+const G8_COLS=['#ff4a6a','#ffa03a','#ffe04a','#5aff8a','#4ad8ff','#7a7aff','#d86aff','#ff7ad8'];
+const g8Elev=()=>!!(R.am||(R.boat&&R.boat.on)||R.ride);
+const g8Touch=()=>typeof TCH!=='undefined'&&TCH.on;
+// stack index for the HUD / phone buttons: above zoom, hammer, fish and sprinkler buttons
+function g8StackBase(){const z=gearHas('zoom'),h=typeof hammerOwned==='function'&&hammerOwned(),f=typeof fishOwned==='function'&&fishOwned();return (z?1:0)+(h?1:0)+(f?1:0)+(gearHas('sprinkler')?1:0)}
+function g8PlaceBtn(bt,slot){const tch=g8Touch(),land=innerHeight<520&&innerWidth>innerHeight,cnt=g8StackBase()+slot;
+ bt.style.top='auto';
+ if(tch){
+  // On phones the right-hand (portrait) / left (landscape) gear stack is full once every gear button is owned,
+  // so the Gumball and 8-Ball buttons go in a small second column beside that stack.
+  const second=cnt>=4;const col=second?cnt-4:cnt;
+  if(land){bt.style.right='auto';bt.style.left=second?'calc(262px + env(safe-area-inset-left,0px))':'calc(150px + env(safe-area-inset-left,0px))';bt.style.bottom='calc('+(150+col*50)+'px + env(safe-area-inset-bottom,0px))'}
+  else{bt.style.left='auto';bt.style.right=second?'calc(120px + env(safe-area-inset-right,0px))':'calc(12px + env(safe-area-inset-right,0px))';bt.style.bottom='calc('+(348+col*50)+'px + env(safe-area-inset-bottom,0px))'}}
+ else{bt.style.left='auto';bt.style.right='calc(12px + env(safe-area-inset-right,0px))';bt.style.bottom='auto';bt.style.top=(58+cnt*42)+'px'}}
+function g8Btn(id,html,title,cls,fn){const bt=document.createElement('button');bt.id=id;bt.className='btn sm '+cls;bt.type='button';bt.innerHTML=html;bt.title=title;
+ bt.style.cssText='position:fixed;z-index:12;display:none;font-size:14px;padding:6px 10px;border-radius:14px;touch-action:manipulation';
+ bt.onclick=e=>{e.preventDefault();e.stopPropagation();fn()};bt.onpointerdown=e=>e.stopPropagation();document.body.appendChild(bt);return bt}
+function g8Spot(p,dist){const fx=Math.sin(p.rot),fz=Math.cos(p.rot);const cands=[[dist,0],[dist-.4,0],[dist+.4,0],[dist-.1,.7],[dist-.1,-.7],[dist-.5,1],[dist-.5,-1]];
+ for(const [d,s] of cands){const x=p.x+fx*d+fz*s,z=p.z+fz*d-fx*s;if(walkable(x,z,.4))return {x,z}}
+ return {x:p.x+fx*(dist-.5),z:p.z+fz*(dist-.5)}}
+const g8Rect=bt=>bt?{shown:bt.style.display!=='none',text:bt.textContent,rect:(()=>{const r=bt.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)})()}:null;
+
+// ======================= 🍬 Crystal Gumball Machine =======================
+const GB={built:false,g:null,handle:null,btn:null,cur:null,t:0,balls:[],tw:0,cool:0,seq:0,key:false,placed:0,twists:0,despawns:0,collected:0,prizes:[],
+ speed:0,aura:0,auraG:null,trail:[],trailT:0,coinsGot:0};
+const GB_LIFE=20,GB_COOL=2.5,gbOwned=()=>gearHas('gumball');
+function gbBuild(){if(GB.built||!R.pm||!W3.world)return;const par=W3.world;
+ const g=new T.Group();GB.g=g;par.add(g);g.visible=false;
+ // shiny crystal pedestal base
+ const baseM=new T.MeshStandardMaterial({color:'#ff5ab8',emissive:'#c01a80',emissiveIntensity:.45,roughness:.2,metalness:.35,flatShading:true});
+ mk('cyl',baseM,.5,.12,.5,0,.06,0,g);mk('cyl',baseM,.36,.14,.36,0,.19,0,g);
+ const ped=mk('cyl',new T.MeshStandardMaterial({color:'#7a4aff',emissive:'#4a1ab8',emissiveIntensity:.5,roughness:.2,metalness:.3,flatShading:true}),.3,.62,.3,0,.57,0,g);
+ for(let k=0;k<6;k++){const a=k/6*Math.PI*2;mk('dod',glowMat(G8_COLS[k],1.5),.045,.045,.045,Math.cos(a)*.3,.57,Math.sin(a)*.3,g,true)}
+ mk('cyl',glowMat('#ffe04a',1.2),.33,.05,.33,0,.9,0,g,true);
+ // body with chute
+ const body=mk('cyl',new T.MeshStandardMaterial({color:'#4ad8ff',emissive:'#1a80c8',emissiveIntensity:.45,roughness:.2,metalness:.3,flatShading:true}),.34,.3,.34,0,1.07,0,g);
+ const chute=mk('box',M('#2a1a4a',{roughness:.4}),.2,.14,.06,0,1.0,.33,g);
+ mk('box',glowMat('#ffe04a',1.1),.26,.04,.08,0,1.09,.34,g,true);mk('box',glowMat('#ffd34d',1),.24,.03,.12,0,.93,.38,g,true);
+ // spinning twist handle
+ const hd=new T.Group();hd.position.set(0,1.12,.36);g.add(hd);GB.handle=hd;
+ mk('cyl',glowMat('#ffd34d',1.2),.1,.04,.1,0,0,0,hd,true).rotation.x=Math.PI/2;
+ for(const sd of [-1,1])mk('box',glowMat('#ffffff',1.2),.035,.16,.03,0,sd*.07,.03,hd,true);
+ // glowing crystal globe filled with colorful gumballs
+ const globe=new T.Mesh(new T.SphereGeometry(1,18,14),new T.MeshPhysicalMaterial({color:'#dff8ff',emissive:'#9ae8ff',emissiveIntensity:.25,roughness:.05,transparent:true,opacity:.2,depthWrite:false}));
+ globe.scale.setScalar(.5);globe.position.y=1.72;g.add(globe);
+ for(let k=0;k<22;k++){const a=k*2.4,r=.12+((k*7)%5)*.055,yy=1.42+((k*3)%7)*.085;mk('sph',glowMat(G8_COLS[k%8],.8),.085,.085,.085,Math.cos(a)*r,yy,Math.sin(a)*r,g,true)}
+ mk('cyl',glowMat('#ff7ad8',1.2),.2,.06,.2,0,2.22,0,g,true);mk('sph',glowMat('#ffe04a',1.8),.08,.08,.08,0,2.3,0,g,true);
+ const halo=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:'#ffd0ff',transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.45}));halo.scale.set(1.7,1.7,1);halo.position.y=1.6;halo.material.opacity=.28;g.add(halo);
+ // giant bouncing gumballs pool
+ for(let k=0;k<10;k++){const b=new T.Group();par.add(b);b.visible=false;
+  const gold=k>=8;const m=new T.Mesh(new T.SphereGeometry(1,14,10),gold?new T.MeshStandardMaterial({color:'#ffd34d',emissive:'#ffb000',emissiveIntensity:1.1,roughness:.15,metalness:.6}):new T.MeshStandardMaterial({color:G8_COLS[k%8],emissive:G8_COLS[k%8],emissiveIntensity:.75,roughness:.15}));
+  m.scale.setScalar(.27);m.position.y=.27;b.add(m);
+  const sw=mk('sph',new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.7}),.07,.05,.04,-.09,.38,.2,b,true);
+  b.userData={gold,m};GB.balls.push(b)}
+ // rainbow speed trail pool + super glow aura ring
+ for(let k=0;k<28;k++){const s=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:G8_COLS[k%8],transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.8}));s.visible=false;par.add(s);GB.trail.push(s)}
+ const au=new T.Group();par.add(au);au.visible=false;GB.auraG=au;
+ for(let k=0;k<3;k++){const r=new T.Mesh(new T.TorusGeometry(.62+k*.12,.035,6,40),new T.MeshBasicMaterial({color:G8_COLS[k*2],transparent:true,opacity:.85,depthWrite:false,blending:T.AdditiveBlending}));r.rotation.x=Math.PI/2;r.position.y=.06+k*.04;au.add(r)}
+ GB.btn=g8Btn('bGumball','🍬 Gumball','Crystal Gumball Machine (U)','pink',gbPress);
+ GB.built=true}
+addEventListener('keydown',e=>{if(e.code!=='KeyU'||e.repeat)return;if(R.scene!=='play'||UI.open||R.dlg||!gbOwned())return;const t=e.target;if(t&&/INPUT|TEXTAREA/.test(t.tagName))return;GB.key=true});
+function gbSnd(kind,n){const a=ac();if(!a)return;try{const t=a.currentTime;
+ if(kind==='place'){osc(SFXG,'sine',300,t,.2,.07,{to:620});[1319,1760,2093].forEach((f,k)=>osc(SFXG,'triangle',f,t+.1+k*.06,.3,.03))}
+ else if(kind==='twist'){for(let k=0;k<5;k++)osc(SFXG,'square',520+k*60,t+k*.05,.035,.014);nz(SFXG,t,.25,.03,'bandpass',1800,1)}
+ else if(kind==='pop'){osc(SFXG,'sine',420,t,.09,.08,{to:1100});nz(SFXG,t,.06,.04,'highpass',2500)}
+ else if(kind==='boing'){osc(SFXG,'sine',300+(n||0)*40,t,.22,.05,{to:760+(n||0)*60});osc(SFXG,'triangle',600,t+.02,.15,.02,{to:900})}
+ else if(kind==='coin'){[1047,1319,1568,2093].forEach((f,k)=>osc(SFXG,'triangle',f,t+k*.05,.22,.045))}
+ else if(kind==='speed'){[659,880,1175,1568,2093].forEach((f,k)=>osc(SFXG,'sawtooth',f,t+k*.05,.18,.022))}
+ else if(kind==='aura'){[784,988,1175,1319,1568].forEach((f,k)=>osc(SFXG,'sine',f,t+k*.07,.5,.04,{sus:.3}))}
+ else if(kind==='jackpot'){sfx('fanfare');[1568,1976,2349,2637,3136].forEach((f,k)=>osc(SFXG,'triangle',f,t+.5+k*.07,.4,.04))}
+ else if(kind==='pop2'){[1976,1568,1319].forEach((f,k)=>osc(SFXG,'sine',f,t+k*.05,.22,.03))}}catch(e){}}
+function gbRemove(pop){const c=GB.cur;if(!c)return;if(pop){for(let k=0;k<8;k++)sparkle(c.x,c.y+.4+k*.22,c.z,G8_COLS[k],5);gbSnd('pop2');GB.despawns++}
+ GB.g.visible=false;GB.cur=null}
+function gbTwist(){const c=GB.cur;if(!c)return 0;GB.tw=1;GB.twists++;GB.cool=GB_COOL;gbSnd('twist');
+ const n=3+((Math.random()*3)|0);let made=0;const goldBall=Math.random()<.15;
+ for(let k=0;k<n;k++){let b=GB.balls.find(q=>!q.visible&&!q.userData.gold);if(!b)b=GB.balls.find(q=>!q.visible);if(!b)break;
+  const a=Math.random()*Math.PI*2,sp=1.6+Math.random()*1.4;b.visible=true;b.scale.setScalar(1);b.position.set(c.x,c.y+.9,c.z+.3);
+  const gold=goldBall&&k===0;b.userData.isGold=gold;b.userData.m.material=gold?GB.balls[8].userData.m.material:b.userData.baseM;
+  b.userData.v={vx:Math.cos(a)*sp,vz:Math.sin(a)*sp,vy:3.2+Math.random()*1.2,b:0,age:0,pull:false,prize:null};made++}
+ return made}
+function gbPress(){if(!gbOwned()||R.scene!=='play'||!R.p||UI.open||R.dlg)return false;
+ if(g8Elev()){sfx('no');toast('🍬 Step onto solid ground to place your Crystal Gumball Machine!');return false}
+ if(!GB.built)gbBuild();if(!GB.built)return false;
+ if(GB.cur){ // already placed: twist again if cooldown ready, otherwise replace with a fresh machine
+  if(GB.cool<=0){gbTwist();toast('🍬 Twist! More giant rainbow gumballs!');return true}}
+ const p=R.p;if(GB.cur)gbRemove(true);
+ const s=g8Spot(p,2.0),y=p.y||0;GB.cur={x:s.x,z:s.z,y,id:++GB.seq};GB.t=0;GB.placed++;
+ GB.g.position.set(s.x,y,s.z);GB.g.rotation.y=Math.atan2(p.x-s.x,p.z-s.z);GB.g.visible=true;GB.g.scale.setScalar(.01);
+ for(let k=0;k<8;k++)sparkle(s.x,y+.8,s.z,G8_COLS[k],4);gbSnd('place');
+ GB.autoTw=0;GB.cur.autoTw=true; // first twist shortly after placement (game-time, in updGumball)
+ gbBtnUpd();return true}
+const GB_PRIZES=['coins','speed','aura','jackpot'];
+function gbCollect(b){const U=b.userData;if(!b.visible)return;b.visible=false;GB.collected++;
+ let kind=U.isGold?'jackpot':(()=>{const r=Math.random();return r<.5?'coins':r<.72?'speed':r<.92?'aura':'jackpot'})();
+ const x=b.position.x,z=b.position.z,y=(R.p&&R.p.y)||0;let coins=0,txt='';
+ if(kind==='coins'){coins=8+((Math.random()*11)|0);txt='🍬 Coin Burst +'+coins+' 🪙';gbSnd('coin')}
+ else if(kind==='speed'){GB.speed=8;txt='🌈 Rainbow Speed Boost!';gbSnd('speed');toast('🌈 Rainbow Speed Boost! Zoom around for 8 seconds!')}
+ else if(kind==='aura'){GB.aura=10;coins=10;txt='✨ Super Glow Aura +10 🪙';gbSnd('aura');toast('✨ Super Glow Aura! You glow in rainbow colors for 10 seconds!')}
+ else{coins=30;txt='🏆 Golden Jackpot +30 🪙';gbSnd('jackpot');banner('🏆 Golden Jackpot Gumball!','+30 🪙 · What a lucky find!')}
+ S.coins+=coins;GB.coinsGot+=coins;GB.prizes.push({kind,coins});
+ R.floats.push({x,y:y+1.1,z,t:0,txt});for(let k=0;k<3;k++)sparkle(x,y+.5,z,kind==='jackpot'?'#ffd34d':G8_COLS[(Math.random()*8)|0],8);save()}
+function gbBtnUpd(){const bt=GB.btn;if(!bt)return;bt.style.display=gbOwned()&&R.scene==='play'?'block':'none';g8PlaceBtn(bt,0)}
+function updGumball(dt){if(!GB.built){try{gbBuild();GB.balls.forEach(b=>{if(!b.userData.baseM)b.userData.baseM=b.userData.m.material})}catch(e){if(ERR.length<50)ERR.push('gumball build '+e.message)}if(!GB.built)return}
+ const key=GB.key;GB.key=false;if(key)gbPress();
+ if((!gbOwned()||R.scene!=='play')&&GB.cur)gbRemove(false);
+ const c=GB.cur;
+ if(c){GB.t+=dt;const u=GB.t;if(c.autoTw&&u>=.35){c.autoTw=false;gbTwist()}GB.cool=Math.max(0,GB.cool-dt);
+  const sc=u<.4?Math.max(.01,u/.4)*1.08-(u/.4>.85?.0:0):u>GB_LIFE-.5?Math.max(.01,(GB_LIFE-u)/.5):1;GB.g.scale.setScalar(Math.min(1,sc));
+  if(GB.tw>0){GB.tw=Math.max(0,GB.tw-dt/.7);GB.handle.rotation.z=(1-GB.tw)*Math.PI*2}else GB.handle.rotation.z=0;
+  if(u>=GB_LIFE)gbRemove(true)}
+ const p=R.p;
+ for(const b of GB.balls){if(!b.visible)continue;const U=b.userData,V=U.v;V.age+=dt;
+  if(!V.pull){V.vy-=dt*9;b.position.x+=V.vx*dt;b.position.z+=V.vz*dt;b.position.y+=V.vy*dt;const gy=(c?c.y:0);
+   if(!walkable(b.position.x,b.position.z,.2)){V.vx*=-.6;V.vz*=-.6;b.position.x+=V.vx*dt*2;b.position.z+=V.vz*dt*2}
+   if(b.position.y<=gy){b.position.y=gy;if(V.vy<-.8&&V.b<4){V.vy=-V.vy*.55;V.b++;gbSnd('boing',V.b)}else{V.vy=0;V.vx*=.9;V.vz*=.9}}
+   b.rotation.x+=V.vz*dt*3;b.rotation.z-=V.vx*dt*3;
+   const sq=b.position.y<=gy+.02?1:.0;U.m.scale.set(.27*(1+sq*.08),.27*(1-sq*.08),.27*(1+sq*.08));
+   if(p&&!g8Elev()&&V.age>.6&&Math.hypot(p.x-b.position.x,p.z-b.position.z)<2.2)V.pull=true}
+  else if(p){const dx=p.x-b.position.x,dz=p.z-b.position.z,d=Math.hypot(dx,dz);const mv=Math.min(d,dt*(4+Math.max(0,2.2-d)*3));if(d>.01){b.position.x+=dx/d*mv;b.position.z+=dz/d*mv}
+   b.position.y+=(((p.y||0)+.3)-b.position.y)*Math.min(1,dt*6);b.rotation.y+=dt*8;
+   if(d<.6)gbCollect(b)}
+  if(V.age>GB_LIFE+6){b.visible=false}}
+ // prizes over time
+ if(GB.speed>0){GB.speed=Math.max(0,GB.speed-dt);if(GB.speed===0)GB._speedEnd=true}
+ if(GB.aura>0){GB.aura=Math.max(0,GB.aura-dt)}
+ if(p){GB.auraG.visible=GB.aura>0&&R.scene==='play';if(GB.auraG.visible){GB.auraG.position.set(p.x,p.y||0,p.z);GB.auraG.rotation.y+=dt*2;
+   GB.auraG.children.forEach((r,k)=>{r.material.color.set(G8_COLS[(Math.floor(R.t*3)+k*2)%8]);r.material.opacity=(GB.aura<1.5?GB.aura/1.5:1)*(.65+Math.sin(R.t*6+k)*.25)});
+   if(R.pm&&R.pm.userData.body){} }
+  if(GB.speed>0&&p.mv){GB.trailT-=dt;if(GB.trailT<=0){GB.trailT=.05;const s=GB.trail.find(q=>!q.visible);if(s){s.visible=true;s.position.set(p.x-Math.sin(p.rot)*.3+rand(-.15,.15),.35+(p.y||0),p.z-Math.cos(p.rot)*.3+rand(-.15,.15));s.userData={life:0};s.material.color.set(G8_COLS[(Math.random()*8)|0])}}}}
+ for(const s of GB.trail){if(!s.visible)continue;s.userData.life+=dt;const k=s.userData.life/.7;s.scale.set(.5*(1-k)+.1,.5*(1-k)+.1,1);s.material.opacity=.85*(1-k);if(k>=1)s.visible=false}
+ gbBtnUpd()}
+// Rainbow Speed Boost: faster walking while active (applied before the player moves)
+(function(){const _p=updPlayer;updPlayer=function(dt){const on=GB.speed>0;if(on)R.dashBoost=(R.dashBoost||1)*1.45;try{_p(dt)}finally{if(on)R.dashBoost=(R.dashBoost||1)/1.45}}})();
+
+// ======================= 🎱 Crystal Magic 8-Ball =======================
+const EB={built:false,g:null,win:null,btn:null,banner:null,bannerT:null,on:false,t:0,cool:0,x:0,y:0,z:0,key:false,shakes:0,last:null,lastPrize:0,jackpots:0,stars:[],coinsGot:0};
+const EB_COOL=4,EB_SHOW=7,ebOwned=()=>gearHas('eightball');
+const EB_FORTUNES=['Crystal Clear YES!','Shiny gems are right around the corner!','The cave cats totally approve!','100% sparkly luck ahead!','Ask again after a rainbow sprint!',
+ 'A friendly crystal will wink at you today!','Your pickaxe is feeling extra sparkly!','Follow the glow — adventure is waiting!','Yes! And bring snacks for the cave critters!',
+ 'The mushrooms say: bounce into a good day!','Outlook sparkly: collect a smile and a gem!','The lanterns are cheering for you!','Maybe… after one more happy dance!',
+ 'A rainbow is hiding just around the bend!','Crystal clear: you are awesome!','The echo cave whispers: keep exploring!','Big sparkle energy incoming!','Signs point to a super shiny surprise!'];
+function ebBuild(){if(EB.built||!R.pm||!W3.world)return;const par=W3.world;
+ const g=new T.Group();EB.g=g;par.add(g);g.visible=false;
+ const ballM=new T.MeshStandardMaterial({color:'#2a1a5a',emissive:'#5a2ab8',emissiveIntensity:.55,roughness:.15,metalness:.3});
+ const ball=mk('sph',ballM,.62,.62,.62,0,0,0,g);
+ const rim=new T.Mesh(new T.TorusGeometry(.63,.025,6,48),new T.MeshBasicMaterial({color:'#c8a0ff',transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending}));rim.rotation.x=Math.PI/2;g.add(rim);EB.rim=rim;
+ // glowing crystal triangle window on the front (+z)
+ const win=new T.Group();win.position.set(0,.2,.585);win.rotation.x=-.33;g.add(win);win.scale.setScalar(1.15);EB.win=win;
+ const tri=new T.Mesh(new T.CircleGeometry(.3,3),new T.MeshBasicMaterial({color:'#7a4aff',transparent:true,opacity:.95}));tri.rotation.z=Math.PI;win.add(tri);
+ const tri2=new T.Mesh(new T.CircleGeometry(.2,3),new T.MeshBasicMaterial({color:'#bff0ff',transparent:true,opacity:.9,blending:T.AdditiveBlending}));tri2.rotation.z=Math.PI;tri2.position.z=.01;win.add(tri2);
+ const eight=new T.Group();eight.position.z=.02;win.add(eight);const em=glowMat('#ffffff',1.8);
+ for(const yy of [.07,-.07]){const r=new T.Mesh(new T.TorusGeometry(yy>0?.055:.07,.022,6,20),em);r.position.y=yy;eight.add(r)}
+ win.visible=false;
+ // white "8" circle on top
+ const top=new T.Group();top.position.set(0,.5,-.18);top.rotation.x=-.9;g.add(top);
+ const wc=new T.Mesh(new T.CircleGeometry(.2,24),new T.MeshBasicMaterial({color:'#ffffff'}));top.add(wc);const e2=new T.Mesh(new T.TorusGeometry(.07,.025,6,20),new T.MeshBasicMaterial({color:'#1a1030'}));e2.position.z=.005;top.add(e2);
+ const halo=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:'#b88aff',transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.6}));halo.scale.set(2.4,2.4,1);g.add(halo);EB.halo=halo;
+ for(let k=0;k<26;k++){const s=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:k%2?'#c8a0ff':'#8a6aff',transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.9}));s.visible=false;par.add(s);EB.stars.push(s)}
+ // fortune banner
+ const bn=document.createElement('div');bn.id='eightballBanner';bn.className='ui';bn.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:12;display:none;padding:10px 18px;border-radius:20px;background:linear-gradient(135deg,rgba(70,30,150,.94),rgba(150,50,200,.94));color:#fff;font-weight:800;font-size:19px;pointer-events:none;text-align:center;max-width:90vw;box-shadow:0 0 0 3px #e0c8ff,0 0 22px rgba(200,140,255,.8);text-shadow:0 2px 4px rgba(0,0,0,.5)';
+ document.body.appendChild(bn);EB.banner=bn;
+ EB.btn=g8Btn('bEightball','🎱 8-Ball','Crystal Magic 8-Ball (N)','purple',ebPress);
+ EB.built=true}
+addEventListener('keydown',e=>{if(e.code!=='KeyN'||e.repeat)return;if(R.scene!=='play'||UI.open||R.dlg||!ebOwned())return;const t=e.target;if(t&&/INPUT|TEXTAREA/.test(t.tagName))return;EB.key=true});
+function ebSnd(kind){const a=ac();if(!a)return;try{const t=a.currentTime;
+ if(kind==='shake'){for(let k=0;k<6;k++)nz(SFXG,t+k*.09,.05,.035,'bandpass',900+k*80,2);[1568,2093,2637].forEach((f,k)=>osc(SFXG,'sine',f,t+.1+k*.12,.4,.025))}
+ else if(kind==='reveal'){[1047,1319,1568,2093,2637].forEach((f,k)=>osc(SFXG,'triangle',f,t+k*.06,.45,.04));osc(SFXG,'sine',3136,t+.3,.6,.02,{sus:.3})}
+ else if(kind==='jackpot'){sfx('fanfare');[2093,2637,3136].forEach((f,k)=>osc(SFXG,'sine',f,t+.45+k*.08,.5,.03))}}catch(e){}}
+function ebPress(){if(!ebOwned()||R.scene!=='play'||!R.p||UI.open||R.dlg)return false;
+ if(!EB.built)ebBuild();if(!EB.built)return false;
+ const p=R.p,fx=Math.sin(p.rot),fz=Math.cos(p.rot);EB.x=p.x+fx*1.9;EB.z=p.z+fz*1.9;EB.y=(p.y||0)+1.25;
+ EB.g.position.set(EB.x,EB.y,EB.z);EB.g.visible=true;EB.g.scale.setScalar(.01);EB.on=true;EB.t=0;EB.win.visible=false;EB.shakes++;
+ EB.faceRot=Math.atan2(p.x-EB.x,p.z-EB.z);EB.g.rotation.set(0,EB.faceRot,0);
+ EB.fortune=EB_FORTUNES[(Math.random()*EB_FORTUNES.length)|0];if(EB.fortune===EB.lastFortune)EB.fortune=EB_FORTUNES[(EB_FORTUNES.indexOf(EB.fortune)+1)%EB_FORTUNES.length];EB.lastFortune=EB.fortune;
+ EB.reward=EB.cool<=0;EB.revealed=false;ebSnd('shake');EB.banner.style.display='none';EB.bannerT=null;ebBtnUpd();return true}
+function ebReveal(){EB.revealed=true;EB.win.visible=true;ebSnd('reveal');
+ let prize=0,jack=false;if(EB.reward){EB.cool=EB_COOL;jack=Math.random()<.1;prize=jack?35:5+((Math.random()*16)|0);S.coins+=prize;EB.coinsGot+=prize;if(jack){EB.jackpots++;ebSnd('jackpot')}
+  R.floats.push({x:EB.x,y:EB.y+.9,z:EB.z,t:0,txt:(jack?'🎉 Lucky Jackpot! +':'🍀 Lucky bonus +')+prize+' 🪙'});save()}
+ EB.lastPrize=prize;EB.last={fortune:EB.fortune,prize,jackpot:jack,rewarded:EB.reward};
+ const bn=EB.banner;bn.innerHTML='🎱 '+esc(EB.fortune)+(EB.reward?'<div style="font-size:16px;margin-top:3px;color:#fff2a0">'+(jack?'🎉 Lucky Jackpot! +35 🪙':'🍀 Surprise Lucky Coin Bonus +'+prize+' 🪙')+'</div>':'<div style="font-size:14px;margin-top:3px;opacity:.85">🍀 Next lucky bonus in a moment…</div>');
+ bn.style.display='block';
+ for(let k=0;k<7;k++)sparkle(EB.x,EB.y,EB.z,k%2?'#c8a0ff':'#ffe04a',5)}
+function ebHide(){EB.on=false;EB.g.visible=false;EB.banner.style.display='none';for(const s of EB.stars)s.visible=false;if(EB.revealed)for(let k=0;k<4;k++)sparkle(EB.x,EB.y,EB.z,'#c8a0ff',4)}
+function ebBtnUpd(){const bt=EB.btn;if(!bt)return;bt.style.display=ebOwned()&&R.scene==='play'?'block':'none';g8PlaceBtn(bt,gbOwned()?1:0);
+ const bn=EB.banner;if(bn&&bn.style.display!=='none'){const hb=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hudB'))||90;const tch=g8Touch();
+  // phones: the emote / camera-turn row sits just under the HUD, so the fortune banner goes below that row
+  bn.style.top=tch?(innerHeight<520&&innerWidth>innerHeight?Math.round(hb)+40:286)+'px':(Math.round(hb)+10)+'px';bn.style.fontSize=(innerWidth<520?16:19)+'px'}}
+function updEightball(dt){if(!EB.built){try{ebBuild()}catch(e){if(ERR.length<50)ERR.push('eightball build '+e.message)}if(!EB.built)return}
+ const key=EB.key;EB.key=false;if(key)ebPress();
+ EB.cool=Math.max(0,EB.cool-dt);
+ if(EB.on&&(!ebOwned()||R.scene!=='play'||UI.open))ebHide();
+ if(EB.on){EB.t+=dt;const u=EB.t,g=EB.g;
+  const sc=u<.3?Math.max(.01,u/.3):u>EB_SHOW-.4?Math.max(.01,(EB_SHOW-u)/.4):1;g.scale.setScalar(sc);
+  if(u<1.3){const k=1-u/1.3;g.position.set(EB.x+Math.sin(u*40)*.12*k,EB.y+Math.sin(u*33)*.08*k,EB.z);g.rotation.set(Math.sin(u*36)*.25*k,EB.faceRot+Math.sin(u*28)*.4*k,Math.cos(u*31)*.2*k);
+   if(Math.random()<dt*30){const s=EB.stars.find(q=>!q.visible);if(s){const a=Math.random()*6.28;s.visible=true;s.position.set(EB.x+Math.cos(a)*.7,EB.y+rand(-.5,.6),EB.z+Math.sin(a)*.7);s.userData={life:0,vx:Math.cos(a)*.6,vy:rand(.2,.9),vz:Math.sin(a)*.6}}}}
+  else{g.position.set(EB.x,EB.y+Math.sin(R.t*2.5)*.06,EB.z);g.rotation.x*=.8;g.rotation.z*=.8;
+   // turn so the triangle window faces the camera side... keep facing the miner, who faces the ball; the camera looks from behind the miner
+   const camA=(typeof CAMROT!=='undefined'&&CAMROT.yaw)||0;const want=Math.atan2(Math.sin(camA),Math.cos(camA));let d=want-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*Math.min(1,dt*6);
+   if(!EB.revealed)ebReveal()}
+  EB.rim.material.color.set(['#c8a0ff','#ff9ae8','#8ad8ff'][Math.floor(R.t*3)%3]);
+  if(u>=EB_SHOW)ebHide()}
+ for(const s of EB.stars){if(!s.visible)continue;const U=s.userData;U.life+=dt;s.position.x+=U.vx*dt;s.position.y+=U.vy*dt;s.position.z+=U.vz*dt;const k=U.life/.9;s.scale.set(.45*(1-k*.5),.45*(1-k*.5),1);s.material.opacity=.9*(1-k);if(k>=1)s.visible=false}
+ ebBtnUpd()}
+(function(){const _u=updGear;updGear=function(dt){_u(dt);try{updGumball(dt)}catch(e){if(ERR.length<50)ERR.push('gumball upd '+e.message)}try{updEightball(dt)}catch(e){if(ERR.length<50)ERR.push('eightball upd '+e.message)}}})();
+Object.assign(window.CC,{
+ gumball:{info:()=>({built:GB.built,owned:gbOwned(),active:!!GB.cur,t:+GB.t.toFixed(2),pos:GB.cur?[+GB.cur.x.toFixed(2),+GB.cur.z.toFixed(2)]:null,visible:GB.g?GB.g.visible:null,seq:GB.seq,placed:GB.placed,twists:GB.twists,despawns:GB.despawns,
+   balls:GB.balls.filter(b=>b.visible).length,ballPos:GB.balls.filter(b=>b.visible).map(b=>[+b.position.x.toFixed(2),+b.position.y.toFixed(2),+b.position.z.toFixed(2)]),collected:GB.collected,prizes:GB.prizes.slice(-8),coinsGot:GB.coinsGot,
+   speed:+GB.speed.toFixed(2),aura:+GB.aura.toFixed(2),auraVis:GB.auraG?GB.auraG.visible:null,cool:+GB.cool.toFixed(2),btn:g8Rect(GB.btn)}),
+  press:()=>gbPress(),twist:()=>gbTwist(),collectAll:()=>{for(const b of GB.balls)if(b.visible)gbCollect(b)}},
+ eightball:{info:()=>({built:EB.built,owned:ebOwned(),on:EB.on,t:+EB.t.toFixed(2),visible:EB.g?EB.g.visible:null,winVis:EB.win?EB.win.visible:null,revealed:!!EB.revealed,shakes:EB.shakes,last:EB.last,cool:+EB.cool.toFixed(2),jackpots:EB.jackpots,coinsGot:EB.coinsGot,fortunes:EB_FORTUNES.length,
+   banner:EB.banner?{shown:EB.banner.style.display!=='none',text:EB.banner.textContent}:null,stars:EB.stars.filter(s=>s.visible).length,btn:g8Rect(EB.btn)}),
+  press:()=>ebPress(),fortunes:()=>EB_FORTUNES.slice()}});
 // ===== Crystal Clear Caves — phone / touch controls: a big thumb joystick, one big action button, quick Gem Book / Map buttons and a roomy menu sheet.
 // Everything feeds the same key state the keyboard uses, so walking, mining, rescuing, rowing the boat and the cutscene all work with a thumb. Desktop play is unchanged. =====
 const TCH={on:false,forced:/[?&]touch\b/.test(location.search),joy:null,sheet:false,key:'',act:false};
