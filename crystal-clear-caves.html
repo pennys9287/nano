@@ -1198,6 +1198,10 @@ const INSTR=`<div class="instr">
  <div>🎵 Every cave has its <b>own music</b>, and your footsteps, boat rowing and the slide all have their own sounds. Some caves have cozy <b>weather</b>: starlight snow, steam, fireflies, glowing pollen, embers and lake sparkles.</div>
  <div>💧 <b>Hidden Waterfall Rooms</b> hide behind glowing cracked walls. Break in to find rare veins, geodes and giant glowing mushrooms.</div>
  <div>🌲 Walk east from the Surface Camp to the glowing <b>Glimmerwood Forest</b>: lost explorers, puzzles and forest gems. Mines 7 and 8 are beyond it!</div><div>🏁 <b>The Big Celebration</b> happens when you find all ${NGEM} gems, finish all ${PEOPLE.length} side quests and discover all 7 Hidden Waterfall Rooms. Check your progress in the Gem Book or the 🏁 Goals panel.</div><div>🌐 <b>Online:</b> other explorers can appear in your zone with fun made-up names. There is no chat — only 👋 🎉 ❤️ waves. 🤝 <b>Trade gems:</b> stand next to another explorer and press E (or tap their name). You both pick gems, press Ready, then Confirm. Esc cancels. Gems you trade away stay in your Gem Book.</div>
+ <div>🧩 <b>Puzzle Wing:</b> from the Surface Camp walk south through the <b>Starlight Blossom Forest</b> into <b>Mine 9 · Rose Opal Caverns</b>. On the east side of Rose Opal, walk through the glowing purple arch into the <b>🧩 Puzzle Wing</b> corridor. Three glowing doorways lead to the puzzle rooms.</div>
+ <div>🧊 <b>Sliding Ice Block Chamber</b> (north door on the left of the Puzzle Wing): walk into a glowing ice block, or stand beside it and press <b>E</b> / tap <b>Interact</b>, to slide it across the ice until it bumps a wall, a frosted pillar or another block. Slide all <b>3 blocks</b> onto the <b>3 glowing sockets</b> to open the <b>Ice Treasure Vault</b> (+120 🪙 the first time). Step on the orange <b>🔄 Reset Blocks</b> pad (or interact with it) any time to start over.</div>
+ <div>💧 <b>Water-Pipe Crystal Flow</b> (south door in the middle of the Puzzle Wing): stand on or next to a glowing pipe tile and press <b>E</b>, click it, or tap <b>Interact</b> to turn it 90°. Rainbow water flows live from the waterfall through every connected pipe. When it reaches the giant <b>Crystal Lotus</b>, the lotus blooms (+120 🪙 the first time). Step on the <b>🔀 Shuffle</b> pad to play again.</div>
+ <div>⭐ <b>Constellation Connect Cavern</b> (north door on the right of the Puzzle Wing): read the glowing <b>Constellation Guide</b> board on the north wall, then step on the star pads in the numbered order. Each correct pad shoots a beam up to the dome. Finish the <b>Starry Cat</b>, <b>Crystal Crown</b> and <b>Shooting Star</b> (+60 🪙 each) and earn the <b>🌟 Star Master Bonus</b> (+100 🪙). Press <b>E</b> by the board to pick the next constellation and replay any time.</div>
  <div class="peace">🕊️ No monsters, no bad guys, no danger. Just peaceful mining and exploring!</div></div>`;
 function openTitle(){R.scene='title';R.dlg=null;R.fin=null;$('dlg').classList.add('hide');hideHud(false);S=loadSave()||S||newSave();applySave();R.pm.visible=false;W3.trophy.visible=false;playTune('title');showOnly('title');const sv=hasSave()&&S.flags.started;
  $('title').innerHTML=`<div class="big">💎⛏️💎</div><h1>${GAME}</h1><div class="tgoals"><b>🏁 Your goals — rebuild the Gem Records!</b>${goalsHTML()}</div><h2>How to play</h2>${INSTR}
@@ -9406,7 +9410,7 @@ function hsBuild(){if(HS.built)return;HS.built=true;
  addEventListener('keydown',e=>{if(e.code!=='KeyY'||e.repeat)return;if(R.scene!=='play'||R.dlg)return;const t=e.target;if(t&&/INPUT|TEXTAREA/.test(t.tagName))return;
   if(UI.open==='hideseek'){UI.close();return}if(UI.open)return;sfx('click');hsOpen()},true);
  // tagging with E / Enter when close enough
- addEventListener('keydown',e=>{if(!(e.code==='KeyE'||e.code==='Enter'||e.code==='NumpadEnter')||e.repeat)return;if(hsCanTag()){e.stopPropagation();e.preventDefault();hsTryTag()}},true);
+ addEventListener('keydown',e=>{if(!(e.code==='KeyE'||e.code==='Enter'||e.code==='NumpadEnter')||e.repeat)return;const t=e.target;if(t&&/INPUT|TEXTAREA/.test(t.tagName))return;if(hsCanTag()){e.stopPropagation();e.preventDefault();hsTryTag()}},true);
 }
 function hsOpen(){hsBuild();if(hsActive()||HS.phase==='wait'){hsRenderRound();return}hsRenderMenu()}
 function hsRenderMenu(){const el=$('hideseek');const st=hsSave();const fr=hsFriends().length;const role=HS.pickRole,cd=HS.pickCd,area=HS.pickArea;
@@ -13463,6 +13467,494 @@ Object.assign(window.CC,{
  eightball:{info:()=>({built:EB.built,owned:ebOwned(),on:EB.on,t:+EB.t.toFixed(2),visible:EB.g?EB.g.visible:null,winVis:EB.win?EB.win.visible:null,revealed:!!EB.revealed,shakes:EB.shakes,last:EB.last,cool:+EB.cool.toFixed(2),jackpots:EB.jackpots,coinsGot:EB.coinsGot,fortunes:EB_FORTUNES.length,
    banner:EB.banner?{shown:EB.banner.style.display!=='none',text:EB.banner.textContent}:null,stars:EB.stars.filter(s=>s.visible).length,btn:g8Rect(EB.btn)}),
   press:()=>ebPress(),fortunes:()=>EB_FORTUNES.slice()}});
+// ===== Crystal Clear Caves v25 — 💬 Pull-Up Online Chat =====
+// 💬 Chat button in the top HUD (unread badge), pull-up panel with a scrollable log, 6 one-tap Quick-Chat buttons,
+// a text box (max 140) + Send, ✕ close. Escape closes (T stays Trade). Messages sync over PeerJS ({v:1,t:'chat',...}) and float
+// as speech bubbles over the sender's 3D explorer for ~5 s. Made-up explorer names only.
+// Typed messages work in BOTH the 🌐 Public room and 🔒 Private Rooms (Penny asked for a chat she can pull up and type in).
+// Safety polish: HTML-escaped rendering, 140-char limit, gentle rate limit, kid-friendly word filter, made-up explorer names only.
+(function(){
+const CHAT={built:false,open:false,unread:0,msgs:[],bub:{},lastSend:0,peerLast:{},btn:null,panel:null,log:null,inp:null,badge:null,note:null};
+const QUICK=['👋 Hi!','💎 Found a gem!','🧭 Follow me!','🙈 Hide & Seek?','⚡ Zipline!','🎉 Awesome!'];
+const MAXLEN=140,MAXHIST=60,RATE=800,BUBBLE_MS=5000;
+const BAD=['fuck','shit','bitch','asshole','bastard','dick','pussy','cunt','slut','whore','cock','damn','piss','crap','fag','nigg','retard','penis','vagina','sex','porn','nude','naked','kill yourself','kys','stupid','idiot','dumbass','moron','loser'];
+function chatFilter(s){
+ let t=String(s);
+ for(const w of BAD){const re=new RegExp(w.replace(/ /g,'\\s*')+(w.length<=4?'\\b':''),'gi');t=t.replace(re,'***')}
+ return t;
+}
+function chatClean(s){return String(s==null?'':s).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,MAXLEN)}
+function chatPrivate(){return !!(typeof NET!=='undefined'&&NET.room)}
+function chatMyName(){try{return nickStr(NET.nick)}catch(e){return 'Explorer'}}
+function chatMyCol(){try{const n=NET.nick,fr=v=>v-Math.floor(v);const hue=fr((n[0]*32+n[1])*.618034+n[2]*.3819),lit=.46+.1*fr(n[2]*.7+n[0]*.31);return '#'+new T.Color().setHSL(hue,.8,lit).getHexString()}catch(e){return '#7a5aff'}}
+function chatPeerName(id){const A=NET.av[id];return A&&A.n?nickStr(A.n):'Explorer'}
+function chatPeerCol(id){const A=NET.av[id];return A&&A.suit?A.suit:'#3a8ad0'}
+function chatPeers(){let n=0;for(const id in NET.conns){const c=NET.conns[id];if(c&&c.open)n++}return n}
+function chatBroadcast(msg){let n=0;for(const id in NET.conns){const c=NET.conns[id];if(c&&c.open){try{c.send(msg);n++}catch(e){}}}return n}
+const CSS=[
+'#bChat{position:relative!important}',
+'#bChat .chatBadge{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:10px;background:#ff4f7a;color:#fff;font-size:12px;font-weight:bold;line-height:18px;text-align:center;box-shadow:0 0 8px #ff8ab0,0 0 0 2px #fff;display:none}',
+'#bChat .chatBadge.on{display:block;animation:chatPulse 1s infinite alternate}',
+'@keyframes chatPulse{from{transform:scale(1)}to{transform:scale(1.15)}}',
+'#chatPanel{position:fixed;left:12px;bottom:12px;z-index:8;width:min(370px,calc(100vw - 24px));max-height:min(440px,62vh);display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:18px;background:rgba(28,22,58,.86);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.25),0 0 0 3px #b79cff,0 0 18px rgba(160,120,255,.55);backdrop-filter:blur(4px);font-family:inherit;transform:translateY(calc(100% + 30px));opacity:0;transition:transform .25s ease,opacity .2s ease;pointer-events:none}',
+'#chatPanel.open{transform:translateY(0);opacity:1;pointer-events:auto}',
+'#chatPanel .chHead{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:bold;font-size:17px}',
+'#chatPanel .chX{border:none;border-radius:50%;width:30px;height:30px;background:#ff5a7a;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;box-shadow:0 3px 0 #b02a4a;padding:0}',
+'#chatPanel .chNote{font-size:12px;line-height:1.3;background:rgba(255,255,255,.1);border-radius:10px;padding:4px 8px;opacity:.95}',
+'#chatLog{flex:1 1 auto;min-height:90px;height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:6px;border-radius:12px;background:rgba(255,255,255,.08)}',
+'#chatLog .chRow{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:14px;line-height:1.3}',
+'#chatLog .chPill{border-radius:10px;padding:1px 8px;font-weight:bold;font-size:12px;white-space:nowrap}',
+'#chatLog .chTxt{word-break:break-word;white-space:pre-wrap}',
+'#chatLog .chSys{font-size:12px;opacity:.75;font-style:italic}',
+'#chatLog .chMe .chPill{outline:2px solid #fff}',
+'#chatQuick{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}',
+'#chatQuick button{flex:0 0 auto;border:none;border-radius:12px;padding:5px 8px;font-size:12px;font-weight:bold;background:#ffe58a;color:#4a3500;cursor:pointer;box-shadow:0 2px 0 #c9a43a;font-family:inherit;white-space:nowrap}',
+'#chatQuick button:active{transform:translateY(2px);box-shadow:none}',
+'#chatPanel .chInRow{display:flex;gap:6px}',
+'#chatIn{flex:1 1 auto;min-width:0;border-radius:12px;border:2px solid #b79cff;background:#fff;color:#1b1440;font-size:15px;padding:7px 10px;font-family:inherit;outline:none}',
+'#chatSend{border:none;border-radius:12px;padding:7px 14px;background:#3fcf8e;color:#fff;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 3px 0 #23935f;font-family:inherit}',
+'.lbl .chatbub{background:#fff;color:#2a2050;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.18),0 0 0 3px #b79cff;max-width:220px;white-space:normal;font-weight:bold}',
+'@media (max-width:720px),(max-height:520px){#chatPanel{max-height:min(380px,58vh)}#chatLog{height:110px;min-height:60px}}',
+'@media (max-width:480px) and (orientation:portrait){body.touch #chatPanel{bottom:calc(min(172px,34vw) + 28px)}}'
+].join('\n');
+function chatBuild(){
+ if(CHAT.built)return;CHAT.built=true;
+ const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+ const b=document.createElement('button');b.className='btn sm';b.id='bChat';b.title='Online Chat';
+ b.style.background='#8a6cff';b.style.color='#fff';
+ b.innerHTML='💬<span class="bl"> Chat</span><span class="chatBadge" id="chatBadge"></span>';
+ const sb=$('sbtns');const anchor=$('bHelp');if(anchor&&anchor.parentNode===sb)sb.insertBefore(b,anchor);else sb.appendChild(b);
+ CHAT.btn=b;CHAT.badge=$('chatBadge');
+ b.onclick=()=>{try{sfx('click')}catch(e){}chatToggle()};
+ const p=document.createElement('div');p.id='chatPanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','Online Chat');
+ p.innerHTML='<div class="chHead"><span>💬 Online Chat</span><button class="chX" id="chatX" title="Close (Esc)">✕</button></div>'+
+  '<div class="chNote" id="chatNote"></div><div id="chatLog"></div><div id="chatQuick"></div>'+
+  '<div class="chInRow"><input id="chatIn" type="text" maxlength="140" placeholder="Type a message..." autocomplete="off" spellcheck="false"><button id="chatSend">Send</button></div>';
+ document.body.appendChild(p);
+ CHAT.panel=p;CHAT.log=$('chatLog');CHAT.inp=$('chatIn');CHAT.note=$('chatNote');
+ const q=$('chatQuick');
+ QUICK.forEach((t,i)=>{const qb=document.createElement('button');qb.type='button';qb.className='chQ';qb.dataset.q=String(i);qb.textContent=t;qb.onclick=ev=>{ev.preventDefault();chatSendQuick(i)};q.appendChild(qb)});
+ $('chatX').onclick=()=>{try{sfx('click')}catch(e){}chatClose()};
+ $('chatSend').onclick=()=>chatSendTyped();
+ CHAT.inp.addEventListener('keydown',e=>{
+  e.stopPropagation();
+  if(e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();chatSendTyped()}
+  else if(e.key==='Escape'||e.code==='Escape'){e.preventDefault();chatClose()}
+ });
+ chatRenderNote();chatRenderLog();
+}
+function chatRenderNote(){
+ if(!CHAT.note)return;
+ const peers=chatPeers();let t='';
+ const where=chatPrivate()?('🔒 Private Room '+String(NET.room).toUpperCase()):'🌐 Public room';
+ if(peers===0)t=where+' — playing solo right now. When friends join, you can type messages or tap Quick-Chat!';
+ else t=where+' — '+peers+' explorer'+(peers===1?'':'s')+' online with you. Type a message or tap Quick-Chat!';
+ CHAT.note.textContent=t;
+}
+function chatRenderLog(){
+ const L=CHAT.log;if(!L)return;L.textContent='';
+ if(!CHAT.msgs.length){const d=document.createElement('div');d.className='chSys';d.textContent='No messages yet. Tap a Quick-Chat button or type a message!';L.appendChild(d)}
+ for(const m of CHAT.msgs){
+  const row=document.createElement('div');row.className='chRow'+(m.me?' chMe':'');
+  const pill=document.createElement('span');pill.className='chPill';pill.textContent=(m.me?'⭐ ':'')+m.name;pill.style.background=m.col||'#7a5aff';pill.style.color='#fff';pill.style.textShadow='0 1px 2px rgba(0,0,0,.6)';
+  const tx=document.createElement('span');tx.className='chTxt';tx.textContent=m.txt;
+  row.appendChild(pill);row.appendChild(tx);
+  L.appendChild(row);
+ }
+ L.scrollTop=L.scrollHeight;
+}
+function chatPush(m){CHAT.msgs.push(m);if(CHAT.msgs.length>MAXHIST)CHAT.msgs.splice(0,CHAT.msgs.length-MAXHIST);chatRenderLog()}
+function chatBadgeUpd(){const b=CHAT.badge;if(!b)return;if(CHAT.unread>0&&!CHAT.open){b.textContent=CHAT.unread>9?'9+':String(CHAT.unread);b.classList.add('on')}else{b.classList.remove('on');b.textContent=''}}
+function chatOpen(){chatBuild();if(R.scene!=='play')return;CHAT.open=true;CHAT.unread=0;chatBadgeUpd();chatRenderNote();CHAT.panel.classList.add('open');
+ try{CHAT.inp.focus({preventScroll:true})}catch(e){try{CHAT.inp.focus()}catch(_){}}}
+function chatClose(){if(!CHAT.built)return;CHAT.open=false;CHAT.panel.classList.remove('open');try{if(document.activeElement&&CHAT.panel.contains(document.activeElement))document.activeElement.blur()}catch(e){}
+ for(const k in held)delete held[k];}
+function chatToggle(){if(CHAT.open)chatClose();else chatOpen()}
+function chatBubble(key,txt){CHAT.bub[key]={txt,until:performance.now()+BUBBLE_MS}}
+function chatRateOk(){const now=performance.now();if(now-CHAT.lastSend<RATE){try{toast('⏳ Wait a moment before sending again!')}catch(e){}return false}CHAT.lastSend=now;return true}
+function chatSendTyped(){
+ chatBuild();const raw=chatClean(CHAT.inp.value);if(!raw)return;
+ if(!chatRateOk())return;
+ const txt=chatFilter(raw);CHAT.inp.value='';
+ chatBroadcast({v:1,t:'chat',k:'t',txt,name:chatMyName(),col:chatMyCol(),id:NET.slot});
+ chatPush({me:true,name:chatMyName(),col:chatMyCol(),txt});
+ chatBubble('me',txt);
+ try{CHAT.inp.focus({preventScroll:true})}catch(e){}
+}
+function chatSendQuick(i){
+ chatBuild();i=i|0;if(i<0||i>=QUICK.length)return;if(!chatRateOk())return;
+ const txt=QUICK[i];
+ chatBroadcast({v:1,t:'chat',k:'q',q:i,name:chatMyName(),col:chatMyCol(),id:NET.slot});
+ chatPush({me:true,name:chatMyName(),col:chatMyCol(),txt});
+ chatBubble('me',txt);
+}
+function chatRecv(id,d){
+ if(!d||d.t!=='chat')return false;
+ const now=performance.now();
+ if(CHAT.peerLast[id]&&now-CHAT.peerLast[id]<RATE*.75)return true;
+ let txt=null;
+ if(d.k==='q'||(typeof d.q==='number'&&d.k!=='t')){if(Number.isInteger(d.q)&&d.q>=0&&d.q<QUICK.length)txt=QUICK[d.q]}
+ else if(typeof d.txt==='string'){const c=chatClean(d.txt);if(c)txt=chatFilter(c)}
+ if(!txt)return true;
+ CHAT.peerLast[id]=now;
+ chatBuild();
+ chatPush({me:false,name:chatPeerName(id),col:chatPeerCol(id),txt});
+ chatBubble(id,txt);
+ if(!CHAT.open){CHAT.unread++;chatBadgeUpd()}
+ try{sfx('pop')}catch(e){}
+ return true;
+}
+function chatLabels(){
+ if(R.scene!=='play')return;const now=performance.now();
+ for(const key in CHAT.bub){const B=CHAT.bub[key];if(now>B.until){delete CHAT.bub[key];continue}
+  let x,y,z;
+  if(key==='me'){const lp=netLivePos();x=lp.x;y=(lp.y||0)+3.35;z=lp.z}
+  else{const A=NET.av[key];if(!A||!A.m.visible)continue;x=A.x;y=(A.y||0)+3.45;z=A.z}
+  lbl('chatbub_'+key,'💬 '+esc(B.txt),'tag chatbub',x,y,z,70);
+ }
+}
+function chatTick(){
+ chatBuild();
+ const show=R.scene==='play';
+ if(CHAT.btn)CHAT.btn.style.display=show?'':'none';
+ if(!show&&CHAT.open)chatClose();
+ if(CHAT.open&&(!CHAT.noteT||performance.now()-CHAT.noteT>1000)){CHAT.noteT=performance.now();chatRenderNote()}
+ if(CHAT.open&&tap('Escape')){used('Escape');chatClose()}
+}
+// Escape while typing in the chat box (game key tracking ignores keys typed into inputs)
+window.addEventListener('keydown',e=>{if(!CHAT.open)return;if(e.code==='Escape'||e.key==='Escape'){e.preventDefault();e.stopPropagation();chatClose()}},true);
+// T pulls up the chat (never while typing in an input)
+// T is already the Trade key (🏪 Trade (T)), so chat opens from the 💬 Chat button only.
+
+v23Reg({build:chatBuild,upd:chatTick,labels:chatLabels,netRecv:chatRecv,peerGone:id=>{delete CHAT.bub[id];delete CHAT.peerLast[id]}});
+window.CC=window.CC||{};
+CC.chat={open:chatOpen,close:chatClose,toggle:chatToggle,send:t=>{chatBuild();CHAT.inp.value=String(t);chatSendTyped()},quick:chatSendQuick,
+ info:()=>({built:CHAT.built,open:CHAT.open,unread:CHAT.unread,priv:chatPrivate(),peers:chatPeers(),msgs:CHAT.msgs.map(m=>Object.assign({},m)),bubbles:Object.keys(CHAT.bub)})};
+})();
+// ===== Crystal Clear Caves — 🧩 Puzzle Wing: 🧊 Sliding Ice Block Chamber · 💧 Water-Pipe Crystal Flow · ⭐ Constellation Connect Cavern =====
+// Carved into solid rock east of Mine 9 · Rose Opal Caverns (tiles i 56..81, j 110..140 were empty rock; checked against every other module).
+// Zones: 23 🧩 Puzzle Wing (corridor), 24 🧊 Sliding Ice Block Chamber, 25 💧 Water-Pipe Crystal Flow, 26 ⭐ Constellation Connect Cavern.
+// Saves: S.pz3 = {ice:0|1, pipe:0|1, cons:[0|1,0|1,0|1], master:0|1}. Old saves simply start with nothing solved.
+const PZ3={built:false,Z:{wing:23,ice:24,pipe:25,star:26}};
+function pz3S(){if(!S.pz3||typeof S.pz3!=='object')S.pz3={};const q=S.pz3;q.ice=q.ice?1:0;q.pipe=q.pipe?1:0;if(!Array.isArray(q.cons))q.cons=[0,0,0];q.cons=[0,1,2].map(k=>q.cons[k]?1:0);q.master=q.master?1:0;return q}
+const PZ3_COL=['#ff4a6a','#ffa03a','#ffe04a','#5aff8a','#4ad8ff','#7a7aff','#d86aff','#ff7ad8'];
+// ---------- zones ----------
+while(ZONES.length<23)ZONES.push({id:'x'+ZONES.length,name:'Cave',short:'Cave',ic:'💎',tier:2,fog:'#0a1030',dens:.02,hemi:.8,amb:'#ffffff',floor:'#ffffff',glow:'#ffffff'});
+if(ZONES.length===23){
+ ZONES.push({id:'pzwing',name:'Puzzle Wing',short:'Puzzle Wing',ic:'🧩',tier:3,fog:'#141030',dens:.022,hemi:.85,amb:'#e0d8ff',floor:'#9a90c8',glow:'#c8a0ff'});
+ ZONES.push({id:'iceblock',name:'Sliding Ice Block Chamber',short:'Ice Chamber',ic:'🧊',tier:3,fog:'#0a2438',dens:.02,hemi:.95,amb:'#d8f4ff',floor:'#bfe8ff',glow:'#8ae8ff'});
+ ZONES.push({id:'pipeflow',name:'Water-Pipe Crystal Flow',short:'Pipe Grotto',ic:'💧',tier:3,fog:'#08241e',dens:.02,hemi:.9,amb:'#c8ffe8',floor:'#80b8a0',glow:'#6affd0'});
+ ZONES.push({id:'stars',name:'Constellation Connect Cavern',short:'Star Cavern',ic:'⭐',tier:3,fog:'#06041a',dens:.024,hemi:.7,amb:'#c8c0ff',floor:'#4a4480',glow:'#ffe9a0'});
+}
+// ---------- carving ----------
+function pz3Rect(i0,i1,j0,j1,z,t){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*MW+i;if(TM[k]!==0){PZ3.clash=(PZ3.clash||0)+1}TM[k]=t||TL.FLOOR;UNDER[k]=TM[k];ZM[k]=z}}
+function pz3Carve(){if(PZ3.carved)return;PZ3.carved=true;const Z=PZ3.Z;
+ // entrance tunnel from the east side of Mine 9 · Rose Opal Caverns
+ pz3Rect(55,57,123,124,20);
+ pz3Rect(58,81,122,124,Z.wing);          // Puzzle Wing corridor
+ pz3Rect(62,63,120,121,Z.wing);          // doorway to the Ice Chamber
+ pz3Rect(75,76,120,121,Z.wing);          // doorway to the Star Cavern
+ pz3Rect(68,69,125,125,Z.wing);          // doorway to the Pipe Grotto
+ pz3Rect(58,68,111,119,Z.ice);
+ pz3Rect(63,75,126,137,Z.pipe);
+ pz3Rect(71,81,111,119,Z.star);
+}
+(function(){const _s=southCarve;southCarve=function(){const r=_s.apply(this,arguments);try{pz3Carve()}catch(e){ERR.push('pz3 carve '+e.message)}return r}})();
+// tile helpers
+const pz3T=(i,j)=>[wx(i),wz(j)];
+function pz3Sign(i,j,text,col){const g=new T.Group();const [x,z]=pz3T(i,j);g.position.set(x,0,z);W3.world.add(g);
+ mk('cyl','#6a4a2a',.07,1.5,.07,0,.75,0,g);mk('box','#8a5a30',1.7,.7,.1,0,1.55,0,g);
+ const cv=document.createElement('canvas');cv.width=256;cv.height=96;const c=cv.getContext('2d');c.fillStyle=col||'#3a2a6a';c.fillRect(0,0,256,96);c.strokeStyle='#ffe9a0';c.lineWidth=6;c.strokeRect(4,4,248,88);
+ c.fillStyle='#fff';c.font='bold 30px sans-serif';c.textAlign='center';c.textBaseline='middle';const lines=text.split('\n');lines.forEach((t,k)=>c.fillText(t,128,48+(k-(lines.length-1)/2)*34));
+ const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;
+ const pl=new T.Mesh(new T.PlaneGeometry(1.62,.62),new T.MeshBasicMaterial({map:tx}));pl.position.set(0,1.55,.06);g.add(pl);const pl2=pl.clone();pl2.rotation.y=Math.PI;pl2.position.z=-.06;g.add(pl2);
+ SOLIDS.push({x,z,r:.25});return g}
+function pz3Arch(i,j,col,axis){const g=new T.Group();const [x,z]=pz3T(i,j);g.position.set(x,0,z);W3.world.add(g);if(axis==='j')g.rotation.y=Math.PI/2;
+ for(const sd of [-1,1]){mk('cyl',glowMat(col,.9),.16,3.0,.16,sd*1.9,1.5,0,g,true);mk(oct(),glowMat('#ffffff',1.6),.2,.26,.2,sd*1.9,3.1,0,g,true)}
+ const arc=new T.Mesh(new T.TorusGeometry(1.9,.15,8,24,Math.PI),glowMat(col,1.1));arc.position.y=3.0;g.add(arc);return g}
+function pz3Pad(i,j,col,r){const [x,z]=pz3T(i,j);const m=new T.Mesh(new T.CylinderGeometry(r||.8,r||.8,.08,24),new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.9,roughness:.3}));m.position.set(x,.04,z);W3.world.add(m);return m}
+function pz3Snd(kind,n){const a=ac();if(!a)return;try{const t=a.currentTime;
+ if(kind==='slide'){nz(SFXG,t,.55,.05,'bandpass',2600,.7);osc(SFXG,'sine',1400,t,.4,.025,{to:700})}
+ else if(kind==='bump'){osc(SFXG,'sine',220,t,.16,.09,{to:90});nz(SFXG,t,.1,.04,'lowpass',900);[2093,2637].forEach((f,k)=>osc(SFXG,'sine',f,t+.03+k*.05,.2,.02))}
+ else if(kind==='lock'){[1319,1760,2093,2637].forEach((f,k)=>osc(SFXG,'triangle',f,t+k*.06,.35,.045))}
+ else if(kind==='reset'){[1200,1000,800,600].forEach((f,k)=>osc(SFXG,'sine',f,t+k*.07,.2,.035))}
+ else if(kind==='rotate'){osc(SFXG,'sine',700,t,.12,.05,{to:1100});nz(SFXG,t+.05,.25,.035,'bandpass',1500,.9)}
+ else if(kind==='flow'){nz(SFXG,t,.6,.03,'bandpass',900,.6);osc(SFXG,'sine',520,t,.3,.02,{to:780})}
+ else if(kind==='note'){const f=[523,587,659,784,880,988,1175,1319][Math.min(7,n||0)];[1,2].forEach((h,q)=>osc(SFXG,q?'sine':'triangle',f*h,t,.9/h,.05/h,{sus:.2}));}
+ else if(kind==='wrong'){osc(SFXG,'sine',400,t,.25,.05,{to:260})}
+ else if(kind==='win'){sfx('fanfare');[1047,1319,1568,2093,2637].forEach((f,k)=>osc(SFXG,'triangle',f,t+.45+k*.07,.5,.04))}}catch(e){}}
+
+// ======================= 🧊 Sliding Ice Block Chamber =======================
+// interior tiles i 58..66 (x 0..8), j 112..119 (y 0..7)
+const ICE={built:false,blocks:[],sockets:[],pillars:[[2,3],[6,3]],sock:[[1,0],[4,0],[7,0]],start:[[1,5],[4,6],[7,5]],vault:null,lid:null,reset:null,solvedNow:false,moves:0,pushQ:null,fx:0};
+const iceCell=(x,y)=>[58+x,112+y];
+const iceWall=(x,y)=>x<0||y<0||x>8||y>7||ICE.pillars.some(p=>p[0]===x&&p[1]===y);
+function iceBuild(){const W3w=W3.world;
+ // glossy ice floor
+ const fl=new T.Mesh(new T.PlaneGeometry(11*TS,9*TS),new T.MeshStandardMaterial({color:'#9fdcff',emissive:'#3a90c8',emissiveIntensity:.25,roughness:.08,metalness:.35,transparent:true,opacity:.92}));
+ fl.rotation.x=-Math.PI/2;fl.position.set((wx(58)+wx(66))/2,.02,(wz(112)+wz(119))/2);W3w.add(fl);
+ for(let k=0;k<10;k++){const x=wx(58)+rand(-8,8),z=wz(112)+rand(-6,6);const s=new T.Mesh(new T.PlaneGeometry(rand(1,2.6),.08),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.35,depthWrite:false}));s.rotation.x=-Math.PI/2;s.rotation.z=rand(0,3);s.position.set(x,.035,z);W3w.add(s)}
+ // frosted crystal pillars (stoppers)
+ for(const [x,y] of ICE.pillars){const [i,j]=iceCell(x,y);const [px,pz]=pz3T(i,j);const g=new T.Group();g.position.set(px,0,pz);W3w.add(g);
+  mk('cyl',new T.MeshStandardMaterial({color:'#bfefff',emissive:'#5ab8e8',emissiveIntensity:.45,roughness:.15,transparent:true,opacity:.85,flatShading:true}),.75,3.2,.75,0,1.6,0,g);
+  for(let k=0;k<4;k++){const a=k*1.57;const c=mk(shard(),glowMat('#dff8ff',1.1),.22,1.1,.22,Math.cos(a)*.6,.55,Math.sin(a)*.6,g,true)}
+  mk(shard(),glowMat('#ffffff',1.5),.3,1.0,.3,0,3.6,0,g,true);SOLIDS.push({x:px,z:pz,r:.95})}
+ // decorative frosted pillars in the corners
+ for(const [i,j] of [[58,112],[66,112],[58,119],[66,119]]){const [px,pz]=pz3T(i,j);if(ICE.pillars.some(p=>58+p[0]===i&&112+p[1]===j))continue;
+  const c=mk(shard(),new T.MeshStandardMaterial({color:'#c8f0ff',emissive:'#6ac8f0',emissiveIntensity:.6,roughness:.1,flatShading:true,transparent:true,opacity:.85}),.35,1.8,.35,px,.9,pz,W3w,true)}
+ // sockets
+ ICE.sock.forEach(([x,y],k)=>{const [i,j]=iceCell(x,y);const [px,pz]=pz3T(i,j);
+  const ring=new T.Mesh(new T.TorusGeometry(.78,.09,8,32),glowMat(['#ff7ad8','#ffe04a','#7affc8'][k],1.2));ring.rotation.x=Math.PI/2;ring.position.set(px,.07,pz);W3w.add(ring);
+  const disc=new T.Mesh(new T.CircleGeometry(.7,28),new T.MeshBasicMaterial({color:['#ff7ad8','#ffe04a','#7affc8'][k],transparent:true,opacity:.35,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.set(px,.05,pz);W3w.add(disc);
+  ICE.sockets.push({x,y,ring,disc,on:false})});
+ // blocks
+ ICE.start.forEach(([x,y],k)=>{const g=new T.Group();W3w.add(g);const col=['#7ad8ff','#a8e4ff','#8ac8ff'][k];
+  const m=new T.Mesh(new T.BoxGeometry(1.5,1.5,1.5),new T.MeshStandardMaterial({color:col,emissive:'#3aa0e0',emissiveIntensity:.55,roughness:.08,metalness:.1,transparent:true,opacity:.82}));m.position.y=.78;g.add(m);
+  const core=mk(oct(),glowMat(['#ff9ae8','#fff0a0','#9affd8'][k],1.6),.38,.38,.38,0,.78,0,g,true);
+  const edges=new T.LineSegments(new T.EdgesGeometry(m.geometry),new T.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.8}));edges.position.y=.78;g.add(edges);
+  const sol={x:0,z:0,r:.8};SOLIDS.push(sol);ICE.blocks.push({g,x,y,tx:x,ty:y,sol,moving:false,locked:false,dir:null,core})});
+ icePlace(true);
+ // reset pad
+ ICE.reset=pz3Pad(59,118,'#ff9a3a',.8);
+ // vault chest in NE corner area (x=8,y=0)? place at east side x=8,y=6
+ {const [i,j]=iceCell(8,1);const [px,pz]=pz3T(i,j);const g=new T.Group();g.position.set(px,0,pz);g.rotation.y=-Math.PI/2;W3w.add(g);ICE.vault=g;
+  mk('box',M('#3a6a9a',{roughness:.4,metalness:.4}),1.3,.7,.9,0,.35,0,g);const lid=new T.Group();lid.position.set(0,.7,-.45);g.add(lid);mk('box',M('#4a8ac8',{roughness:.3,metalness:.5}),1.3,.3,.9,0,.15,.45,lid);ICE.lid=lid;
+  mk('box',glowMat('#bfefff',1),.2,.3,.05,0,.62,.46,g,true);mk('box',glowMat('#dff8ff',1.2),1.34,.08,.94,0,.7,0,g,true);
+  const glow=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:'#fff0a0',transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}));glow.scale.set(2.6,2.6,1);glow.position.set(0,1.1,0);g.add(glow);ICE.vaultGlow=glow;
+  SOLIDS.push({x:px,z:pz,r:.85});}
+ pz3Sign(61,120,'🧊 ICE BLOCK\nCHAMBER','#1a4a7a');
+ ICE.built=true;iceSolvedCheck(true)}
+function icePlace(instant){for(const b of ICE.blocks){const [i,j]=iceCell(b.x,b.y);const [px,pz]=pz3T(i,j);if(instant||!b.moving){b.g.position.set(px,0,pz)}b.sol.x=b.g.position.x;b.sol.z=b.g.position.z}}
+function iceReset(silent){for(const b of ICE.blocks){const s=ICE.start[ICE.blocks.indexOf(b)];b.x=s[0];b.y=s[1];b.moving=false;b.locked=false}icePlace(true);ICE.solvedNow=false;
+ for(const s of ICE.sockets)s.on=false;iceSocketLook();if(!silent){pz3Snd('reset');toast('🔄 Blocks reset! Push the 3 glowing ice blocks onto the 3 glowing sockets.');for(const b of ICE.blocks)sparkle(b.g.position.x,1,b.g.position.z,'#bff0ff',10)}}
+function iceSocketLook(){for(const s of ICE.sockets){s.on=ICE.blocks.some(b=>!b.moving&&b.x===s.x&&b.y===s.y);s.ring.material.emissiveIntensity=s.on?2.4:1.2;s.disc.material.opacity=s.on?.75:.35}}
+function iceBlockAt(x,y){return ICE.blocks.find(b=>b.x===x&&b.y===y)}
+function icePush(b,d){if(!b||b.moving||ICE.blocks.some(q=>q.moving))return false;
+ if(b.locked){toast('🧊 That block is locked in its socket! Step on the 🔄 Reset pad to try again.');return false}
+ let x=b.x,y=b.y;const path=[];
+ while(true){const nx=x+d[0],ny=y+d[1];if(iceWall(nx,ny)||iceBlockAt(nx,ny))break;
+  // don't slide through the vault
+  if(nx===8&&ny===1)break;
+  x=nx;y=ny;path.push([x,y]);if(ICE.sock.some(s=>s[0]===x&&s[1]===y))break}
+ if(!path.length){pz3Snd('bump');sparkle(b.g.position.x,1,b.g.position.z,'#ffffff',6);return false}
+ b.x=x;b.y=y;b.moving=true;b.dir=d;ICE.moves++;pz3Snd('slide');return true}
+function iceSolvedCheck(load){iceSocketLook();const all=ICE.sockets.every(s=>s.on);
+ if(all&&!ICE.solvedNow){ICE.solvedNow=true;const q=pz3S();const first=!q.ice;
+  if(!load){pz3Snd('win');for(let k=0;k<5;k++)setTimeout(()=>{try{const [i,j]=iceCell(8,1);firework(wx(i),1.5,wz(j))}catch(e){}},k*300)}
+  if(first){q.ice=1;S.coins+=120;save();if(!load)banner('🧊 Ice Treasure Vault opened!','+120 🪙 · All 3 ice blocks are in their sockets!')}
+  else if(!load)banner('🧊 Ice Treasure Vault opened again!','You already collected the treasure, but nice sliding!');
+  if(!load)R.floats.push({x:ICE.vault.position.x,y:2.2,z:ICE.vault.position.z,t:0,txt:first?'🧊 +120 🪙':'🧊 Vault opened!'})}
+ if(!all)ICE.solvedNow=false;
+ ICE.lid.rotation.x=ICE.solvedNow?-1.6:0;ICE.vaultGlow.material.opacity=ICE.solvedNow?.8:0}
+function icePushFromPlayer(b){const p=R.p;const dx=b.g.position.x-p.x,dz=b.g.position.z-p.z;const d=Math.abs(dx)>Math.abs(dz)?[Math.sign(dx),0]:[0,Math.sign(dz)];return icePush(b,d)}
+function updIce(dt){if(!ICE.built)return;
+ // slide animation
+ let stopped=false;
+ for(const b of ICE.blocks){const [i,j]=iceCell(b.x,b.y);const [tx,tz]=pz3T(i,j);
+  if(b.moving){const dx=tx-b.g.position.x,dz=tz-b.g.position.z,d=Math.hypot(dx,dz);const mv=7*dt;
+   if(d<=mv){b.g.position.set(tx,0,tz);b.moving=false;stopped=true;const onS=ICE.sock.some(s=>s[0]===b.x&&s[1]===b.y);b.locked=onS;pz3Snd(onS?'lock':'bump',0);
+    for(let k=0;k<8;k++)sparkle(tx,1,tz,onS?'#fff0a0':'#dff8ff',2)}
+   else{b.g.position.x+=dx/d*mv;b.g.position.z+=dz/d*mv;if(Math.random()<dt*30)sparkle(b.g.position.x,0.2,b.g.position.z,'#e8faff',1)}
+   b.core.rotation.y+=dt*2}
+  else{const px=(wx(58)+wx(66));b.core.rotation.y+=dt*.6}
+  b.sol.x=b.g.position.x;b.sol.z=b.g.position.z;b.sol.off=false}
+ if(stopped&&!ICE.blocks.some(b=>b.moving))iceSolvedCheck(false);
+ // walking into a block pushes it
+ const p=R.p;if(p&&R.scene==='play'&&!ICE.blocks.some(b=>b.moving)&&zAt(ti(p.x),tj(p.z))===PZ3.Z.ice){
+  const k=held;let ax=((k.ArrowRight||k.KeyD)?1:0)-((k.ArrowLeft||k.KeyA)?1:0),az=((k.ArrowDown||k.KeyS)?1:0)-((k.ArrowUp||k.KeyW)?1:0);
+  if(!((ax||az)&&!p.mv))ICE.walkCd=false;
+  if((ax||az)&&!p.mv&&!ICE.walkCd){ICE.walkCd=true;const dx=Math.sin(p.rot),dz=Math.cos(p.rot);
+   for(const b of ICE.blocks){const bx=b.g.position.x-p.x,bz=b.g.position.z-p.z,dd=Math.hypot(bx,bz);if(dd>1.75)continue;if((bx*dx+bz*dz)/dd<.55)continue;
+    const d=Math.abs(bx)>Math.abs(bz)?[Math.sign(bx),0]:[0,Math.sign(bz)];icePush(b,d);break}}}
+ if(p&&R.scene==='play'&&ICE.reset){const d=Math.hypot(p.x-ICE.reset.position.x,p.z-ICE.reset.position.z);if(d<.8&&!ICE.onReset){ICE.onReset=true;if(ICE.moves>0||ICE.blocks.some((b,k)=>b.x!==ICE.start[k][0]||b.y!==ICE.start[k][1]))iceReset(false)}else if(d>1.1)ICE.onReset=false}
+ for(const s of ICE.sockets)s.ring.rotation.z+=dt*.8}
+
+// ======================= 💧 Water-Pipe Crystal Flow =======================
+// grid tiles i 65..69 (cols 0..4), j 129..133 (rows 0..4)
+const PIPE={built:false,N:5,tiles:[],src:null,lotus:null,petals:[],bloom:0,bloomed:false,flowN:0,shuffle:null,drops:[],solvedNow:false};
+// solution openings (bitmask N=1,E=2,S=4,W=8)
+const PIPE_SOL=(()=>{const N=5,a=Array.from({length:N*N},()=>0);const path=[];for(let r=0;r<N;r++)path.push([0,r]);for(let c=1;c<N;c++)path.push([c,N-1]);
+ path.forEach(([c,r],k)=>{let m=0;const link=(A,B)=>{if(!A||!B)return;const dc=B[0]-A[0],dr=B[1]-A[1];return dc===1?2:dc===-1?8:dr===1?4:1};
+  if(k===0)m|=8;else m|=link(path[k],path[k-1])^0; if(k===path.length-1)m|=2; else m|=link(path[k],path[k+1]);
+  // link returns direction from current? recompute properly below
+  a[r*N+c]=m});
+ // recompute cleanly
+ const dir=(A,B)=>{const dc=B[0]-A[0],dr=B[1]-A[1];return dc===1?2:dc===-1?8:dr===1?4:1};
+ const b=Array.from({length:N*N},()=>0);path.forEach(([c,r],k)=>{let m=0;if(k===0)m|=8;else m|=dir([c,r],path[k-1]);if(k===path.length-1)m|=2;else m|=dir([c,r],path[k+1]);b[r*N+c]=m});
+ // filler pipes
+ const fill=[5,10,3,12,6,9,5,10,7,11,13,14,3,6,9,12];let f=0;for(let k=0;k<N*N;k++)if(!b[k])b[k]=fill[f++%fill.length];
+ return b})();
+const PIPE_SCRAMBLE=[1,2,3,1,2, 3,1,2,1,3, 2,3,1,2,1, 1,3,2,3,2, 2,1,3,1,3];
+const rotM=(m,r)=>{r=((r%4)+4)%4;let o=m;for(let k=0;k<r;k++)o=((o<<1)&15)|((o&8)>>3);return o};
+function pipeBuild(){const N=PIPE.N;const q=pz3S();
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const i=65+c,j=129+r;const [x,z]=pz3T(i,j);const g=new T.Group();g.position.set(x,0,z);W3.world.add(g);
+  const base=new T.Mesh(new T.CylinderGeometry(1.18,1.22,.14,8),new T.MeshStandardMaterial({color:'#3a5a6a',roughness:.5,flatShading:true}));base.rotation.y=Math.PI/8;base.position.y=.07;g.add(base);
+  const pg=new T.Group();pg.position.y=.16;g.add(pg);
+  PIPE.tiles.push({c,r,i,j,x,z,g,pg,sol:PIPE_SOL[r*N+c],rot:PIPE_SCRAMBLE[r*N+c],arms:[],wet:false,spin:0})}
+ for(const t of PIPE.tiles)pipeShape(t);
+ // source: rainbow waterfall on the west wall
+ {const [x,z]=pz3T(64,129);const g=new T.Group();g.position.set(x-1,0,z);W3.world.add(g);PIPE.src=g;
+  const cols=PZ3_COL;for(let k=0;k<7;k++){const f=new T.Mesh(new T.PlaneGeometry(.2,2.6),new T.MeshBasicMaterial({color:cols[k],transparent:true,opacity:.7,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending}));f.position.set(.1,.0+1.4,(k-3)*.22);f.rotation.y=Math.PI/2;g.add(f)}
+  mk('cyl',glowMat('#8af0ff',1),.22,.3,.22,1.0,.2,0,g,true);
+  for(let k=0;k<5;k++)mk(shard(),glowMat(cols[k+1],1.3),.18,1.0,.18,-.3,.5,(k-2)*.4,g,true)}
+ // lotus on the east side
+ {const [x,z]=pz3T(70,133);const g=new T.Group();g.position.set(x+0.6,0,z);W3.world.add(g);PIPE.lotus=g;
+  mk('cyl',M('#2a6a5a',{roughness:.5}),1.1,.3,1.1,0,.15,0,g);mk('cyl',glowMat('#6affd0',.7),1.0,.06,1.0,0,.32,0,g,true);
+  for(let L=0;L<3;L++)for(let k=0;k<8;k++){const a=k/8*Math.PI*2+L*.39;const pv=new T.Group();pv.rotation.y=a;pv.position.y=.35+L*.08;g.add(pv);
+   const col=['#ff9ad8','#ffc0e8','#fff0fa'][L];const pt=mk('sph',new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.55,roughness:.3}),.16-L*.03,.06,.5-L*.1,0,.05,.45-L*.1,pv,true);pv.userData={L,pt};PIPE.petals.push(pv)}
+  const core=mk('sph',glowMat('#ffe04a',1.4),.22,.16,.22,0,.5,0,g,true);PIPE.core=core;
+  const halo=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:'#ffd0f0',transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.3}));halo.scale.set(3,3,1);halo.position.y=1;g.add(halo);PIPE.lotusHalo=halo;
+  SOLIDS.push({x:x+.6,z,r:1.15});}
+ PIPE.shuffle=pz3Pad(64,136,'#ffb03a',.8);
+ pz3Sign(66,125,'💧 WATER-PIPE\nCRYSTAL FLOW','#145a4a');
+ PIPE.built=true;pipeFlow();if(q.pipe&&PIPE.solvedNow){PIPE.bloom=1}}
+function pipeShape(t){while(t.pg.children.length){const c=t.pg.children.pop();c.geometry&&c.geometry.dispose&&0}
+ const m=t.sol;const dry=new T.MeshStandardMaterial({color:'#7a8aa8',emissive:'#3a4a78',emissiveIntensity:.4,roughness:.25,metalness:.2,flatShading:true});
+ const dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+ mk('cyl',dry,.26,.22,.26,0,.11,0,t.pg);
+ t.arms=[];
+ for(let d=0;d<4;d++){if(!(m&(1<<d)))continue;const [dx,dz]=dirs[d];const a=mk('box',dry.clone(),dx?.95:.34,.2,dz?.95:.34,dx*.55,.1,dz*.55,t.pg);
+  const w=mk('box',new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.0,depthWrite:false,blending:T.AdditiveBlending}),dx?.95:.18,.06,dz?.95:.18,dx*.55,.21,dz*.55,t.pg,true);t.arms.push({d,a,w})}
+ t.hub=t.pg.children[0];t.pg.rotation.y=-t.rot*Math.PI/2}
+function pipeMask(t){return rotM(t.sol,t.rot)}
+function pipeRotate(t){if(t.spin>0)return;t.rot=(t.rot+1)%4;t.spin=1;pz3Snd('rotate');sparkle(t.x,.5,t.z,'#8af0ff',6);pipeFlow()}
+function pipeFlow(){const N=PIPE.N;for(const t of PIPE.tiles)t.wet=false;PIPE.reachLotus=false;
+ const at=(c,r)=>PIPE.tiles[r*N+c];const start=at(0,0);
+ if(pipeMask(start)&8){const q=[start];start.wet=true;
+  while(q.length){const t=q.shift();const m=pipeMask(t);const nb=[[1,0,2,8],[0,1,4,1],[0,-1,1,4],[-1,0,8,2]];
+   for(const [dc,dr,dm,om] of nb){if(!(m&dm))continue;const c=t.c+dc,r=t.r+dr;if(c<0||r<0||c>=N||r>=N){if(c===N&&r===N-1&&(m&2))PIPE.reachLotus=true;continue}
+    const o=at(c,r);if(!o.wet&&(pipeMask(o)&om)){o.wet=true;q.push(o)}}}}
+ for(const t of PIPE.tiles){const m=pipeMask(t);for(const A of t.arms){A.w.material.opacity=t.wet?.9:0;if(t.wet)A.w.material.color.set(PZ3_COL[(t.c+t.r+A.d)%8])}
+  t.hub.material.emissiveIntensity=t.wet?1.3:.4;if(t.wet)t.hub.material.emissive.set(PZ3_COL[(t.c*2+t.r)%8]);else t.hub.material.emissive.set('#3a4a78')}
+ PIPE.flowN=PIPE.tiles.filter(t=>t.wet).length;
+ const wasSolved=PIPE.solvedNow;PIPE.solvedNow=PIPE.reachLotus;
+ if(PIPE.solvedNow&&!wasSolved&&PIPE.built){const q=pz3S();const first=!q.pipe;pz3Snd('win');const L=PIPE.lotus.position;
+  for(let k=0;k<4;k++)setTimeout(()=>{try{firework(L.x,1.6,L.z)}catch(e){}},k*300);
+  if(first){q.pipe=1;S.coins+=120;save();banner('💧 The Crystal Lotus bloomed!','+120 🪙 · Rainbow water reached the lotus!')}else banner('💧 The Crystal Lotus bloomed again!','You already collected this treasure. Beautiful!');
+  R.floats.push({x:L.x,y:2.4,z:L.z,t:0,txt:first?'🪷 +120 🪙':'🪷 Bloom!'})}}
+function pipeShuffle(){for(const t of PIPE.tiles){t.rot=(t.rot+1+((Math.random()*3)|0))%4;t.pg.rotation.y=-t.rot*Math.PI/2}
+ // make sure it isn't solved by accident
+ pipeFlow();if(PIPE.solvedNow){PIPE.tiles[0].rot=(PIPE.tiles[0].rot+1)%4}
+ pipeFlow();pz3Snd('reset');toast('🔀 Pipes shuffled! Rotate the pipes to guide rainbow water to the Crystal Lotus.');}
+function updPipe(dt){if(!PIPE.built)return;
+ for(const t of PIPE.tiles){if(t.spin>0){t.spin=Math.max(0,t.spin-dt/.28);const target=-t.rot*Math.PI/2;let cur=t.pg.rotation.y;let d=target-cur;if(t.spin===0)t.pg.rotation.y=target;else t.pg.rotation.y=cur-dt/.28*(Math.PI/2)}
+  if(t.wet&&Math.random()<dt*3)sparkle(t.x,.5,t.z,PZ3_COL[(Math.random()*8)|0],1)}
+ {const p=R.p;if(p&&R.scene==='play'&&PIPE.shuffle){const d=Math.hypot(p.x-PIPE.shuffle.position.x,p.z-PIPE.shuffle.position.z);if(d<.8&&!PIPE.onShuf){PIPE.onShuf=true;pipeShuffle()}else if(d>1.1)PIPE.onShuf=false}}
+ const target=PIPE.solvedNow?1:0;PIPE.bloom+=(target-PIPE.bloom)*Math.min(1,dt*1.2);
+ for(const pv of PIPE.petals){const L=pv.userData.L;const closed=1.25-L*.1;pv.children[0].rotation.x=-(closed*(1-PIPE.bloom)+(-.15)*PIPE.bloom)}
+ PIPE.core.material.emissiveIntensity=1.2+PIPE.bloom*1.2+Math.sin(R.t*3)*.2;PIPE.lotusHalo.material.opacity=.3+PIPE.bloom*.5;
+ if(PIPE.solvedNow&&Math.random()<dt*12){const L=PIPE.lotus.position;sparkle(L.x+rand(-.8,.8),1+rand(0,.8),L.z+rand(-.8,.8),PZ3_COL[(Math.random()*8)|0],1)}}
+
+// ======================= ⭐ Constellation Connect Cavern =======================
+// pads tiles: spread in i 72..80, j 112..118
+const STAR={built:false,pads:[],cons:0,step:0,beams:[],lines:[],stars:[],dome:null,board:null,done:[false,false,false],t:0,wrong:0};
+const STAR_PADS=[[73,113],[76,112],[79,113],[74,115],[77,115],[73,118],[79,118]];
+const STAR_CONS=[
+ {n:'Starry Cat',ic:'🐱',seq:[5,3,0,1,2,4,6],col:'#ffb0e8'},
+ {n:'Crystal Crown',ic:'👑',seq:[5,0,3,1,4,2,6],col:'#ffe04a'},
+ {n:'Shooting Star',ic:'🌠',seq:[6,4,1,3,5,0],col:'#8ae8ff'}];
+function starBuild(){
+ // dark dome hint: big dark hemisphere high up
+ const cx=(wx(72)+wx(80))/2,cz=(wz(112)+wz(118))/2;
+ const dome=new T.Mesh(new T.SphereGeometry(11,24,12,0,Math.PI*2,0,Math.PI/2),new T.MeshBasicMaterial({color:'#0a0630',transparent:true,opacity:.55,side:T.BackSide,depthWrite:false}));
+ dome.position.set(cx,2.5,cz);W3.world.add(dome);STAR.dome=dome;
+ STAR_PADS.forEach(([i,j],k)=>{const [x,z]=pz3T(i,j);const g=new T.Group();g.position.set(x,0,z);W3.world.add(g);
+  const disc=new T.Mesh(new T.CylinderGeometry(.72,.78,.1,5),new T.MeshStandardMaterial({color:'#ffe9a0',emissive:'#ffcf4a',emissiveIntensity:.6,roughness:.3,flatShading:true}));disc.position.y=.05;disc.rotation.y=Math.PI/5;g.add(disc);
+  const star=mk(oct(),glowMat('#fff6c8',1.4),.22,.08,.22,0,.13,0,g,true);star.rotation.y=Math.PI/4;
+  const beam=new T.Mesh(new T.CylinderGeometry(.12,.3,9,8,1,true),new T.MeshBasicMaterial({color:'#fff0a0',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));beam.position.y=4.5;g.add(beam);
+  STAR.pads.push({k,i,j,x,z,g,disc,beam,lit:0,on:false})});
+ STAR.cons=0;starLoadCons();
+ pz3Sign(74,120,'⭐ CONSTELLATION\nCAVERN','#1a1450');
+ STAR.built=true}
+function starLoadCons(){const C=STAR_CONS[STAR.cons];STAR.step=0;
+ for(const s of STAR.stars)s.parent&&s.parent.remove(s);for(const l of STAR.lines)l.parent&&l.parent.remove(l);STAR.stars=[];STAR.lines=[];
+ for(const p of STAR.pads){p.on=false;p.lit=0}
+ // ceiling stars + lines for this constellation (projected above pads)
+ const pts=C.seq.map(k=>{const p=STAR.pads[k];return new T.Vector3(p.x,9.2,p.z)});
+ pts.forEach((P,n)=>{const s=mk(oct(),glowMat(C.col,.6),.38,.38,.38,P.x,P.y,P.z,W3.world,true);s.userData={n};STAR.stars.push(s)});
+ for(let n=0;n<pts.length-1;n++){const a=pts[n],b=pts[n+1];const L=a.distanceTo(b);const ln=new T.Mesh(new T.CylinderGeometry(.06,.06,L,6),new T.MeshBasicMaterial({color:C.col,transparent:true,opacity:.12,depthWrite:false,blending:T.AdditiveBlending}));
+  ln.position.copy(a).add(b).multiplyScalar(.5);ln.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());ln.userData={n};W3.world.add(ln);STAR.lines.push(ln)}
+ STAR.solved=false}
+function starStep(k){if(STAR.solved)return;const C=STAR_CONS[STAR.cons];
+ if(C.seq[STAR.step]===k){const p=STAR.pads[k];p.on=true;p.lit=1;pz3Snd('note',STAR.step);sparkle(p.x,.4,p.z,C.col,10);
+  if(STAR.step>0){}
+  STAR.step++;
+  if(STAR.step>=C.seq.length)starFinish()}
+ else{if(STAR.step>0||C.seq[0]!==k){pz3Snd('wrong');toast('⭐ Oops! Start the '+C.n+' again from star 1. Look at the guide board!');}
+  STAR.step=0;for(const p of STAR.pads)p.on=false;STAR.wrong++}}
+function starFinish(){const q=pz3S();const C=STAR_CONS[STAR.cons];STAR.solved=true;pz3Snd('win');
+ const cx=(wx(72)+wx(80))/2,cz=(wz(112)+wz(118))/2;for(let k=0;k<4;k++)setTimeout(()=>{try{firework(cx,6,cz)}catch(e){}},k*300);
+ let msg='';if(!q.cons[STAR.cons]){q.cons[STAR.cons]=1;S.coins+=60;msg='+60 🪙';
+  if(q.cons.every(v=>v)&&!q.master){q.master=1;S.coins+=100;msg='+60 🪙 and 🌟 Star Master Bonus +100 🪙!';setTimeout(()=>banner('🌟 Star Master!','+100 🪙 · You connected all 3 constellations!'),2600)}
+  save()}else msg='Already collected · play again anytime!';
+ banner(C.ic+' '+C.n+' connected!',msg);R.floats.push({x:cx,y:3,z:cz,t:0,txt:C.ic+' '+C.n+'!'})}
+function starNext(n){STAR.cons=((n==null?STAR.cons+1:n)%3+3)%3;starLoadCons();pz3Snd('note',2);toast('⭐ Constellation: '+STAR_CONS[STAR.cons].ic+' '+STAR_CONS[STAR.cons].n+' · step on the star pads in order!')}
+function updStar(dt){if(!STAR.built)return;const p=R.p;const C=STAR_CONS[STAR.cons];
+ if(p&&R.scene==='play'){for(const pd of STAR.pads){const d=Math.hypot(p.x-pd.x,p.z-pd.z);const inside=d<.8;
+   if(inside&&!pd.wasIn){pd.wasIn=true;starStep(pd.k)}else if(!inside&&d>1.0)pd.wasIn=false}}
+ STAR.pads.forEach((pd,k)=>{const order=C.seq.indexOf(k);pd.beam.material.opacity=pd.on?.55:0;pd.beam.material.color.set(C.col);
+  pd.disc.material.emissiveIntensity=pd.on?2.2:.55+Math.sin(R.t*2+k)*.15;pd.disc.material.emissive.set(pd.on?C.col:'#ffcf4a')});
+ STAR.stars.forEach((s,n)=>{const lit=STAR.solved||n<STAR.step;s.material.emissiveIntensity=lit?2.4+Math.sin(R.t*4+n)*.4:.45;s.rotation.y+=dt});
+ STAR.lines.forEach((l,n)=>{const lit=STAR.solved||n<STAR.step-1;l.material.opacity=lit?.9:.12});
+ // guide board canvas updates
+ if(STAR.board)starBoardDraw()}
+function starBoardDraw(){const B=STAR.board;const key=STAR.cons+'|'+STAR.step+'|'+(STAR.solved?1:0)+'|'+pz3S().cons.join('');if(B.key===key)return;B.key=key;
+ const c=B.ctx,C=STAR_CONS[STAR.cons];c.fillStyle='#0c0830';c.fillRect(0,0,384,256);c.strokeStyle=C.col;c.lineWidth=8;c.strokeRect(6,6,372,244);
+ c.fillStyle='#fff';c.font='bold 30px sans-serif';c.textAlign='center';c.fillText(C.n+' '+(STAR.cons+1)+'/3',192,42);
+ // mini map of pads
+ const mx=i=>40+(i-72)*38,my=j=>70+(j-112)*26;
+ c.lineWidth=4;for(let n=0;n<C.seq.length-1;n++){const a=STAR_PADS[C.seq[n]],b=STAR_PADS[C.seq[n+1]];c.strokeStyle=C.col;c.beginPath();c.moveTo(mx(a[0]),my(a[1]));c.lineTo(mx(b[0]),my(b[1]));c.stroke()}
+ STAR_PADS.forEach(([i,j],k)=>{const o=C.seq.indexOf(k);c.fillStyle=o<0?'#555':C.col;c.beginPath();c.arc(mx(i),my(j),11,0,2*Math.PI);c.fill();if(o>=0){c.fillStyle='#100a30';c.font='bold 16px sans-serif';c.fillText(String(o+1),mx(i),my(j)+5)}});
+ c.fillStyle='#fff';c.font='bold 20px sans-serif';c.fillText(STAR.solved?'✨ Complete! Step off & pick next':'Next: star '+(STAR.step+1),192,244);
+ const done=pz3S().cons;c.font='18px sans-serif';c.fillText(done.map((d,k)=>(d?'✔':'○')+STAR_CONS[k].ic).join('  '),320,42-0>0?230:230);
+ B.tex.needsUpdate=true}
+function starBoardBuild(){const [x,z]=pz3T(76,111);const cv=document.createElement('canvas');cv.width=384;cv.height=256;const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
+ const m=new T.Mesh(new T.PlaneGeometry(5,3.3),new T.MeshBasicMaterial({map:tex}));m.position.set(wx(76),2.6,wz(111)-0.95+0);m.position.z=wz(110)+1.0;W3.world.add(m);
+ STAR.board={ctx:cv.getContext('2d'),tex,m,key:''};starBoardDraw()}
+
+// ======================= build / interact / labels =======================
+function pz3Build(){if(PZ3.built||!W3.world)return;
+ pz3Arch(56.5,123.5,'#c8a0ff','i');
+ pz3Arch(62.5,120,'#8ae8ff');pz3Arch(75.5,120,'#ffe9a0');pz3Arch(68.5,125.5,'#6affd0');
+ pz3Sign(57,122,'🧩 PUZZLE\nWING','#3a2a6a');
+ pz3Sign(62,122,'🧊 Ice\nChamber','#1a4a7a');
+ pz3Sign(69,122,'💧 Pipe\nGrotto','#145a4a');
+ pz3Sign(76,122,'⭐ Star\nCavern','#1a1450');
+ iceBuild();pipeBuild();starBuild();starBoardBuild();
+ PZ3.built=true}
+function pz3Interactables(out,p){if(!PZ3.built||!p)return;const z=zAt(ti(p.x),tj(p.z));
+ if(z===PZ3.Z.ice){
+  for(const b of ICE.blocks)out.push({id:'ice_b'+ICE.blocks.indexOf(b),x:b.g.position.x,z:b.g.position.z,r:2.3,icon:'🧊',text:b.locked?'Ice block locked in its socket':'Push the ice block',fn:()=>icePushFromPlayer(b),pr:1.2});
+  out.push({id:'ice_reset',x:ICE.reset.position.x,z:ICE.reset.position.z,r:1.8,icon:'🔄',text:'Reset Blocks',fn:()=>iceReset(false),pr:2});
+  out.push({id:'ice_vault',x:ICE.vault.position.x,z:ICE.vault.position.z,r:2.2,icon:'🎁',text:ICE.solvedNow?'Ice Treasure Vault · open!':'Ice Treasure Vault · locked (fit all 3 blocks)',fn:()=>{toast(ICE.solvedNow?'🎁 The vault is open! Sparkles everywhere!':'🔒 The vault is locked. Slide all 3 ice blocks onto the 3 glowing sockets!')},pr:.8})}
+ if(z===PZ3.Z.pipe){
+  for(const t of PIPE.tiles)out.push({id:'pipe_'+t.c+'_'+t.r,x:t.x,z:t.z,r:1.45,icon:'💧',text:'Rotate pipe',fn:()=>pipeRotate(t),pr:1.5});
+  out.push({id:'pipe_shuffle',x:PIPE.shuffle.position.x,z:PIPE.shuffle.position.z,r:1.8,icon:'🔀',text:'Shuffle / Replay pipes',fn:()=>pipeShuffle(),pr:2})}
+ if(z===PZ3.Z.star){out.push({id:'star_next',x:wx(76),z:wz(111)+1.2,r:2.6,icon:'⭐',text:'Next constellation ('+STAR_CONS[STAR.cons].n+')',fn:()=>starNext(),pr:1.5})}}
+function pz3Labels(){if(!PZ3.built||R.scene!=='play'||!R.p)return;const p=R.p;
+ if(Math.hypot(p.x-wx(56),p.z-wz(124))<22)lbl('pz3_ent','🧩 Puzzle Wing','tag npc',wx(56),3.6,wz(124),26);
+ if(zAt(ti(p.x),tj(p.z))===PZ3.Z.ice){lbl('pz3_reset','🔄 Reset','tag',ICE.reset.position.x,1.2,ICE.reset.position.z,16);lbl('pz3_vault',ICE.solvedNow?'🎁 Open!':'🔒 Vault','tag',ICE.vault.position.x,2,ICE.vault.position.z,16)}
+ if(zAt(ti(p.x),tj(p.z))===PZ3.Z.pipe)lbl('pz3_shuf','🔀 Shuffle','tag',PIPE.shuffle.position.x,1.2,PIPE.shuffle.position.z,16)}
+function pz3DrawMap(cv){const c=cv.getContext('2d'),s=8;c.textAlign='center';c.font='14px sans-serif';
+ for(const [i,j,t] of [[62,115,'🧊'],[69,132,'💧'],[76,115,'⭐'],[57,123,'🧩']]){if(!SEEN[Math.round(j)*MW+Math.round(i)])continue;c.fillStyle='#fff';c.fillText(t,i*s+4,j*s+4)}}
+(function(){
+ const _ia=interactables;interactables=function(){const out=_ia.apply(this,arguments);try{pz3Interactables(out,R.p)}catch(e){if(ERR.length<50)ERR.push('pz3 ia '+e.message)}return out};
+ const _ul=updLabels;updLabels=function(){const r=_ul.apply(this,arguments);try{pz3Labels()}catch(e){}return r};
+ if(typeof drawMap==='function'){const _dm=drawMap;drawMap=function(cv){const r=_dm.apply(this,arguments);try{pz3DrawMap(cv)}catch(e){}return r}}
+})();
+function updPz3(dt){if(!PZ3.built){try{pz3Build()}catch(e){if(ERR.length<50)ERR.push('pz3 build '+e.message)}if(!PZ3.built)return}
+ try{updIce(dt)}catch(e){if(ERR.length<50)ERR.push('ice upd '+e.message)}
+ try{updPipe(dt)}catch(e){if(ERR.length<50)ERR.push('pipe upd '+e.message)}
+ try{updStar(dt)}catch(e){if(ERR.length<50)ERR.push('star upd '+e.message)}}
+(function(){let hooked=false;const tryHook=()=>{if(hooked)return;hooked=true};
+ const _u=updGear;updGear=function(dt){_u(dt);try{updPz3(dt)}catch(e){if(ERR.length<50)ERR.push('pz3 '+e.message)}}})();
+Object.assign(window.CC,{puzzles3:{
+ info:()=>({built:PZ3.built,clash:PZ3.clash||0,save:S?JSON.parse(JSON.stringify(pz3S())):null,
+  ice:{blocks:ICE.blocks.map(b=>({x:b.x,y:b.y,moving:b.moving,locked:b.locked})),sockets:ICE.sockets.map(s=>s.on),solved:ICE.solvedNow,moves:ICE.moves,vaultOpen:ICE.lid?ICE.lid.rotation.x<0:false},
+  pipe:{rots:PIPE.tiles.map(t=>t.rot),masks:PIPE.tiles.map(t=>pipeMask(t)),wet:PIPE.tiles.map(t=>t.wet),flow:PIPE.flowN,solved:PIPE.solvedNow,bloom:+PIPE.bloom.toFixed(2)},
+  star:{cons:STAR.cons,step:STAR.step,solved:!!STAR.solved,seq:STAR_CONS[STAR.cons].seq.slice(),pads:STAR.pads.map(p=>[p.i,p.j]),beams:STAR.pads.filter(p=>p.beam.material.opacity>0).length}}),
+ icePush:(k,d)=>icePush(ICE.blocks[k],d),iceReset:()=>iceReset(true),pipeRot:k=>pipeRotate(PIPE.tiles[k]),pipeShuffle:()=>pipeShuffle(),starStep:k=>starStep(k),starNext:n=>starNext(n),zones:()=>PZ3.Z,
+ tile:(i,j)=>({t:tAt(i,j),z:zAt(i,j),x:wx(i),z_:wz(j)})}});
 // ===== Crystal Clear Caves — phone / touch controls: a big thumb joystick, one big action button, quick Gem Book / Map buttons and a roomy menu sheet.
 // Everything feeds the same key state the keyboard uses, so walking, mining, rescuing, rowing the boat and the cutscene all work with a thumb. Desktop play is unchanged. =====
 const TCH={on:false,forced:/[?&]touch\b/.test(location.search),joy:null,sheet:false,key:'',act:false};
