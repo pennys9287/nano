@@ -581,7 +581,7 @@ const GEM_RAW=[
 // zone 22: Crystal Cove Beach (8 new beach gems)
 [22,`Sea Glass Quartz|#b8f0dc|frosted sea-green glass|vitreous|0;Coral Pearl|#ffd8cc|soft pink ocean pearl|pearly|0;Tidepool Aquamarine|#6fe0f0|clear tidepool blue|vitreous|1;Starfish Opal|#ffb070|sunset starfish shimmer|waxy|1;Sunstone Amber|#ffb030|sparkling golden sunstone|vitreous|2;Mermaid Tourmaline|#3ad8b0|teal-pink ocean glow|vitreous|2;Golden Shell Citrine|#ffd860|sunny golden shell|vitreous|3;Ocean Heart Sapphire|#2a7aff|deep ocean heart blue|adamantine|4`]];
 const GEMS=[];for(const [z,s] of GEM_RAW)for(const e of s.split(';')){const [n,c,col,lus,r]=e.split('|');const rr=+r;GEMS.push({id:n.toLowerCase().replace(/[^a-z]+/g,'_'),n,c,col,lus,r:rr,z,tier:Math.min(7,ZONES[z].tier+(rr>=2?1:0))})}
-const GEM={};GEMS.forEach(g=>GEM[g.id]=g);const NGEM=GEMS.length;
+const GEM={};GEMS.forEach(g=>GEM[g.id]=g);let NGEM=GEMS.length;
 // trapped or lost people. need = the real rock they ask for; r2 = their second reward
 const PEOPLE=[
  {id:'tilly',n:'Tilly Pebblesworth',kind:'trapped',want:'amethyst',r2:{t:'coins',v:150},look:{suit:'#ff8ab0',hair:'#3a2010',hat:'#ffd34d'}},
@@ -1202,6 +1202,9 @@ const INSTR=`<div class="instr">
  <div>🧊 <b>Sliding Ice Block Chamber</b> (north door on the left of the Puzzle Wing): walk into a glowing ice block, or stand beside it and press <b>E</b> / tap <b>Interact</b>, to slide it across the ice until it bumps a wall, a frosted pillar or another block. Slide all <b>3 blocks</b> onto the <b>3 glowing sockets</b> to open the <b>Ice Treasure Vault</b> (+120 🪙 the first time). Step on the orange <b>🔄 Reset Blocks</b> pad (or interact with it) any time to start over.</div>
  <div>💧 <b>Water-Pipe Crystal Flow</b> (south door in the middle of the Puzzle Wing): stand on or next to a glowing pipe tile and press <b>E</b>, click it, or tap <b>Interact</b> to turn it 90°. Rainbow water flows live from the waterfall through every connected pipe. When it reaches the giant <b>Crystal Lotus</b>, the lotus blooms (+120 🪙 the first time). Step on the <b>🔀 Shuffle</b> pad to play again.</div>
  <div>⭐ <b>Constellation Connect Cavern</b> (north door on the right of the Puzzle Wing): read the glowing <b>Constellation Guide</b> board on the north wall, then step on the star pads in the numbered order. Each correct pad shoots a beam up to the dome. Finish the <b>Starry Cat</b>, <b>Crystal Crown</b> and <b>Shooting Star</b> (+60 🪙 each) and earn the <b>🌟 Star Master Bonus</b> (+100 🪙). Press <b>E</b> by the board to pick the next constellation and replay any time.</div>
+ <div>💚 <b>Emerald Puzzle Wing:</b> go to the <b>Emerald Moss Grotto</b> and find the glowing green emerald archway on its <b>west side</b>. Walk west through the arch and follow the long glowing tunnel south to the Emerald Puzzle Wing corridor. The <b>🦅🚫 No-Zoom Maze</b> door is on the south side, and the side corridor on the right leads down to <b>🔮 Crystal Shrink &amp; Grow Tunnels</b>.</div>
+ <div>🦅🚫 <b>Emerald No-Zoom Maze:</b> a winding maze of tall glowing emerald and amethyst crystal walls with dead ends and lanterns. <b>Eagle-Eye Zoom is blocked inside!</b> If zoom is on when you walk in, it turns off, and pressing <b>Z</b> or tapping <b>🦅 Zoom</b> only makes a bonk. Find the <b>Treasure Chest</b> at the far end (+150 🪙 the first time). Step on the <b>🔄 Reset</b> pad to play again or the <b>🚪 Escape</b> pad to jump back to the wing. Zoom works again when you leave.</div>
+ <div>🔮 <b>Crystal Shrink &amp; Grow Tunnels:</b> step on a purple <b>Shrink Pad</b> to become tiny (Tiny Mode!) and squeeze through the low <b>Tiny Crystal Mouse-Tunnels</b>. Step on a green <b>Grow Pad</b> to return to normal size so you can pull the <b>Heavy Crystal Levers</b>. Shrink → Tiny Tunnel 1 → Grow → Lever 1 → Shrink → Tiny Tunnel 2 → Grow → Lever 2 opens the <b>Shrink-Grow Treasure Vault</b> (+140 🪙 the first time). The <b>🔄 Reset</b> pad starts it over, and walking out of the room always returns you to normal size.</div>
  <div class="peace">🕊️ No monsters, no bad guys, no danger. Just peaceful mining and exploring!</div></div>`;
 function openTitle(){R.scene='title';R.dlg=null;R.fin=null;$('dlg').classList.add('hide');hideHud(false);S=loadSave()||S||newSave();applySave();R.pm.visible=false;W3.trophy.visible=false;playTune('title');showOnly('title');const sv=hasSave()&&S.flags.started;
  $('title').innerHTML=`<div class="big">💎⛏️💎</div><h1>${GAME}</h1><div class="tgoals"><b>🏁 Your goals — rebuild the Gem Records!</b>${goalsHTML()}</div><h2>How to play</h2>${INSTR}
@@ -1218,15 +1221,15 @@ function dlgNext(){const d=R.dlg;if(!d)return;sfx('tick');d.i++;if(d.i>=d.lines.
 function dlgSkip(){const d=R.dlg;if(!d)return;R.dlg=null;UI.dlg();if(d.done)try{d.done()}catch(e){ERR.push('dlg '+e.message)}}
 UI.openHelp=()=>{showOnly('help');$('help').innerHTML=`<h2>❓ How to play ${GAME}</h2>${INSTR}<div class="row"><button class="btn green" id="hOk">✔ Got it!</button></div>`;$('hOk').onclick=()=>{sfx('click');if(R.scene==='title')openTitle();else UI.close()}};
 // ---------- Gem Collection Book ----------
-UI.openBook=()=>{showOnly('book');const zf=UI.bookZ;const list=GEMS.filter(g=>zf<0||g.z===zf);const ex=GEMS.reduce((a,g)=>a+extras(g.id),0);
+UI.openBook=()=>{showOnly('book');if(UI.bookZ>=0&&GEMS.filter(g=>g.z===UI.bookZ).length===0)UI.bookZ=-1;const zf=UI.bookZ;const list=GEMS.filter(g=>zf<0||g.z===zf);const ex=GEMS.reduce((a,g)=>a+extras(g.id),0);
  $('book').innerHTML=`<h2>📖 Gem Collection Book · <span id="bkN">${foundN()}</span>/${NGEM} discovered · ${ex} extras</h2>${goalsHTML(1)}
- <div class="row tabs"><button class="btn sm ${zf<0?'pink':'grey'}" data-z="-1">All</button>${ZONES.map((Z,i)=>`<button class="btn sm ${zf===i?'pink':'grey'}" data-z="${i}">${Z.ic} ${Z.short} ${GEMS.filter(g=>g.z===i&&S.found[g.id]).length}/${GEMS.filter(g=>g.z===i).length}</button>`).join('')}</div>
+ <div class="row tabs"><button class="btn sm ${zf<0?'pink':'grey'}" data-z="-1">All</button>${ZONES.map((Z,i)=>{const tot=GEMS.filter(g=>g.z===i).length;if(!tot)return '';const fnd=GEMS.filter(g=>g.z===i&&S.found[g.id]).length;return `<button class="btn sm ${zf===i?'pink':'grey'}" data-z="${i}">${Z.ic} ${Z.short} ${fnd}/${tot}</button>`}).join('')}</div>
  <div class="ggrid">${list.map(g=>{const f=!!S.found[g.id],n=S.gems[g.id]||0;return `<div class="gcard ${f?'f':'u'}" style="--rc:${RAR[g.r].c}">${gemIc(g.c,38,!f)}<b>${esc(g.n)}</b><span class="rar" style="color:${RAR[g.r].c}">${RAR[g.r].n}</span>
   <small>🎨 ${esc(g.col)} · ✨ ${esc(g.lus)}</small><small>${TIERS[g.tier].ic} ${TIERS[g.tier].n}</small><small>${ZONES[g.z].ic} ${esc(ZONES[g.z].short)}</small><span class="cnt">${f?`✅ ×${n}${n>1?` · <b>${n-1} extra</b>`:''}`:'🔍 Not found yet'}</span></div>`}).join('')}</div>
  <div class="row"><button class="btn grey" id="bkX">✔ Close (Esc)</button></div>`;wire('book','[data-z]',e=>{UI.bookZ=+e.dataset.z;sfx('click');UI.openBook()});$('bkX').onclick=()=>{sfx('click');UI.close()}};
 // ---------- Cave Map / Compass ----------
 UI.openMap=()=>{showOnly('map');const zs=ZONES.map((Z,i)=>{let seen=0;for(let k=0;k<SEEN.length;k++)if(SEEN[k]&&ZM[k]===i){seen=1;break}return seen});
- $('map').innerHTML=`<h2>🗺️ Cave Map & Compass</h2><div class="mapwrap"><canvas id="mapc" width="${MW*8}" height="${MH*8}" style="max-width:100%;height:auto"></canvas><div class="mlegend">${ZONES.map((Z,i)=>i===16?'':`<div style="opacity:${zs[i]?1:.45}">${Z.ic} <b>${zs[i]?esc(Z.name):'??? undiscovered cave'}</b><br><small>${TIERS[Z.tier].ic} ${TIERS[Z.tier].n}+ · 💎 ${GEMS.filter(g=>g.z===i&&S.found[g.id]).length}/${GEMS.filter(g=>g.z===i).length}</small></div>`).join('')}${typeof dailyMapHtml==='function'?dailyMapHtml():''}${typeof climbLegend==='function'?climbLegend():''}
+ $('map').innerHTML=`<h2>🗺️ Cave Map & Compass</h2><div class="mapwrap"><canvas id="mapc" width="${MW*8}" height="${MH*8}" style="max-width:100%;height:auto"></canvas><div class="mlegend">${ZONES.map((Z,i)=>{if(i===16)return '';const tot=GEMS.filter(g=>g.z===i).length;const fnd=tot?GEMS.filter(g=>g.z===i&&S.found[g.id]).length:0;return `<div style="opacity:${zs[i]?1:.45}">${Z.ic} <b>${zs[i]?esc(Z.name):'??? undiscovered cave'}</b><br><small>${TIERS[Z.tier].ic} ${TIERS[Z.tier].n}+ · ${tot?`💎 ${fnd}/${tot}`:'🧩 Puzzle room'}</small></div>`}).join('')}${typeof dailyMapHtml==='function'?dailyMapHtml():''}${typeof climbLegend==='function'?climbLegend():''}
  <div><small>🟡 you · 🏪 Trading Center · 🆘 person to rescue · 🎁 waiting for a gem · 🧱 cracked wall (color = pickaxe) · 🚃 minecart station · 🏡 Geode House · 💧 Waterfall Room · 👕 Outfit Stand · 🧗 climbing wall · ✨ Daily Mystery Vein</small></div></div></div><div class="row"><button class="btn grey" id="mpX">✔ Close (Esc)</button></div>`;
  drawMap($('mapc'));try{drawMapX($('mapc'))}catch(e){}try{lakeDrawMap($('mapc'))}catch(e){}try{areasDrawMap($('mapc'))}catch(e){}try{ringDrawMap($('mapc'))}catch(e){}try{mgDrawMap($('mapc'))}catch(e){}try{climbDrawMap($('mapc'))}catch(e){}try{outfitDrawMap($('mapc'))}catch(e){}try{dailyDrawMap($('mapc'))}catch(e){}$('mpX').onclick=()=>{sfx('click');UI.close()}};
 function drawMap(cv){const c=cv.getContext('2d'),s=8;c.fillStyle='#0a0a12';c.fillRect(0,0,cv.width,cv.height);const zc=['#6aa84a','#a88a6a','#3a9a6a','#3a6ad0','#a8482a','#a8c8e8','#2a8a5a','#c87a2a','#7a5ad0','#3aa8c8','#7a9ae8','#e8602a','#c86ad8','#3a4ab0','#e8b890','#8a8ae8','#ffe9a0','#ff68b8','#9a48e8'];
@@ -1625,7 +1628,7 @@ function xBuild2(){const g=W3.world;XW.cull=XW.cull||[];const r=rng(5150);
  for(let j=48;j<MH-1;j++)for(let i=76;i<MW-1;i++){const k=k2(i,j);if(ZM[k]!==6||TM[k]!==TL.GRASS)continue;if(r()>.6)continue;let ok=true;for(let dj=-1;dj<=1&&ok;dj++)for(let di=-1;di<=1;di++){const t=tAt(i+di,j+dj);if(t!==TL.GRASS){ok=false;break}if(XW.railTiles&&XW.railTiles.has(k2(i+di,j+dj))){ok=false;break}}
   if(!ok)continue;const x=wx(i)+(r()-.5)*.8,z=wz(j)+(r()-.5)*.8;if(blocked(x,z))continue;if(TP.some(t=>Math.hypot(t.x-x,t.z-z)<3.7))continue;TP.push({x,z,s:.8+r()*.55,c:(r()*3)|0,ry:r()*6})}
  FOREST.trees=TP;const n=TP.length;const trunk=new T.InstancedMesh(G.cyl,M('#5a3a2a',{roughness:.9}),n);
- const cols=[['#1f6a5a','#2affc8'],['#3a3a8a','#9a8aff'],['#6a2a6a','#ff8ad8']];const can=cols.map(([c,e])=>new T.InstancedMesh(G.cone,new T.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:.32,roughness:.8}),n));
+ const cols=[['#1f6a5a','#2affc8'],['#3a3a8a','#9a8aff'],['#6a2a6a','#ff8ad8']];const can=cols.map(([c,e])=>new T.InstancedMesh(G.cone,new T.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:.32,roughness:.8}),n*3));
  const fruit=new T.InstancedMesh(G.lsph,new T.MeshBasicMaterial({color:'#fff6a8',toneMapped:false}),n*3);
  const m4=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),sc=new T.Vector3();const cnt=[0,0,0];let fi=0;
  TP.forEach((t,k)=>{sc.set(.28*t.s,2.4*t.s,.28*t.s);v.set(t.x,1.2*t.s,t.z);m4.compose(v,q,sc);trunk.setMatrixAt(k,m4);
@@ -5151,7 +5154,7 @@ function mapUiInstall(){
     <div class="mapport" id="mapView"><canvas id="mapc" width="${MW*8}" height="${MH*8}"></canvas><div id="mapTip"></div></div>
     <div class="mlegend" style="max-height:56vh;overflow:auto">
      ${typeof dailyMapHtml==='function'?dailyMapHtml():''}${typeof climbLegend==='function'?climbLegend():''}
-     ${ZONES.map((Z,i)=>i===16?'':`<div style="opacity:${zs[i]?1:.45}">${Z.ic} <b>${zs[i]?esc(Z.name):'??? undiscovered cave'}</b><br><small>${TIERS[Z.tier].ic} ${TIERS[Z.tier].n}+ · 💎 ${GEMS.filter(g=>g.z===i&&S.found[g.id]).length}/${GEMS.filter(g=>g.z===i).length}</small></div>`).join('')}
+     ${ZONES.map((Z,i)=>{if(i===16)return '';const tot=GEMS.filter(g=>g.z===i).length;const fnd=tot?GEMS.filter(g=>g.z===i&&S.found[g.id]).length:0;return `<div style="opacity:${zs[i]?1:.45}">${Z.ic} <b>${zs[i]?esc(Z.name):'??? undiscovered cave'}</b><br><small>${TIERS[Z.tier].ic} ${TIERS[Z.tier].n}+ · ${tot?`💎 ${fnd}/${tot}`:'🧩 Puzzle room'}</small></div>`}).join('')}
      <div><small>🟡 YOU · 🏪 Trading Center · 👕 Outfit Stand · 🦖 Dino · 🦴 Fossil Dig · ⛲ Fountain · 🎨 Cart Shop · 📋 Challenges · 🏠 Cabin · 📮 Post · 🦘 Jump Pad · ⛵ Boat Shop · 🪞 Mirror Maze · 🦋 Sanctuary · 🌳 Treehouse · 🛂 Stamp Post · 🚃 Station · 🏡 Geode House · 💧 Waterfall · ✨ Daily Vein</small></div>
     </div>
    </div>
@@ -13955,6 +13958,1407 @@ Object.assign(window.CC,{puzzles3:{
   star:{cons:STAR.cons,step:STAR.step,solved:!!STAR.solved,seq:STAR_CONS[STAR.cons].seq.slice(),pads:STAR.pads.map(p=>[p.i,p.j]),beams:STAR.pads.filter(p=>p.beam.material.opacity>0).length}}),
  icePush:(k,d)=>icePush(ICE.blocks[k],d),iceReset:()=>iceReset(true),pipeRot:k=>pipeRotate(PIPE.tiles[k]),pipeShuffle:()=>pipeShuffle(),starStep:k=>starStep(k),starNext:n=>starNext(n),zones:()=>PZ3.Z,
  tile:(i,j)=>({t:tAt(i,j),z:zAt(i,j),x:wx(i),z_:wz(j)})}});
+// ===== Crystal Clear Caves v25 — Aurora Depths Puzzle Wing =====
+// Discoverable behind a breakable cracked crystal wall on the south side of Aurora Depths (no 3D signs!).
+// Chamber A: Crystal Light-Beam Relay (5 rotatable prisms + rainbow beam + crystal gate + Aurora Prism Chest, +200 coins + rare Aurora gem)
+// Chamber B: Waterfall Wheel Puzzle (3 colorful crystal valve wheels + 3 crystal bowls + glowing waterfall + sunken crystal bridge + Waterfall Vault Chest, +220 coins + rare Aurora gem)
+// Saves in S.auroraPuz (backwards-compatible) and syncs live over PeerJS (d.t === 'apuz').
+
+const APUZ = {
+  carved: false,
+  built: false,
+  undo: null,
+  clash: 0,
+  gateId: 'cw_aurora_puz',
+  // Chamber A: Crystal Light-Beam Relay
+  // Directions: 0=North(0,-1), 1=East(+1,0), 2=South(0,+1), 3=West(-1,0)
+  prismDefs: [
+    { i: 83, j: 139, init: 2, sol: 0 },
+    { i: 83, j: 137, init: 1, sol: 3 },
+    { i: 79, j: 137, init: 2, sol: 0 },
+    { i: 79, j: 135, init: 3, sol: 1 },
+    { i: 82, j: 135, init: 1, sol: 0 },
+  ],
+  emitter: { i: 87, j: 139, dir: 3 },
+  receiver: { i: 82, j: 134 },
+  prisms: [],
+  beamGroup: null,
+  beamSegs: [],
+  beamSparks: [],
+  gateMesh: null,
+  gateSolids: [],
+  gateOpenT: 0,
+  relayChest: null,
+  receiverOrb: null,
+  receiverHalo: null,
+  // Chamber B: Waterfall Wheel Puzzle
+  // Wheel routing: each wheel has 3 positions (0,1,2) feeding bowl index (0=Left, 1=Center, 2=Right) or -1 (closed)
+  wheelDefs: [
+    { i: 100.5, j: 139.0, col: '#40f0ff', name: 'Cyan Wheel',    routes: [-1, 0, 1], init: 0 },
+    { i: 103.0, j: 139.0, col: '#ff68e8', name: 'Magenta Wheel', routes: [-1, 1, 2], init: 0 },
+    { i: 105.5, j: 139.0, col: '#ffd84a', name: 'Gold Wheel',    routes: [ 0,-1, 2], init: 0 },
+  ],
+  bowlDefs: [
+    { i: 100.5, j: 137.2, name: 'Left Bowl' },
+    { i: 103.0, j: 137.2, name: 'Center Bowl' },
+    { i: 105.5, j: 137.2, name: 'Right Bowl' },
+  ],
+  wheels: [],
+  bowls: [],
+  streams: [],
+  bridgeGroup: null,
+  bridgeT: 0,
+  wfChest: null,
+  wfSheets: [],
+  ribbons: [],
+  t: 0,
+  beamHitsReceiver: false,
+  filledBowls: [true, false, false],
+};
+
+function apuzSave() {
+  if (!S.auroraPuz || typeof S.auroraPuz !== 'object') S.auroraPuz = {};
+  const q = S.auroraPuz;
+  if (!Array.isArray(q.prisms) || q.prisms.length !== APUZ.prismDefs.length) {
+    q.prisms = APUZ.prismDefs.map(d => d.init);
+  } else {
+    q.prisms = q.prisms.map((v, k) => (Number.isInteger(v) && v >= 0 && v < 4) ? v : APUZ.prismDefs[k].init);
+  }
+  if (!Array.isArray(q.wheels) || q.wheels.length !== APUZ.wheelDefs.length) {
+    q.wheels = APUZ.wheelDefs.map(d => d.init);
+  } else {
+    q.wheels = q.wheels.map((v, k) => (Number.isInteger(v) && v >= 0 && v < 3) ? v : APUZ.wheelDefs[k].init);
+  }
+  q.relaySolved = q.relaySolved ? 1 : 0;
+  q.relayChest = q.relayChest ? 1 : 0;
+  q.wfSolved = q.wfSolved ? 1 : 0;
+  q.wfChest = q.wfChest ? 1 : 0;
+  return q;
+}
+
+
+// ---------- 0. Brand-New Puzzle Wing Gems (Zone 23) & Mineable Veins ----------
+(function registerPuzzleWingGems() {
+  const raw = [
+    ['Puzzle Quartz',      '#d4c2ff', 'soft lavender-white',     'vitreous', 0],
+    ['Prism Frostgem',     '#98eeff', 'icy prism blue',          'vitreous', 0],
+    ['Lotus Aquamarine',   '#6affd8', 'glowing seafoam aqua',    'vitreous', 1],
+    ['Starlight Celestite','#8ab8ff', 'celestial sky blue',      'vitreous', 1],
+    ['Labyrinth Amethyst', '#b870ff', 'royal maze violet',       'vitreous', 2],
+    ['Echo Mooncrystal',   '#e8f6ff', 'shimmering pearl-ice',    'pearly',   2],
+    ['Riddle Sunstone',    '#ffd066', 'golden mosaic sparkle',   'vitreous', 3],
+    ['Vault Opal',         '#ff98e8', 'iridescent rainbow-rose', 'waxy',     4],
+  ];
+  const z = 23;
+  const baseTier = (ZONES[z] && ZONES[z].tier) || 3;
+  for (const [n, c, col, lus, rr] of raw) {
+    const id = n.toLowerCase().replace(/[^a-z]+/g, '_');
+    if (GEM[id]) continue;
+    const g = { id, n, c, col, lus, r: rr, z, tier: Math.min(7, baseTier + (rr >= 2 ? 1 : 0)) };
+    GEMS.push(g);
+    GEM[id] = g;
+  }
+  NGEM = GEMS.length;
+})();
+
+function apuzPlaceVeins() {
+  if (APUZ.veinsPlaced) return;
+  APUZ.veinsPlaced = true;
+  // Mineable veins along walkable walls of the Puzzle Wing (Zone 23, clear of doorways, blocks, sockets, pipes, pads)
+  // plus 3 glowing Aurora veins in the Aurora Depths Puzzle Wing (Zone 21, clear of prisms, beams, wheels, bowls)
+  const spots = [
+    // Puzzle Wing corridor (i=58..81, j=122..124; doorways at i=62-63, 68-69, 75-76)
+    [59.0, 122.3, 23, 3, 0],
+    [65.5, 122.3, 23, 3, 0],
+    [72.0, 122.3, 23, 3, 0],
+    [79.5, 122.3, 23, 4, 1],
+    [60.0, 123.7, 23, 3, 0],
+    [78.5, 123.7, 23, 4, 1],
+    // Puzzle Wing chambers outer corners (safe & reachable)
+    [64.0, 136.4, 23, 3, 0],
+    [74.0, 136.4, 23, 4, 1],
+    [80.2, 118.4, 23, 4, 1],
+    // Aurora Depths Puzzle Wing (Zone 21)
+    [91.4, 136.0, 21, 4, 1],
+    [96.6, 136.0, 21, 4, 1],
+    [78.4, 139.4, 21, 4, 1],
+  ];
+  const n0 = VEINS.length;
+  for (const [i, j, zone, tier, rich] of spots) {
+    VEINS.push({ x: wx(i), z: wz(j), zone, tier, rich, hits: 0, dep: 0, back: 0, r: 0.75 });
+  }
+  for (let k = n0; k < VEINS.length; k++) {
+    VEINS[k].id = 'v' + k;
+  }
+  APUZ.veinCount = VEINS.length - n0;
+}
+
+(function hookVeins() {
+  if (typeof beachVeins === 'function') {
+    const _bv = beachVeins;
+    beachVeins = function () {
+      const r = _bv.apply(this, arguments);
+      try { apuzPlaceVeins(); } catch (e) { ERR.push('apuz veins ' + e.message); }
+      return r;
+    };
+  }
+})();
+
+// ---------- 1. Map Carving (100% solid rock south of Aurora Depths: i=78..107, j=131..140) ----------
+function apuzCarve() {
+  if (APUZ.carved) return;
+  APUZ.carved = true;
+  APUZ.undo = [];
+  const rec = (i, j, t, z) => {
+    if (i < 1 || j < 1 || i > MW - 2 || j > MH - 2) return;
+    const k = j * MW + i;
+    if (TM[k] !== 0 && !(j === 130 && i >= 94 && i <= 96)) APUZ.clash++;
+    APUZ.undo.push([k, TM[k], ZM[k], UNDER[k], t, z]);
+    TM[k] = t;
+    UNDER[k] = t;
+    ZM[k] = z;
+  };
+  const rect = (i0, i1, j0, j1, t) => {
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++)
+        rec(i, j, t == null ? TL.FLOOR : t, 21);
+  };
+
+  // Entrance corridor from South Celestial Prism Cavern (j=129..130, i=94..96) heading south
+  rect(94, 96, 130, 132, TL.FLOOR);
+  // Aurora Entry Alcove
+  rect(91, 97, 133, 139, TL.FLOOR);
+  // West doorway to Chamber A (Crystal Light-Beam Relay)
+  rect(89, 90, 135, 137, TL.FLOOR);
+  // Chamber A: main floor + Vault Alcove + Gate Doorway
+  rect(78, 88, 134, 140, TL.FLOOR);
+  rect(79, 80, 133, 133, TL.FLOOR);
+  rect(79, 81, 131, 132, TL.FLOOR);
+  // East doorway to Chamber B (Waterfall Wheel Puzzle) opening onto south bank
+  rect(98, 98, 137, 139, TL.FLOOR);
+  // Chamber B: South Bank (wheels & bowls), Crystal Pool (water), North Island (waterfall & vault chest)
+  rect(99, 107, 137, 140, TL.FLOOR);
+  rect(99, 107, 134, 136, TL.WATER);
+  rect(99, 107, 131, 133, TL.FLOOR);
+
+  // Breakable cracked crystal wall sealing the entrance corridor at j=131 (NO 3D signs!)
+  mkGate(APUZ.gateId, 2, 95, 131, 'i', { secret: 1, name: 'Aurora Depths Puzzle Wing' });
+}
+
+function apuzMask(hide) {
+  if (!APUZ.undo) return;
+  for (const u of APUZ.undo) {
+    const k = u[0];
+    // Never overwrite the gate tiles during masking
+    if (TM[k] >= 10) continue;
+    if (hide) {
+      TM[k] = u[1];
+      ZM[k] = u[2];
+      UNDER[k] = u[3];
+    } else {
+      TM[k] = u[4];
+      UNDER[k] = u[4];
+      ZM[k] = u[5];
+    }
+  }
+}
+
+(function hookCarveAndMask() {
+  if (typeof mgCarve === 'function') {
+    const _mc = mgCarve;
+    mgCarve = function () {
+      const r = _mc.apply(this, arguments);
+      try { apuzCarve(); } catch (e) { ERR.push('apuz carve ' + e.message); }
+      return r;
+    };
+  }
+  if (typeof mgMask === 'function') {
+    const _mm = mgMask;
+    mgMask = function (hide) {
+      const r = _mm.apply(this, arguments);
+      try { apuzMask(hide); } catch (e) { ERR.push('apuz mask ' + e.message); }
+      return r;
+    };
+  }
+})();
+
+// ---------- 2. Audio Helpers ----------
+function apuzSnd(kind) {
+  const a = ac();
+  if (!a) return;
+  try {
+    const t = a.currentTime;
+    if (kind === 'prism') {
+      [880, 1318.5, 1760].forEach((f, k) => osc(SFXG, 'sine', f, t + k * 0.04, 0.28, 0.04));
+    } else if (kind === 'valve') {
+      osc(SFXG, 'triangle', 420, t, 0.16, 0.05, { to: 680 });
+      nz(SFXG, t + 0.04, 0.3, 0.035, 'bandpass', 1400, 0.8);
+    } else if (kind === 'win') {
+      sfx('fanfare');
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, k) =>
+        osc(SFXG, 'triangle', f, t + 0.2 + k * 0.07, 0.48, 0.045)
+      );
+    } else if (kind === 'chest') {
+      sfx('coin');
+      [1046.5, 1318.5, 1567.98, 2093].forEach((f, k) => osc(SFXG, 'sine', f, t + k * 0.06, 0.35, 0.04));
+    }
+  } catch (e) {}
+}
+
+// ---------- 3. Rare Aurora Gem Reward Helper ----------
+function apuzAwardRareGem() {
+  const aur = GEMS.filter(g => g.z === 21);
+  if (!aur.length) return null;
+  const rare = aur.filter(g => g.r >= 2);
+  const missRare = rare.filter(g => !S.found[g.id]);
+  const pool = missRare.length ? missRare : (rare.length ? rare : aur);
+  const g = pool[(Math.random() * pool.length) | 0];
+  if (g) addGem(g.id, 1, true);
+  return g;
+}
+
+// ---------- 4. 3D Chest Builder ----------
+function apuzMakeChest(x, z, ry, bodyCol, trimCol) {
+  const g = new T.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = ry || 0;
+  W3.world.add(g);
+  const bm = M(bodyCol, { roughness: 0.32, metalness: 0.45 });
+  const tm = glowMat(trimCol, 1.15);
+  mk('box', bm, 1.32, 0.68, 0.9, 0, 0.34, 0, g);
+  mk('box', tm, 1.38, 0.08, 0.96, 0, 0.68, 0, g, true);
+  mk('box', tm, 0.2, 0.28, 0.08, 0, 0.56, 0.46, g, true);
+  const lid = new T.Group();
+  lid.position.set(0, 0.68, -0.45);
+  g.add(lid);
+  mk('box', bm, 1.32, 0.3, 0.9, 0, 0.15, 0.45, lid);
+  mk('box', tm, 1.36, 0.06, 0.1, 0, 0.3, 0.45, lid, true);
+  const orb = mk(new T.OctahedronGeometry(0.26, 0), glowMat(trimCol, 1.8), 1, 1.2, 1, 0, 1.15, 0, g, true);
+  const glow = new T.Sprite(new T.SpriteMaterial({
+    map: TX.glow, color: trimCol, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.65
+  }));
+  glow.scale.set(2.4, 2.4, 1);
+  glow.position.set(0, 1.05, 0);
+  g.add(glow);
+  SOLIDS.push({ x, z, r: 0.65 });
+  return { g, lid, orb, glow, x, z };
+}
+
+// ---------- 5. Build 3D Wing & Both Puzzles ----------
+function apuzBuild() {
+  if (APUZ.built) return;
+  APUZ.built = true;
+  const w = W3.world;
+  const octGeo = new T.OctahedronGeometry(1, 0);
+
+  // --- Subtle glowing crystal fissures flanking the entrance cracked wall (visual hint, ZERO 3D signs!) ---
+  for (const sx of [93.55, 96.45]) {
+    const fg = new T.Group();
+    fg.position.set(wx(sx), 0, wz(130.55));
+    w.add(fg);
+    mk(octGeo, glowMat('#58f0e8', 1.6), 0.18, 0.62, 0.18, 0, 0.6, 0, fg, true);
+    mk(octGeo, glowMat('#c078ff', 1.4), 0.12, 0.42, 0.12, 0.14 * (sx < 95 ? 1 : -1), 0.38, 0.12, fg, true);
+  }
+
+  // --- Aurora Entry Alcove Decor: Shimmering Aurora Ceiling Ribbons & Crystal Pillars ---
+  const ribCols = ['#58f0e8', '#a878ff', '#ff78d8', '#68ffd8'];
+  for (let k = 0; k < 4; k++) {
+    const mat = new T.MeshBasicMaterial({
+      color: ribCols[k], transparent: true, opacity: 0.34, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending
+    });
+    const m = new T.Mesh(new T.PlaneGeometry(11, 1.15, 16, 1), mat);
+    m.position.set(wx(94), 3.7 + k * 0.22, wz(134.2 + k * 1.4));
+    m.rotation.x = Math.PI * 0.16;
+    w.add(m);
+    APUZ.ribbons.push({ m, baseY: m.position.y, ph: k * 1.4 });
+  }
+  // 4 corner crystal pillars in Entry Alcove
+  for (const [pi, pj, col] of [[91.4, 133.4, '#58f0e8'], [96.6, 133.4, '#b078ff'], [91.4, 138.6, '#b078ff'], [96.6, 138.6, '#58f0e8']]) {
+    const px = wx(pi), pz = wz(pj);
+    const pg = new T.Group();
+    pg.position.set(px, 0, pz);
+    w.add(pg);
+    mk('cyl', M('#1e3a5c', { roughness: 0.45 }), 0.38, 2.8, 0.38, 0, 1.4, 0, pg);
+    mk(octGeo, glowMat(col, 1.5), 0.32, 0.72, 0.32, 0, 3.05, 0, pg, true);
+    SOLIDS.push({ x: px, z: pz, r: 0.45 });
+  }
+  // Glowing archway frames into Chamber A & Chamber B
+  for (const [ai, aj, col] of [[89.5, 136, '#70f8ff'], [98.0, 138, '#58e8ff']]) {
+    const ag = new T.Group();
+    ag.position.set(wx(ai), 0, wz(aj));
+    ag.rotation.y = Math.PI / 2;
+    w.add(ag);
+    for (const sd of [-1, 1]) {
+      mk('cyl', glowMat(col, 0.85), 0.14, 2.9, 0.14, sd * 2.1, 1.45, 0, ag, true);
+      mk(octGeo, glowMat('#ffffff', 1.6), 0.18, 0.28, 0.18, sd * 2.1, 3.05, 0, ag, true);
+    }
+    const arc = new T.Mesh(new T.TorusGeometry(2.1, 0.13, 8, 24, Math.PI), glowMat(col, 1.1));
+    arc.position.y = 2.9;
+    ag.add(arc);
+  }
+  // Soft aurora lighting inside the wing
+  for (const [li, lj, col, dist] of [
+    [94, 136, '#70f0ff', 22],
+    [83, 137, '#b888ff', 24],
+    [103, 136, '#58f0e8', 24],
+  ]) {
+    const pl = new T.PointLight(col, 1.8, dist, 1.5);
+    pl.position.set(wx(li), 3.6, wz(lj));
+    w.add(pl);
+  }
+
+  // ==================== CHAMBER A: CRYSTAL LIGHT-BEAM RELAY ====================
+  // 1) Rainbow Prism Emitter Pedestal at (87, 139) pointing West
+  {
+    const ex = wx(APUZ.emitter.i), ez = wz(APUZ.emitter.j);
+    const eg = new T.Group();
+    eg.position.set(ex, 0, ez);
+    w.add(eg);
+    mk('cyl', M('#263a66', { roughness: 0.35, metalness: 0.4 }), 0.62, 0.95, 0.62, 0, 0.48, 0, eg);
+    mk('cyl', glowMat('#68f0ff', 1.0), 0.68, 0.1, 0.68, 0, 0.96, 0, eg, true);
+    mk(octGeo, glowMat('#ff88f0', 1.9), 0.42, 0.56, 0.42, 0, 1.4, 0, eg, true);
+    // Nozzle pointing West (-X)
+    const noz = mk('cone', glowMat('#ffffff', 1.8), 0.22, 0.45, 0.22, -0.45, 1.38, 0, eg, true);
+    noz.rotation.z = Math.PI / 2;
+    SOLIDS.push({ x: ex, z: ez, r: 0.62 });
+  }
+
+  // 2) 5 Interactive Rotatable Crystal Prisms
+  APUZ.prisms = [];
+  APUZ.prismDefs.forEach((def, idx) => {
+    const px = wx(def.i), pz = wz(def.j);
+    const g = new T.Group();
+    g.position.set(px, 0, pz);
+    w.add(g);
+    // Base pedestal
+    mk('cyl', M('#1e3458', { roughness: 0.4, metalness: 0.35 }), 0.52, 0.85, 0.52, 0, 0.42, 0, g);
+    mk('cyl', glowMat('#58e8ff', 0.85), 0.58, 0.08, 0.58, 0, 0.86, 0, g, true);
+    // Rotating crystal head (points toward local -Z when rotY = 0 => North!)
+    const head = new T.Group();
+    head.position.set(0, 1.38, 0);
+    g.add(head);
+    const pMat = glowMat('#a8f4ff', 1.35);
+    mk(octGeo, pMat, 0.36, 0.46, 0.36, 0, 0, 0, head, true);
+    // Clear glowing directional crystal pointer cone pointing along local -Z (North at rotY=0)
+    const ptr = mk('cone', glowMat('#ffe866', 1.8), 0.18, 0.55, 0.18, 0, 0, -0.48, head, true);
+    ptr.rotation.x = -Math.PI / 2;
+    // Glowing mirror ring around prism
+    const ring = new T.Mesh(new T.TorusGeometry(0.46, 0.055, 8, 20), glowMat('#ff88f0', 1.2));
+    ring.rotation.x = Math.PI / 2;
+    head.add(ring);
+    SOLIDS.push({ x: px, z: pz, r: 0.55 });
+    APUZ.prisms.push({ idx, i: def.i, j: def.j, x: px, z: pz, g, head, pMat, curRot: 0, tgtRot: 0, lit: false });
+  });
+
+  // 3) Vault Receiver Crystal beside the Crystal Gate at (82, 134)
+  {
+    const rx = wx(APUZ.receiver.i), rz = wz(APUZ.receiver.j);
+    const rg = new T.Group();
+    rg.position.set(rx, 0, rz);
+    w.add(rg);
+    mk('cyl', M('#2a285a', { roughness: 0.35, metalness: 0.45 }), 0.56, 0.9, 0.56, 0, 0.45, 0, rg);
+    const orbMat = glowMat('#6688cc', 0.9);
+    const orb = mk(octGeo, orbMat, 0.42, 0.62, 0.42, 0, 1.4, 0, rg, true);
+    const halo = new T.Mesh(new T.TorusGeometry(0.58, 0.07, 8, 24), glowMat('#58f0ff', 1.0));
+    halo.position.y = 1.4;
+    rg.add(halo);
+    APUZ.receiverOrb = orb;
+    APUZ.receiverHalo = halo;
+    SOLIDS.push({ x: rx, z: rz, r: 0.55 });
+  }
+
+  // 4) Shimmering Crystal Gate at doorway (i=79..80, j=133)
+  {
+    const gx = wx(79.5), gz = wz(133);
+    const gg = new T.Group();
+    gg.position.set(gx, 0, gz);
+    w.add(gg);
+    const gMat = new T.MeshStandardMaterial({
+      color: '#88f4ff', emissive: '#58c8ff', emissiveIntensity: 1.1, transparent: true, opacity: 0.72, roughness: 0.15, metalness: 0.2
+    });
+    mk('box', gMat, 4.1, 3.1, 0.38, 0, 1.55, 0, gg, true);
+    for (let k = -1.4; k <= 1.41; k += 0.7) {
+      mk('cyl', glowMat('#e0b8ff', 1.3), 0.07, 3.1, 0.07, k, 1.55, 0, gg, true);
+    }
+    APUZ.gateMesh = gg;
+    const s1 = { x: wx(79), z: wz(133), r: 1.02, off: false };
+    const s2 = { x: wx(80), z: wz(133), r: 1.02, off: false };
+    SOLIDS.push(s1, s2);
+    APUZ.gateSolids = [s1, s2];
+  }
+
+  // 5) Aurora Prism Treasure Chest inside Vault Alcove
+  APUZ.relayChest = apuzMakeChest(wx(80), wz(131.5), 0, '#3a4aa8', '#78f8ff');
+
+  // 6) Beam container group
+  APUZ.beamGroup = new T.Group();
+  w.add(APUZ.beamGroup);
+
+  // ==================== CHAMBER B: WATERFALL WHEEL PUZZLE ====================
+  // 1) Animated Glowing Aurora Waterfall on North Wall (i=101..105, j=131)
+  {
+    const wx0 = wx(103), wz0 = wz(130.65);
+    const wfg = new T.Group();
+    wfg.position.set(wx0, 0, wz0);
+    w.add(wfg);
+    const cols = ['#58f0ff', '#78d8ff', '#a898ff'];
+    APUZ.wfSheets = [];
+    for (let k = 0; k < 3; k++) {
+      const m = new T.Mesh(
+        new T.PlaneGeometry(5.6 - k * 0.5, 4.4),
+        new T.MeshBasicMaterial({
+          color: cols[k], transparent: true, opacity: 0.52 - k * 0.1, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending
+        })
+      );
+      m.position.set(0, 2.2, k * 0.18);
+      wfg.add(m);
+      APUZ.wfSheets.push(m);
+    }
+    // Glowing splash foam bar at base of waterfall
+    mk('cyl', glowMat('#c8ffff', 1.5), 0.35, 5.8, 0.35, 0, 0.25, 0.25, wfg, true).rotation.z = Math.PI / 2;
+  }
+
+  // 2) Sunken Crystal Bridge spanning pool (i=102..104, j=134..136)
+  {
+    const bg = new T.Group();
+    bg.position.set(wx(103), -0.45, wz(135));
+    w.add(bg);
+    const bMat = new T.MeshStandardMaterial({
+      color: '#98f4ff', emissive: '#48c8ff', emissiveIntensity: 0.95, roughness: 0.22, metalness: 0.25, transparent: true, opacity: 0.92
+    });
+    mk('box', bMat, 5.8, 0.24, 6.2, 0, 0, 0, bg);
+    for (const sd of [-2.75, 2.75]) {
+      mk('box', glowMat('#c8a8ff', 1.25), 0.18, 0.2, 6.2, sd, 0.22, 0, bg, true);
+      for (const pz of [-2.4, 0, 2.4]) {
+        mk(octGeo, glowMat('#78f8ff', 1.5), 0.16, 0.32, 0.16, sd, 0.5, pz, bg, true);
+      }
+    }
+    APUZ.bridgeGroup = bg;
+  }
+
+  // 3) 3 Empty Crystal Bowls along South Bank water edge
+  APUZ.bowls = [];
+  APUZ.bowlDefs.forEach((def, idx) => {
+    const bx = wx(def.i), bz = wz(def.j);
+    const g = new T.Group();
+    g.position.set(bx, 0, bz);
+    w.add(g);
+    mk('cyl', M('#223c5e', { roughness: 0.35 }), 0.42, 0.55, 0.42, 0, 0.28, 0, g);
+    // Translucent crystal bowl rim
+    const rim = new T.Mesh(
+      new T.CylinderGeometry(0.76, 0.52, 0.52, 18, 1, true),
+      new T.MeshStandardMaterial({
+        color: '#b8f4ff', emissive: '#48b8e8', emissiveIntensity: 0.55, transparent: true, opacity: 0.65, side: T.DoubleSide, roughness: 0.15
+      })
+    );
+    rim.position.y = 0.78;
+    g.add(rim);
+    mk('cyl', M('#1a304c'), 0.52, 0.08, 0.52, 0, 0.54, 0, g);
+    // Glowing liquid disc inside bowl (rises when filled)
+    const liqMat = glowMat('#48f8ff', 1.6);
+    const liq = new T.Mesh(new T.CylinderGeometry(0.68, 0.5, 0.38, 18), liqMat);
+    liq.position.y = 0.62;
+    liq.scale.set(1, 0.05, 1);
+    liq.visible = false;
+    g.add(liq);
+    const halo = new T.Sprite(new T.SpriteMaterial({
+      map: TX.glow, color: '#68ffff', transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0
+    }));
+    halo.scale.set(2.1, 2.1, 1);
+    halo.position.y = 1.1;
+    g.add(halo);
+    SOLIDS.push({ x: bx, z: bz, r: 0.62 });
+    APUZ.bowls.push({ idx, x: bx, z: bz, g, liq, liqMat, halo, fillT: 0, filled: false });
+  });
+
+  // 4) 3 Colorful Interactive Crystal Valve Wheels (Cyan, Magenta, Gold)
+  APUZ.wheels = [];
+  APUZ.streams = [];
+  APUZ.wheelDefs.forEach((def, idx) => {
+    const x = wx(def.i), z = wz(def.j);
+    const g = new T.Group();
+    g.position.set(x, 0, z);
+    w.add(g);
+    mk('cyl', M('#263a5c', { roughness: 0.4, metalness: 0.35 }), 0.24, 1.05, 0.24, 0, 0.52, 0, g);
+    mk('cyl', glowMat(def.col, 0.8), 0.36, 0.12, 0.36, 0, 0.08, 0, g, true);
+    // Spinning 6-spoke crystal valve wheel
+    const wheel = new T.Group();
+    wheel.position.set(0, 1.12, 0);
+    g.add(wheel);
+    const wm = glowMat(def.col, 1.35);
+    const rim = new T.Mesh(new T.TorusGeometry(0.54, 0.075, 8, 22), wm);
+    rim.rotation.x = Math.PI / 2;
+    wheel.add(rim);
+    for (let s = 0; s < 3; s++) {
+      const sp = mk('cyl', wm, 0.045, 1.04, 0.045, 0, 0, 0, wheel, true);
+      sp.rotation.z = Math.PI / 2;
+      sp.rotation.y = (s * Math.PI) / 3;
+    }
+    mk('sph', glowMat('#ffffff', 1.5), 0.14, 0.14, 0.14, 0, 0, 0, wheel, true);
+    SOLIDS.push({ x, z, r: 0.52 });
+    APUZ.wheels.push({ idx, def, x, z, g, wheel, curAngle: 0, tgtAngle: 0 });
+
+    // 3D glowing water-stream arc mesh from waterfall channel into target bowl (updated dynamically)
+    const stMat = new T.MeshBasicMaterial({
+      color: def.col, transparent: true, opacity: 0.78, blending: T.AdditiveBlending, depthWrite: false
+    });
+    const stMesh = new T.Mesh(new T.CylinderGeometry(0.11, 0.15, 1, 10), stMat);
+    stMesh.visible = false;
+    w.add(stMesh);
+    APUZ.streams.push({ idx, mesh: stMesh, mat: stMat });
+  });
+
+  // 5) Waterfall Vault Secret Stash Chest on North Island Platform
+  APUZ.wfChest = apuzMakeChest(wx(103), wz(132.4), 0, '#2a6a8a', '#ffd866');
+
+  // Sync 3D state from save
+  apuzApplyState(true);
+}
+
+// ---------- 6. Puzzle 1 Logic: Raytrace & Rainbow Beam Rendering ----------
+const APUZ_DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // 0=N, 1=E, 2=S, 3=W
+const APUZ_RAINBOW = ['#ff5a8a', '#ffaa44', '#ffee55', '#58ff9a', '#48e8ff', '#a878ff'];
+
+function apuzRebuildBeam(silent) {
+  const q = apuzSave();
+  // Clear old beam meshes
+  if (APUZ.beamGroup) {
+    while (APUZ.beamGroup.children.length) {
+      const ch = APUZ.beamGroup.children.pop();
+      if (ch.geometry) ch.geometry.dispose();
+    }
+  }
+  APUZ.beamSegs = [];
+  APUZ.beamSparks = [];
+  APUZ.prisms.forEach(p => { p.lit = false; });
+
+  // Trace ray step-by-step on integer tile grid
+  let ci = APUZ.emitter.i, cj = APUZ.emitter.j, dir = APUZ.emitter.dir;
+  const visited = new Set();
+  let hitRec = false;
+  let segIdx = 0;
+
+  for (let bounce = 0; bounce < 10; bounce++) {
+    const [di, dj] = APUZ_DIRS[dir];
+    let ni = ci, nj = cj;
+    let hitPrism = null;
+    let hitWall = false;
+
+    for (let step = 1; step <= 16; step++) {
+      ni = ci + di * step;
+      nj = cj + dj * step;
+      // Check receiver
+      if (ni === APUZ.receiver.i && nj === APUZ.receiver.j) {
+        hitRec = true;
+        break;
+      }
+      // Check prisms
+      const pr = APUZ.prisms.find(p => p.i === ni && p.j === nj);
+      if (pr) {
+        hitPrism = pr;
+        break;
+      }
+      // Check chamber bounds / rock wall
+      if (ni < 78 || ni > 88 || nj < 134 || nj > 140 || tAt(ni, nj) === 0) {
+        ni = ci + di * (step - 0.5);
+        nj = cj + dj * (step - 0.5);
+        hitWall = true;
+        break;
+      }
+    }
+
+    const x0 = wx(ci), z0 = wz(cj), x1 = wx(ni), z1 = wz(nj);
+    const len = Math.hypot(x1 - x0, z1 - z0);
+    if (len > 0.1 && APUZ.beamGroup) {
+      const col = APUZ_RAINBOW[segIdx % APUZ_RAINBOW.length];
+      // Outer translucent glow cylinder + bright inner core
+      const midX = (x0 + x1) * 0.5, midZ = (z0 + z1) * 0.5;
+      const ang = Math.atan2(x1 - x0, z1 - z0);
+      for (const [rad, op, c] of [[0.14, 0.55, col], [0.055, 0.95, '#ffffff']]) {
+        const cyl = new T.Mesh(
+          new T.CylinderGeometry(rad, rad, len, 10),
+          new T.MeshBasicMaterial({ color: c, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false })
+        );
+        cyl.position.set(midX, 1.38, midZ);
+        cyl.rotation.x = Math.PI / 2;
+        cyl.rotation.z = -ang;
+        APUZ.beamGroup.add(cyl);
+      }
+      // Bounce point glow orb
+      const sp = new T.Sprite(new T.SpriteMaterial({
+        map: TX.glow, color: col, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.9
+      }));
+      sp.position.set(x1, 1.38, z1);
+      sp.scale.set(1.25, 1.25, 1);
+      APUZ.beamGroup.add(sp);
+      APUZ.beamSegs.push({ from: [ci, cj], to: [ni, nj], col });
+      APUZ.beamSparks.push({ x: x1, z: z1, col });
+      segIdx++;
+    }
+
+    if (hitRec || hitWall || !hitPrism) break;
+    hitPrism.lit = true;
+    const key = hitPrism.idx + ':' + q.prisms[hitPrism.idx];
+    if (visited.has(key)) break;
+    visited.add(key);
+    ci = hitPrism.i;
+    cj = hitPrism.j;
+    dir = q.prisms[hitPrism.idx];
+  }
+
+  APUZ.beamHitsReceiver = hitRec;
+
+  // Update prism glow colors & target rotations
+  APUZ.prisms.forEach((p, idx) => {
+    const d = q.prisms[idx];
+    p.tgtRot = -d * (Math.PI / 2);
+    if (silent) {
+      p.curRot = p.tgtRot;
+      p.head.rotation.y = p.curRot;
+    }
+    p.pMat.emissive.set(p.lit ? '#78ffff' : '#6898d8');
+    p.pMat.emissiveIntensity = p.lit ? 1.9 : 0.95;
+  });
+
+  // Check solve!
+  if (hitRec && !q.relaySolved) {
+    q.relaySolved = 1;
+    save();
+    if (!silent) {
+      apuzSnd('win');
+      const rx = wx(APUZ.receiver.i), rz = wz(APUZ.receiver.j);
+      burst(rx, 1.5, rz, '#ff88f0', 28, 3.2);
+      burst(rx, 1.5, rz, '#58f8ff', 28, 3.2);
+      if (typeof firework === 'function') {
+        firework(rx, 2.0, rz);
+        setTimeout(() => { try { firework(wx(80), 2.0, wz(132)); } catch (e) {} }, 350);
+      }
+      banner('🔮 Crystal Light-Beam Relay Solved!', 'The shimmering crystal gate slid open! Claim the Aurora Prism Chest inside!');
+    }
+  }
+
+  // Receiver glow + Crystal Gate collision state
+  const open = !!q.relaySolved;
+  if (APUZ.receiverOrb) {
+    APUZ.receiverOrb.material.emissive.set(open ? '#78ffff' : '#6688cc');
+    APUZ.receiverOrb.material.emissiveIntensity = open ? 2.4 : 0.9;
+  }
+  for (const s of APUZ.gateSolids) s.off = open;
+  if (silent && APUZ.gateMesh) {
+    APUZ.gateOpenT = open ? 1 : 0;
+    APUZ.gateMesh.position.y = open ? 3.25 : 0;
+    APUZ.gateMesh.visible = !open;
+  }
+  MV.nav = null;
+}
+
+function apuzRotatePrism(idx, fromNet) {
+  const q = apuzSave();
+  if (idx < 0 || idx >= APUZ.prisms.length) return false;
+  q.prisms[idx] = (q.prisms[idx] + 1) % 4;
+  save();
+  const p = APUZ.prisms[idx];
+  if (p) {
+    apuzSnd('prism');
+    sparkle(p.x, 1.45, p.z, '#88f8ff', 14);
+  }
+  apuzRebuildBeam(false);
+  if (!fromNet) apuzNetBroadcast();
+  return true;
+}
+
+// ---------- 7. Puzzle 2 Logic: Waterfall Valve Wheels, Bowls & Sunken Bridge ----------
+function apuzUpdateWaterfallState(silent) {
+  const q = apuzSave();
+  const filled = [false, false, false];
+  APUZ.wheelDefs.forEach((def, idx) => {
+    const pos = q.wheels[idx] % 3;
+    const targetBowl = def.routes[pos];
+    if (targetBowl >= 0 && targetBowl < 3) filled[targetBowl] = true;
+
+    const wObj = APUZ.wheels[idx];
+    if (wObj) {
+      wObj.tgtAngle = pos * ((Math.PI * 2) / 3);
+      if (silent) {
+        wObj.curAngle = wObj.tgtAngle;
+        wObj.wheel.rotation.y = wObj.curAngle;
+      }
+    }
+
+    // Position glowing 3D water-stream arc from overhead waterfall aqueduct into target bowl
+    const st = APUZ.streams[idx];
+    if (st) {
+      if (targetBowl >= 0 && APUZ.bowls[targetBowl]) {
+        const b = APUZ.bowls[targetBowl];
+        const sx = wx(101.5 + idx * 1.5), sy = 3.2, sz = wz(133.2);
+        const ex = b.x, ey = 0.85, ez = b.z;
+        const dx = ex - sx, dy = ey - sy, dz = ez - sz;
+        const len = Math.hypot(dx, dy, dz);
+        st.mesh.scale.set(1, len, 1);
+        st.mesh.position.set((sx + ex) * 0.5, (sy + ey) * 0.5, (sz + ez) * 0.5);
+        const up = new T.Vector3(0, 1, 0);
+        const dir = new T.Vector3(dx, dy, dz).normalize();
+        st.mesh.quaternion.setFromUnitVectors(up, dir);
+        st.mesh.visible = true;
+      } else {
+        st.mesh.visible = false;
+      }
+    }
+  });
+
+  APUZ.filledBowls = filled;
+  APUZ.bowls.forEach((b, idx) => {
+    b.filled = filled[idx];
+    if (silent) {
+      b.fillT = b.filled ? 1 : 0;
+      b.liq.visible = b.fillT > 0.02;
+      b.liq.scale.set(1, Math.max(0.05, b.fillT), 1);
+      b.liq.position.y = 0.58 + b.fillT * 0.2;
+      b.halo.material.opacity = b.filled ? 0.7 : 0;
+    }
+  });
+
+  const allFilled = filled[0] && filled[1] && filled[2];
+  if (allFilled && !q.wfSolved) {
+    q.wfSolved = 1;
+    save();
+    if (!silent) {
+      apuzSnd('win');
+      burst(wx(103), 0.6, wz(135), '#58f8ff', 36, 3.4);
+      if (typeof firework === 'function') {
+        firework(wx(103), 2.2, wz(133));
+        setTimeout(() => { try { firework(wx(103), 2.2, wz(136)); } catch (e) {} }, 350);
+      }
+      banner('🌊 Sunken Crystal Bridge Raised!', 'All 3 Crystal Bowls are glowing! Walk across the bridge to the Waterfall Vault!');
+    }
+  }
+
+  // Update Sunken Crystal Bridge tiles in TM/UNDER!
+  const raised = !!q.wfSolved;
+  for (let j = 134; j <= 136; j++) {
+    for (let i = 102; i <= 104; i++) {
+      const k = j * MW + i;
+      TM[k] = raised ? TL.BRIDGE : TL.WATER;
+      UNDER[k] = TM[k];
+    }
+  }
+  if (silent && APUZ.bridgeGroup) {
+    APUZ.bridgeT = raised ? 1 : 0;
+    APUZ.bridgeGroup.position.y = raised ? 0.08 : -0.45;
+  }
+  MV.nav = null;
+}
+
+function apuzTurnWheel(idx, fromNet) {
+  const q = apuzSave();
+  if (idx < 0 || idx >= APUZ.wheels.length) return false;
+  q.wheels[idx] = (q.wheels[idx] + 1) % 3;
+  save();
+  const wObj = APUZ.wheels[idx];
+  if (wObj) {
+    apuzSnd('valve');
+    sparkle(wObj.x, 1.2, wObj.z, wObj.def.col, 14);
+    const tb = wObj.def.routes[q.wheels[idx]];
+    toast('🌊 ' + wObj.def.name + ': ' + (tb >= 0 ? 'pouring into ' + APUZ.bowlDefs[tb].name + '!' : 'valve closed.'));
+  }
+  apuzUpdateWaterfallState(false);
+  if (!fromNet) apuzNetBroadcast();
+  return true;
+}
+
+// ---------- 8. Treasure Chests ----------
+function apuzApplyChestVisuals() {
+  const q = apuzSave();
+  if (APUZ.relayChest) {
+    const o = !!q.relayChest;
+    APUZ.relayChest.lid.rotation.x = o ? -1.55 : 0;
+    APUZ.relayChest.orb.visible = !o;
+    APUZ.relayChest.glow.material.opacity = o ? 0.15 : 0.72;
+  }
+  if (APUZ.wfChest) {
+    const o = !!q.wfChest;
+    APUZ.wfChest.lid.rotation.x = o ? -1.55 : 0;
+    APUZ.wfChest.orb.visible = !o;
+    APUZ.wfChest.glow.material.opacity = o ? 0.15 : 0.72;
+  }
+}
+
+function apuzOpenChest(which) {
+  const q = apuzSave();
+  if (which === 'relay') {
+    if (!q.relaySolved) { toast('🔒 Align the rainbow light beam to the Vault Receiver Crystal first!'); return false; }
+    if (q.relayChest) { toast('🔮 You already opened the Aurora Prism Treasure Chest!'); return false; }
+    q.relayChest = 1;
+    S.coins += 200;
+    const g = apuzAwardRareGem();
+    save();
+    apuzApplyChestVisuals();
+    apuzSnd('chest');
+    if (APUZ.relayChest) {
+      burst(APUZ.relayChest.x, 1.2, APUZ.relayChest.z, '#78f8ff', 30, 3.0);
+      if (typeof confetti === 'function') confetti(APUZ.relayChest.x, APUZ.relayChest.z, 35);
+    }
+    banner('🔮 Aurora Prism Treasure Chest!', '+200 🪙' + (g ? ' · Rare Gem: ' + g.n + '!' : '!'));
+    return true;
+  }
+  if (which === 'waterfall') {
+    if (!q.wfSolved) { toast('🌊 Fill all 3 Crystal Bowls to raise the Sunken Crystal Bridge first!'); return false; }
+    if (q.wfChest) { toast('🌊 You already opened the Waterfall Vault Secret Stash!'); return false; }
+    q.wfChest = 1;
+    S.coins += 220;
+    const g = apuzAwardRareGem();
+    save();
+    apuzApplyChestVisuals();
+    apuzSnd('chest');
+    if (APUZ.wfChest) {
+      burst(APUZ.wfChest.x, 1.2, APUZ.wfChest.z, '#ffd866', 32, 3.0);
+      if (typeof confetti === 'function') confetti(APUZ.wfChest.x, APUZ.wfChest.z, 35);
+    }
+    banner('🌊 Waterfall Vault Secret Stash!', '+220 🪙' + (g ? ' · Rare Gem: ' + g.n + '!' : '!'));
+    return true;
+  }
+  return false;
+}
+
+function apuzApplyState(silent) {
+  if (!APUZ.built) return;
+  apuzRebuildBeam(silent);
+  apuzUpdateWaterfallState(silent);
+  apuzApplyChestVisuals();
+}
+
+// Re-apply state whenever a save is loaded or new game starts
+(function hookLoad() {
+  if (typeof applyGateState === 'function') {
+    const _ags = applyGateState;
+    applyGateState = function () {
+      const r = _ags.apply(this, arguments);
+      try { if (APUZ.built) apuzApplyState(true); } catch (e) {}
+      return r;
+    };
+  }
+})();
+
+// ---------- 9. PeerJS Multiplayer Sync (d.t === 'apuz') ----------
+function apuzNetPayload() {
+  const q = apuzSave();
+  return {
+    v: 1,
+    t: 'apuz',
+    prisms: q.prisms.slice(),
+    wheels: q.wheels.slice(),
+    relaySolved: q.relaySolved,
+    wfSolved: q.wfSolved,
+  };
+}
+
+function apuzNetBroadcast() {
+  const msg = apuzNetPayload();
+  let sent = 0;
+  for (const id in NET.conns) {
+    const c = NET.conns[id];
+    if (c && c.open) {
+      try { c.send(msg); sent++; } catch (e) {}
+    }
+  }
+  return sent;
+}
+
+function apuzNetRecv(id, d) {
+  if (!d || d.t !== 'apuz') return false;
+  const q = apuzSave();
+  let changed = false;
+  if (Array.isArray(d.prisms) && d.prisms.length === APUZ.prismDefs.length) {
+    for (let k = 0; k < d.prisms.length; k++) {
+      const v = d.prisms[k];
+      if (Number.isInteger(v) && v >= 0 && v < 4 && q.prisms[k] !== v) {
+        q.prisms[k] = v;
+        changed = true;
+      }
+    }
+  }
+  if (Array.isArray(d.wheels) && d.wheels.length === APUZ.wheelDefs.length) {
+    for (let k = 0; k < d.wheels.length; k++) {
+      const v = d.wheels[k];
+      if (Number.isInteger(v) && v >= 0 && v < 3 && q.wheels[k] !== v) {
+        q.wheels[k] = v;
+        changed = true;
+      }
+    }
+  }
+  if (d.relaySolved && !q.relaySolved) { q.relaySolved = 1; changed = true; }
+  if (d.wfSolved && !q.wfSolved) { q.wfSolved = 1; changed = true; }
+  if (changed) {
+    save();
+    if (APUZ.built) {
+      apuzRebuildBeam(false);
+      apuzUpdateWaterfallState(false);
+    }
+  }
+  return true;
+}
+
+// ---------- 10. Frame Update, Interactables & World Labels ----------
+function apuzUpdate(dt) {
+  if (!APUZ.built) return;
+  APUZ.t += dt;
+  const t = APUZ.t;
+  const q = apuzSave();
+
+  // Gentle aurora ceiling ribbons
+  for (const r of APUZ.ribbons) {
+    r.m.position.y = r.baseY + Math.sin(t * 1.1 + r.ph) * 0.16;
+    r.m.material.opacity = 0.26 + Math.sin(t * 1.5 + r.ph) * 0.1;
+  }
+
+  // Smooth prism rotation
+  for (const p of APUZ.prisms) {
+    let diff = p.tgtRot - p.curRot;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    p.curRot += diff * Math.min(1, dt * 10);
+    p.head.rotation.y = p.curRot;
+  }
+
+  // Receiver halo spin
+  if (APUZ.receiverHalo) {
+    APUZ.receiverHalo.rotation.z = t * (q.relaySolved ? 2.4 : 0.7);
+    APUZ.receiverHalo.rotation.y = t * 0.9;
+  }
+
+  // Crystal gate smooth slide open
+  if (APUZ.gateMesh) {
+    const tgt = q.relaySolved ? 1 : 0;
+    APUZ.gateOpenT += (tgt - APUZ.gateOpenT) * Math.min(1, dt * 4.5);
+    APUZ.gateMesh.position.y = APUZ.gateOpenT * 3.3;
+    APUZ.gateMesh.visible = APUZ.gateOpenT < 0.98;
+  }
+
+  // Smooth valve wheel spin
+  for (const wObj of APUZ.wheels) {
+    let diff = wObj.tgtAngle - wObj.curAngle;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    wObj.curAngle += diff * Math.min(1, dt * 9);
+    wObj.wheel.rotation.y = wObj.curAngle;
+  }
+
+  // Smooth crystal bowl liquid level & rainbow-aqua glow when all 3 filled
+  const allFilled = APUZ.filledBowls[0] && APUZ.filledBowls[1] && APUZ.filledBowls[2];
+  for (const b of APUZ.bowls) {
+    const tgt = b.filled ? 1 : 0;
+    b.fillT += (tgt - b.fillT) * Math.min(1, dt * 5);
+    b.liq.visible = b.fillT > 0.02;
+    b.liq.scale.set(1, Math.max(0.05, b.fillT), 1);
+    b.liq.position.y = 0.58 + b.fillT * 0.2;
+    b.halo.material.opacity = b.fillT * (allFilled ? 0.9 : 0.55);
+    if (allFilled) {
+      b.liqMat.emissive.setHSL((t * 0.25 + b.idx * 0.12) % 1, 0.85, 0.65);
+    } else {
+      b.liqMat.emissive.set('#48f8ff');
+    }
+  }
+
+  // Smooth Sunken Crystal Bridge rise
+  if (APUZ.bridgeGroup) {
+    const tgt = q.wfSolved ? 1 : 0;
+    APUZ.bridgeT += (tgt - APUZ.bridgeT) * Math.min(1, dt * 3.5);
+    APUZ.bridgeGroup.position.y = -0.45 + APUZ.bridgeT * 0.53;
+  }
+
+  // Waterfall curtain shimmer & gentle mist particles when player is nearby
+  APUZ.wfSheets.forEach((m, k) => {
+    m.material.opacity = 0.36 + Math.sin(t * 3.5 + k * 1.3) * 0.14;
+  });
+  if (R.p && R.scene === 'play') {
+    if (Math.hypot(R.p.x - wx(103), R.p.z - wz(135)) < 22 && Math.random() < dt * 7) {
+      sparkle(wx(103) + (Math.random() - 0.5) * 4.5, 0.4 + Math.random() * 1.2, wz(131.2), '#88f8ff', 1);
+    }
+    if (Math.hypot(R.p.x - wx(83), R.p.z - wz(137)) < 20 && APUZ.beamSparks.length && Math.random() < dt * 5) {
+      const sp = APUZ.beamSparks[(Math.random() * APUZ.beamSparks.length) | 0];
+      sparkle(sp.x, 1.38, sp.z, sp.col, 1);
+    }
+  }
+
+  // Chest bobbing crystal orbs
+  for (const ch of [APUZ.relayChest, APUZ.wfChest]) {
+    if (ch && ch.orb && ch.orb.visible) {
+      ch.orb.position.y = 1.18 + Math.sin(t * 2.8) * 0.1;
+      ch.orb.rotation.y = t * 1.5;
+    }
+  }
+}
+
+function apuzInteractables(out, p) {
+  if (!APUZ.built || !p) return;
+  const q = apuzSave();
+  // Chamber A: Prisms
+  for (const pr of APUZ.prisms) {
+    if (Math.abs(pr.x - p.x) > 8 || Math.abs(pr.z - p.z) > 8) continue;
+    out.push({
+      id: 'apuz_prism_' + pr.idx,
+      x: pr.x,
+      z: pr.z,
+      r: 2.35,
+      icon: '🔮',
+      text: 'Rotate Prism',
+      fn: () => apuzRotatePrism(pr.idx, false),
+      pr: 1.4,
+    });
+  }
+  // Chamber A: Aurora Prism Treasure Chest
+  if (APUZ.relayChest && Math.abs(APUZ.relayChest.x - p.x) < 8 && Math.abs(APUZ.relayChest.z - p.z) < 8) {
+    out.push({
+      id: 'apuz_chest_relay',
+      x: APUZ.relayChest.x,
+      z: APUZ.relayChest.z,
+      r: 2.4,
+      icon: '🎁',
+      text: q.relayChest ? 'Aurora Prism Chest (Opened!)' : 'Open Aurora Prism Chest (+200 🪙)',
+      fn: () => apuzOpenChest('relay'),
+      pr: 1.45,
+    });
+  }
+  // Chamber B: Valve Wheels
+  for (const wObj of APUZ.wheels) {
+    if (Math.abs(wObj.x - p.x) > 8 || Math.abs(wObj.z - p.z) > 8) continue;
+    out.push({
+      id: 'apuz_wheel_' + wObj.idx,
+      x: wObj.x,
+      z: wObj.z,
+      r: 2.35,
+      icon: '🌊',
+      text: 'Turn ' + wObj.def.name,
+      fn: () => apuzTurnWheel(wObj.idx, false),
+      pr: 1.4,
+    });
+  }
+  // Chamber B: Waterfall Vault Secret Stash Chest
+  if (APUZ.wfChest && Math.abs(APUZ.wfChest.x - p.x) < 8 && Math.abs(APUZ.wfChest.z - p.z) < 8) {
+    out.push({
+      id: 'apuz_chest_wf',
+      x: APUZ.wfChest.x,
+      z: APUZ.wfChest.z,
+      r: 2.4,
+      icon: '🎁',
+      text: q.wfChest ? 'Waterfall Vault Chest (Opened!)' : 'Open Waterfall Vault Chest (+220 🪙)',
+      fn: () => apuzOpenChest('waterfall'),
+      pr: 1.45,
+    });
+  }
+}
+
+function apuzLabels() {
+  if (!APUZ.built || R.scene !== 'play' || !R.p) return;
+  const p = R.p;
+  if (Math.hypot(p.x - wx(93), p.z - wz(136)) > 48) return;
+  const q = apuzSave();
+  for (const wObj of APUZ.wheels) {
+    if (Math.hypot(wObj.x - p.x, wObj.z - p.z) < 10) {
+      const tb = wObj.def.routes[q.wheels[wObj.idx]];
+      lbl('apuz_w' + wObj.idx, '🌊 ' + wObj.def.name + (tb >= 0 ? ' → ' + APUZ.bowlDefs[tb].name.split(' ')[0] : ' (Off)'), 'tag', wObj.x, 2.2, wObj.z, 18);
+    }
+  }
+  if (APUZ.receiverOrb && Math.hypot(wx(APUZ.receiver.i) - p.x, wz(APUZ.receiver.j) - p.z) < 11) {
+    lbl('apuz_rec', q.relaySolved ? '🔮 Vault Crystal Lit!' : '🔮 Vault Receiver Crystal', q.relaySolved ? 'tag st' : 'tag', wx(APUZ.receiver.i), 2.5, wz(APUZ.receiver.j), 20);
+  }
+}
+
+// Register cleanly with V23 module registry
+if (typeof v23Reg === 'function') {
+  v23Reg({
+    build: apuzBuild,
+    upd: apuzUpdate,
+    interact: apuzInteractables,
+    labels: apuzLabels,
+    netRecv: apuzNetRecv,
+  });
+}
+
+// Draw discovered Aurora Puzzle Wing label on 2D Cave Map (only after cracked wall is broken)
+(function hookMapDraw() {
+  if (typeof drawMap !== 'function') return;
+  const _dm = drawMap;
+  drawMap = function (cv) {
+    const r = _dm.apply(this, arguments);
+    try {
+      if (S && S.broken && S.broken.includes(APUZ.gateId) && cv) {
+        const c = cv.getContext('2d');
+        if (c) {
+          const W = cv.width, H = cv.height;
+          const x = (93.5 / MW) * W, y = (136.5 / MH) * H;
+          c.save();
+          c.font = 'bold 11px "Trebuchet MS",sans-serif';
+          c.textAlign = 'center';
+          c.fillStyle = '#78f8ff';
+          c.fillText('🌠 Aurora Puzzles', x, y);
+          c.restore();
+        }
+      }
+    } catch (e) {}
+    return r;
+  };
+})();
+
+// ---------- 11. Test & Debug Helpers on CC.auroraPuz ----------
+function apuzBreakWall() {
+  const g = GATES.find(x => x.id === APUZ.gateId);
+  if (!g) return false;
+  if (!S.broken.includes(APUZ.gateId)) breakGate(g);
+  return true;
+}
+
+Object.assign(window.CC, {
+  auroraPuz: {
+    info: () => {
+      const q = apuzSave();
+      const gate = GATES.find(g => g.id === APUZ.gateId);
+      return {
+        carved: APUZ.carved,
+        built: APUZ.built,
+        clash: APUZ.clash,
+        wallOpen: gate ? !gate.m.visible : false,
+        wallPos: gate ? [gate.x, gate.z] : null,
+        save: JSON.parse(JSON.stringify(q)),
+        prisms: q.prisms.slice(),
+        beamSegs: APUZ.beamSegs.length,
+        beamHitsReceiver: APUZ.beamHitsReceiver,
+        gateOpen: !!q.relaySolved,
+        gateWalkable: walkable(wx(79.5), wz(133)),
+        wheels: q.wheels.slice(),
+        filledBowls: APUZ.filledBowls.slice(),
+        bridgeRaised: !!q.wfSolved,
+        bridgeWalkable: walkable(wx(103), wz(135)),
+      };
+    },
+    tpEntrance: () => { CC.tp(wx(95), wz(129.5), Math.PI); },
+    tpAlcove: () => { CC.tp(wx(94), wz(136), 0); },
+    tpRelay: () => { CC.tp(wx(85), wz(138), -Math.PI / 2); },
+    tpWaterfall: () => { CC.tp(wx(103), wz(139.6), Math.PI); },
+    rotatePrism: i => apuzRotatePrism(i, false),
+    turnWheel: i => apuzTurnWheel(i, false),
+    breakWall: () => apuzBreakWall(),
+    openChest: which => apuzOpenChest(which),
+    netRecv: (id, d) => apuzNetRecv(id, d),
+    netPayload: () => apuzNetPayload(),
+  },
+});
+// ===== Crystal Clear Caves — 💚 Emerald Puzzle Wing: 🦅🚫 No-Zoom Maze · 🔮 Crystal Shrink & Grow Tunnels =====
+// Reached from the west side of Emerald Moss Grotto (tiles i 5..6, j 34..35) through a rock tunnel down the west edge (i 1..2)
+// into the south-west rock (i 0..7, j 77..124 was empty rock; checked against every other module).
+// Zones: 27 💚 Emerald Puzzle Wing, 28 🦅🚫 Emerald No-Zoom Maze, 29 🔮 Crystal Shrink & Grow Tunnels.
+// Saves: S.epz = {maze:0|1, sg:0|1}.
+const EPZ={built:false,carved:false,clash:0,Z:{wing:27,maze:28,sg:29},wasMaze:false,tiny:false,scale:1,msgT:0};
+function epzS(){if(!S.epz||typeof S.epz!=='object')S.epz={};const q=S.epz;q.maze=q.maze?1:0;q.sg=q.sg?1:0;return q}
+while(ZONES.length<27)ZONES.push({id:'x'+ZONES.length,name:'Cave',short:'Cave',ic:'💎',tier:2,fog:'#0a1030',dens:.02,hemi:.8,amb:'#ffffff',floor:'#ffffff',glow:'#ffffff'});
+if(ZONES.length===27){
+ ZONES.push({id:'emwing',name:'Emerald Puzzle Wing',short:'Emerald Wing',ic:'💚',tier:3,fog:'#06180f',dens:.022,hemi:.9,amb:'#c8ffe0',floor:'#6ab890',glow:'#3aff9a'});
+ ZONES.push({id:'nozoom',name:'Emerald No-Zoom Maze',short:'No-Zoom Maze',ic:'🦅',tier:3,fog:'#0c0820',dens:.02,hemi:.85,amb:'#d8c8ff',floor:'#7a6ab0',glow:'#b07aff'});
+ ZONES.push({id:'shrinkgrow',name:'Crystal Shrink & Grow Tunnels',short:'Shrink & Grow',ic:'🔮',tier:3,fog:'#140a20',dens:.02,hemi:.9,amb:'#ffd8f8',floor:'#a880b8',glow:'#ff8ae0'});
+}
+// ---------- carving ----------
+function epzRect(i0,i1,j0,j1,z,t){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*MW+i;if(TM[k]!==0)EPZ.clash++;TM[k]=t||TL.FLOOR;UNDER[k]=TM[k];ZM[k]=z}}
+function epzRock(i,j){const k=j*MW+i;TM[k]=0;UNDER[k]=0}
+const MAZE_ROWS=['#######','#.....#','#####.#','#.....#','#.#####','#...#.#','###.#.#','#.#...#','#.###.#','#.....#','#.#####','#.#...#','#.#.#.#','#...#.#','#####.#','#.....#','#.#####','#.#...#','#.#.#.#','#...#.#','#######'];
+const MZ={i0:0,j0:82};// maze tile = (i0+c, j0+r)
+function epzCarve(){if(EPZ.carved)return;EPZ.carved=true;const Z=EPZ.Z;
+ epzRect(1,4,34,35,Z.wing);          // entrance tunnel west from Emerald Grotto
+ epzRect(1,2,36,77,Z.wing);          // long glowing tunnel down the west edge
+ epzRect(0,7,78,80,Z.wing);          // Emerald Puzzle Wing hub corridor
+ epzRect(1,1,81,82,Z.wing);          // doorway through the maze's north wall
+ epzRect(7,7,81,104,Z.wing);         // side corridor down to the Shrink & Grow door
+ for(let r=0;r<MAZE_ROWS.length;r++)for(let c=0;c<7;c++)if(MAZE_ROWS[r][c]==='.')epzRect(MZ.i0+c,MZ.i0+c,MZ.j0+r,MZ.j0+r,Z.maze);
+ for(let j=82;j<=102;j++)for(let i=0;i<=6;i++)if(tAt(i,j)===0)ZM[j*MW+i]=Z.maze;// maze walls belong to the maze zone
+ epzRect(0,7,105,124,Z.sg);
+}
+(function(){const _s=southCarve;southCarve=function(){const r=_s.apply(this,arguments);try{epzCarve()}catch(e){ERR.push('epz carve '+e.message)}return r}})();
+const epzT=(i,j)=>[wx(i),wz(j)];
+function epzSign(i,j,text,col,dx,dz){const g=new T.Group();const [x0,z0]=epzT(i,j);const x=x0+(dx||0),z=z0+(dz||0);g.position.set(x,0,z);W3.world.add(g);
+ mk('cyl','#6a4a2a',.07,1.5,.07,0,.75,0,g);mk('box','#8a5a30',1.8,.76,.1,0,1.55,0,g);
+ const cv=document.createElement('canvas');cv.width=256;cv.height=104;const c=cv.getContext('2d');c.fillStyle=col||'#0d4a2a';c.fillRect(0,0,256,104);c.strokeStyle='#ffe9a0';c.lineWidth=6;c.strokeRect(4,4,248,96);
+ c.fillStyle='#fff';c.font='bold 28px sans-serif';c.textAlign='center';c.textBaseline='middle';const lines=text.split('\n');lines.forEach((t,k)=>c.fillText(t,128,52+(k-(lines.length-1)/2)*32));
+ const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;
+ const pl=new T.Mesh(new T.PlaneGeometry(1.72,.68),new T.MeshBasicMaterial({map:tx}));pl.position.set(0,1.55,.06);g.add(pl);const pl2=pl.clone();pl2.rotation.y=Math.PI;pl2.position.z=-.06;g.add(pl2);
+ SOLIDS.push({x,z,r:.25});return g}
+function epzArch(x,z,col,rotY,span){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rotY||0;W3.world.add(g);const s=span||1.9;
+ for(const sd of [-1,1]){mk('cyl',glowMat(col,.9),.16,3.0,.16,sd*s,1.5,0,g,true);mk(oct(),glowMat('#ffffff',1.6),.2,.26,.2,sd*s,3.1,0,g,true)}
+ const arc=new T.Mesh(new T.TorusGeometry(s,.15,8,24,Math.PI),glowMat(col,1.1));arc.position.y=3.0;g.add(arc);return g}
+function epzPad(x,z,col,r){const m=new T.Mesh(new T.CylinderGeometry(r||.8,r||.8,.08,24),new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.9,roughness:.3}));m.position.set(x,.04,z);W3.world.add(m);return m}
+function epzLantern(x,z,col){const g=new T.Group();g.position.set(x,0,z);W3.world.add(g);mk('cyl','#3a2a4a',.07,2.2,.07,0,1.1,0,g);const l=mk(oct(),glowMat(col,1.6),.22,.3,.22,0,2.35,0,g,true);
+ const sp=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:col,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.7}));sp.scale.set(1.6,1.6,1);sp.position.y=2.35;g.add(sp);return g}
+function epzChest(x,z,col){const g=new T.Group();g.position.set(x,0,z);W3.world.add(g);
+ mk('box',M('#6a3a1a',{roughness:.5}),1.5,.8,1.0,0,.4,0,g);const lid=new T.Group();lid.position.set(0,.8,-.5);g.add(lid);mk('box',M(col||'#8a4a22',{roughness:.4}),1.5,.36,1.0,0,.18,.5,lid);
+ mk('box',glowMat('#ffe04a',.9),.24,.34,.06,0,.72,.51,g,true);mk('box',glowMat('#ffd34d',.8),1.54,.08,1.04,0,.8,0,g,true);
+ const glow=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:'#fff0a0',transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}));glow.scale.set(3,3,1);glow.position.set(0,1.2,0);g.add(glow);
+ SOLIDS.push({x,z,r:.9});return {g,lid,glow}}
+function epzSnd(kind){const a=ac();if(!a)return;try{const t=a.currentTime;
+ if(kind==='bonk'){osc(SFXG,'sine',240,t,.18,.09,{to:120});osc(SFXG,'triangle',180,t+.08,.16,.05,{to:110})}
+ else if(kind==='shrink'){[1568,2093,2637,3136].forEach((f,k)=>osc(SFXG,'sine',f,t+k*.06,.22,.04,{to:f*1.3}))}
+ else if(kind==='grow'){[392,523,659,784,1047].forEach((f,k)=>osc(SFXG,'triangle',f,t+k*.06,.3,.05))}
+ else if(kind==='lever'){osc(SFXG,'square',140,t,.12,.05,{to:90});[659,880,1175].forEach((f,k)=>osc(SFXG,'sine',f,t+.1+k*.07,.3,.035))}
+ else if(kind==='gate'){nz(SFXG,t,.5,.05,'lowpass',700);[523,784].forEach((f,k)=>osc(SFXG,'triangle',f,t+.2+k*.1,.4,.04))}
+ else if(kind==='reset'){[1200,1000,800,600].forEach((f,k)=>osc(SFXG,'sine',f,t+k*.07,.2,.035))}
+ else if(kind==='win'){sfx('fanfare');[1047,1319,1568,2093,2637].forEach((f,k)=>osc(SFXG,'triangle',f,t+.45+k*.07,.5,.04))}}catch(e){}}
+function epzFireworks(x,y,z,n){for(let k=0;k<(n||4);k++)setTimeout(()=>{try{firework(x,y,z)}catch(e){}},k*300)}
+const epzZone=()=>{const p=R.p;return p?zAt(ti(p.x),tj(p.z)):-1};
+
+// ======================= 🦅🚫 No-Zoom Maze =======================
+const NM={chest:null,reset:null,escape:null,solvedNow:false,open:0,badge:null};
+function nmBuild(){
+ // tall glowing emerald & amethyst crystal hedges on the maze wall tiles
+ let n=0;for(let r=0;r<MAZE_ROWS.length;r++)for(let c=0;c<7;c++){if(MAZE_ROWS[r][c]!=='#')continue;const i=MZ.i0+c,j=MZ.j0+r;if(tAt(i,j)!==0)continue;const [x,z]=epzT(i,j);
+  const col=(n++%2)?'#9a5aff':'#2ae88a';const h=3.6+((c*7+r)%3)*.3;
+  const m=new T.Mesh(new T.BoxGeometry(1.9,h,1.9),new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.35,roughness:.35,flatShading:true,transparent:true,opacity:.92}));m.position.set(x,h/2+.2,z);W3.world.add(m);
+  const top=mk(shard(),glowMat(col,1.3),.45,1.1,.45,x,h+.6,z,W3.world,true);
+  if((c+r)%3===0){const s=mk(shard(),glowMat('#e0c8ff',1.1),.22,.7,.22,x+.55,h+.3,z-.4,W3.world,true)}}
+ for(const [c,r,col] of [[1,1,'#7affc0'],[5,3,'#c8a0ff'],[1,9,'#7affc0'],[3,9,'#c8a0ff'],[5,13,'#7affc0'],[1,15,'#c8a0ff'],[5,19,'#ffe08a']]){const [x,z]=epzT(MZ.i0+c,MZ.j0+r);epzLantern(x+.55,z+.55,col)}
+ // pads near the start
+ {const [x,z]=epzT(2,83);NM.reset=epzPad(x,z,'#ffb03a',.6)}
+ {const [x,z]=epzT(3,83);NM.escape=epzPad(x,z,'#5ad8ff',.6)}
+ {const [x,z]=epzT(5,101);NM.chest=epzChest(x,z,'#3a8a5a');NM.chestX=x;NM.chestZ=z}
+ epzSign(3,81,'🦅🚫 NO-ZOOM\nMAZE','#2a1a5a',0,-.0);
+ epzArch(wx(1),wz(81),'#b07aff',Math.PI/2,1.5);
+ NM.built=true;nmChestLook()}
+function nmChestLook(){if(!NM.chest)return;NM.chest.lid.rotation.x=NM.solvedNow?-1.6:0;NM.chest.glow.material.opacity=NM.solvedNow?.8:0}
+function nmStart(){CC.tp(wx(1),wz(83),0);epzSnd('reset')}
+function nmReset(){NM.solvedNow=false;nmChestLook();nmStart();toast('🔄 Maze reset! Find your way to the Treasure Chest again.');sparkle(wx(1),1,wz(83),'#c8a0ff',12)}
+function nmEscape(){CC.tp(wx(1),wz(79.5),Math.PI);toast('🚪 Back to the Emerald Puzzle Wing!')}
+function nmOpenChest(){const q=epzS();NM.solvedNow=true;nmChestLook();epzSnd('win');epzFireworks(NM.chestX,1.6,NM.chestZ,5);
+ const first=!q.maze;if(first){q.maze=1;S.coins+=150;save();banner('🏆 No-Zoom Maze solved!','+150 🪙 · You found the Treasure Chest without Eagle-Eye Zoom!')}
+ else banner('🏆 No-Zoom Maze Treasure Chest!','You already collected this treasure. Great navigating!');
+ R.floats.push({x:NM.chestX,y:2.2,z:NM.chestZ,t:0,txt:first?'🏆 +150 🪙':'🏆 Treasure!'})}
+function nmBlocked(){epzSnd('bonk');banner('🦅🚫 No peeking!','Eagle-Eye Zoom is blocked in this maze!');}
+function nmZoomBadge(on){const bt=typeof G2!=='undefined'&&G2.btn;if(!bt)return;if(!NM.badge){const b=document.createElement('span');b.textContent='🔒';b.style.cssText='position:absolute;right:-6px;top:-8px;font-size:13px;pointer-events:none';NM.badge=b;bt.appendChild(b);if(getComputedStyle(bt).position==='static')bt.style.position='fixed'}
+ NM.badge.style.display=on?'block':'none';bt.style.filter=on?'grayscale(.7)':''}
+function updNM(dt){if(!NM.built)return;const p=R.p;if(!p)return;const inMaze=R.scene==='play'&&epzZone()===EPZ.Z.maze;
+ if(inMaze&&!EPZ.wasMaze){if(typeof G2!=='undefined'&&G2.zoom){G2.zoom=0;zoomBtnUpd();nmBlocked()}else toast('🦅🚫 Eagle-Eye Zoom is blocked in this maze! Follow the glowing paths.')}
+ if(!inMaze&&EPZ.wasMaze){toast('🦅 Eagle-Eye Zoom works again!')}
+ EPZ.wasMaze=inMaze;
+ if(inMaze&&typeof G2!=='undefined'&&G2.zoom){G2.zoom=0;zoomBtnUpd();nmBlocked()}
+ nmZoomBadge(inMaze);
+ if(inMaze&&R.scene==='play'){
+  const dR=Math.hypot(p.x-NM.reset.position.x,p.z-NM.reset.position.z);if(dR<.7&&!NM.onR){NM.onR=true;nmReset()}else if(dR>1)NM.onR=false;
+  const dE=Math.hypot(p.x-NM.escape.position.x,p.z-NM.escape.position.z);if(dE<.7&&!NM.onE){NM.onE=true;nmEscape()}else if(dE>1)NM.onE=false;
+  if(!NM.solvedNow&&Math.hypot(p.x-NM.chestX,p.z-NM.chestZ)<1.9)nmOpenChest()}
+ if(NM.solvedNow)NM.chest.glow.material.opacity=.6+Math.sin(R.t*4)*.2}
+(function(){if(typeof zoomToggle!=='function')return;const _z=zoomToggle;zoomToggle=function(){try{if(R.p&&R.scene==='play'&&epzZone()===EPZ.Z.maze){if(G2.zoom){G2.zoom=0;zoomBtnUpd()}nmBlocked();return}}catch(e){}return _z.apply(this,arguments)}})();
+
+// ======================= 🔮 Crystal Shrink & Grow Tunnels =======================
+// room tiles i 0..7, j 105..124. Path zig-zags: entrance (7,105) -> west -> Tiny Tunnel 1 -> lever 1 -> Tiny Tunnel 2 -> lever 2 -> vault.
+const SG={pads:[],tunnels:[],levers:[],gates:[],vault:null,reset:null,scale:1,tiny:false,msgT:{},solvedNow:false};
+const SG_WALLS=[];// [i,j] rock divider tiles
+function sgDivider(j,gapI){for(let i=0;i<=7;i++)if(i!==gapI){SG_WALLS.push([i,j])}}
+function sgPlan(){SG_WALLS.length=0;
+ // Tiny Tunnel 1 at row j=109, gap i=1 ; divider row j=113 gap i=6 (gate 1) ; Tiny Tunnel 2 row j=117 gap i=1 ; divider row j=120 gap i=6 (gate 2)
+ sgDivider(109,1);sgDivider(113,6);sgDivider(117,1);sgDivider(120,6)}
+function sgTinyArch(i,j){const [x,z]=epzT(i,j);const g=new T.Group();g.position.set(x,0,z);W3.world.add(g);
+ for(const sd of [-1,1])mk('cyl',glowMat('#d88aff',1),.12,1.0,.12,sd*.78,.5,0,g,true);
+ const arc=new T.Mesh(new T.TorusGeometry(.78,.11,8,20,Math.PI),glowMat('#ff9ae8',1.2));arc.position.y=1.0;g.add(arc);
+ const cap=new T.Mesh(new T.BoxGeometry(1.9,.25,.5),new T.MeshStandardMaterial({color:'#b06ae0',emissive:'#8a3ad0',emissiveIntensity:.5,transparent:true,opacity:.85}));cap.position.set(0,1.75,0);g.add(cap);
+ for(const sd of [-1,1])mk('box',new T.MeshStandardMaterial({color:'#b06ae0',emissive:'#8a3ad0',emissiveIntensity:.4,transparent:true,opacity:.85}),.3,.8,.5,sd*.85,1.3,0,g);
+ return g}
+function sgLever(i,j,k){const [x,z]=epzT(i,j);const g=new T.Group();g.position.set(x,0,z);W3.world.add(g);
+ mk('box',M('#5a5a6a',{roughness:.5,metalness:.4}),1.0,.4,.8,0,.2,0,g);
+ const arm=new T.Group();arm.position.set(0,.4,0);g.add(arm);mk('cyl',M('#c0c0d0',{metalness:.6,roughness:.3}),.07,.07,1.5,0,.75,0,arm);const knob=mk('sph',glowMat('#ff5a7a',1.2),.22,.22,.22,0,1.55,0,arm,true);
+ arm.rotation.x=.6;SOLIDS.push({x,z,r:.6});return {k,i,j,x,z,g,arm,knob,pulled:false}}
+function sgGate(i,j,k){const [x,z]=epzT(i,j);const g=new T.Group();g.position.set(x,0,z);W3.world.add(g);const bars=[];
+ for(let q=-2;q<=2;q++){const b=mk('cyl',glowMat('#ffd34d',.9),.07,2.8,.07,q*.38,1.4,0,g,true);bars.push(b)}
+ mk('box',glowMat('#ffd34d',.8),1.9,.12,.12,0,2.6,0,g,true);mk('box',glowMat('#ffd34d',.8),1.9,.12,.12,0,.4,0,g,true);
+ const sol={x,z,r:.95};SOLIDS.push(sol);return {k,i,j,x,z,g,sol,open:0}}
+function sgPad(i,j,kind){const [x,z]=epzT(i,j);const col=kind==='shrink'?'#d86aff':'#6aff8a';const m=epzPad(x,z,col,.75);
+ const ring=new T.Mesh(new T.TorusGeometry(.8,.07,8,28),glowMat(kind==='shrink'?'#ff9af0':'#ffe04a',1.2));ring.rotation.x=Math.PI/2;ring.position.set(x,.08,z);W3.world.add(ring);
+ const ic=mk(kind==='shrink'?oct():shard(),glowMat(col,1.4),.25,kind==='shrink'?.25:.6,.25,x,kind==='shrink'?.35:.5,z,W3.world,true);
+ return {i,j,x,z,kind,m,ring,on:false}}
+function sgBuild(){sgPlan();
+ for(const [i,j] of SG_WALLS){epzRock(i,j);ZM[j*MW+i]=EPZ.Z.sg}
+ SG.wallsDirty=true;
+ // tiny tunnel arches
+ SG.tunnels=[{i:1,j:109,g:null},{i:1,j:117,g:null}];for(const t of SG.tunnels)t.g=sgTinyArch(t.i,t.j);
+ // blockers in tiny tunnels: active while normal size
+ SG.blockers=SG.tunnels.map(t=>{const [x,z]=epzT(t.i,t.j);const s={x,z,r:.62};SOLIDS.push(s);return s});
+ SG.pads=[sgPad(5,107,'shrink'),sgPad(1,111,'grow'),sgPad(5,115,'shrink'),sgPad(1,119,'grow')];
+ SG.levers=[sgLever(4,112,0),sgLever(4,119,1)];
+ SG.gates=[sgGate(6,113,0),sgGate(6,120,1)];
+ {const [x,z]=epzT(6,123);SG.vault=epzChest(x,z,'#7a3aa0');SG.vx=x;SG.vz=z}
+ {const [x,z]=epzT(2,106);SG.reset=epzPad(x,z,'#ffb03a',.6)}
+ epzSign(7,103,'🔮 SHRINK &\nGROW','#4a1a5a',0,0);
+ epzArch(wx(7),wz(104.5),'#ff8ae0',Math.PI/2,1.0);
+ SG.built=true;sgApply()}
+function sgRebuildWalls(){ // rock meshes were built before this module runs? No: build happens on first update, after meshes. So divider walls are visual crystal walls.
+ if(!SG.wallsDirty)return;SG.wallsDirty=false;
+ for(const [i,j] of SG_WALLS){const [x,z]=epzT(i,j);const col=(i+j)%2?'#8a5aff':'#c86ad8';
+  const m=new T.Mesh(new T.BoxGeometry(2.0,3.4,2.0),new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.35,roughness:.3,flatShading:true,transparent:true,opacity:.92}));m.position.set(x,1.7,z);W3.world.add(m);
+  mk(shard(),glowMat('#ffd0ff',1.2),.35,.9,.35,x,3.8,z,W3.world,true)}}
+function sgSolvedAll(){return SG.levers.every(l=>l.pulled)}
+function sgApply(){const tiny=SG.tiny;for(const b of SG.blockers)b.off=tiny;
+ SG.gates.forEach((g,k)=>{const open=SG.levers[k].pulled;g.sol.off=open;g.open=open?1:0;g.g.position.y=open?3.0:0;g.g.visible=!open});
+ SG.levers.forEach(l=>{l.arm.rotation.x=l.pulled?-.6:.6;l.knob.material.emissive.set(l.pulled?'#6aff8a':'#ff5a7a')});
+ const all=sgSolvedAll();SG.solvedNow=all;if(SG.vault){SG.vault.lid.rotation.x=all?-1.6:0;SG.vault.glow.material.opacity=all?.8:0}}
+function sgSetTiny(t,silent){if(SG.tiny===t)return;SG.tiny=t;epzSnd(t?'shrink':'grow');const p=R.p;if(p)for(let k=0;k<14;k++)sparkle(p.x+rand(-.5,.5),.3+rand(0,1.2),p.z+rand(-.5,.5),t?'#e08aff':'#8aff9a',2);
+ if(!silent)toast(t?'🔮 Tiny Mode! You can squeeze through the tiny crystal tunnels.':'🌟 Back to normal size! You can pull the heavy levers.');sgApply();sgHud()}
+function sgHud(){let e=document.getElementById('sgTiny');if(!e){e=document.createElement('div');e.id='sgTiny';e.textContent='🔮 Tiny Mode!';
+  e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:118px;z-index:11;padding:4px 12px;border-radius:14px;background:rgba(120,40,170,.85);color:#fff;font-weight:bold;font-size:14px;pointer-events:none;border:2px solid #ffb0f0;display:none';document.body.appendChild(e)}
+ e.style.display=(SG.tiny&&R.scene==='play')?'block':'none';if(innerWidth<600)e.style.top='150px'}
+function sgPull(l){if(SG.tiny){epzSnd('bonk');toast('🐜 Too tiny! Step on a Grow Pad to pull this heavy lever!');return}
+ if(l.pulled){toast('✅ This heavy lever is already pulled!');return}
+ l.pulled=true;epzSnd('lever');setTimeout(()=>epzSnd('gate'),250);sgApply();sparkle(l.x,1.6,l.z,'#ffe04a',12);
+ toast('💪 Heavy lever '+(l.k+1)+' pulled! The golden gate opened.');
+ if(sgSolvedAll()){const q=epzS();const first=!q.sg;epzSnd('win');epzFireworks(SG.vx,1.6,SG.vz,5);
+  if(first){q.sg=1;S.coins+=140;save();banner('🔮 Shrink-Grow Treasure Vault opened!','+140 🪙 · Both heavy levers are pulled!')}else banner('🔮 Shrink-Grow Treasure Vault opened again!','You already collected this treasure. Great shrinking!');
+  R.floats.push({x:SG.vx,y:2.2,z:SG.vz,t:0,txt:first?'🔮 +140 🪙':'🔮 Vault opened!'})}}
+function sgReset(){for(const l of SG.levers)l.pulled=false;sgApply();epzSnd('reset');CC.tp(wx(7),wz(106),Math.PI);sgSetTiny(false,true);sgHud();toast('🔄 Shrink & Grow puzzle reset! Start from the entrance.')}
+function updSG(dt){if(!SG.built)return;sgRebuildWalls();const p=R.p;if(!p)return;const z=epzZone();const inRoom=R.scene==='play'&&z===EPZ.Z.sg;
+ if(!inRoom&&SG.tiny){SG.tiny=false;sgApply();sgHud();toast('🌟 Back to normal size!')}
+ if(inRoom){
+  for(const pd of SG.pads){const d=Math.hypot(p.x-pd.x,p.z-pd.z);if(d<.85&&!pd.on){pd.on=true;sgSetTiny(pd.kind==='shrink')}else if(d>1.15)pd.on=false}
+  const dR=Math.hypot(p.x-SG.reset.position.x,p.z-SG.reset.position.z);if(dR<.7&&!SG.onR){SG.onR=true;sgReset()}else if(dR>1)SG.onR=false;
+  // "too tall" message when a normal-size miner pushes into a tiny tunnel
+  if(!SG.tiny&&!p.mv){for(const b of SG.blockers){const d=Math.hypot(p.x-b.x,p.z-b.z);if(d<1.75&&(held.ArrowUp||held.ArrowDown||held.ArrowLeft||held.ArrowRight||held.KeyW||held.KeyA||held.KeyS||held.KeyD)){const now=performance.now();if(!SG.tallT||now-SG.tallT>3500){SG.tallT=now;epzSnd('bonk');toast('🙅 Too tall! Step on a Shrink Pad to squeeze through!')}}}}
+ }
+ // smooth scale
+ const target=SG.tiny?.42:1;SG.scale+=(target-SG.scale)*Math.min(1,dt*7);if(Math.abs(SG.scale-target)<.003)SG.scale=target;
+ if(R.pm)R.pm.scale.setScalar(SG.scale);
+ for(const pd of SG.pads)pd.ring.rotation.z+=dt*.8}
+
+// ======================= build / interact / labels / map =======================
+function epzBuild(){if(EPZ.built||!W3.world)return;
+ epzArch((wx(4)+wx(5))/2,wz(34.5),'#3aff9a',Math.PI/2,1.9);
+ epzSign(4,33,'💚 EMERALD\nPUZZLE WING','#0d4a2a',0,0);
+ epzSign(0,79,'💚 EMERALD\nPUZZLE WING','#0d4a2a',-.2,0);
+ epzSign(7,79,'🔮 SHRINK &\nGROW →','#4a1a5a',0,0);
+ for(let j=38;j<=76;j+=6){epzLantern(wx(1)-.6,wz(j),j%12===2?'#3aff9a':'#b07aff')}
+ nmBuild();sgBuild();
+ EPZ.built=true}
+function epzInteractables(out,p){if(!EPZ.built||!p)return;const z=zAt(ti(p.x),tj(p.z));
+ if(z===EPZ.Z.maze){out.push({id:'nm_chest',x:NM.chestX,z:NM.chestZ,r:2.2,icon:'🏆',text:NM.solvedNow?'Treasure Chest · opened!':'Treasure Chest',fn:()=>{if(!NM.solvedNow)nmOpenChest();else toast('🏆 The chest is open! Step on 🔄 Reset to play again.')},pr:1});
+  out.push({id:'nm_reset',x:NM.reset.position.x,z:NM.reset.position.z,r:1.6,icon:'🔄',text:'Reset / Replay maze',fn:()=>nmReset(),pr:1.5});
+  out.push({id:'nm_escape',x:NM.escape.position.x,z:NM.escape.position.z,r:1.6,icon:'🚪',text:'Escape · Back to Start',fn:()=>nmEscape(),pr:1.5})}
+ if(z===EPZ.Z.sg){for(const l of SG.levers)out.push({id:'sg_lever'+l.k,x:l.x,z:l.z,r:2.0,icon:'💪',text:l.pulled?'Heavy lever '+(l.k+1)+' · pulled':'Pull heavy lever '+(l.k+1),fn:()=>sgPull(l),pr:1.5});
+  out.push({id:'sg_reset',x:SG.reset.position.x,z:SG.reset.position.z,r:1.6,icon:'🔄',text:'Reset / Replay puzzle',fn:()=>sgReset(),pr:1.6});
+  out.push({id:'sg_vault',x:SG.vx,z:SG.vz,r:2.2,icon:'🎁',text:SG.solvedNow?'Shrink-Grow Treasure Vault · open!':'Shrink-Grow Treasure Vault · locked',fn:()=>toast(SG.solvedNow?'🎁 The vault is open!':'🔒 Pull both heavy levers to open the vault!'),pr:.8})}}
+function epzLabels(){if(!EPZ.built||R.scene!=='play'||!R.p)return;const p=R.p;const z=zAt(ti(p.x),tj(p.z));
+ if(Math.hypot(p.x-wx(5),p.z-wz(34))<20)lbl('epz_ent','💚 Emerald Puzzle Wing','tag npc',(wx(4)+wx(5))/2,3.6,wz(34.5),24);
+ if(z===EPZ.Z.maze){lbl('epz_nz','🦅🚫 No Eagle-Eye Zoom','tag',wx(3),3.2,wz(83),18);lbl('nm_reset','🔄 Reset','tag',NM.reset.position.x,1.1,NM.reset.position.z,12);lbl('nm_esc','🚪 Escape','tag',NM.escape.position.x,1.1,NM.escape.position.z,12)}
+ if(z===EPZ.Z.sg){for(const pd of SG.pads)lbl('sg_p'+pd.i+'_'+pd.j,pd.kind==='shrink'?'🔮 Shrink':'🌟 Grow','tag',pd.x,1.3,pd.z,12);
+  SG.levers.forEach(l=>lbl('sg_l'+l.k,l.pulled?'✅ Lever '+(l.k+1):'💪 Lever '+(l.k+1),'tag',l.x,2.4,l.z,12));lbl('sg_reset','🔄 Reset','tag',SG.reset.position.x,1.1,SG.reset.position.z,12)}}
+function epzDrawMap(cv){const c=cv.getContext('2d'),s=8;c.textAlign='center';c.font='14px sans-serif';
+ for(const [i,j,t] of [[3,79,'💚'],[3,92,'🦅'],[4,114,'🔮']]){if(!SEEN[Math.round(j)*MW+Math.round(i)])continue;c.fillStyle='#fff';c.fillText(t,i*s+4,j*s+4)}}
+(function(){
+ const _ia=interactables;interactables=function(){const out=_ia.apply(this,arguments);try{epzInteractables(out,R.p)}catch(e){if(ERR.length<50)ERR.push('epz ia '+e.message)}return out};
+ const _ul=updLabels;updLabels=function(){const r=_ul.apply(this,arguments);try{epzLabels()}catch(e){}return r};
+ if(typeof drawMap==='function'){const _dm=drawMap;drawMap=function(cv){const r=_dm.apply(this,arguments);try{epzDrawMap(cv)}catch(e){}return r}}
+})();
+function updEPZ(dt){if(!EPZ.built){try{epzBuild()}catch(e){if(ERR.length<50)ERR.push('epz build '+e.message+' '+(e.stack||'').split('\n')[1])}if(!EPZ.built)return}
+ try{updNM(dt)}catch(e){if(ERR.length<50)ERR.push('nm upd '+e.message)}
+ try{updSG(dt)}catch(e){if(ERR.length<50)ERR.push('sg upd '+e.message)}}
+(function(){const _u=updGear;updGear=function(dt){_u(dt);try{updEPZ(dt)}catch(e){if(ERR.length<50)ERR.push('epz '+e.message)}}})();
+Object.assign(window.CC,{emerald:{
+ info:()=>({built:EPZ.built,clash:EPZ.clash,save:S?JSON.parse(JSON.stringify(epzS())):null,zone:epzZone(),zones:EPZ.Z,
+  zoom:typeof G2!=='undefined'?G2.zoom:null,zoomOwned:typeof gearHas==='function'?gearHas('zoom'):null,badge:NM.badge?NM.badge.style.display!=='none':false,
+  maze:{solved:NM.solvedNow,chest:NM.chest?[NM.chestX,NM.chestZ]:null},
+  sg:{tiny:SG.tiny,scale:R.pm?+R.pm.scale.x.toFixed(3):null,levers:SG.levers.map(l=>l.pulled),gates:SG.gates.map(g=>!!g.sol.off),blockers:SG.blockers.map(b=>!b.off),solved:SG.solvedNow,vaultOpen:SG.vault?SG.vault.lid.rotation.x<0:false,pads:SG.pads.map(p=>[p.i,p.j,p.kind]),leverPos:SG.levers.map(l=>[l.i,l.j])}}),
+ mazeReset:()=>nmReset(),mazeEscape:()=>nmEscape(),openChest:()=>nmOpenChest(),pull:k=>sgPull(SG.levers[k]),sgReset:()=>sgReset(),
+ tile:(i,j)=>({t:tAt(i,j),z:zAt(i,j)})}});
 // ===== Crystal Clear Caves — phone / touch controls: a big thumb joystick, one big action button, quick Gem Book / Map buttons and a roomy menu sheet.
 // Everything feeds the same key state the keyboard uses, so walking, mining, rescuing, rowing the boat and the cutscene all work with a thumb. Desktop play is unchanged. =====
 const TCH={on:false,forced:/[?&]touch\b/.test(location.search),joy:null,sheet:false,key:'',act:false};
