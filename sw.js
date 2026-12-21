@@ -1,7 +1,7 @@
 /* Fun Games I Made — offline cache with fresh HTML on each visit.
    This file is /nano/sw.js on GitHub Pages. Relative paths stay inside that folder.
    Browsers should revalidate this script (register with updateViaCache: "none"). */
-const CACHE = "fun-games-v134";
+const CACHE = "fun-games-v135";
 
 const APP_FILES = [
   "./",
@@ -198,6 +198,10 @@ self.addEventListener("fetch", (event) => {
   // to the browser so Play Together is not cached or rewritten.
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith("/sw.js")) return;
+
+  // Videos stream with Range requests and answer 206 Partial Content. Leave them
+  // to the browser so seeking and playback work and the big movie is not cached.
+  if (url.pathname.endsWith(".mp4") || event.request.headers.has("range")) return;
 
   if (isHtmlRequest(event.request, url)) {
     event.respondWith(networkFirst(event.request));

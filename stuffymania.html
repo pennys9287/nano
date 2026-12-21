@@ -210,6 +210,35 @@
       padding: 0.75rem 1rem; border-radius: 999px; border: 3px solid var(--line);
       background: var(--sun); box-shadow: var(--shadow); font-weight: 800;
     }
+    .movie-banner {
+      width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem 1rem;
+      margin: 0 0 1rem; padding: 0.8rem 1rem; text-align: left; cursor: pointer;
+      border: 3px solid var(--line); border-radius: 24px; box-shadow: var(--shadow);
+      background: linear-gradient(120deg, #ffe29a, #ffc1d8 55%, #c9f3ea); color: var(--ink);
+      font: inherit;
+    }
+    .movie-banner:hover { transform: translateY(-1px); }
+    .movie-banner:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--line); }
+    .movie-banner:focus-visible { outline: 3px solid #ff6f91; outline-offset: 3px; }
+    .movie-banner-text { display: flex; align-items: center; gap: 0.7rem; font-weight: 800; }
+    .movie-banner-text .movie-emoji { font-size: 2rem; line-height: 1; }
+    .movie-banner-text strong { display: block; font-size: 1.2rem; }
+    .movie-banner-text small { display: block; color: var(--ink-soft); font-weight: 700; }
+    .movie-banner .movie-go { pointer-events: none; }
+    .movie-overlay { z-index: 60; }
+    .movie-overlay[hidden] { display: none; }
+    .movie-dialog {
+      position: relative; width: min(1000px, 100%); margin: auto; flex: none; padding: 1rem;
+      display: grid; gap: 0.75rem; background: var(--paper); border: 3px solid var(--line);
+      border-radius: 28px; box-shadow: 0 10px 0 rgba(74, 52, 40, 0.35);
+    }
+    .movie-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+    .movie-head h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.1rem); }
+    .movie-dialog video {
+      display: block; width: 100%; max-height: 72vh; aspect-ratio: 16 / 9; background: #1d1420;
+      border: 3px solid var(--line); border-radius: 20px;
+    }
+    .movie-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; }
     .home-link { color: var(--ink-soft); font-weight: 800; text-decoration: none; }
     @keyframes pop-in {
       0% { transform: scale(0.9) rotate(-1deg); }
@@ -240,10 +269,15 @@
         </div>
       </div>
       <div class="top-actions">
+        <button type="button" class="btn btn-sun" id="movie-btn">🎬 Stuffy Movie</button>
         <button type="button" class="btn btn-mint" id="spotlight-btn">Stuffy Spotlight</button>
         <button type="button" class="btn btn-primary" id="add-btn">+ Add Stuffy Picture</button>
       </div>
     </header>
+    <button type="button" class="movie-banner" id="movie-banner">
+      <span class="movie-banner-text"><span class="movie-emoji" aria-hidden="true">🍿</span><span><strong>Watch the Stuffy Movie!</strong><small>All 12 stuffies star in Penny's cozy movie, with music.</small></span></span>
+      <span class="btn btn-primary btn-small movie-go" aria-hidden="true">▶ Play Movie</span>
+    </button>
     <div class="toolbar">
       <div class="search-wrap">
         <label class="sr-only" for="stuffy-search">Search by name</label>
@@ -259,6 +293,18 @@
       <a class="home-link" href="index.html">Fun Games I Made</a>
     </p>
   </main>
+  <div class="overlay movie-overlay" id="movie-modal" hidden role="dialog" aria-modal="true" aria-labelledby="movie-title">
+    <div class="movie-dialog">
+      <div class="movie-head">
+        <h2 id="movie-title">🎬 Stuffy Movie</h2>
+        <button type="button" class="btn btn-small" id="movie-close">Close ✕</button>
+      </div>
+      <video id="stuffyMoviePlayer" controls playsinline preload="metadata" src="media/stuffymania-movie.mp4?v=1"></video>
+      <div class="movie-foot">
+        <a class="btn btn-mint btn-small" id="movie-download" href="media/stuffymania-movie.mp4?v=1" download="stuffymania-movie.mp4">⬇ Download Movie</a>
+      </div>
+    </div>
+  </div>
   <div id="overlay-root"></div>
   <div id="toast-root"></div>
   <noscript><p class="empty">Stuffymania needs JavaScript to open the shelf.</p></noscript>
@@ -1305,6 +1351,41 @@
       if (file) takeFile(file);
       else renderOverlay();
     }
+
+    const movieModal = document.getElementById("movie-modal");
+    const moviePlayer = document.getElementById("stuffyMoviePlayer");
+    let movieReturnFocus = null;
+
+    function openMovie(trigger) {
+      movieReturnFocus = trigger || document.activeElement;
+      movieModal.hidden = false;
+      moviePlayer.muted = false;
+      moviePlayer.volume = 1;
+      const started = moviePlayer.play();
+      if (started && started.catch) started.catch(() => {});
+      document.getElementById("movie-close").focus();
+    }
+
+    function closeMovie() {
+      if (movieModal.hidden) return;
+      moviePlayer.pause();
+      movieModal.hidden = true;
+      if (movieReturnFocus && movieReturnFocus.focus) movieReturnFocus.focus();
+      movieReturnFocus = null;
+    }
+
+    document.getElementById("movie-btn").addEventListener("click", (event) => openMovie(event.currentTarget));
+    document.getElementById("movie-banner").addEventListener("click", (event) => openMovie(event.currentTarget));
+    document.getElementById("movie-close").addEventListener("click", closeMovie);
+    movieModal.addEventListener("click", (event) => {
+      if (event.target === movieModal) closeMovie();
+    });
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !movieModal.hidden) {
+        event.stopPropagation();
+        closeMovie();
+      }
+    }, true);
 
     document.getElementById("add-btn").addEventListener("click", () => openAdd(null));
     document.getElementById("spotlight-btn").addEventListener("click", () => {
