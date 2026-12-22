@@ -15702,8 +15702,11 @@ function updST(dt){if(!ST.built){try{stBuild()}catch(e){if(ERR.length<50)ERR.pus
  ST.conduits.forEach(c=>{c.m.material.emissiveIntensity=.7+.35*Math.sin((R.t||0)*3+c.k)});
  // player height: smoothly follow the staircase
  const tgt=stTargetY();ST.y+=(tgt-ST.y)*Math.min(1,dt*10);if(Math.abs(tgt-ST.y)<.004)ST.y=tgt;
- if(p&&R.scene==='play'){if(ST.y>0||ST.lifted){p.y=ST.y;if(R.pm)R.pm.position.y=ST.y;ST.lifted=ST.y>0}ST.maxY=Math.max(ST.maxY,ST.y)}}
+ if(p&&R.scene==='play'){if(ST.y>0||ST.lifted){p.y=ST.y;if(R.pm)R.pm.position.y=ST.y;ST.lifted=ST.y>0}ST.maxY=Math.max(ST.maxY,ST.y)}stLift()}
 (function(){const _u=updGear;updGear=function(dt){_u(dt);try{updST(dt)}catch(e){if(ERR.length<50)ERR.push('stair upd '+e.message)}}})();
+// zi_jump.js zeroes R.p.y each frame unless the player is in an area mode, so re-apply the staircase height at the very end of update (camera reads p.y after update)
+function stLift(){const p=R.p;if(!ST.built||!p||R.scene!=='play')return;if(ST.y>0||ST.lifted){p.y=ST.y;if(R.pm)R.pm.position.y=ST.y;ST.lifted=ST.y>0}ST.maxY=Math.max(ST.maxY,ST.y)}
+(function(){const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{stLift()}catch(e){}return r}})();
 function stLabels(){if(!ST.built||R.scene!=='play'||!R.p)return;const p=R.p;const X=stCX();
  if(Math.hypot(p.x-X,p.z-wz(122))<14)lbl('st_ent','🪜 Crystal Staircase Pillars','tag npc',X,3.9,wz(122),20);
  if(zAt(ti(p.x),tj(p.z))===ST.Z){
