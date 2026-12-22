@@ -1206,6 +1206,7 @@ const INSTR=`<div class="instr">
  <div>🦅🚫 <b>Emerald No-Zoom Maze:</b> a winding maze of tall glowing emerald and amethyst crystal walls with dead ends and lanterns. <b>Eagle-Eye Zoom is blocked inside!</b> If zoom is on when you walk in, it turns off, and pressing <b>Z</b> or tapping <b>🦅 Zoom</b> only makes a bonk. Find the <b>Treasure Chest</b> at the far end (+150 🪙 the first time). Step on the <b>🔄 Reset</b> pad to play again or the <b>🚪 Escape</b> pad to jump back to the wing. Zoom works again when you leave.</div>
  <div>🔮 <b>Crystal Shrink &amp; Grow Tunnels:</b> step on a purple <b>Shrink Pad</b> to become tiny (Tiny Mode!) and squeeze through the low <b>Tiny Crystal Mouse-Tunnels</b>. Step on a green <b>Grow Pad</b> to return to normal size so you can pull the <b>Heavy Crystal Levers</b>. Shrink → Tiny Tunnel 1 → Grow → Lever 1 → Shrink → Tiny Tunnel 2 → Grow → Lever 2 opens the <b>Shrink-Grow Treasure Vault</b> (+140 🪙 the first time). The <b>🔄 Reset</b> pad starts it over, and walking out of the room always returns you to normal size.</div>
  <div>🙃 <b>Crystal Gravity-Flip Room</b> (east end of the <b>💚 Emerald Puzzle Wing</b> corridor): walk through the glowing purple-and-teal arch. Step on a purple <b>Gravity-Flip Pad</b> to flip upside-down onto the glowing ceiling walkway, and step on a ceiling pad to flip back down. Upside-down, walk into the hanging <b>Upside-Down Switches</b>: Switch 1 opens Gate 1 and its crystal bridge, Switch 2 unlocks the <b>Gravity Treasure Vault</b> (+150 🪙 the first time). Walking out turns you right-side-up again, and the <b>🔄 Reset</b> pad lets you play again.</div>
+ <div>🪜 <b>Crystal Staircase Pillars</b> (north side of the <b>🧩 Puzzle Wing</b> corridor, between the Ice Chamber and Star Cavern doors): walk north through the glowing amethyst-and-gold archway. Three glowing <b>Crystal Levers</b> each raise a linked <b>pair</b> of the 4 giant Crystal Pillars (follow the colored floor lines; heights cycle 1→2→3→4→1). Pull them to make the floating height badges read <b>1-2-3-4</b>. Then the barrier drops and the top bridge clicks into place, so you can walk up the crystal staircase onto the <b>High Treasure Balcony</b> and open the <b>Staircase Treasure Chest</b> (+150 🪙 the first time). Step on the <b>🔄 Reset</b> pad to play again.</div>
  <div class="peace">🕊️ No monsters, no bad guys, no danger. Just peaceful mining and exploring!</div></div>`;
 function openTitle(){R.scene='title';R.dlg=null;R.fin=null;$('dlg').classList.add('hide');hideHud(false);S=loadSave()||S||newSave();applySave();R.pm.visible=false;W3.trophy.visible=false;playTune('title');showOnly('title');const sv=hasSave()&&S.flags.started;
  $('title').innerHTML=`<div class="big">💎⛏️💎</div><h1>${GAME}</h1><div class="tgoals"><b>🏁 Your goals — rebuild the Gem Records!</b>${goalsHTML()}</div><h2>How to play</h2>${INSTR}
@@ -15173,6 +15174,8 @@ function epzCarve(){if(EPZ.carved)return;EPZ.carved=true;const Z=EPZ.Z;
  epzRect(7,7,81,104,Z.wing);         // side corridor down to the Shrink & Grow door
  for(let r=0;r<MAZE_ROWS.length;r++)for(let c=0;c<7;c++)if(MAZE_ROWS[r][c]==='.')epzRect(MZ.i0+c,MZ.i0+c,MZ.j0+r,MZ.j0+r,Z.maze);
  for(let j=82;j<=102;j++)for(let i=0;i<=6;i++)if(tAt(i,j)===0)ZM[j*MW+i]=Z.maze;// maze walls belong to the maze zone
+ epzRect(2,2,82,82,Z.maze);          // side alcove for the maze Reset pad (off the entry path)
+ epzRect(4,4,82,82,Z.maze);          // side alcove for the maze Escape pad (off the entry path)
  epzRect(0,7,105,124,Z.sg);
 }
 (function(){const _s=southCarve;southCarve=function(){const r=_s.apply(this,arguments);try{epzCarve()}catch(e){ERR.push('epz carve '+e.message)}return r}})();
@@ -15217,8 +15220,9 @@ function nmBuild(){
   if((c+r)%3===0){const s=mk(shard(),glowMat('#e0c8ff',1.1),.22,.7,.22,x+.55,h+.3,z-.4,W3.world,true)}}
  for(const [c,r,col] of [[1,1,'#7affc0'],[5,3,'#c8a0ff'],[1,9,'#7affc0'],[3,9,'#c8a0ff'],[5,13,'#7affc0'],[1,15,'#c8a0ff'],[5,19,'#ffe08a']]){const [x,z]=epzT(MZ.i0+c,MZ.j0+r);epzLantern(x+.55,z+.55,col)}
  // pads near the start
- {const [x,z]=epzT(2,83);NM.reset=epzPad(x,z,'#ffb03a',.6)}
- {const [x,z]=epzT(3,83);NM.escape=epzPad(x,z,'#5ad8ff',.6)}
+ // Reset & Escape pads sit in side alcoves in the maze's north wall (tiles 2,82 and 4,82), off the entry path along row 83
+ {const [x,z]=epzT(2,82);NM.reset=epzPad(x,z,'#ffb03a',.6)}
+ {const [x,z]=epzT(4,82);NM.escape=epzPad(x,z,'#5ad8ff',.6)}
  {const [x,z]=epzT(5,101);NM.chest=epzChest(x,z,'#3a8a5a');NM.chestX=x;NM.chestZ=z}
  epzSign(3,81,'🦅🚫 NO-ZOOM\nMAZE','#2a1a5a',0,-.0);
  epzArch(wx(1),wz(81),'#b07aff',Math.PI/2,1.5);
@@ -15390,7 +15394,8 @@ while(ZONES.length<30)ZONES.push({id:'x'+ZONES.length,name:'Cave',short:'Cave',i
 if(ZONES.length===30)ZONES.push({id:'gravflip',name:'Crystal Gravity-Flip Room',short:'Gravity-Flip',ic:'🙃',tier:3,fog:'#0c0620',dens:.02,hemi:.9,amb:'#e0d0ff',floor:'#7a68b8',glow:'#4affe0'});
 function grCarve(){if(GR.carved)return;GR.carved=true;
  const rect=(i0,i1,j0,j1)=>{for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*MW+i;if(TM[k]!==0)GR.clash++;TM[k]=TL.FLOOR;UNDER[k]=TM[k];ZM[k]=GR.Z}};
- rect(8,8,78,78);rect(9,29,78,78);}
+ rect(8,8,78,78);rect(9,29,78,78);
+ rect(10,10,79,79);}
 (function(){const _s=southCarve;southCarve=function(){const r=_s.apply(this,arguments);try{grCarve()}catch(e){ERR.push('grav carve '+e.message)}return r}})();
 const CEIL_Y=4.3;
 const GR_I={pad1:12,bar:15,sw1:17,cpad1:19,pad2:21,sw2:24,cpad2:26,vault:28,reset:10};
@@ -15455,8 +15460,8 @@ function grBuild(){if(GR.built||!W3.world)return;
   mk('box',glowMat('#4affe0',1),.24,.34,.06,0,.72,.66,g,true);
   const glow=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:'#fff0a0',transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}));glow.scale.set(3,3,1);glow.position.set(0,1.2,0);g.add(glow);
   GR.vault={g,lid,glow,x,z};SOLIDS.push({x,z,r:.8});}
- // reset pad
- {const x=wx(GR_I.reset),z=wz(78)+.45;const m=new T.Mesh(new T.CylinderGeometry(.55,.55,.08,24),new T.MeshStandardMaterial({color:'#ffb03a',emissive:'#ffb03a',emissiveIntensity:.9}));m.position.set(x,.04,z);W3.world.add(m);GR.reset=m}
+ // reset pad: in a side alcove (tile 10,79) off the one-tile-wide entry hall so walking in/out never triggers it
+ {const x=wx(GR_I.reset),z=wz(79);const m=new T.Mesh(new T.CylinderGeometry(.55,.55,.08,24),new T.MeshStandardMaterial({color:'#ffb03a',emissive:'#ffb03a',emissiveIntensity:.9}));m.position.set(x,.04,z);W3.world.add(m);GR.reset=m}
  // miner flip wrapper
  GR.built=true;grApply()}
 function epzArchSafe(x,z){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=Math.PI/2;W3.world.add(g);const s=.95;
@@ -15526,6 +15531,199 @@ Object.assign(window.CC,{gravity:{
   gateOpen:GR.gateSol?GR.gateSol.every(s=>s.off):null,vgateOpen:GR.vgateSol?GR.vgateSol.every(s=>s.off):null,
   miner:R.pm?{rotZ:+R.pm.rotation.z.toFixed(3),y:+R.pm.position.y.toFixed(2)}:null,badge:GR.badge?GR.badge.style.display!=='none':false,ceilY:CEIL_Y,ids:GR_I}),
  reset:()=>grReset(),tile:(i,j)=>({t:tAt(i,j),z:zAt(i,j)})}});
+// ===== Crystal Clear Caves — 🪜 Crystal Staircase Pillars (off the 🧩 Puzzle Wing corridor) =====
+// A short glowing tunnel (i 69..70, j 110..121) leaves the north side of the Puzzle Wing corridor between the Ice Chamber and the Star Cavern
+// and opens into a grand amethyst-and-gold hall i 62..78, j 101..109. Zone 31 🪜 Crystal Staircase Pillars. Save: S.stair = {done:0|1}.
+const ST={built:false,carved:false,clash:0,Z:31,h:[],cur:[],solved:false,solvedOnce:false,claimed:false,y:0,goalY:0,pillars:[],levers:[],conduits:[],reset:null,chest:null,barSol:[],bridge:null,barrier:null,onR:false,wasIn:false,msgT:0,maxY:0};
+const ST_START=[3,2,1,4];
+const ST_PAIRS=[[0,1],[1,2],[2,3]];
+const ST_LCOL=['#4ad8ff','#ff6ad5','#8aff6a'];
+const ST_PJ=[107,106,105,104];
+const ST_STEP=.55,ST_BAL=5*ST_STEP;
+function stS(){if(!S.stair||typeof S.stair!=='object')S.stair={};S.stair.done=S.stair.done?1:0;return S.stair}
+while(ZONES.length<31)ZONES.push({id:'x'+ZONES.length,name:'Cave',short:'Cave',ic:'💎',tier:2,fog:'#0a1030',dens:.02,hemi:.8,amb:'#ffffff',floor:'#ffffff',glow:'#ffffff'});
+if(ZONES.length===31)ZONES.push({id:'staircase',name:'Crystal Staircase Pillars',short:'Staircase Pillars',ic:'🪜',tier:3,fog:'#140826',dens:.02,hemi:.95,amb:'#f0e0ff',floor:'#8a6ac0',glow:'#ffd34d'});
+function stCarve(){if(ST.carved)return;ST.carved=true;
+ const rect=(i0,i1,j0,j1)=>{for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*MW+i;if(TM[k]!==0){ST.clash++;(ST.clashAt=ST.clashAt||[]).push([i,j,ZM[k]])}TM[k]=TL.FLOOR;UNDER[k]=TM[k];ZM[k]=ST.Z}};
+ rect(69,70,110,121);rect(62,78,101,109)}
+(function(){const _s=southCarve;southCarve=function(){const r=_s.apply(this,arguments);try{stCarve()}catch(e){ERR.push('stair carve '+e.message)}return r}})();
+const stCX=()=>(wx(69)+wx(70))/2;
+const stIn=()=>{const p=R.p;return !!p&&R.scene==='play'&&zAt(ti(p.x),tj(p.z))===ST.Z};
+const stSolved=h=>h[0]===1&&h[1]===2&&h[2]===3&&h[3]===4;
+function stSnd(kind){const a=ac();if(!a)return;try{const t=a.currentTime;
+ if(kind==='stone'){nz(SFXG,t,.12,.09,'lowpass',500);[392,523,659].forEach((f,k)=>osc(SFXG,'sine',f,t+.04+k*.06,.7,.06));osc(SFXG,'triangle',1318,t+.2,.8,.025)}
+ else if(kind==='solved'){[523,659,784,1047,1319,1568].forEach((f,k)=>{osc(SFXG,'sine',f,t+k*.09,.8,.06);osc(SFXG,'triangle',f*2,t+k*.09,.5,.02)})}
+ else if(kind==='bonk'){osc(SFXG,'sine',200,t,.2,.09,{to:110});nz(SFXG,t,.1,.05,'lowpass',300)}
+ else if(kind==='reset'){[1200,1000,800,600].forEach((f,k)=>osc(SFXG,'sine',f,t+k*.07,.2,.035))}
+ else if(kind==='win'){sfx('fanfare');[1047,1319,1568,2093,2637].forEach((f,k)=>osc(SFXG,'triangle',f,t+.45+k*.07,.5,.04))}}catch(e){}}
+function stBadgeTex(n){const cv=document.createElement('canvas');cv.width=128;cv.height=128;const c=cv.getContext('2d');
+ c.fillStyle='rgba(40,16,80,.88)';c.beginPath();c.arc(64,64,56,0,Math.PI*2);c.fill();c.lineWidth=8;c.strokeStyle=['','#4ad8ff','#8aff6a','#ffd34d','#ff6ad5'][n];c.stroke();
+ c.fillStyle='#fff';c.font='bold 76px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(String(n),64,68);
+ const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;return tx}
+function stBuild(){if(ST.built||!W3.world)return;
+ const X=stCX(),x0=wx(62)-1,x1=wx(78)+1,z0=wz(101)-1,z1=wz(109)+1;
+ // grand hall floor: amethyst with gold inlay lines
+ const fl=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0),new T.MeshStandardMaterial({color:'#6a4aa8',emissive:'#3a2070',emissiveIntensity:.4,roughness:.35,metalness:.2}));fl.rotation.x=-Math.PI/2;fl.position.set((x0+x1)/2,.02,(z0+z1)/2);W3.world.add(fl);
+ for(const xx of [x0+.5,x1-.5]){const e=new T.Mesh(new T.PlaneGeometry(.16,z1-z0-.6),glowMat('#ffd34d',.9));e.rotation.x=-Math.PI/2;e.position.set(xx,.035,(z0+z1)/2);W3.world.add(e)}
+ for(const zz of [z0+.5]){const e=new T.Mesh(new T.PlaneGeometry(x1-x0-.6,.16),glowMat('#ffd34d',.9));e.rotation.x=-Math.PI/2;e.position.set((x0+x1)/2,.035,zz);W3.world.add(e)}
+ // tunnel floor + walls glow
+ {const tz0=wz(110)-1,tz1=wz(121)+1;const tf=new T.Mesh(new T.PlaneGeometry(4,tz1-tz0),new T.MeshStandardMaterial({color:'#5a3a98',emissive:'#3a2070',emissiveIntensity:.4,roughness:.4}));tf.rotation.x=-Math.PI/2;tf.position.set(X,.02,(tz0+tz1)/2);W3.world.add(tf)}
+ // amethyst crystal clusters along side walls
+ for(let j=101;j<=109;j++)for(const i of [62,78]){if(j%2)continue;const c=mk(shard(),glowMat(j%4?'#b06aff':'#ffd34d',1.1),.35,1.6+((j*i)%3)*.3,.35,wx(i)+(i===62?-.6:.6),1.0,wz(j),W3.world,true)}
+ for(let j=111;j<=121;j+=2)for(const x of [wx(69)-1.7,wx(70)+1.7])mk(shard(),glowMat('#b06aff',1),.25,1.1,.25,x,.7,wz(j),W3.world,true);
+ // golden pillars at the corners
+ for(const [i,j] of [[63,102],[77,102],[63,108],[77,108]]){mk('cyl',M('#d8a83a',{metalness:.6,roughness:.3}),.32,5,.32,wx(i),2.5,wz(j),W3.world);mk('sph',glowMat('#ffe28a',1.2),.3,.3,.3,wx(i),5.1,wz(j),W3.world,true)}
+ // arch + signpost in the Puzzle Wing corridor
+ {const g=stArch(X,(wz(121)+wz(122))/2);g.rotation.y=0;
+  const sg=new T.Group();const x=wx(68)-.2,z=wz(122)+.55;sg.position.set(x,0,z);W3.world.add(sg);
+  mk('cyl','#6a4a2a',.07,1.5,.07,0,.75,0,sg);mk('box','#8a5a30',2.2,.76,.1,0,1.55,0,sg);
+  const cv=document.createElement('canvas');cv.width=300;cv.height=104;const c=cv.getContext('2d');c.fillStyle='#2a1258';c.fillRect(0,0,300,104);c.strokeStyle='#ffd34d';c.lineWidth=6;c.strokeRect(4,4,292,96);
+  c.fillStyle='#fff';c.font='bold 26px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🪜 STAIRCASE',150,36);c.fillText('PILLARS ↑',150,70);
+  const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const pl=new T.Mesh(new T.PlaneGeometry(2.1,.7),new T.MeshBasicMaterial({map:tx}));pl.position.set(0,1.55,.06);sg.add(pl);const pl2=pl.clone();pl2.rotation.y=Math.PI;pl2.position.z=-.06;sg.add(pl2);
+  SOLIDS.push({x,z,r:.25});}
+ // crystal walls closing side gaps: tunnel sides open onto the Ice Chamber (i 68) and Star Cavern (i 71); hall north edge opens onto Aurora Depths
+ ST.walls=[];
+ const wall=(x,z,vert)=>{SOLIDS.push({x,z,r:.5});ST.walls.push([x,z,vert])};
+ for(let z=wz(111)-1+.45;z<wz(119)+1;z+=.9){wall(wx(69)-1,z,true);wall(wx(70)+1,z,true)}
+ for(let x=wx(76)-.5;x<wx(78)+1;x+=.9)wall(x,wz(101)-1,false);
+ wall(wx(78)+1,wz(101)-.5,true);
+ for(const [x,z,vert] of ST.walls){const m=new T.Mesh(new T.BoxGeometry(vert?.3:1.0,2.6,vert?1.0:.3),new T.MeshStandardMaterial({color:'#7a4ad0',emissive:'#5a2ab0',emissiveIntensity:.55,roughness:.25,transparent:true,opacity:.8}));
+  m.position.set(x,1.3,z);W3.world.add(m);const cap=new T.Mesh(new T.BoxGeometry(vert?.36:.95,.12,vert?.95:.36),glowMat('#ffd34d',1.1));cap.position.set(x,2.66,z);W3.world.add(cap)}
+ // 4 giant crystal pillars
+ ST.h=ST_START.slice();ST.cur=ST_START.map(h=>h*ST_STEP);
+ for(let k=0;k<4;k++){const x=X,z=wz(ST_PJ[k]);const g=new T.Group();g.position.set(x,0,z);W3.world.add(g);
+  mk('cyl',M('#3a2468',{roughness:.5}),1.05,.18,1.05,0,.09,0,g);
+  const body=new T.Mesh(new T.CylinderGeometry(.82,.95,1,8),new T.MeshStandardMaterial({color:['#9a6aff','#7a5aff','#b06aff','#8a6aff'][k],emissive:'#6a3ad0',emissiveIntensity:.55,roughness:.2,metalness:.25,transparent:true,opacity:.92}));body.position.y=.5;g.add(body);
+  const top=new T.Mesh(new T.CylinderGeometry(.98,.98,.12,8),new T.MeshStandardMaterial({color:'#d8b8ff',emissive:'#c08aff',emissiveIntensity:.8,roughness:.2}));g.add(top);
+  const rings=[];for(let n=1;n<=4;n++){const r=new T.Mesh(new T.TorusGeometry(.92,.06,8,28),glowMat(['','#4ad8ff','#8aff6a','#ffd34d','#ff6ad5'][n],1.3));r.rotation.x=Math.PI/2;g.add(r);rings.push(r)}
+  const tip=mk(oct(),glowMat('#ffd34d',1.4),.22,.34,.22,0,0,0,g,true);
+  const badge=new T.Sprite(new T.SpriteMaterial({map:stBadgeTex(ST.h[k]),transparent:true,depthTest:false}));badge.scale.set(1,1,1);badge.renderOrder=5;W3.world.add(badge);
+  ST.pillars.push({k,x,z,g,body,top,rings,tip,badge,shown:ST.h[k],cur:ST.h[k]*ST_STEP})}
+ // 3 crystal levers on the entrance floor
+ const LJ=108.5;
+ ST_PAIRS.forEach((pr,k)=>{const x=X+[-5.6,2.8,5.6][k],z=wz(LJ);const g=new T.Group();g.position.set(x,0,z);W3.world.add(g);
+  mk('cyl',M('#d8a83a',{metalness:.5,roughness:.3}),.55,.2,.55,0,.1,0,g);
+  const piv=new T.Group();piv.position.y=.2;g.add(piv);
+  mk('cyl',M('#e0c0ff',{roughness:.3}),.07,.9,.07,0,.45,0,piv);
+  const knob=mk(oct(),glowMat(ST_LCOL[k],1.3),.2,.26,.2,0,.95,0,piv,true);
+  const ring=new T.Mesh(new T.TorusGeometry(.7,.06,8,28),glowMat(ST_LCOL[k],1.1));ring.rotation.x=Math.PI/2;ring.position.y=.05;g.add(ring);
+  SOLIDS.push({x,z,r:.5});
+  ST.levers.push({k,x,z,g,piv,knob,pair:pr,anim:0,pulls:0});
+  // glowing floor conduits from this lever to its two pillars
+  for(const pk of pr){const P=ST.pillars[pk];const pts=[[x,z-.55],[x,P.z+.9+(k)*.0],[P.x+(pk<k+0.5?-.95:.95)*(k===1?0:1),P.z+.9]];
+   const path=[];const a=[x,z-.6];
+   const midZ=P.z+1.25+k*.22;
+   const side=x<P.x-0.1?-1:x>P.x+0.1?1:(k===0?-1:1);
+   const endX=P.x+side*.95;
+   const seg=[[a[0],a[1]],[a[0],midZ],[endX,midZ],[endX,P.z+.9]];
+   for(let q=0;q<seg.length-1;q++){const [ax,az]=seg[q],[bx,bz]=seg[q+1];const L=Math.hypot(bx-ax,bz-az);if(L<.05)continue;
+    const m=new T.Mesh(new T.PlaneGeometry(L,.13),glowMat(ST_LCOL[k],.9));m.rotation.x=-Math.PI/2;m.rotation.z=-Math.atan2(bz-az,bx-ax);m.position.set((ax+bx)/2,.04,(az+bz)/2);W3.world.add(m);ST.conduits.push({m,k})}
+   void pts;void path}})
+ // side crystal railings along the staircase (keep the walk on the stair path)
+ for(const sd of [-1,1]){for(let z=wz(107)+1.2;z>wz(103)-.2;z-=.9){SOLIDS.push({x:X+sd*1.45,z,r:.5});
+   if(Math.abs(((z-wz(107))/.9)%2)<.5)mk(shard(),glowMat('#ffd34d',.9),.18,.9,.18,X+sd*1.45,.45,z,W3.world,true)}}
+ // balcony railings + balcony front wall (except the stair gap)
+ for(let x=X-5.2;x<=X+5.2;x+=.9){if(Math.abs(x-X)<1.2)continue;SOLIDS.push({x,z:wz(103)-.3,r:.5})}
+ for(const sd of [-1,1])for(let z=wz(103)-.3;z>z0;z-=.9)SOLIDS.push({x:X+sd*5.2,z,r:.5});
+ // high treasure balcony
+ {const bz0=z0,bz1=wz(103)-.3;const bal=new T.Mesh(new T.BoxGeometry(10.4,ST_BAL,bz1-bz0),new T.MeshStandardMaterial({color:'#8a5ad0',emissive:'#5a2aa0',emissiveIntensity:.5,roughness:.3,metalness:.3}));bal.position.set(X,ST_BAL/2,(bz0+bz1)/2);W3.world.add(bal);
+  const rim=new T.Mesh(new T.BoxGeometry(10.5,.1,.12),glowMat('#ffd34d',1.2));rim.position.set(X,ST_BAL+.05,bz1);W3.world.add(rim);
+  for(const sd of [-1,1]){const r2=new T.Mesh(new T.BoxGeometry(.12,.1,bz1-bz0),glowMat('#ffd34d',1.2));r2.position.set(X+sd*5.2,ST_BAL+.05,(bz0+bz1)/2);W3.world.add(r2);
+   for(let z=bz0+.5;z<bz1;z+=1.4)mk('cyl',glowMat('#ffd34d',.9),.07,.9,.07,X+sd*5.0,ST_BAL+.45,z,W3.world,true)}
+  for(let x=X-4.8;x<X+5.2;x+=1.4)mk('cyl',glowMat('#ffd34d',.9),.07,.9,.07,x,ST_BAL+.45,bz0+.3,W3.world,true);
+  ST.balZ=[bz0,bz1]}
+ // glowing barrier / step gap in front of pillar 1
+ {const g=new T.Group();g.position.set(X,0,wz(107)+1.15);W3.world.add(g);ST.barrier=g;
+  for(let q=-2;q<=2;q++)mk('cyl',glowMat('#ff7ad8',.9),.06,2.4,.06,q*.5,1.2,0,g,true);
+  mk('box',glowMat('#ff7ad8',.8),2.4,.12,.12,0,2.3,0,g,true);
+  ST.barSol=[-1.35,-.9,-.45,0,.45,.9,1.35].map(dx=>{const s={x:X+dx,z:wz(107)+1.15,r:.5};SOLIDS.push(s);return s})}
+ // top bridge from pillar 4 to the balcony
+ {const g=new T.Group();W3.world.add(g);ST.bridge=g;const bz1=ST.balZ[1],p4=wz(104)-.85;const m=new T.Mesh(new T.BoxGeometry(1.9,.14,Math.max(.3,p4-bz1)),new T.MeshStandardMaterial({color:'#ffe28a',emissive:'#ffd34d',emissiveIntensity:.9,metalness:.4,roughness:.25}));
+  m.position.set(X,4*ST_STEP-.07,(p4+bz1)/2);g.add(m);g.visible=false}
+ // staircase treasure chest on the balcony
+ {const x=X,z=(ST.balZ[0]+ST.balZ[1])/2-.4;const g=new T.Group();g.position.set(x,ST_BAL,z);W3.world.add(g);
+  mk('box',M('#7a3ac0',{roughness:.4,metalness:.2}),1.3,.8,1.0,0,.4,0,g);const lid=new T.Group();lid.position.set(0,.8,-.5);g.add(lid);mk('box',M('#a05ae0',{roughness:.35}),1.3,.34,1.0,0,.17,.5,lid);
+  mk('box',glowMat('#ffd34d',1.1),.24,.34,.06,0,.7,.52,g,true);mk('box',glowMat('#ffd34d',1),.06,.8,1.02,-.45,.4,0,g,true);mk('box',glowMat('#ffd34d',1),.06,.8,1.02,.45,.4,0,g,true);
+  const glow=new T.Sprite(new T.SpriteMaterial({map:TX.glow,color:'#fff0a0',transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}));glow.scale.set(3.5,3.5,1);glow.position.set(0,1.2,0);g.add(glow);
+  ST.chest={g,lid,glow,x,z}}
+ // reset pad, clearly marked near the entrance on the left
+ {const x=wx(64),z=wz(109);const m=new T.Mesh(new T.CylinderGeometry(.7,.7,.08,24),new T.MeshStandardMaterial({color:'#ffb03a',emissive:'#ffb03a',emissiveIntensity:.9}));m.position.set(x,.05,z);W3.world.add(m);
+  const r=new T.Mesh(new T.TorusGeometry(.76,.06,8,28),glowMat('#fff0a0',1.2));r.rotation.x=Math.PI/2;r.position.set(x,.08,z);W3.world.add(r);ST.reset=m}
+ ST.built=true;stApply()}
+function stArch(x,z){const g=new T.Group();g.position.set(x,0,z);W3.world.add(g);const s=1.5;
+ for(const sd of [-1,1]){mk('cyl',glowMat(sd<0?'#b06aff':'#ffd34d',.95),.18,3.2,.18,sd*s,1.6,0,g,true);mk(oct(),glowMat('#ffffff',1.6),.22,.3,.22,sd*s,3.35,0,g,true)}
+ const arc=new T.Mesh(new T.TorusGeometry(s,.16,8,24,Math.PI),glowMat('#b06aff',1.1));arc.position.y=3.2;g.add(arc);
+ const arc2=new T.Mesh(new T.TorusGeometry(s-.26,.06,8,24,Math.PI),glowMat('#ffd34d',1.3));arc2.position.y=3.2;arc2.position.z=.05;g.add(arc2);return g}
+function stApply(){if(!ST.built)return;
+ ST.barSol.forEach(s=>s.off=ST.solved);ST.barrier.visible=!ST.solved;ST.bridge.visible=ST.solved;
+ ST.chest.lid.rotation.x=ST.claimed?-1.6:0;ST.chest.glow.material.opacity=ST.claimed?.8:0}
+function stPillarLook(P,h){const H=P.cur;P.body.scale.y=H;P.body.position.y=H/2;P.top.position.y=H+.06;
+ P.rings.forEach((r,n)=>{r.position.y=(n+1)*ST_STEP-.08;r.visible=(n+1)<=h+0});
+ P.tip.position.y=H+.45;
+ P.badge.position.set(P.x,H+1.55,P.z);
+ if(ST.solved){const c=new T.Color().setHSL(((P.k*.18)+(R.t||0)*.15)%1,.75,.62);P.body.material.emissive.copy(c);P.body.material.emissiveIntensity=1.1;P.top.material.emissive.set('#ffd34d');P.top.material.emissiveIntensity=1.4}
+ else{P.body.material.emissive.set('#6a3ad0');P.body.material.emissiveIntensity=.55;P.top.material.emissive.set('#c08aff');P.top.material.emissiveIntensity=.8}}
+function stPull(k){const L=ST.levers[k];if(!L)return;L.pulls++;L.anim=1;
+ for(const pk of L.pair){const P=ST.pillars[pk];ST.h[pk]=ST.h[pk]%4+1;P.badge.material.map=stBadgeTex(ST.h[pk]);P.badge.material.needsUpdate=true;sparkle(P.x,ST.h[pk]*ST_STEP+.3,P.z,ST_LCOL[k],10)}
+ stSnd('stone');
+ const was=ST.solved;ST.solved=stSolved(ST.h);
+ if(ST.solved&&!was){ST.solvedOnce=true;setTimeout(()=>stSnd('solved'),350);for(const P of ST.pillars)sparkle(P.x,P.cur+1,P.z,'#ffd34d',16);
+  banner('🪜 Staircase complete: 1-2-3-4!','The pillars glow rainbow-gold and the top bridge clicked into place. Walk up to the High Treasure Balcony!');}
+ else toast('🪜 Lever '+(k+1)+' moved Pillars '+(L.pair[0]+1)+' & '+(L.pair[1]+1)+'! Heights: '+ST.h.join('-'));
+ if(!ST.solved&&was)toast('🪜 The staircase broke apart again. The barrier is back!');
+ stApply()}
+function stClaim(){if(ST.claimed)return;ST.claimed=true;const q=stS();const first=!q.done;stSnd('win');const v=ST.chest;
+ for(let k=0;k<5;k++)setTimeout(()=>{try{firework(v.x,ST_BAL+1.5,v.z)}catch(e){}},k*300);
+ if(first){q.done=1;S.coins+=150;save();banner('🪜 Staircase Treasure Chest opened!','+150 🪙 · You built the Crystal Staircase and reached the High Treasure Balcony!')}
+ else banner('🪜 Staircase Treasure Chest opened again!','You already collected this treasure. Great climbing!');
+ R.floats.push({x:v.x,y:ST_BAL+2.2,z:v.z,t:0,txt:first?'🪜 +150 🪙':'🪜 Chest opened!'});stApply()}
+function stReset(){ST.h=ST_START.slice();ST.solved=false;ST.claimed=false;ST.levers.forEach(L=>{L.pulls=0});
+ ST.pillars.forEach(P=>{P.badge.material.map=stBadgeTex(ST.h[P.k]);P.badge.material.needsUpdate=true});
+ stApply();stSnd('reset');CC.tp(stCX(),wz(109),Math.PI);toast('🔄 Crystal Staircase Pillars reset! Pillars back to '+ST_START.join('-')+'.')}
+// target player height from where they stand (only once solved, on the stair path / balcony)
+function stTargetY(){const p=R.p;if(!p||!ST.solved||!stIn())return 0;const X=stCX();
+ if(Math.abs(p.x-X)>1.25)return 0;
+ const zs=[wz(108),wz(107),wz(106),wz(105),wz(104),ST.balZ[1]];const ys=[0,1,2,3,4,5].map(n=>n*ST_STEP);
+ if(p.z>=zs[0])return 0;if(p.z<=zs[5])return p.z>ST.balZ[0]-1?ST_BAL:0;
+ for(let q=0;q<5;q++){if(p.z<=zs[q]&&p.z>=zs[q+1]){const f=(zs[q]-p.z)/(zs[q]-zs[q+1]);const e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;return ys[q]+(ys[q+1]-ys[q])*e}}
+ return 0}
+function updST(dt){if(!ST.built){try{stBuild()}catch(e){if(ERR.length<50)ERR.push('stair build '+e.message+' '+(e.stack||'').split('\n')[1])}if(!ST.built)return}
+ const p=R.p;const inside=stIn();
+ if(inside&&p){
+  const dR=Math.hypot(p.x-ST.reset.position.x,p.z-ST.reset.position.z);if(dR<.8&&!ST.onR){ST.onR=true;stReset()}else if(dR>1.1)ST.onR=false;
+  if(ST.solved&&!ST.claimed&&p.y>ST_BAL-.2&&Math.hypot(p.x-ST.chest.x,p.z-ST.chest.z)<2.2)stClaim();
+  if(!ST.solved&&Math.abs(p.x-stCX())<1.4&&p.z<wz(107)+2.3&&p.z>wz(107)+1.1&&!p.mv){const now=performance.now();if(now-ST.msgT>5000){ST.msgT=now;stSnd('bonk');toast('🪜 The glowing barrier blocks the staircase! Use the levers to make the pillars 1-2-3-4.')}}
+ }
+ if(!inside&&ST.wasIn&&ST.y>.05){}
+ ST.wasIn=inside;
+ // animate pillars smoothly
+ for(const P of ST.pillars){const tgt=ST.h[P.k]*ST_STEP;P.cur+=(tgt-P.cur)*Math.min(1,dt*5);if(Math.abs(tgt-P.cur)<.005)P.cur=tgt;stPillarLook(P,P.cur/ST_STEP)}
+ for(const L of ST.levers){if(L.anim>0)L.anim=Math.max(0,L.anim-dt*2.2);L.piv.rotation.x=Math.sin(L.anim*Math.PI)*.9}
+ ST.conduits.forEach(c=>{c.m.material.emissiveIntensity=.7+.35*Math.sin((R.t||0)*3+c.k)});
+ // player height: smoothly follow the staircase
+ const tgt=stTargetY();ST.y+=(tgt-ST.y)*Math.min(1,dt*10);if(Math.abs(tgt-ST.y)<.004)ST.y=tgt;
+ if(p&&R.scene==='play'){if(ST.y>0||ST.lifted){p.y=ST.y;if(R.pm)R.pm.position.y=ST.y;ST.lifted=ST.y>0}ST.maxY=Math.max(ST.maxY,ST.y)}}
+(function(){const _u=updGear;updGear=function(dt){_u(dt);try{updST(dt)}catch(e){if(ERR.length<50)ERR.push('stair upd '+e.message)}}})();
+function stLabels(){if(!ST.built||R.scene!=='play'||!R.p)return;const p=R.p;const X=stCX();
+ if(Math.hypot(p.x-X,p.z-wz(122))<14)lbl('st_ent','🪜 Crystal Staircase Pillars','tag npc',X,3.9,wz(122),20);
+ if(zAt(ti(p.x),tj(p.z))===ST.Z){
+  ST.levers.forEach(L=>lbl('st_l'+L.k,'🕹️ Lever '+(L.k+1)+' · Pillars '+(L.pair[0]+1)+'+'+(L.pair[1]+1),'tag',L.x,1.9,L.z,12));
+  ST.pillars.forEach(P=>lbl('st_p'+P.k,'Pillar '+(P.k+1),'tag',P.x,Math.max(.6,P.cur-.2),P.z,14));
+  lbl('st_reset','🔄 Reset','tag',ST.reset.position.x,1.1,ST.reset.position.z,12);
+  lbl('st_chest',ST.claimed?'🎁 Opened':'🎁 Staircase Treasure Chest','tag',ST.chest.x,ST_BAL+2,ST.chest.z,18);
+  if(!ST.solved)lbl('st_bar','🚧 Make 1-2-3-4 to climb','tag',X,2.8,wz(107)+1.15,14)}}
+(function(){const _ul=updLabels;updLabels=function(){const r=_ul.apply(this,arguments);try{stLabels()}catch(e){}return r};
+ if(typeof drawMap==='function'){const _dm=drawMap;drawMap=function(cv){const r=_dm.apply(this,arguments);try{const c=cv.getContext('2d');if(SEEN[105*MW+70]){c.textAlign='center';c.font='14px sans-serif';c.fillStyle='#fff';c.fillText('🪜',70*8+4,105*8+4)}}catch(e){}return r}}
+ const _ia=interactables;interactables=function(){const out=_ia.apply(this,arguments);try{if(ST.built&&R.p&&zAt(ti(R.p.x),tj(R.p.z))===ST.Z){
+  ST.levers.forEach(L=>out.push({id:'st_l'+L.k,x:L.x,z:L.z,r:2.2,icon:'🕹️',text:'Pull Lever '+(L.k+1)+' (Pillars '+(L.pair[0]+1)+' & '+(L.pair[1]+1)+')',fn:()=>stPull(L.k),pr:1.4}));
+  out.push({id:'st_reset',x:ST.reset.position.x,z:ST.reset.position.z,r:1.6,icon:'🔄',text:'Reset / Replay Staircase Pillars',fn:()=>stReset(),pr:1.5});
+  out.push({id:'st_chest',x:ST.chest.x,z:ST.chest.z,r:2.4,icon:'🎁',text:'Staircase Treasure Chest',fn:()=>{if(R.p.y>ST_BAL-.3){if(!ST.claimed)stClaim();else toast('🎁 The chest is open!')}else toast('🪜 Climb the crystal staircase to reach the chest on the High Treasure Balcony!')},pr:1})}}catch(e){if(ERR.length<50)ERR.push('st ia '+e.message)}return out};
+})();
+Object.assign(window.CC,{staircase:{
+ info:()=>({clashAt:ST.clashAt||[],built:ST.built,clash:ST.clash,zone:R.p?zAt(ti(R.p.x),tj(R.p.z)):-1,save:S?JSON.parse(JSON.stringify(stS())):null,h:ST.h.slice(),cur:ST.pillars.map(P=>+(P.cur||0).toFixed(3)),solved:ST.solved,
+  barrier:ST.barSol.length?!ST.barSol.every(s=>s.off):null,bridge:ST.bridge?ST.bridge.visible:null,claimed:ST.claimed,y:+ST.y.toFixed(3),py:R.p?+R.p.y.toFixed(3):null,pmy:R.pm?+R.pm.position.y.toFixed(3):null,
+  pulls:ST.levers.map(L=>L.pulls),pairs:ST_PAIRS,start:ST_START,cx:stCX(),balY:ST_BAL,chest:ST.chest?{x:ST.chest.x,z:ST.chest.z}:null,reset:ST.reset?{x:ST.reset.position.x,z:ST.reset.position.z}:null,levers:ST.levers.map(L=>({x:L.x,z:L.z}))}),
+ pull:k=>stPull(k),reset:()=>stReset()}});
 // ===== Crystal Clear Caves — phone / touch controls: a big thumb joystick, one big action button, quick Gem Book / Map buttons and a roomy menu sheet.
 // Everything feeds the same key state the keyboard uses, so walking, mining, rescuing, rowing the boat and the cutscene all work with a thumb. Desktop play is unchanged. =====
 const TCH={on:false,forced:/[?&]touch\b/.test(location.search),joy:null,sheet:false,key:'',act:false};
